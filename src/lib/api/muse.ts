@@ -91,9 +91,10 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
     },
     inventario: {
         nombre: "Inventario",
-        descripcion: "Para crear y mantener productos, incluidos los compuestos de un restaurante: propone borradores, tú los confirmas en el chat, cambia los ingredientes de una receta y puede adjuntar fotos a lo que cree o edite.",
+        descripcion: "Para crear y mantener productos, incluidos los compuestos de un restaurante (platillos con receta): propone borradores, tú los confirmas en el chat, cambia los ingredientes de una receta y puede adjuntar fotos a lo que cree o edite.",
         permisos: [
             "Proponer productos nuevos (borradores que se revisan antes de crear nada)",
+            "Crear compuestos con receta: platillos, velas, jabones… (sus ingredientes se descuentan al vender)",
             "Editar productos: descripción, precio, nombre, estado, códigos, categorías…",
             "Ver la receta de un producto compuesto: ingredientes, cantidades y cuántas unidades alcanzan",
             "Cambiar los ingredientes de un compuesto: agregar, cambiar cantidad o quitar (con tu confirmación)",
@@ -106,9 +107,10 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
     },
     cajero: {
         nombre: "Cajero",
-        descripcion: "Para registrar lo que vendiste y lo que gastaste por chat, incluso leyendo la foto de un ticket: arma la venta con tu inventario real, te muestra el desglose y la registra solo si la apruebas. También registra gastos (renta, empaque, insumos…) con tu aprobación.",
+        descripcion: "Para registrar lo que vendiste y lo que gastaste por chat, incluso leyendo la foto de un ticket: arma la venta con tu inventario real (físicos y platillos con receta), te muestra el desglose y la registra solo si la apruebas. También registra gastos (renta, empaque, insumos…) con tu aprobación.",
         permisos: [
             "Registrar ventas: descuenta stock y genera ticket con el mismo motor del POS",
+            "Vender compuestos (platillos): el cobro descuenta los ingredientes de su receta",
             "Leer la foto de un ticket y proponerte el desglose para que lo apruebes",
             "Registrar ventas libres (lo que no está en el inventario) con su motivo",
             "Registrar gastos: monto, categoría y descripción (el dueño aprueba el desglose)",
