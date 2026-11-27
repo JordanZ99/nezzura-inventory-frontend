@@ -10,6 +10,7 @@ Frontend del sistema de gestion de inventarios y punto de venta Nezzura. Es una 
 - Tailwind CSS para estilos globales y CSS custom properties para temas
 - @react-three/fiber para el efecto de particulas del hero
 - PWA basica (manifest + service worker) e imagenes Open Graph dinamicas
+- Modo offline con Dexie/IndexedDB y build nativo (Capacitor + SQLite)
 
 ## Requisitos
 
@@ -59,11 +60,27 @@ src/
   components/    Componentes por modulo (pos, inventario, mesas, gastos, estadisticas, personalizacion) y ui/ compartido
   hooks/         Hooks por dominio: datos (fetch), UI (estado local) y formularios
   lib/api/       Cliente HTTP centralizado y funciones por recurso
+  lib/local/     Repositorios del modo offline (Dexie / SQLite) y sincronizacion
   lib/           Utilidades (temas, imagenes, ordenamiento, supabase client)
   contexts/      Contextos globales (TenantContext: negocio, logo, plan, giro)
   types/         Tipos TypeScript compartidos con el backend
   middleware.ts  Manejo de cookies de sesion de Supabase
 ```
+
+## Modo offline y nativo
+
+Cualquier tenant con sesion Supabase puede activar "Modo Offline": la app opera
+contra la base local del dispositivo y sincroniza al reconectar (`POST /sync/subir`,
+`GET /sync/bajar`). El mismo frontend puede compilarse como app nativa (Android)
+con Capacitor + SQLite.
+
+```bash
+npm run build:nativo     # export estatico
+npm run cap:sync         # build + npx cap sync android
+npm run android:open     # abre Android Studio
+```
+
+Detalles de arquitectura, motor dual y pendientes en `MODO_NATIVO.md`.
 
 ## Deploy
 

@@ -35,6 +35,32 @@ dispositivo; al reconectar sincroniza:
   variaciones offline, sync de turnos/clientes/mesas/contajes, baja de
   productos por la sync (tombstones).
 
+## Historia: el plan local retirado
+
+El **plan `local` puro** (offline-first con licencia de dispositivo) se vendió
+un tiempo y hoy está **retirado de la venta**; su código queda dormido. Se
+documenta aquí porque explica parte de la arquitectura offline y porque podría
+volver como producto "datos solo en el teléfono".
+
+Cómo era:
+
+- El negocio completo vivía en IndexedDB/Dexie (`nezzura_local_<tenant_id>`)
+  y operaba **sin internet**.
+- Se activaba con `tenants.plan = 'local'` y una **licencia de dispositivo**:
+  `POST /licencias/activar` devolvía un JWT HS256
+  `{tenant_id, plan, device_id, exp:+14d}`; se guardaba en `localStorage` y en
+  la cookie `nezzura_modo=local`.
+- Al vencer sin conexión, `LicenciaGuard` bloqueaba la app hasta revalidar.
+  El servidor rechazaba dispositivos revocados o con plan cambiado
+  (`tenants/dispositivos_licencia`).
+- Variables de entorno: `LICENSE_SECRET` (obligatoria en producción, 32+ bytes),
+  `LICENCIA_DIAS` (14) y `LICENCIA_MAX_DISPOSITIVOS` (3).
+- La base local es **la misma** que usa hoy el modo offline híbrido; por eso el
+  cambio de modelo no obligó a migrar datos en el dispositivo.
+
+> El archivo `MODO_LOCAL.md` de la raíz se eliminó al retirar el plan. Esta
+> sección es su reemplazo.
+
 ## Cómo funciona
 
 1. **Build nativo** (`scripts/build-mobile.mjs`): aparta temporalmente las
@@ -122,7 +148,8 @@ npm run android:open   # abre Android Studio (requiere SDK instalado)
 - [ ] **SQLCipher**: cifrar la BD (change-point: `createConnection` en
   `sqlite/driver.ts`, clave guardada con Secure Preferences).
 - [ ] **Backup automático**: exportar el archivo `.sqlite` → Supabase
-  Storage cifrado al conectar (equivalente al ⬜ de MODO_LOCAL.md).
+  Storage cifrado al conectar (equivalente al backup del modo local retirado,
+  ver "Historia").
 - [ ] **Ruta de restauración probada**: borrar la BD y arrancar en frío en
   cada release (restaurar desde el backup de la nube).
 - [ ] Probar en dispositivo real: APK debug (`android:open` → Run) —
