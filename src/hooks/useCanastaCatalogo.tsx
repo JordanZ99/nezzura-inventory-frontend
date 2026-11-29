@@ -37,6 +37,9 @@ interface CanastaApi {
     setAbierta: (v: boolean) => void
     agregar: (item: Omit<ItemCanasta, "cantidad">, cantidad?: number) => void
     cambiarCantidad: (clave: string, cantidad: number) => void
+    /** Cambia la variación de una línea (ej. de "Sencilla" a "Doble"): si ya
+     *  existe una línea con esa variación, se FUSIONA sumando cantidades. */
+    cambiarVariacion: (clave: string, nueva: { nombre: string; precio: number }) => void
     quitar: (clave: string) => void
     vaciar: () => void
     totalItems: number
@@ -107,6 +110,31 @@ export function CanastaCatalogoProvider({ slug, habilitada, children }: Provider
         )
     }, [])
 
+    // Cambiar la variación de una línea desde el drawer (misma mecánica que
+    // cambiarVariacionCarrito del POS): si la variación destino ya tiene su
+    // propia línea, se FUSIONA sumando cantidades; si no, se renombra la línea.
+    const cambiarVariacion = useCallback((clave: string, nueva: { nombre: string; precio: number }) => {
+        setItems(prev => {
+            const item = prev.find(i => claveItem(i) === clave)
+            if (!item) return prev
+            const claveNueva = claveItem({ producto: item.producto, variacion: nueva.nombre })
+            if (claveNueva === clave) return prev
+            const destino = prev.find(i => claveItem(i) === claveNueva)
+            if (destino) {
+                return prev
+                    .filter(i => claveItem(i) !== clave)
+                    .map(i => claveItem(i) === claveNueva
+                        ? { ...i, cantidad: i.cantidad + item.cantidad, precio: nueva.precio }
+                        : i
+                    )
+            }
+            return prev.map(i => claveItem(i) === clave
+                ? { ...i, variacion: nueva.nombre, precio: nueva.precio }
+                : i
+            )
+        })
+    }, [])
+
     const quitar = useCallback((clave: string) => {
         setItems(prev => prev.filter(i => claveItem(i) !== clave))
     }, [])
@@ -123,6 +151,7 @@ export function CanastaCatalogoProvider({ slug, habilitada, children }: Provider
         setAbierta,
         agregar,
         cambiarCantidad,
+        cambiarVariacion,
         quitar,
         vaciar,
         totalItems,
@@ -144,6 +173,7 @@ export function useCanasta(): CanastaApi {
         setAbierta: () => {},
         agregar: () => {},
         cambiarCantidad: () => {},
+        cambiarVariacion: () => {},
         quitar: () => {},
         vaciar: () => {},
         totalItems: 0,

@@ -24,6 +24,9 @@ interface Props {
         instagram: string
     }
     destino: string  // 'whatsapp' | 'instagram'
+    /** Variaciones DISPONIBLES por producto (de la data pública del catálogo):
+     *  permite cambiar la variación de una línea desde el drawer. */
+    variacionesPorProducto: Record<string, { id: number; nombre: string; precio: number; stock?: number }[]>
     onClose: () => void
 }
 
@@ -39,7 +42,7 @@ function resolverImagen(url: string): string {
 const fmt = (n: number) => `$${n.toFixed(2)}`
 
 /** Cuerpo del mensaje del pedido (compartido por ambos destinos) */
-function textoPedido(titulo: string, items: ItemCanasta[], total: number): string {
+function textoPedido(titulo: string, items: ItemCanasta[], total: number, nota: string): string {
     const lineas = items.map(i =>
         `• ${i.cantidad}x ${i.producto}${i.variacion ? ` (${i.variacion})` : ""} — ${fmt(i.cantidad * i.precio)}`
     )
@@ -47,14 +50,18 @@ function textoPedido(titulo: string, items: ItemCanasta[], total: number): strin
         `¡Hola ${titulo}! 👋 Quiero hacer un pedido:\n\n` +
         `${lineas.join("\n")}\n\n` +
         `Total: ${fmt(total)}\n\n` +
+        // La nota del cliente viaja en el mensaje (ambos destinos)
+        (nota.trim() ? `Nota: ${nota.trim()}\n\n` : "") +
         `Pedido armado desde su catálogo en línea.`
     )
 }
 
-export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: Props) {
-    const { items, cambiarCantidad, quitar, vaciar, totalPrecio } = useCanasta()
+export default function CatalogoCanasta({ titulo, contacto, destino, variacionesPorProducto, onClose }: Props) {
+    const { items, cambiarCantidad, cambiarVariacion, quitar, vaciar, totalPrecio } = useCanasta()
     // Aviso inline para el flujo Instagram (el mensaje se copia, no viaja en el link)
     const [aviso, setAviso] = useState("")
+    // Nota libre del cliente para el pedido (viaja en el mensaje de ambos destinos)
+    const [nota, setNota] = useState("")
 
     // ── Bottom sheet SOLO en pantalla chica ──
     // En móvil el drawer ancla al borde inferior (patrón natural de canasta).
@@ -87,7 +94,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
         const tel = normalizarTelefono(contacto.telefono)
         if (!tel) return
         window.open(
-            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(titulo, items, totalPrecio))}`,
+            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(titulo, items, totalPrecio, nota))}`,
             "_blank", "noopener"
         )
     }
@@ -95,7 +102,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
     /** Instagram: NO acepta texto pre-cargado en DMs. Se copia el pedido al
      *  portapapeles y se abre el chat; el cliente pega y envía. */
     const comprarInstagram = async () => {
-        const texto = textoPedido(titulo, items, totalPrecio)
+        const texto = textoPedido(titulo, items, totalPrecio, nota)
         try {
             await navigator.clipboard.writeText(texto)
             setAviso("Copiamos tu pedido al portapapeles: pégalo en el chat de Instagram y envíalo.")
@@ -240,6 +247,39 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
                                         <p style={{ margin: "2px 0 0", fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-dark)" }}>
                                             {fmt(item.precio)}{item.sufijo_precio ? ` ${item.sufijo_precio}` : ""}
                                         </p>
+                                        {/* Cambiar variación desde el drawer (mig 083):
+                                            mini-píldoras con las variaciones DISPONIBLES
+                                            del producto (vienen de la data pública). Tap =
+                                            mueve la cantidad a esa variación (fusiona si
+                                            ya existe su línea). */}
+                                        {(variacionesPorProducto[item.producto] || []).length > 0 && (
+                                            <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 }}>
+                                                {variacionesPorProducto[item.producto].map(v => {
+                                                    const activa = v.nombre === item.variacion
+                                                    const lista = variacionesPorProducto[item.producto]
+                                                    const agotada = lista.some(x => x.stock !== undefined) && (v.stock ?? 0) <= 0
+                                                    return (
+                                                        <button
+                                                            key={v.id}
+                                                            onClick={e => { e.stopPropagation(); if (!activa && !agotada) cambiarVariacion(clave, { nombre: v.nombre, precio: v.precio }) }}
+                                                            disabled={agotada}
+                                                            style={{
+                                                                padding: "3px 9px", borderRadius: 999,
+                                                                border: `1px solid ${activa ? "var(--primary)" : "var(--border-light)"}`,
+                                                                background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
+                                                                color: agotada ? "var(--text-muted)" : "var(--text-main)",
+                                                                fontWeight: 700, fontSize: "0.64rem",
+                                                                cursor: agotada ? "not-allowed" : "pointer",
+                                                                opacity: agotada ? 0.55 : 1,
+                                                                transition: "all 0.15s",
+                                                            }}
+                                                        >
+                                                            {v.nombre} ${v.precio.toFixed(2)}
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        )}
                                     </div>
                                     {/* Pasos de cantidad + quitar */}
                                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -319,6 +359,23 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
                                 {sinDatos}
                             </p>
                         )}
+
+                        {/* Nota del cliente para el pedido (viaja en el mensaje) */}
+                        <textarea
+                            value={nota}
+                            onChange={e => setNota(e.target.value.slice(0, 500))}
+                            placeholder="Nota para tu pedido (opcional): colores, entrega a domicilio, hora preferida…"
+                            rows={2}
+                            maxLength={500}
+                            style={{
+                                width: "100%", boxSizing: "border-box",
+                                padding: "10px 12px", marginBottom: 10,
+                                border: "1px solid var(--border-light)", borderRadius: 10,
+                                background: "var(--bg)", color: "var(--text-main)",
+                                fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 500,
+                                resize: "none", outline: "none",
+                            }}
+                        />
 
                         {/* Comprar */}
                         <button

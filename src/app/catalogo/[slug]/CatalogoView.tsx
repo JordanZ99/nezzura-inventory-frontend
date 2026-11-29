@@ -369,8 +369,17 @@ function construirLinksContacto(c: ContactoNegocio) {
 // Vive DENTRO del CanastaCatalogoProvider: lee el conteo para el badge y
 // monta el drawer al abrirse. El botón flotante se ve siempre que la canasta
 // esté activada (para descubrirla); el badge de items solo aparece con canasta llena.
-function FlotadorCanasta({ titulo, contacto, destino }: { titulo: string; contacto: { telefono: string; instagram: string }; destino: string }) {
+function FlotadorCanasta({ titulo, contacto, destino, productos }: {
+    titulo: string
+    contacto: { telefono: string; instagram: string }
+    destino: string
+    productos: ProductoPublico[]
+}) {
     const { totalItems, abierta, setAbierta } = useCanasta()
+    // Mapa producto → sus variaciones disponibles (data pública viva): el
+    // drawer lo usa para dejar al cliente CAMBIAR la variación de cada línea.
+    const variacionesPorProducto: Record<string, { id: number; nombre: string; precio: number; stock?: number }[]> = {}
+    productos.forEach(p => { if ((p.variaciones || []).length > 0) variacionesPorProducto[p.producto] = p.variaciones! })
     return (
         <>
             <button
@@ -405,6 +414,7 @@ function FlotadorCanasta({ titulo, contacto, destino }: { titulo: string; contac
                     titulo={titulo}
                     contacto={contacto}
                     destino={destino}
+                    variacionesPorProducto={variacionesPorProducto}
                     onClose={() => setAbierta(false)}
                 />
             )}
@@ -1454,6 +1464,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     titulo={config.titulo || "Catálogo"}
                     contacto={{ telefono: heroContacto.telefono, instagram: heroContacto.instagram }}
                     destino={config.canasta_destino || "whatsapp"}
+                    productos={datos.productos}
                 />
             )}
         </div>
