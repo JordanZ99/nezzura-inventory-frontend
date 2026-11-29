@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 
@@ -251,6 +252,18 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                             }}>
                                 {p.stock_total} en stock
                             </span>
+                        )}
+                        {/* Canasta (migración 083): agrega directo; con variaciones
+                            abre el modal para elegirla. Agotado no se puede pedir. */}
+                        {!agotado && (
+                            <BotonCanasta
+                                producto={p.producto}
+                                precio={min.precio}
+                                imagen={p.imagen}
+                                sufijo_precio={p.sufijo_precio}
+                                onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
+                                tema={tema}
+                            />
                         )}
                     </div>
                 </div>

@@ -14,6 +14,7 @@ import { SeccionComportamiento } from "./SeccionComportamiento"
 import { SeccionApariencia } from "./SeccionApariencia"
 import { SeccionPlantilla } from "./SeccionPlantilla"
 import { SeccionVisibilidad } from "./SeccionVisibilidad"
+import { SeccionCanasta } from "./SeccionCanasta"
 import type { Categoria } from "@/lib/api"
 import type { PropsSeccionConfig } from "./tipos"
 
@@ -151,6 +152,7 @@ export function ConfigCatalogo(props: Props) {
                             reordenarCategorias={reordenarCategorias}
                         />
                         <SeccionComportamiento {...seccion} />
+                        <SeccionCanasta {...seccion} />
                     </>
                 )}
             </div>

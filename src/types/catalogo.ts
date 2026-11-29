@@ -98,6 +98,10 @@ export interface CatalogoConfig {
     /** Layout personalizable del hero (migración 049, Fase 1): dict PARCIAL.
      *  Claves ausentes = defaults (texto centro, logo/botón visibles, sin redes). */
     hero_layout?: HeroLayout;
+    /** Canasta de compras del catálogo (migración 083): null/false = oculta */
+    canasta_activada?: boolean;
+    /** A dónde dirige el checkout: 'whatsapp' (wa.me, texto pre-cargado) | 'instagram' (DM + mensaje al portapapeles) */
+    canasta_destino?: string;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;

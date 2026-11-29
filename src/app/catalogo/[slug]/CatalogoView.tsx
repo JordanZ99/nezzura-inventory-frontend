@@ -27,6 +27,8 @@ import CatalogoGridClasico from "@/components/CatalogoGridClasico"
 import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
+import CatalogoCanasta from "@/components/CatalogoCanasta"
+import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
 
 // ── Tipos ──
@@ -87,6 +89,9 @@ interface ConfigCatalogo {
     hero_opacidad?: number   // 0-100
     // Layout personalizable del hero (migración 049, Fase 1): dict parcial
     hero_layout?: import("@/types").HeroLayout
+    // Canasta de compras (migración 083): visible solo si el tenant la activó
+    canasta_activada?: boolean
+    canasta_destino?: string  // 'whatsapp' | 'instagram'
     logo: string
 }
 
@@ -358,6 +363,53 @@ function construirLinksContacto(c: ContactoNegocio) {
     const correo = c.correo ? `mailto:${c.correo.trim()}` : ""
 
     return { whatsapp, instagram, facebook, tiktok, web, maps, correo }
+}
+
+// ── FAB + drawer de la canasta (migración 083) ──
+// Vive DENTRO del CanastaCatalogoProvider: lee el conteo para el badge y
+// monta el drawer al abrirse. El botón flotante se ve siempre que la canasta
+// esté activada (para descubrirla); el badge de items solo aparece con canasta llena.
+function FlotadorCanasta({ titulo, contacto, destino }: { titulo: string; contacto: { telefono: string; instagram: string }; destino: string }) {
+    const { totalItems, abierta, setAbierta } = useCanasta()
+    return (
+        <>
+            <button
+                onClick={() => setAbierta(true)}
+                aria-label="Abrir canasta"
+                style={{
+                    position: "fixed", bottom: 20, right: 20, zIndex: 9000,
+                    width: 54, height: 54, borderRadius: "50%",
+                    border: "none", cursor: "pointer",
+                    background: "var(--primary)",
+                    color: "var(--on-primary)",
+                    boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                }}
+            >
+                <Icon name="ShoppingBasket" size={24} />
+                {totalItems > 0 && (
+                    <span style={{
+                        position: "absolute", top: -4, right: -4,
+                        minWidth: 20, height: 20, borderRadius: 10,
+                        background: "#ef4444", color: "#fff",
+                        fontSize: "0.66rem", fontWeight: 800,
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        padding: "0 5px", border: "2px solid var(--bg-card)",
+                    }}>
+                        {totalItems > 99 ? "99+" : totalItems}
+                    </span>
+                )}
+            </button>
+            {abierta && (
+                <CatalogoCanasta
+                    titulo={titulo}
+                    contacto={contacto}
+                    destino={destino}
+                    onClose={() => setAbierta(false)}
+                />
+            )}
+        </>
+    )
 }
 
 export default function CatalogoView({ slug }: { slug: string }) {
@@ -689,6 +741,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
     )
 
     return (
+        <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
         <div style={{ minHeight: "100vh", background: fondoColor || tema.bg, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}>
             {/* ── FONDO con imagen (migración 045, con fade-in suave) ── */}
             {fondoUrl && (
@@ -1394,6 +1447,16 @@ export default function CatalogoView({ slug }: { slug: string }) {
                 })()}
                 <p style={{ margin: "18px 0 0" }}>Catálogo digital · Nezzura Digital</p>
             </footer>
+
+            {/* ── Canasta (migración 083): FAB + drawer, solo si el tenant la activó ── */}
+            {config.canasta_activada === true && (
+                <FlotadorCanasta
+                    titulo={config.titulo || "Catálogo"}
+                    contacto={{ telefono: heroContacto.telefono, instagram: heroContacto.instagram }}
+                    destino={config.canasta_destino || "whatsapp"}
+                />
+            )}
         </div>
+        </CanastaCatalogoProvider>
     )
 }

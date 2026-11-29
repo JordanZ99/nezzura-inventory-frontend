@@ -9,6 +9,7 @@
 // ==============================================================================
 
 import { useEffect, useRef, useState } from "react"
+import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 
 interface ProductoPublico {
@@ -117,14 +118,16 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
         const agotado = !esSinStock && p.stock_total <= 0
         const min = minPrecioDisponible(p)
         return (
-            <button
-                key={p.producto}
+            <div key={p.producto} style={{ position: "relative" }}>
+                <button
                 onClick={() => onAbrirProducto?.(p)}
                 style={{
                     display: "block",
                     width: "100%",
                     textAlign: "left",
-                    padding: "12px 12px 14px",
+                    // El botón de canasta vive flotando a la derecha del renglón:
+                    // el padding reserva su espacio para que el texto no lo pise.
+                    padding: "12px 52px 14px 12px",
                     margin: 0,
                     border: "none",
                     borderRadius: 10,
@@ -202,7 +205,24 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                         {p.descripcion}
                     </p>
                 )}
-            </button>
+                </button>
+                {/* Canasta (migración 083): flotando al borde derecho del renglón.
+                    NO puede ir DENTRO del button (HTML prohíbe botones anidados).
+                    Agotado no se puede pedir: no se dibuja. */}
+                {!agotado && (
+                    <div style={{ position: "absolute", right: 6, top: 12 }}>
+                        <BotonCanasta
+                            producto={p.producto}
+                            precio={min.precio}
+                            imagen={p.imagen}
+                            sufijo_precio={p.sufijo_precio}
+                            onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
+                            tema={tema}
+                            tamano={32}
+                        />
+                    </div>
+                )}
+            </div>
         )
     }
 

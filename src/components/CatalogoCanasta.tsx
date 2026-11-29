@@ -1,0 +1,323 @@
+"use client"
+// ==============================================================================
+// src/components/CatalogoCanasta.tsx
+// Drawer de la canasta del catálogo público (migración 083): lista de items
+// con pasos de cantidad, total y checkout SIN registro ni cobro — redacta el
+// mensaje del pedido y dirige al chat que eligió el tenant:
+//   - whatsapp:  wa.me con ?text= (mensaje completo, editable por el cliente)
+//   - instagram: abre el DM del negocio y copia el mensaje al portapapeles
+//     (Instagram no permite texto pre-cargado en DMs; el cliente lo pega)
+// El teléfono/usuario salen de los datos de contacto del negocio (mig 043).
+// ==============================================================================
+
+import { useState } from "react"
+import Icon from "@/components/ui/Icon"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
+import { normalizarTelefono } from "@/lib/whatsapp"
+import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
+
+interface Props {
+    /** Nombre del negocio (título del catálogo): abre el mensaje */
+    titulo: string
+    contacto: {
+        telefono: string
+        instagram: string
+    }
+    destino: string  // 'whatsapp' | 'instagram'
+    onClose: () => void
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+
+/** Las imágenes guardadas pueden ser rutas relativas del backend: se resuelven
+ *  igual que en el modal de producto (y se pide la miniatura w_100). */
+function resolverImagen(url: string): string {
+    if (!url) return ""
+    return url.startsWith("http") ? url : `${API_URL}/${url}`
+}
+
+const fmt = (n: number) => `$${n.toFixed(2)}`
+
+/** Cuerpo del mensaje del pedido (compartido por ambos destinos) */
+function textoPedido(titulo: string, items: ItemCanasta[], total: number): string {
+    const lineas = items.map(i =>
+        `• ${i.cantidad}x ${i.producto}${i.variacion ? ` (${i.variacion})` : ""} — ${fmt(i.cantidad * i.precio)}`
+    )
+    return (
+        `¡Hola ${titulo}! 👋 Quiero hacer un pedido:\n\n` +
+        `${lineas.join("\n")}\n\n` +
+        `Total: ${fmt(total)}\n\n` +
+        `Pedido armado desde su catálogo en línea.`
+    )
+}
+
+export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: Props) {
+    const { items, cambiarCantidad, quitar, vaciar, totalPrecio } = useCanasta()
+    // Aviso inline para el flujo Instagram (el mensaje se copia, no viaja en el link)
+    const [aviso, setAviso] = useState("")
+
+    const telefonoOk = Boolean(normalizarTelefono(contacto.telefono))
+    const instagramOk = Boolean(contacto.instagram)
+    // El botón de compra se habilita solo si hay canasta Y el destino tiene
+    // sus datos llenos (sin teléfono no hay wa.me; sin usuario no hay DM).
+    const puedeComprar = items.length > 0 && (destino === "instagram" ? instagramOk : telefonoOk)
+    const sinDatos = destino === "instagram"
+        ? "Configura tu Instagram en Datos del negocio para recibir pedidos."
+        : "Configura tu teléfono en Datos del negocio para recibir pedidos."
+
+    /** WhatsApp: el mensaje viaja completo en el link (?text=) */
+    const comprarWhatsApp = () => {
+        const tel = normalizarTelefono(contacto.telefono)
+        if (!tel) return
+        window.open(
+            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(titulo, items, totalPrecio))}`,
+            "_blank", "noopener"
+        )
+    }
+
+    /** Instagram: NO acepta texto pre-cargado en DMs. Se copia el pedido al
+     *  portapapeles y se abre el chat; el cliente pega y envía. */
+    const comprarInstagram = async () => {
+        const texto = textoPedido(titulo, items, totalPrecio)
+        try {
+            await navigator.clipboard.writeText(texto)
+            setAviso("Copiamos tu pedido al portapapeles: pégalo en el chat de Instagram y envíalo.")
+        } catch {
+            // Sin clipboard API (navegador viejo o permiso denegado): abrir de
+            // todos modos el chat; el cliente puede copiar a mano del drawer.
+            setAviso("No pudimos copiar automáticamente. Abre el chat y escríbenos tu pedido.")
+        }
+        // Si el tenant guardó una URL completa se respeta; si guardó @usuario
+        // o usuario, se arma el deep link de DM oficial de Instagram.
+        const ig = contacto.instagram.trim()
+        const url = ig.startsWith("http")
+            ? ig
+            : `https://ig.me/m/${ig.replace(/^@/, "")}`
+        window.open(url, "_blank", "noopener")
+    }
+
+    const comprar = () => (destino === "instagram" ? comprarInstagram() : comprarWhatsApp())
+
+    return (
+        <div
+            style={{
+                position: "fixed", inset: 0, zIndex: 10001,
+                display: "flex", alignItems: "flex-end", justifyContent: "center",
+                background: "rgba(0,0,0,0.6)",
+                backdropFilter: "blur(4px)",
+                WebkitBackdropFilter: "blur(4px)",
+            }}
+            onClick={onClose}
+        >
+            <style>{`@keyframes canastaSube { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }`}</style>
+            <div
+                onClick={e => e.stopPropagation()}
+                style={{
+                    background: "var(--bg-card)",
+                    width: "100%", maxWidth: 440,
+                    maxHeight: "88vh", overflowY: "auto", scrollbarWidth: "none",
+                    borderTopLeftRadius: 20, borderTopRightRadius: 20,
+                    borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
+                    boxShadow: "0 -12px 60px rgba(0,0,0,0.4)",
+                    animation: "canastaSube 0.22s ease-out",
+                }}
+            >
+                {/* Header */}
+                <div style={{
+                    display: "flex", alignItems: "center", gap: 10,
+                    padding: "14px 16px",
+                    borderBottom: "1px solid var(--border-light)",
+                    position: "sticky", top: 0, background: "var(--bg-card)",
+                }}>
+                    <Icon name="ShoppingBasket" size={20} color="var(--primary)" />
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", flex: 1 }}>
+                        Tu canasta
+                    </p>
+                    {items.length > 0 && (
+                        <button
+                            onClick={vaciar}
+                            style={{
+                                border: "none", background: "transparent", cursor: "pointer",
+                                fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)",
+                                padding: "4px 8px", borderRadius: 8,
+                            }}
+                        >
+                            Vaciar
+                        </button>
+                    )}
+                    <button
+                        onClick={onClose}
+                        aria-label="Cerrar"
+                        style={{
+                            width: 32, height: 32, borderRadius: "50%",
+                            border: "none", background: "var(--bg)",
+                            color: "var(--text-muted)", cursor: "pointer",
+                            display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                        }}
+                    >
+                        <Icon name="X" size={18} />
+                    </button>
+                </div>
+
+                {/* Lista de items */}
+                {items.length === 0 ? (
+                    <div style={{ textAlign: "center", padding: "48px 24px", color: "var(--text-muted)" }}>
+                        <Icon name="ShoppingBasket" size={44} color="var(--border-light)" />
+                        <p style={{ margin: "12px 0 0", fontSize: "0.9rem", fontWeight: 600 }}>
+                            Tu canasta está vacía.
+                        </p>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.8rem" }}>
+                            Toca la canasta en cualquier producto para agregarlo.
+                        </p>
+                    </div>
+                ) : (
+                    <div style={{ padding: "8px 16px" }}>
+                        {items.map(item => {
+                            const clave = claveItem(item)
+                            return (
+                                <div key={clave} style={{
+                                    display: "flex", alignItems: "center", gap: 12,
+                                    padding: "12px 0",
+                                    borderBottom: "1px solid var(--border-light)",
+                                }}>
+                                    {/* Miniatura (si el item trae foto) */}
+                                    {item.imagen && item.imagen !== "No hay foto" ? (
+                                        <img
+                                            src={optimizarImagenCloudinary(resolverImagen(item.imagen), 100)}
+                                            alt=""
+                                            style={{
+                                                width: 48, height: 48, borderRadius: 10,
+                                                objectFit: "cover", flexShrink: 0,
+                                                background: "var(--bg)",
+                                            }}
+                                            onError={e => { e.currentTarget.style.display = "none" }}
+                                        />
+                                    ) : (
+                                        <div style={{
+                                            width: 48, height: 48, borderRadius: 10, flexShrink: 0,
+                                            background: "var(--bg)", display: "flex",
+                                            alignItems: "center", justifyContent: "center", opacity: 0.4,
+                                        }}>
+                                            <Icon name="Package" size={20} color="var(--text-muted)" />
+                                        </div>
+                                    )}
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <p style={{
+                                            margin: 0, fontWeight: 700, fontSize: "0.85rem",
+                                            color: "var(--text-main)",
+                                            overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                                        }}>
+                                            {item.producto}
+                                        </p>
+                                        {item.variacion && (
+                                            <p style={{ margin: "1px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                                {item.variacion}
+                                            </p>
+                                        )}
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-dark)" }}>
+                                            {fmt(item.precio)}{item.sufijo_precio ? ` ${item.sufijo_precio}` : ""}
+                                        </p>
+                                    </div>
+                                    {/* Pasos de cantidad + quitar */}
+                                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                                        <button
+                                            onClick={() => cambiarCantidad(clave, item.cantidad - 1)}
+                                            aria-label="Quitar uno"
+                                            style={{
+                                                width: 28, height: 28, borderRadius: 8,
+                                                border: "1px solid var(--border-light)",
+                                                background: "var(--bg-card2)", color: "var(--text-main)",
+                                                cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                                            }}
+                                        >
+                                            <Icon name="Minus" size={14} />
+                                        </button>
+                                        <span style={{ minWidth: 20, textAlign: "center", fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                                            {item.cantidad}
+                                        </span>
+                                        <button
+                                            onClick={() => cambiarCantidad(clave, item.cantidad + 1)}
+                                            aria-label="Agregar uno"
+                                            style={{
+                                                width: 28, height: 28, borderRadius: 8,
+                                                border: "1px solid var(--border-light)",
+                                                background: "var(--bg-card2)", color: "var(--text-main)",
+                                                cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                                            }}
+                                        >
+                                            <Icon name="Plus" size={14} />
+                                        </button>
+                                        <button
+                                            onClick={() => quitar(clave)}
+                                            aria-label="Eliminar de la canasta"
+                                            style={{
+                                                width: 28, height: 28, borderRadius: 8,
+                                                border: "none", background: "transparent",
+                                                color: "#ef4444", cursor: "pointer",
+                                                display: "flex", alignItems: "center", justifyContent: "center",
+                                            }}
+                                        >
+                                            <Icon name="Trash2" size={15} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )
+                        })}
+
+                        {/* Total */}
+                        <div style={{
+                            display: "flex", justifyContent: "space-between", alignItems: "center",
+                            padding: "14px 0",
+                        }}>
+                            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                                Total
+                            </span>
+                            <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                                {fmt(totalPrecio)}
+                            </span>
+                        </div>
+
+                        {/* Aviso del flujo Instagram (mensaje copiado) o falta de datos */}
+                        {aviso && (
+                            <p style={{
+                                margin: "0 0 10px", padding: "10px 12px", borderRadius: 10,
+                                background: "var(--primary-soft)", color: "var(--primary-dark)",
+                                fontSize: "0.78rem", fontWeight: 600, lineHeight: 1.5,
+                            }}>
+                                {aviso}
+                            </p>
+                        )}
+                        {!puedeComprar && items.length > 0 && !aviso && (
+                            <p style={{
+                                margin: "0 0 10px", padding: "10px 12px", borderRadius: 10,
+                                background: "rgba(245,158,11,0.12)", color: "#b45309",
+                                fontSize: "0.78rem", fontWeight: 600, lineHeight: 1.5,
+                            }}>
+                                {sinDatos}
+                            </p>
+                        )}
+
+                        {/* Comprar */}
+                        <button
+                            onClick={comprar}
+                            disabled={!puedeComprar}
+                            style={{
+                                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                width: "100%", padding: "13px 16px", marginBottom: 16,
+                                border: "none", borderRadius: 14,
+                                background: puedeComprar ? "var(--primary)" : "var(--border-light)",
+                                color: puedeComprar ? "var(--on-primary)" : "var(--text-muted)",
+                                fontWeight: 800, fontSize: "0.9rem",
+                                cursor: puedeComprar ? "pointer" : "not-allowed",
+                                transition: "filter 0.15s",
+                            }}
+                        >
+                            <Icon name={destino === "instagram" ? "Camera" : "MessageCircle"} size={18} />
+                            Pedir por {destino === "instagram" ? "Instagram" : "WhatsApp"}
+                        </button>
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}

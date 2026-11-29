@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
+import { useCanasta } from "@/hooks/useCanastaCatalogo"
 
 // Familias tipográficas del catálogo (migración 044): display = var(--font-display)
 const SERIF = "var(--font-display, Georgia, serif)"
@@ -142,6 +143,28 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
     const precioMinimo = preciosMin.length > 0 ? Math.min(...preciosMin) : producto.precio_venta
     const precioMostrado = variacionActual ? variacionActual.precio : precioMinimo
     const sufijoMostrado = variacionActual ? "" : producto.sufijo_precio
+
+    // ── Canasta (migración 083) ──
+    // El modal agrega la variación EXACTA elegida (o el producto base si no
+    // tiene variaciones). Si hay variaciones y ninguna elegida, el botón
+    // queda deshabilitado pidiendo la elección: nunca se agrega "cualquiera".
+    // OJO: este bloque va DESPUÉS de variacionSel/precioMostrado (los usa).
+    const canasta = useCanasta()
+    const [agregadoModal, setAgregadoModal] = useState(false)
+    const requiereEleccion = variaciones.length > 0 && !variacionSel
+
+    const agregarACanasta = () => {
+        if (requiereEleccion) return
+        canasta.agregar({
+            producto: producto.producto,
+            variacion: variacionSel || undefined,
+            precio: precioMostrado,
+            imagen: producto.imagen !== "No hay foto" ? producto.imagen : undefined,
+            sufijo_precio: sufijoMostrado,
+        })
+        setAgregadoModal(true)
+        setTimeout(() => setAgregadoModal(false), 1200)
+    }
 
     // ── Rango por lote (mismo producto comprado a precios distintos) ──
     // Solo aplica SIN variaciones: con variaciones gobierna el "desde $X" de
@@ -809,6 +832,29 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                     {agotado ? "Agotado" : `${producto.stock_total} en stock`}
                                 </span>
                             ) : <span />}
+                            {/* Canasta (migración 083): misma regla que el modal IG —
+                                con variaciones sin elegir, pide la elección primero */}
+                            {canasta.habilitada && !agotado && (
+                                <button
+                                    onClick={agregarACanasta}
+                                    disabled={requiereEleccion}
+                                    style={{
+                                        display: "flex", alignItems: "center", gap: 7,
+                                        padding: "9px 16px", borderRadius: 999,
+                                        border: "none", flexShrink: 0,
+                                        background: requiereEleccion ? tema.border : tema.primary,
+                                        color: requiereEleccion ? tema.textMuted : "var(--on-primary)",
+                                        fontWeight: 800, fontSize: "0.8rem",
+                                        cursor: requiereEleccion ? "not-allowed" : "pointer",
+                                        transition: "filter 0.15s",
+                                    }}
+                                >
+                                    <Icon name={agregadoModal ? "Check" : "ShoppingBasket"} size={16} />
+                                    {requiereEleccion
+                                        ? "Elige una opción"
+                                        : agregadoModal ? "¡Agregado!" : "Agregar a la canasta"}
+                                </button>
+                            )}
                             {/* Descargar todas las fotos (si el tenant lo permite) */}
                             {config.permitir_descarga && galeria.length > 1 && (
                                 <button
@@ -1119,6 +1165,30 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                             </span>
                         )}
                     </div>
+
+                    {/* Canasta (migración 083): agrega la variación elegida o el
+                        producto base. Con variaciones sin elegir, pide la elección. */}
+                    {canasta.habilitada && !agotado && (
+                        <button
+                            onClick={agregarACanasta}
+                            disabled={requiereEleccion}
+                            style={{
+                                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                width: "100%", padding: "12px 16px", borderRadius: 12,
+                                border: "none",
+                                background: requiereEleccion ? tema.border : tema.primary,
+                                color: requiereEleccion ? tema.textMuted : "var(--on-primary)",
+                                fontWeight: 800, fontSize: "0.88rem",
+                                cursor: requiereEleccion ? "not-allowed" : "pointer",
+                                transition: "filter 0.15s",
+                            }}
+                        >
+                            <Icon name={agregadoModal ? "Check" : "ShoppingBasket"} size={18} />
+                            {requiereEleccion
+                                ? "Elige una opción para agregarla"
+                                : agregadoModal ? "¡Agregado a la canasta!" : "Agregar a la canasta"}
+                        </button>
+                    )}
 
                     {/* Disponible por precio: lotes con stock a distintos precios
                         (mismo producto comprado a distinto costo). Sin variaciones. */}

@@ -1,0 +1,96 @@
+// ==============================================================================
+// src/components/personalizacion/SeccionCanasta.tsx
+// Sección "Canasta de pedidos" (migración 083): activar la canasta en el
+// catálogo público y elegir a dónde se dirige el checkout (WhatsApp con el
+// mensaje pre-armado, o Instagram con el mensaje copiado al portapapeles).
+// ==============================================================================
+
+import Icon from "@/components/ui/Icon"
+import SeccionHeader from "@/components/ui/SeccionHeader"
+import Switch from "@/components/ui/Switch"
+import type { PropsSeccionConfig } from "./tipos"
+
+export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar, renderGuardado }: PropsSeccionConfig) {
+    const destino = catalogoConfig?.canasta_destino || "whatsapp"
+    // Sin los datos del destino no hay a quién dirigir el chat: avisamos en la
+    // sección (el catálogo igual muestra el botón deshabilitado con el mismo aviso).
+    const faltaTelefono = destino === "whatsapp" && !catalogoConfig?.telefono
+    const faltaInstagram = destino === "instagram" && !catalogoConfig?.instagram
+
+    return (
+        <>
+            <SeccionHeader icono="ShoppingBasket" titulo="Canasta de pedidos" />
+
+            {/* Activar canasta */}
+            <div style={{
+                display: "flex", justifyContent: "space-between", alignItems: "center",
+                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+            }}>
+                <div>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Activar canasta</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                        Tus clientes guardan productos en una canasta (se guarda en SU navegador, por catálogo) y te los piden por chat.
+                    </p>
+                    {renderGuardado("canasta_activada")}
+                </div>
+                <Switch
+                    checked={!!catalogoConfig?.canasta_activada}
+                    onChange={() => {
+                        const nuevo = !catalogoConfig?.canasta_activada
+                        setCatalogoConfig(prev => prev ? { ...prev, canasta_activada: nuevo } : prev)
+                        autoguardar("canasta_activada", { canasta_activada: nuevo })
+                    }}
+                />
+            </div>
+
+            {/* Destino del checkout */}
+            <div style={{
+                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                opacity: catalogoConfig?.canasta_activada ? 1 : 0.5,
+                pointerEvents: catalogoConfig?.canasta_activada ? "auto" : "none",
+            }}>
+                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>¿A dónde quieren pedirte?</span>
+                <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    WhatsApp abre el chat con el pedido ya escrito. Instagram abre tu mensaje directo y copia el pedido al portapapeles (Instagram no permite pre-llenar el mensaje).
+                </p>
+                {renderGuardado("canasta_destino")}
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    {([
+                        { valor: "whatsapp", etiqueta: "WhatsApp", icono: "MessageCircle", falta: faltaTelefono, aviso: "Falta tu teléfono en Datos del negocio" },
+                        { valor: "instagram", etiqueta: "Instagram", icono: "Camera", falta: faltaInstagram, aviso: "Falta tu Instagram en Datos del negocio" },
+                    ] as const).map(op => {
+                        const activo = destino === op.valor
+                        return (
+                            <div key={op.valor} style={{ flex: "1 1 140px" }}>
+                                <button
+                                    onClick={() => {
+                                        setCatalogoConfig(prev => prev ? { ...prev, canasta_destino: op.valor } : prev)
+                                        autoguardar("canasta_destino", { canasta_destino: op.valor })
+                                    }}
+                                    style={{
+                                        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                        width: "100%", padding: "10px 14px",
+                                        background: activo ? "var(--primary-mid)" : "var(--bg-card)",
+                                        color: activo ? "#fff" : "var(--text-main)",
+                                        border: "1px solid var(--border-primary)",
+                                        borderRadius: 12,
+                                        fontSize: "0.8rem", fontWeight: 700,
+                                        cursor: "pointer", transition: "all 0.15s",
+                                    }}
+                                >
+                                    <Icon name={op.icono} size={16} />
+                                    {op.etiqueta}
+                                </button>
+                                {activo && op.falta && (
+                                    <p style={{ margin: "6px 0 0", fontSize: "0.68rem", color: "#b45309", fontWeight: 700 }}>
+                                        {op.aviso}
+                                    </p>
+                                )}
+                            </div>
+                        )
+                    })}
+                </div>
+            </div>
+        </>
+    )
+}
