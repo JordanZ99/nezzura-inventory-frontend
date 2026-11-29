@@ -10,7 +10,7 @@
 // El teléfono/usuario salen de los datos de contacto del negocio (mig 043).
 // ==============================================================================
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
@@ -55,6 +55,23 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
     const { items, cambiarCantidad, quitar, vaciar, totalPrecio } = useCanasta()
     // Aviso inline para el flujo Instagram (el mensaje se copia, no viaja en el link)
     const [aviso, setAviso] = useState("")
+
+    // ── Bottom sheet SOLO en pantalla chica ──
+    // En móvil el drawer ancla al borde inferior (patrón natural de canasta).
+    // En escritorio eso se ve cortado/pegado abajo: ahí se CENTRA como modal.
+    // Mismo breakpoint y patrón que CatalogoModalProducto (esPantallaChica);
+    // el initializer perezoso evita mismatch de SSR porque este componente
+    // solo monta tras un click del usuario.
+    const [esPantallaChica, setEsPantallaChica] = useState(
+        () => typeof window !== "undefined" && window.matchMedia("(max-width: 639.98px)").matches
+    )
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 639.98px)")
+        const actualizar = () => setEsPantallaChica(mq.matches)
+        actualizar()
+        mq.addEventListener("change", actualizar)
+        return () => mq.removeEventListener("change", actualizar)
+    }, [])
 
     const telefonoOk = Boolean(normalizarTelefono(contacto.telefono))
     const instagramOk = Boolean(contacto.instagram)
@@ -102,10 +119,14 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
         <div
             style={{
                 position: "fixed", inset: 0, zIndex: 10001,
-                display: "flex", alignItems: "flex-end", justifyContent: "center",
+                display: "flex",
+                // Móvil: bottom sheet anclado abajo. Escritorio: modal centrado.
+                alignItems: esPantallaChica ? "flex-end" : "center",
+                justifyContent: "center",
                 background: "rgba(0,0,0,0.6)",
                 backdropFilter: "blur(4px)",
                 WebkitBackdropFilter: "blur(4px)",
+                padding: esPantallaChica ? 0 : 16,
             }}
             onClick={onClose}
         >
@@ -116,8 +137,10 @@ export default function CatalogoCanasta({ titulo, contacto, destino, onClose }: 
                     background: "var(--bg-card)",
                     width: "100%", maxWidth: 440,
                     maxHeight: "88vh", overflowY: "auto", scrollbarWidth: "none",
+                    // Bottom sheet en móvil (solo top redondeado); modal completo en escritorio
                     borderTopLeftRadius: 20, borderTopRightRadius: 20,
-                    borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
+                    borderBottomLeftRadius: esPantallaChica ? 0 : 20,
+                    borderBottomRightRadius: esPantallaChica ? 0 : 20,
                     boxShadow: "0 -12px 60px rgba(0,0,0,0.4)",
                     animation: "canastaSube 0.22s ease-out",
                 }}
