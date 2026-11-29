@@ -92,7 +92,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     return (
-        <div style={{ display: "flex", minHeight: "100vh", maxWidth: "100vw", overflowX: "hidden" }}>
+        /* overflowX: "clip" y NO "hidden": hidden convierte este div en scroll
+           container y rompe el position: sticky de descendientes (carrito del
+           POS, barra de anuncios). Misma trampa ya documentada en globals.css. */
+        <div style={{ display: "flex", minHeight: "100vh", maxWidth: "100vw", overflowX: "clip" }}>
 
             {/* ── Sidebar desktop ── */}
             <aside className="hidden md:flex" style={{
