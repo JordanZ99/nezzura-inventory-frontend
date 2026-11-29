@@ -545,18 +545,42 @@
 }
 
 [data-theme="cottonCandy"] {
+  /* ============================================
+   COTTON CANDY THEME
+   Algodón de azúcar · Cielo + lila · Tinta ciruela
+   Antes era un Strawberry retintado: compartía light/pale/soft/alter,
+   labels, sombras, gradientes 2-5, Antigravity y gráficas con el tema
+   fresa. Ahora toda la paleta sale de UNA familia (cielo 196-205 para
+   la acción, lila/ciruela 255-310 para tinta y atmósfera).
+   ============================================ */
+
   /* --- BRAND COLORS (rampa: dark → mid → light → pale) --- */
-  --primary-dark: hsl(266, 64%, 52%);
-  --primary-mid: hsl(188, 83%, 52%);
-  --primary-light: hsl(344, 100%, 72%);
-  --primary-pale: hsl(344, 100%, 84%);
-  --primary-soft: hsl(336, 50%, 98%);
+  --primary-dark: hsl(205, 55%, 30%);
+  /* Cielo profundo — precios, texto activo, énfasis */
+  --primary-mid: hsl(198, 62%, 36%);
+  /* Cielo de acción — relleno de botones; el blanco pasa ~4.9:1 (el cian
+     brillante anterior se quedaba en ~1.9:1, texto blanco invisible) */
+  --primary-light: hsl(280, 28%, 38%);
+  /* Lila medio — etiquetas sobre el sidebar pastel (4.5:1+ en AMBOS
+     extremos del degradado: celeste arriba, rosa abajo) y acento suave */
+  --primary-pale: hsl(199, 60%, 78%);
+  /* Cielo pálido (acento suave) */
+  --primary-soft: hsl(199, 45%, 94%);
+  /* Cielo lavado (hover / fondos de selección) */
   --primary-alter: hsl(256, 62%, 54%);
   /* Violeta como acento secundario */
 
+  /* --- HEADER DEL CATÁLOGO (wash pastel claro) ---
+     Solo este tema los define; los demás caen a --gradient-1/--on-primary
+     en CatalogoView. El título pasa de blanco a tinta ciruela: sobre
+     pastel claro el blanco no llegaba a 4.5:1. */
+  --gradient-catalogo: linear-gradient(135deg, hsl(196, 80%, 78%) 0%, hsl(262, 65%, 84%) 55%, hsl(308, 70%, 86%) 100%);
+  --on-gradient: hsl(268, 45%, 24%);
+
   /* --- TEXTOS DE MARCA --- */
-  --text-label: hsl(338, 30%, 50%);
-  /* Etiquetas y subtítulos sobre superficies claras */
+  --text-label: hsl(270, 24%, 38%);
+  /* Etiquetas y subtítulos sobre superficies claras (antes el rosa 338
+     heredado de Strawberry, ajeno a esta familia) */
 
   /* --- SEMANTIC STATES (Éxito, Error, Alertas) --- */
   --success-main: hsl(122, 39%, 49%);
@@ -571,70 +595,81 @@
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(0, 0%, 100%);
-  --bg-card: hsl(315, 100%, 98%);
-  /* Tarjeta principal */
-  --bg-card2: hsl(322, 100%, 96%);
+  --bg-app: hsl(270, 35%, 97%);
+  /* Niebla lila: el blanco puro cortaba el sueño justo debajo del header */
+  --bg-card: hsl(300, 40%, 99%);
+  /* Tarjeta principal — un paso MÁS clara que la niebla (elevación por
+     luminosidad; antes 98% L sobre blanco puro: se fundían) */
+  --bg-card2: hsl(270, 30%, 95%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
   /* Bordes y Divisores */
-  --border-light: hsl(210, 17%, 93%);
+  --border-light: hsl(270, 20%, 91%);
   /* Para inputs y botones ghost */
-  --border-primary: hsl(335, 100%, 91%);
-  /* Para separadores temáticos */
+  --border-primary: hsl(283, 30%, 89%);
+  /* Para separadores temáticos (lila suave, no el rosa 100% de fresa) */
 
-  /* Tipografía */
-  --text-main: hsl(210, 78%, 57%);
-  --text-muted: hsl(211, 18%, 60%);
+  /* Tipografía — tinta ciruela: el azul de enlace (matiz 210) medía ~3.3:1
+     sobre blanco, fallaba AA y hacía parecer link todo el cuerpo */
+  --text-main: hsl(268, 28%, 26%);
+  --text-muted: hsl(255, 12%, 40%);
   --text-white: hsl(0, 0%, 100%);
 
-  /* --- EFECTOS & SOMBRAS --- */
-  --card-shadow: 0 4px 24px 0 hsl(332 60% 49% / 10%);
-  --btn-shadow: 0 4px 15px hsl(327 83% 54% / 35%);
-  --primary-glow: #6b475e;
+  /* --- EFECTOS & SOMBRAS (antes las sombras rosas de Strawberry) --- */
+  --card-shadow: 0 4px 24px 0 hsl(270 40% 40% / 12%);
+  --btn-shadow: 0 4px 15px hsl(198 62% 36% / 30%);
+  --primary-glow: #b9a7e0;
+  /* Lila para el glow de foco */
 
-  /* --- Degradados --- */
-  --gradient-1: linear-gradient(135deg, hsl(191, 91%, 73%) 0%, hsl(304, 100%, 85%) 100%);
-  --gradient-2: linear-gradient(135deg, hsl(344, 100%, 81%) 0%, hsl(323, 76%, 85%) 100%);
-  --gradient-3: linear-gradient(135deg, hsl(324, 100%, 76%) 0%, hsl(281, 100%, 78%) 100%);
-  --gradient-4: linear-gradient(135deg, hsl(256, 62%, 54%) 0%, hsl(339, 70%, 65%) 100%);
-  --gradient-5: linear-gradient(135deg, hsl(319, 99%, 61%) 0%, hsl(0, 100%, 78%) 100%);
-  --gradient-login: linear-gradient(135deg, hsl(256, 62%, 54%), hsl(339, 70%, 65%));
-  --gradient-bg-login: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(0, 0%, 87%) 100%);
+  /* --- Degradados (familia cielo-lila; los héroes del gestor se quedan
+     oscuros porque el blanco de sus títulos está fijado en cada página:
+     POS, gastos, estadísticas, personalización) --- */
+  --gradient-1: linear-gradient(135deg, hsl(203, 52%, 38%) 0%, hsl(272, 38%, 46%) 100%);
+  --gradient-2: linear-gradient(135deg, hsl(196, 70%, 86%) 0%, hsl(280, 45%, 90%) 100%);
+  --gradient-3: linear-gradient(135deg, hsl(268, 50%, 84%) 0%, hsl(320, 55%, 88%) 100%);
+  --gradient-4: linear-gradient(135deg, hsl(258, 45%, 50%) 0%, hsl(198, 60%, 58%) 100%);
+  --gradient-5: linear-gradient(135deg, hsl(255, 45%, 42%) 0%, hsl(310, 38%, 47%) 100%);
+  /* El banner de Personalización: índigo→orquídea PROFUNDOS, ya no el
+     rosa fresa de Strawberry; el blanco fijo del subtítulo pasa 4.7:1+ */
+  --gradient-login: linear-gradient(135deg, hsl(255, 45%, 40%), hsl(205, 55%, 42%));
+  --gradient-bg-login: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(265, 35%, 95%) 100%);
 
-  /* --- Antigravity --- */
-  --ag-color-1: #ffffff;
-  --ag-color-2: #ff3a93ff;
-  --ag-color-3: #ffffff;
-  --ag-color-4: #ffffff;
-  --ag-color-5: #ffffff;
+  /* --- Antigravity (nubes: niebla, cielo, lila, blush) --- */
+  --ag-color-1: #f4f0fb;
+  --ag-color-2: #4aa3c7;
+  --ag-color-3: #cdb9ec;
+  --ag-color-4: #e9a8cb;
+  --ag-color-5: #b39ddb;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
+  /* El sidebar pastel ya funcionaba y se conserva tal cual */
   --gradient-layout: linear-gradient(180deg, hsl(202, 100%, 88%) 0%, hsl(269, 100%, 92%) 60%, hsl(314, 100%, 94%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(303, 100%, 93%), hsl(307, 100%, 86%));
-  --primary-icons: hsl(304, 79%, 37%);
+  --primary-icons: hsl(292, 40%, 35%);
+  /* Baya-lila: antes magenta 304 suelto; ahora pariente de la tinta y
+     sigue pasando ~6:1 sobre el pastel del sidebar */
 
   /* --- COLORES PARA KPI's (RGB) --- */
-  --chart-1: 237 116 133;
-  /* Rose */
-  --chart-2: 255 75 155;
-  /* Pink */
-  --chart-3: 237 138 216;
-  /* Fuchsia */
-  --chart-4: 139 92 246;
-  /* Violet */
-  --chart-5: 168 85 247;
-  /* Purple */
+  --chart-1: 74 144 180;
+  /* Cielo */
+  --chart-2: 122 98 197;
+  /* Violeta */
+  --chart-3: 196 121 181;
+  /* Orquídea apagada */
+  --chart-4: 240 140 175;
+  /* Blush */
+  --chart-5: 149 117 205;
+  /* Lila */
   --chart-6: 100 116 139;
   /* Slate */
 
   /* --- COLORES PARA GRÁFICAS (nombres de familia Tailwind, sin shade) --- */
-  --chart-color-1: rose;
-  --chart-color-2: pink;
-  --chart-color-3: fuchsia;
-  --chart-color-4: violet;
-  --chart-color-5: purple;
+  --chart-color-1: sky;
+  --chart-color-2: violet;
+  --chart-color-3: purple;
+  --chart-color-4: fuchsia;
+  --chart-color-5: pink;
   --chart-color-6: slate;
 }
 

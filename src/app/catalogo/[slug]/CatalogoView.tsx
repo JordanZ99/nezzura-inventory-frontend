@@ -1155,8 +1155,10 @@ export default function CatalogoView({ slug }: { slug: string }) {
                 )
             // Gradiente: sin canva, sin hero legacy y sin banner → header simple
             return (
-                /* Modo gradiente: solo header con degradado (el banner es exclusivo del modo imagen) */
-                <header style={{ background: tema.gradient, padding: config.template === "grid-card" || config.template === "menu" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-primary)" }}>
+                /* Modo gradiente: solo header con degradado (el banner es exclusivo del modo imagen).
+                   gradient-catalogo/on-gradient: wash pastel claro + tinta (definidos solo en
+                   cottonCandy); los demás temas caen a su gradiente de marca con blanco. */
+                <header style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
                         {config.logo && (
                             /* Logo circular con borde blanco, igual que en el preview del link (WhatsApp) */
                             <img
