@@ -162,7 +162,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                             display: "flex", alignItems: "center", justifyContent: "center",
                             opacity: 0.2,
                         }}>
-                            <Icon name="Utensils" size={40} color={tema.textMuted} />
+                            <Icon name="Package" size={40} color={tema.textMuted} />
                         </div>
                     )}
                     <div style={{

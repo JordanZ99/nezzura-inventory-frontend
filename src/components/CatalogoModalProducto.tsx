@@ -482,7 +482,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                 display: "flex", alignItems: "center", justifyContent: "center",
                                 opacity: 0.2,
                             }}>
-                                <Icon name="Utensils" size={56} color={tema.textMuted} />
+                                <Icon name="Package" size={56} color={tema.textMuted} />
                             </div>
                         )}
                         {/* Gradiente inferior (port SF) */}
@@ -597,21 +597,14 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                             background: tema.bg,
                         }}
                     >
-                        {/* Header: icono + nombre */}
+                        {/* Header: solo el nombre (sin ícono decorativo: el catálogo
+                            público atiende a cualquier giro y UtensilsCrossed solo
+                            tendría sentido para restaurantes) */}
                         <div style={{
                             display: "flex", alignItems: "center", gap: 12,
                             padding: "16px 20px",
                             borderBottom: `1px solid ${tema.border}`,
                         }}>
-                            <div style={{
-                                width: 36, height: 36, borderRadius: "50%",
-                                background: `color-mix(in srgb, ${tema.primary} 10%, transparent)`,
-                                color: tema.primary,
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                flexShrink: 0,
-                            }}>
-                                <Icon name="UtensilsCrossed" size={16} color={tema.primary} />
-                            </div>
                             <div style={{ minWidth: 0 }}>
                                 <p style={{
                                     margin: 0, fontSize: "0.9rem", fontWeight: 700,
