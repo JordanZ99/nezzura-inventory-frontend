@@ -51,18 +51,41 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     // Config del negocio: activación de la cartera, puntos y su regla de ganancia
     const { tenant } = useTenant()
 
-    const [carrito, setCarrito] = useState<ItemCarrito[]>(() => {
+    // ── Claves de localStorage SCOPED POR TENANT ──
+    // Antes las claves eran globales ("pos_carrito"), así que al cambiar de
+    // cuenta en el mismo navegador el carrito arrastraba productos del otro
+    // tenant — grave (se podrían cobrar productos ajenos). Ahora cada clave
+    // lleva el tenant_id; y las claves globales viejas NO se migran: su
+    // contenido podría ser de otro negocio, así que se descartan.
+    const tenantId = tenant?.tenant_id || ""
+    const claveCarrito = tenantId ? `pos_carrito:${tenantId}` : null
+    const clavePrecios = tenantId ? `pos_precios:${tenantId}` : null
+    const claveMesa = tenantId ? `pos_mesa_cobrando:${tenantId}` : null
+
+    // Limpieza única de las claves globales del bug (se descartan, no se
+    // migran: no hay forma de saber de qué tenant eran).
+    useEffect(() => {
         try {
-            const saved = localStorage.getItem("pos_carrito")
-            return saved ? JSON.parse(saved) : []
-        } catch { return [] }
-    })
-    const [precios, setPrecios] = useState<Record<string, string>>(() => {
+            localStorage.removeItem("pos_carrito")
+            localStorage.removeItem("pos_precios")
+            localStorage.removeItem("pos_mesa_cobrando")
+        } catch { /* localStorage lleno o deshabilitado: el POS sigue funcionando sin persistencia */ }
+    }, [])
+
+    // Cargar el carrito del tenant cuando su id está disponible. Mientras
+    // tanto (tenant cargando), el carrito arranca vacío: NUNCA se lee una
+    // clave sin saber de quién es.
+    const [carrito, setCarrito] = useState<ItemCarrito[]>([])
+    const [precios, setPrecios] = useState<Record<string, string>>({})
+    useEffect(() => {
+        if (!claveCarrito) return
         try {
-            const saved = localStorage.getItem("pos_precios")
-            return saved ? JSON.parse(saved) : {}
-        } catch { return {} }
-    })
+            const saved = localStorage.getItem(claveCarrito)
+            setCarrito(saved ? JSON.parse(saved) : [])
+            const savedP = localStorage.getItem(clavePrecios || "")
+            setPrecios(savedP ? JSON.parse(savedP) : {})
+        } catch { /* JSON corrupto: se pierde el carrito guardado, no el flujo de venta */ }
+    }, [claveCarrito, clavePrecios])
     const [cobrando, setCobrando] = useState(false)
     const [modoDescuento, setModoDescuento] = useState(false)
     // ── Panel de cobro (engranaje, Fase A) ──
@@ -92,9 +115,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     // backend usa mesa_id para convertir el carrito en el ticket de ESA mesa y
     // liberarla en la misma transacción. Persiste en localStorage porque el
     // carrito también persiste.
-    const [mesaCobrando, setMesaCobrando] = useState<string | null>(() => {
-        try { return localStorage.getItem("pos_mesa_cobrando") || null } catch { return null }
-    })
+    const [mesaCobrando, setMesaCobrando] = useState<string | null>(null)
     // ── Cliente de la cartera + puntos (Fase B, migraciones 038/039) ──
     // El cliente seleccionado NO persiste en localStorage: se elige por venta.
     const [clientePos, setClientePos] = useState<ClientePos | null>(null)
@@ -122,14 +143,22 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         setModoDescuento(!modoDescuento)
     }
 
-    // Persistir carrito en localStorage al cambiar de sección
+    // Persistir carrito en localStorage al cambiar de sección (clave del tenant)
     useEffect(() => {
-        localStorage.setItem("pos_carrito", JSON.stringify(carrito))
-    }, [carrito])
+        if (!claveCarrito) return
+        try { localStorage.setItem(claveCarrito, JSON.stringify(carrito)) } catch { /* sin persistencia: la venta sigue en memoria */ }
+    }, [carrito, claveCarrito])
 
     useEffect(() => {
-        localStorage.setItem("pos_precios", JSON.stringify(precios))
-    }, [precios])
+        if (!clavePrecios) return
+        try { localStorage.setItem(clavePrecios, JSON.stringify(precios)) } catch { /* ídem */ }
+    }, [precios, clavePrecios])
+
+    // Cargar la mesa en cobro del tenant (misma clave scoped que el carrito)
+    useEffect(() => {
+        if (!claveMesa) return
+        try { setMesaCobrando(localStorage.getItem(claveMesa)) } catch { /* ídem */ }
+    }, [claveMesa])
 
     function lotesParaProducto(producto: string): Lote[] {
         return lotes.filter(l => l.producto === producto && l.stock_lote > 0)
@@ -357,9 +386,10 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
             { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
         ])
         limpiarClientePos()
-        localStorage.removeItem("pos_carrito"); localStorage.removeItem("pos_precios")
+        if (claveCarrito) localStorage.removeItem(claveCarrito)
+        if (clavePrecios) localStorage.removeItem(clavePrecios)
         // Si se estaba cobrando una mesa, el cobro quedó cancelado
-        setMesaCobrando(null); localStorage.removeItem("pos_mesa_cobrando")
+        setMesaCobrando(null); if (claveMesa) localStorage.removeItem(claveMesa)
     }
 
     // ── Cobro de mesa (Fase 2) ──
@@ -375,7 +405,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         setPropina("0")
         setMontoRecibido("")
         setMesaCobrando(mesaId)
-        localStorage.setItem("pos_mesa_cobrando", mesaId)
+        if (claveMesa) localStorage.setItem(claveMesa, mesaId)
     }
 
     /** Cancela el cobro de mesa: el carrito se vacía y la orden abierta queda
@@ -662,9 +692,10 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                 { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
             ])
             limpiarClientePos()
-            localStorage.removeItem("pos_carrito"); localStorage.removeItem("pos_precios")
+            if (claveCarrito) localStorage.removeItem(claveCarrito)
+            if (clavePrecios) localStorage.removeItem(clavePrecios)
             // El cobro de mesa terminó bien: el backend ya liberó la mesa
-            setMesaCobrando(null); localStorage.removeItem("pos_mesa_cobrando")
+            setMesaCobrando(null); if (claveMesa) localStorage.removeItem(claveMesa)
             // Refrescar inventario + lotes + ventas/órdenes (ticket nuevo en Estadísticas)
             await recargar()
         } catch (e: unknown) {
