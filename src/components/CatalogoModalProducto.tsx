@@ -352,12 +352,15 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
     }, [onTeclaGlobal])
 
     // ══════════════════════════════════════════════════════════════════════
-    // MODO MENÚ CARTA — port del DishModal de Santa Fé:
+    // MODAL DE PRODUCTO (escritorio) — port del DishModal de Santa Fé:
     // foto grande a la izquierda (55%, badge de categoría abajo), info a la
     // derecha (desc, dashed, precio serif grande, variaciones, tags, footer).
-    // En pantallas chicas el split colapsa → se usa el modal IG (más abajo).
+    // Es el modal DEFAULT de TODAS las plantillas (grid-clasico, grid-card,
+    // menu): eligió grid-card y el resto de catálogos lo reusa.
+    // En pantallas chicas el split colapsa (la foto no tiene ancho y sus
+    // hijos son absolutos) → se usa el modal IG (más abajo), probado en móvil.
     // ══════════════════════════════════════════════════════════════════════
-    if (config.template === "grid-card" && !esPantallaChica) {
+    if (!esPantallaChica) {
         return (
             <div
                 style={{
@@ -444,6 +447,12 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                 >
                     <div className="sfmc-form-split">
                     <style>{`.sfmc-form-split { display: flex; flex-direction: column; } @media (min-width: 640px) { .sfmc-form-split { flex-direction: row; } .sfmc-form-info { width: 45%; } }
+/* Foto del modal: cuadrada en móvil y 55% del ancho en escritorio.
+   Estas reglas vivían en CatalogoGridCard.tsx — pero como este modal ahora
+   es el default de TODAS las plantillas, deben declararse aquí: fuera de
+   grid-card el componente de origen no está montado y el CSS no existiría. */
+.sfmc-modal-foto { aspect-ratio: 1 / 1; }
+@media (min-width: 640px) { .sfmc-modal-foto { width: 55%; } }
 /* Flechas de FOTO del carrusel: solo se revelan al pasar el cursor por la
    foto (o al enfocarlas con Tab) para saturar menos el modal. El swipe
    táctil sigue funcionando en tabletas sin hover. */
