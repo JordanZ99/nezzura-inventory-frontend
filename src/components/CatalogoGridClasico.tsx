@@ -13,6 +13,7 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
+import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 
@@ -230,6 +231,9 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                             {p.descripcion}
                         </p>
                     )}
+                    {/* Variaciones presionables (mig 083): tap = agrega esa
+                        variación exacta a la canasta sin abrir el modal */}
+                    <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
                     {/* Precio + stock */}
                     <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8 }}>
                         {config.mostrar_precios ? (

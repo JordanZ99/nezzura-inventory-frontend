@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
+import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 
@@ -203,6 +204,12 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                             {p.descripcion}
                         </p>
                     )}
+
+                    {/* Variaciones presionables (mig 083): tap = agrega esa
+                        variación exacta a la canasta sin abrir el modal.
+                        El margen superior vive DENTRO del componente: cuando
+                        devuelve null (canasta apagada) no deja hueco. */}
+                    <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
 
                     {/* Separación dashed + precio grande (port SF) */}
                     <div style={{

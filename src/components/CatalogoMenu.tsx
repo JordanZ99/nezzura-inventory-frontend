@@ -10,6 +10,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
+import PillsVariacion from "@/components/catalogo/PillsVariacion"
+import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 
 interface ProductoPublico {
@@ -68,6 +70,9 @@ const SERIF = "var(--font-display, Georgia, serif)"
 const MONO = "ui-monospace, 'Cascadia Mono', 'Courier New', monospace"
 
 export default function CatalogoMenu({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias }: Props) {
+    // Canasta (mig 083): solo decide si las pills de variación dejan su
+    // espacio (PillsVariacion ya no dibuja nada si está apagada)
+    const { habilitada: canastaActiva } = useCanasta()
     // ── Nav de categorías por anclas (sticky) ──
     const seccionesRef = useRef<Record<string, HTMLElement | null>>({})
     const sentinelRef = useRef<HTMLDivElement | null>(null)
@@ -206,6 +211,14 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                     </p>
                 )}
                 </button>
+                {/* Variaciones presionables (mig 083): debajo del renglón,
+                    FUERA del button (HTML no permite botones anidados).
+                    Tap = agrega esa variación exacta a la canasta. */}
+                {canastaActiva && (p.variaciones || []).length > 0 && (
+                    <div style={{ padding: "0 12px 10px" }}>
+                        <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
+                    </div>
+                )}
                 {/* Canasta (migración 083): flotando al borde derecho del renglón.
                     NO puede ir DENTRO del button (HTML prohíbe botones anidados).
                     Agotado no se puede pedir: no se dibuja. */}
