@@ -109,6 +109,23 @@ export interface NuevoProducto {
     recetas?: { material: string; cantidad: number }[];
 }
 
+/**
+ * Respuesta de POST /inventario/ (crear producto completo).
+ * `variaciones` trae las variaciones recién creadas con su ID (mismo orden
+ * del array enviado): el frontend las usa para subir la foto de cada una
+ * JUSTO DESPUÉS del commit — la foto no viaja en el alta porque el endpoint
+ * de foto requiere una variación ya existente en la base.
+ */
+export interface RespuestaCrearProducto {
+    ok: boolean;
+    accion?: string;
+    producto: string;
+    id?: string;
+    variaciones_creadas?: number;
+    variaciones?: { id: number; nombre: string; precio: number; tamano_cm?: number | null }[];
+    recetas_creadas?: number;
+}
+
 export interface Restock {
     producto: string;
     costo: number;

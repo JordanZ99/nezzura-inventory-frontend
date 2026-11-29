@@ -258,13 +258,23 @@ export default function CardAltaProducto({
                     lista={nuevasVariaciones}
                     tipoStock={form.tipo_producto === "stock"}
                     disabled={guardando}
+                    relacionImagen={relacionImagen}
                     datosBase={{
                         nombre: String(form.producto || ""),
                         precio: form.precio_venta === "" ? "" : String(form.precio_venta),
                         stock: form.stock === "" ? "" : String(form.stock),
                         costo: form.costo === "" ? "" : String(form.costo),
                     }}
-                    onAgregar={(nombre, precio, stockInicial, costo, tamanoCm) => setNuevasVariaciones(prev => [...prev, { nombre, precio, stock_inicial: stockInicial, costo, tamano_cm: tamanoCm }])}
+                    onAgregar={(nombre, precio, stockInicial, costo, tamanoCm, foto) => setNuevasVariaciones(prev => [...prev, {
+                        nombre, precio,
+                        stock_inicial: stockInicial,
+                        costo,
+                        tamano_cm: tamanoCm,
+                        // La foto se sube DESPUÉS de crear el producto (guardarNuevo
+                        // la empareja por nombre con la respuesta del alta).
+                        fotoFile: foto?.file,
+                        fotoPreview: foto?.preview,
+                    }])}
                     onQuitar={(i) => setNuevasVariaciones(prev => prev.filter((_, idx) => idx !== i))}
                 />
             )}

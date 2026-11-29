@@ -10,6 +10,7 @@ import type {
     MaterialReceta,
     ImagenProducto,
     PostOverride,
+    RespuestaCrearProducto,
     RespuestaMovimientos
 } from "@/types"
 
@@ -40,7 +41,7 @@ export const productosApi = {
             hasta: params?.hasta,
         })),
     crearProducto: (data: NuevoProducto & { imagen?: string }) =>
-        request("/inventario/", { method: "POST", body: JSON.stringify(data) }),
+        request<RespuestaCrearProducto>("/inventario/", { method: "POST", body: JSON.stringify(data) }),
     restockear: (data: Restock) =>
         request("/inventario/restock", { method: "POST", body: JSON.stringify(data) }),
     editarProducto: (

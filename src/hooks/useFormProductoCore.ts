@@ -281,7 +281,7 @@ export function useFormProductoCore({
             // (Para un compuesto el COSTO real se calcula en vivo con su receta;
             //  el precio de venta sí es fijo y se guarda aquí.)
             const esSinStock = form.tipo_producto !== "stock"
-            await api.crearProducto({
+            const resCrear = await api.crearProducto({
                 ...form,
                 costo: esSinStock ? 0 : Number(form.costo),
                 precio_venta: esSinStock ? 0 : Number(form.precio_venta),
@@ -294,11 +294,51 @@ export function useFormProductoCore({
                 precio_servicio: esSinStock ? Number(form.precio_servicio === "" ? form.precio_venta : form.precio_servicio) : undefined,
                 tamano_cm: form.tamano_cm === "" || Number(form.tamano_cm) <= 0 ? undefined : Number(form.tamano_cm),
                 visible_en_catalogo: form.visible_en_catalogo,
-                // Se crean junto al producto en una sola transacción
-                variaciones: nuevasVariaciones.length > 0 ? nuevasVariaciones : undefined,
+                // Se crean junto al producto en una sola transacción. Se STRIPPEAN
+                // fotoFile/fotoPreview: la foto NO viaja en el alta (un File no se
+                // serializa) — se suben después con los IDs de la respuesta.
+                variaciones: nuevasVariaciones.length > 0
+                    ? nuevasVariaciones.map(({ fotoFile: _f, fotoPreview: _p, ...resto }) => resto)
+                    : undefined,
                 recetas: form.tipo_producto === "compuesto" && nuevosMateriales.length > 0 ? nuevosMateriales : undefined,
             })
-            mostrarMsg(true, `${form.producto} registrado${nuevasVariaciones.length > 0 ? ` con ${nuevasVariaciones.length} variación(es)` : ""}${nuevosMateriales.length > 0 ? ` y ${nuevosMateriales.length} ingrediente(s)` : ""}`)
+
+            // ── Fotos de las variaciones: subir DESPUÉS del commit ──
+            // El endpoint de foto requiere una variación ya existente, y el alta
+            // devuelve las variaciones creadas con su ID (mismo orden que llegaron).
+            // Se emparejan por NOMBRE (el alta rechaza duplicadas con rollback, así
+            // que el nombre identifica sin ambigüedad). Si una subida falla, el
+            // producto ya existe: se avisa y se continúa — mismo criterio que las
+            // fotos extras. Cero huérfanos: nada se sube antes de que el producto
+            // exista en la base.
+            let fotosVarFallidas = 0
+            const variacionesCreadas = resCrear?.variaciones || []
+            for (const v of nuevasVariaciones) {
+                if (!v.fotoFile) continue
+                const creada = variacionesCreadas.find(c => c.nombre === v.nombre)
+                if (!creada) {
+                    fotosVarFallidas++
+                    console.warn("No se encontró la variación creada para subirle la foto:", v.nombre)
+                    continue
+                }
+                try {
+                    let imgAEnviar: File = v.fotoFile
+                    try { imgAEnviar = await comprimirImagen(v.fotoFile) }
+                    catch { /* enviar original si falla la compresión */ }
+                    await api.subirFotoVariacion(creada.id, imgAEnviar)
+                } catch (err) {
+                    fotosVarFallidas++
+                    console.warn("Error subiendo foto de la variación", v.nombre, err)
+                }
+            }
+
+            // Liberar los previews locales de las variaciones (sus fotos ya se
+            // subieron o fallaron para siempre — el estado se resetea igual).
+            for (const v of nuevasVariaciones) {
+                if (v.fotoPreview) URL.revokeObjectURL(v.fotoPreview)
+            }
+
+            mostrarMsg(true, `${form.producto} registrado${nuevasVariaciones.length > 0 ? ` con ${nuevasVariaciones.length} variación(es)` : ""}${nuevosMateriales.length > 0 ? ` y ${nuevosMateriales.length} ingrediente(s)` : ""}${fotosVarFallidas > 0 ? ` — OJO: ${fotosVarFallidas} foto(s) de variación no se pudieron subir` : ""}`)
 
             // ── Subir fotos adicionales (índices 1+) si hay ──
             const extras = nuevasFotos.slice(1)

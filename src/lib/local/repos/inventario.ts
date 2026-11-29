@@ -25,7 +25,7 @@ import { Capacitor } from "@capacitor/core"
 import type {
     Producto, Lote, Variacion, MaterialReceta, NuevoProducto, Restock,
     RespuestaMovimientos, MovimientoInventario, Categoria, ClienteCampos,
-    ImagenProducto, CatalogoConfig,
+    ImagenProducto, CatalogoConfig, RespuestaCrearProducto,
 } from "@/types"
 import type { ProductoLocal, LoteLocal, PerfilLocal, CategoriaLocal } from "../db"
 import { redondear } from "./utilidades"
@@ -361,7 +361,7 @@ export async function eliminarLote(
 // ============================================================================
 export async function crearProducto(
     data: NuevoProducto & { imagen?: string }
-): Promise<{ ok: boolean; mensaje: string; producto: string }> {
+): Promise<RespuestaCrearProducto & { mensaje: string }> {
     const d = abrirDB()
     if (await d.productos.get(data.producto)) {
         return { ok: false, mensaje: `El producto "${data.producto}" ya existe.`, producto: data.producto }
@@ -400,7 +400,11 @@ export async function crearProducto(
         })
     }
 
-    // Variaciones con lote inicial si traen stock
+    // Variaciones con lote inicial si traen stock. Recolectamos las creadas
+    // con su ID (mismo orden que llegaron) para que el alta devuelva lo mismo
+    // que el backend en la nube: el formulario sube la foto de cada variación
+    // con ese ID justo después de crear el producto.
+    const variacionesCreadas: NonNullable<RespuestaCrearProducto["variaciones"]> = []
     if (data.variaciones?.length) {
         for (const v of data.variaciones) {
             const variacionId = (await d.variaciones.add({
@@ -410,6 +414,7 @@ export async function crearProducto(
                 foto: "",
                 tamano_cm: v.tamano_cm ?? null,
             })) as unknown as number
+            variacionesCreadas.push({ id: variacionId, nombre: v.nombre, precio: v.precio, tamano_cm: v.tamano_cm ?? null })
             if (v.stock_inicial && v.stock_inicial > 0) {
                 const vars = await d.variaciones.where("producto").equals(data.producto).toArray()
                 const laVariable = vars.find(x => x.nombre === v.nombre)
@@ -437,7 +442,13 @@ export async function crearProducto(
         }
     }
 
-    return { ok: true, mensaje: "Producto creado", producto: data.producto }
+    return {
+        ok: true,
+        mensaje: "Producto creado",
+        producto: data.producto,
+        variaciones_creadas: variacionesCreadas.length,
+        variaciones: variacionesCreadas,
+    }
 }
 
 export interface ActualizarProductoArgs {

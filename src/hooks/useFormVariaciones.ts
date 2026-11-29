@@ -17,7 +17,19 @@ import type { Tab } from "@/hooks/useInventarioForm"
 // Variaciones pendientes del ALTA (se guardan en la misma transacción que el
 // producto, vía crear_producto_completo). Vive aquí por dominio y el hook
 // principal la re-exporta para mantener compatibilidad con la UI.
-export type NuevaVariacionAlta = { nombre: string; precio: number; stock_inicial?: number; costo?: number; tamano_cm?: number }
+// fotoFile/fotoPreview: la foto NO viaja en el alta (el endpoint de foto
+// requiere una variación ya existente). Se queda local en el formulario y se
+// sube con api.subirFotoVariacion(id, ...) una vez creado el producto —
+// fotoPreview es un object URL para la miniatura de la fila.
+export type NuevaVariacionAlta = {
+    nombre: string
+    precio: number
+    stock_inicial?: number
+    costo?: number
+    tamano_cm?: number
+    fotoFile?: File
+    fotoPreview?: string
+}
 
 interface UseFormVariacionesArgs {
     inv: Producto[]
