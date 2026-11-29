@@ -92,6 +92,7 @@ interface ConfigCatalogo {
     // Canasta de compras (migración 083): visible solo si el tenant la activó
     canasta_activada?: boolean
     canasta_destino?: string  // 'whatsapp' | 'instagram'
+    canasta_mensaje?: string  // apertura del pedido (mig 084); '' = default sin emoji
     logo: string
 }
 
@@ -369,10 +370,11 @@ function construirLinksContacto(c: ContactoNegocio) {
 // Vive DENTRO del CanastaCatalogoProvider: lee el conteo para el badge y
 // monta el drawer al abrirse. El botón flotante se ve siempre que la canasta
 // esté activada (para descubrirla); el badge de items solo aparece con canasta llena.
-function FlotadorCanasta({ titulo, contacto, destino, productos }: {
+function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos }: {
     titulo: string
     contacto: { telefono: string; instagram: string }
     destino: string
+    mensaje: string
     productos: ProductoPublico[]
 }) {
     const { totalItems, abierta, setAbierta } = useCanasta()
@@ -414,6 +416,7 @@ function FlotadorCanasta({ titulo, contacto, destino, productos }: {
                     titulo={titulo}
                     contacto={contacto}
                     destino={destino}
+                    mensaje={mensaje}
                     variacionesPorProducto={variacionesPorProducto}
                     onClose={() => setAbierta(false)}
                 />
@@ -1464,6 +1467,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     titulo={config.titulo || "Catálogo"}
                     contacto={{ telefono: heroContacto.telefono, instagram: heroContacto.instagram }}
                     destino={config.canasta_destino || "whatsapp"}
+                    mensaje={config.canasta_mensaje || ""}
                     productos={datos.productos}
                 />
             )}

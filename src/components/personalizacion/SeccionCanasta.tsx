@@ -10,7 +10,7 @@ import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
 import type { PropsSeccionConfig } from "./tipos"
 
-export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar, renderGuardado }: PropsSeccionConfig) {
+export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar, autoguardarDebounce, campoGuardando, renderGuardado }: PropsSeccionConfig) {
     const destino = catalogoConfig?.canasta_destino || "whatsapp"
     // Sin los datos del destino no hay a quién dirigir el chat: avisamos en la
     // sección (el catálogo igual muestra el botón deshabilitado con el mismo aviso).
@@ -90,6 +90,43 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
                         )
                     })}
                 </div>
+            </div>
+
+            {/* Mensaje de apertura del pedido (mig 084): texto libre que abre el
+                mensaje que el cliente envía. Con debounce (es texto). */}
+            <div style={{
+                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                opacity: catalogoConfig?.canasta_activada ? 1 : 0.5,
+                pointerEvents: catalogoConfig?.canasta_activada ? "auto" : "none",
+            }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Mensaje del pedido</span>
+                    {renderGuardado("canasta_mensaje")}
+                </div>
+                <p style={{ margin: "2px 0 8px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    Así empieza el mensaje con el que tus clientes te piden. Los productos, el total y su nota se agregan solos después.
+                </p>
+                <textarea
+                    value={catalogoConfig?.canasta_mensaje ?? ""}
+                    onChange={e => {
+                        const valor = e.target.value.slice(0, 300)
+                        setCatalogoConfig(prev => prev ? { ...prev, canasta_mensaje: valor } : prev)
+                        autoguardarDebounce("canasta_mensaje", () => ({ canasta_mensaje: valor }))
+                    }}
+                    rows={2}
+                    maxLength={300}
+                    placeholder={`Ej: ¡Hola ${catalogoConfig?.titulo || "tu negocio"}! Quiero hacer un pedido:`}
+                    style={{
+                        width: "100%", boxSizing: "border-box",
+                        padding: "10px 12px",
+                        border: "1px solid var(--border-primary)", borderRadius: 10,
+                        background: "var(--bg-card)", color: "var(--text-main)",
+                        fontFamily: "inherit", fontSize: "0.8rem", resize: "none", outline: "none",
+                    }}
+                />
+                <p style={{ margin: "6px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    Vacío = saludo por defecto: <b>¡Hola {catalogoConfig?.titulo || "…"}! Quiero hacer un pedido:</b>
+                </p>
             </div>
         </>
     )

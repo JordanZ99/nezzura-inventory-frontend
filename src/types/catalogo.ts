@@ -102,6 +102,8 @@ export interface CatalogoConfig {
     canasta_activada?: boolean;
     /** A dónde dirige el checkout: 'whatsapp' (wa.me, texto pre-cargado) | 'instagram' (DM + mensaje al portapapeles) */
     canasta_destino?: string;
+    /** Apertura del mensaje del pedido (migración 084): vacío = '¡Hola {título}! Quiero hacer un pedido:' sin emoji */
+    canasta_mensaje?: string;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;
