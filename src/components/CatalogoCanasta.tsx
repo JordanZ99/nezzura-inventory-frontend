@@ -167,7 +167,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                     borderBottom: "1px solid var(--border-light)",
                     position: "sticky", top: 0, background: "var(--bg-card)",
                 }}>
-                    <Icon name="ShoppingBasket" size={20} color="var(--primary)" />
+                    <Icon name="ShoppingBasket" size={20} color="var(--primary-mid)" />
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", flex: 1 }}>
                         Tu canasta
                     </p>
@@ -273,7 +273,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                                             disabled={agotada}
                                                             style={{
                                                                 padding: "3px 9px", borderRadius: 999,
-                                                                border: `1px solid ${activa ? "var(--primary)" : "var(--border-light)"}`,
+                                                                border: `1px solid ${activa ? "var(--primary-mid)" : "var(--border-light)"}`,
                                                                 background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
                                                                 color: agotada ? "var(--text-muted)" : "var(--text-main)",
                                                                 fontWeight: 700, fontSize: "0.64rem",
@@ -393,7 +393,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                                 width: "100%", padding: "13px 16px", marginBottom: 16,
                                 border: "none", borderRadius: 14,
-                                background: puedeComprar ? "var(--primary)" : "var(--border-light)",
+                                background: puedeComprar ? "var(--primary-mid)" : "var(--border-light)",
                                 color: puedeComprar ? "var(--on-primary)" : "var(--text-muted)",
                                 fontWeight: 800, fontSize: "0.9rem",
                                 cursor: puedeComprar ? "pointer" : "not-allowed",

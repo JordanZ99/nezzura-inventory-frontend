@@ -69,7 +69,9 @@ export default function StorageMeter({ modo = "completo" }: { modo?: "completo" 
                 justifyContent: "space-between",
                 fontSize: "0.62rem",
                 fontWeight: 600,
-                color: "var(--primary-light)",
+                /* layout-muted sobre sidebar oscuro: --primary-light oliva
+                   medía ~2:1 (mínimo WCAG AA 4.5:1) y era casi invisible */
+                color: "var(--layout-muted, var(--primary-light))",
                 marginBottom: 4,
                 letterSpacing: 0.3,
             }}>

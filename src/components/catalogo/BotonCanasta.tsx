@@ -27,7 +27,7 @@ interface Props {
     tamano?: number
 }
 
-export default function BotonCanasta({ producto, precio, variacion, imagen, sufijo_precio, onElegirVariacion, tema, tamano = 34 }: Props) {
+export default function BotonCanasta({ producto, precio, variacion, imagen, sufijo_precio, onElegirVariacion, tema, tamano = 40 }: Props) {
     const { habilitada, agregar } = useCanasta()
     // Feedback efímero: el ícono cambia a palomita un instante al agregar
     const [agregado, setAgregado] = useState(false)
@@ -52,18 +52,22 @@ export default function BotonCanasta({ producto, precio, variacion, imagen, sufi
             title="Agregar a la canasta"
             style={{
                 width: tamano, height: tamano, borderRadius: "50%",
-                border: `1px solid ${tema.border}`,
-                background: tema.bgCard,
-                color: tema.text,
+                /* Relleno de marca (antes: bg-card + borde casi igual al
+                   fondo = aro invisible sobre crema). Un icono claro sobre
+                   verde pasa el 3:1 de contraste no-textual WCAG y el
+                   botón se lee como acción, no como decoración. */
+                border: "none",
+                background: tema.primary,
+                color: "#fff",
                 cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 flexShrink: 0,
-                transition: "transform 0.15s, background 0.15s",
+                transition: "transform 0.15s, filter 0.15s",
             }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.08)" }}
-            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)" }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.08)"; e.currentTarget.style.filter = "brightness(1.08)" }}
+            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.filter = "none" }}
         >
-            <Icon name={agregado ? "Check" : "ShoppingBasket"} size={tamano * 0.5} color={agregado ? tema.primary : tema.text} />
+            <Icon name={agregado ? "Check" : "ShoppingBasket"} size={tamano * 0.5} color="#fff" />
         </button>
     )
 }

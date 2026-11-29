@@ -234,59 +234,67 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                     {/* Variaciones presionables (mig 083): tap = agrega esa
                         variación exacta a la canasta sin abrir el modal */}
                     <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
-                    {/* Precio + stock */}
-                    <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8 }}>
-                        {config.mostrar_precios ? (
-                            <span style={{
-                                fontFamily: "var(--font-display, inherit)",
-                                fontSize: "calc(1.15rem * var(--fd-scale, 1))", fontWeight: 800,
-                                color: tema.primaryDark,
-                                whiteSpace: "nowrap",
-                            }}>
-                                {(() => {
-                                    const min = minPrecioDisponible(p)
-                                    // Sin variaciones pero con lotes de precios distintos con stock → rango "$X – $Y"
-                                    const rango = !min.desde &&
-                                        p.precio_min !== undefined && p.precio_max !== undefined &&
-                                        p.precio_max > p.precio_min
-                                    return (
-                                        <span>
-                                            {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 700, opacity: 0.7, marginRight: 2 }}>desde </span>}
-                                            {rango
-                                                ? <>${p.precio_min!.toFixed(2)} – ${p.precio_max!.toFixed(2)}</>
-                                                : `$${min.precio.toFixed(2)}`}
-                                            {p.sufijo_precio && (
-                                                <span style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.75, marginLeft: 4 }}>
-                                                    Por {p.sufijo_precio}
-                                                </span>
-                                            )}
-                                        </span>
-                                    )
-                                })()}
-                            </span>
-                        ) : (
-                            <span />
-                        )}
-                        {config.mostrar_stock && !esSinStock && !agotado && (
-                            <span style={{
-                                fontSize: "0.7rem", fontWeight: 600,
-                                color: tema.textMuted,
-                                background: tema.bg, padding: "3px 8px", borderRadius: 8,
-                            }}>
-                                {p.stock_total} en stock
-                            </span>
-                        )}
+                    {/* Precio + stock en un renglón (son DATOS) y la acción
+                        de agregar sola abajo: tres roles con distinto peso no
+                        caben en una línea — se amontonan y el botón se pierde */}
+                    <div style={{ marginTop: "auto", paddingTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                            {config.mostrar_precios ? (
+                                <span style={{
+                                    fontFamily: "var(--font-display, inherit)",
+                                    fontSize: "calc(1.15rem * var(--fd-scale, 1))", fontWeight: 800,
+                                    color: tema.primaryDark,
+                                    whiteSpace: "nowrap",
+                                }}>
+                                    {(() => {
+                                        const min = minPrecioDisponible(p)
+                                        // Sin variaciones pero con lotes de precios distintos con stock → rango "$X – $Y"
+                                        const rango = !min.desde &&
+                                            p.precio_min !== undefined && p.precio_max !== undefined &&
+                                            p.precio_max > p.precio_min
+                                        return (
+                                            <span>
+                                                {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 700, opacity: 0.7, marginRight: 2 }}>desde </span>}
+                                                {rango
+                                                    ? <>${p.precio_min!.toFixed(2)} – ${p.precio_max!.toFixed(2)}</>
+                                                    : `$${min.precio.toFixed(2)}`}
+                                                {p.sufijo_precio && (
+                                                    <span style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.75, marginLeft: 4 }}>
+                                                        Por {p.sufijo_precio}
+                                                    </span>
+                                                )}
+                                            </span>
+                                        )
+                                    })()}
+                                </span>
+                            ) : (
+                                <span />
+                            )}
+                            {config.mostrar_stock && !esSinStock && !agotado && (
+                                <span style={{
+                                    fontSize: "0.7rem", fontWeight: 600,
+                                    color: tema.textMuted,
+                                    background: tema.bg, padding: "3px 8px", borderRadius: 8,
+                                }}>
+                                    {p.stock_total} en stock
+                                </span>
+                            )}
+                        </div>
                         {/* Canasta (migración 083): agrega directo; con variaciones
-                            abre el modal para elegirla. Agotado no se puede pedir. */}
+                            abre el modal para elegirla. Agotado no se puede pedir.
+                            Alineada a la derecha: el precio manda arriba, la acción
+                            cierra la card */}
                         {!agotado && (
-                            <BotonCanasta
-                                producto={p.producto}
-                                precio={minPrecioDisponible(p).precio}
-                                imagen={p.imagen}
-                                sufijo_precio={p.sufijo_precio}
-                                onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
-                                tema={tema}
-                            />
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                                <BotonCanasta
+                                    producto={p.producto}
+                                    precio={minPrecioDisponible(p).precio}
+                                    imagen={p.imagen}
+                                    sufijo_precio={p.sufijo_precio}
+                                    onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
+                                    tema={tema}
+                                />
+                            </div>
                         )}
                     </div>
                 </div>

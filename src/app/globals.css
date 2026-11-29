@@ -419,10 +419,26 @@
   /* Verde manzana claro */
   --primary-pale: hsl(105, 55%, 78%);
   /* Lima pálida (hover / acento suave) */
-  --primary-soft: hsl(87, 54%, 81%);
+  --primary-soft: hsl(95, 40%, 86%);
   /* Fondo verdoso muy sutil */
   --primary-alter: hsl(27, 61%, 67%);
-  /* Flor rosa como acento secundario */
+  /* Flor terracota como acento secundario */
+
+  /* --- TEXTOS SOBRE EL SIDEBAR OSCURO ---
+     El sidebar de este tema es verde bosque profundo (mismo matiz que la
+     marca), pero el contenido principal es claro: los tokens de texto de
+     superficie clara (--text-label, --primary-light oliva) NO contrastan
+     sobre él (medido ~2:1). Estos tokens dan la pareja clara que el
+     layout oscuro necesita; los demás temas no los definen y caen al
+     fallback en AppShell/StorageMeter. */
+  --layout-text: hsl(120, 25%, 88%);
+  /* Ítems de menú y botones sobre el sidebar */
+  --layout-muted: hsl(115, 20%, 68%);
+  /* Etiquetas secundarias (Panel de control, Menú principal) */
+  --layout-border: hsla(120, 25%, 70%, 0.35);
+  /* Bordes sutiles (Cerrar sesión) */
+  --layout-hover: hsla(120, 25%, 70%, 0.15);
+  /* Hover de botones sobre el sidebar */
 
   /* --- TEXTOS DE MARCA --- */
   --text-label: hsl(145, 25%, 42%);
@@ -440,17 +456,20 @@
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(74, 59%, 90%);
-  /* Fondo crema verdoso */
-  --bg-card: hsl(64, 100%, 94%);
-  /* Tarjeta principal */
-  --bg-card2: hsl(93, 63%, 90%);
+  --bg-app: hsl(80, 30%, 93%);
+  /* Papel crema desaturado: antes hsl(74,59%,90%) competía con las fotos
+     de producto por saturación; el color grande debe dejar que el verde
+     de marca y las plantas sean el acento (regla 60-30-10) */
+  --bg-card: hsl(70, 50%, 97%);
+  /* Tarjeta principal — un paso MÁS clara que el fondo: la elevación se lee
+     por luminosidad, no por matiz (hsl(64,100%,94%) se fundía con el fondo) */
+  --bg-card2: hsl(93, 35%, 91%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
   /* Bordes y Divisores */
-  --border-light: hsl(61, 100%, 85%);
+  --border-light: hsl(70, 35%, 86%);
   /* Para inputs y botones ghost */
-  --border-primary: hsla(90, 87%, 85%, 0.803);
+  --border-primary: hsla(105, 30%, 78%, 0.80);
   /* Para separadores temáticos */
 
   /* Tipografía */
@@ -489,9 +508,18 @@
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
-  --gradient-layout: linear-gradient(180deg, hsl(16, 16%, 33%) 0%, hsl(24, 27%, 38%) 60%, hsla(23, 19%, 41%, 0.971) 100%);
+  /* Sidebar: el café (matiz 16-24) quedaba fuera de la armonía verde del
+     tema (70-120° de distancia: ni análogo ni complementario) y por
+     contraste simultáneo se veía sucio junto al amarillo del fondo.
+     Verde bosque profundo = mismo matiz que --gradient-1/header del
+     catálogo; el sidebar vuelve a ser un escalón de la marca. */
+  --gradient-layout: linear-gradient(180deg, hsl(150, 32%, 17%) 0%, hsl(148, 30%, 21%) 60%, hsl(145, 28%, 23%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(91, 51%, 58%), hsl(71, 58%, 61%));
-  --primary-icons: hsl(28, 62%, 68%);
+  /* Iconos/texto de navegación sobre superficies CLARAS (bottom nav, enlaces):
+     el durazno hsl(28,62%,68%) medía ~2.3:1 sobre el crema (mínimo 3:1 para
+     iconos). Vuelve a la familia verde; el terracota queda como acento en
+     --primary-alter y las partículas Antigravity */
+  --primary-icons: hsl(145, 40%, 30%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 36 168 91;

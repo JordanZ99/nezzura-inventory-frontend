@@ -211,66 +211,77 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                         devuelve null (canasta apagada) no deja hueco. */}
                     <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
 
-                    {/* Separación dashed + precio grande (port SF) */}
+                    {/* Separación dashed + precio grande (port SF). Precio y
+                        stock comparten renglón (datos); la acción de agregar
+                        vive sola abajo — una sola línea se ve amontonada y
+                        el botón desaparecía entre precio largo y chip */}
                     <div style={{
                         marginTop: 16,
                         borderTop: `1px dashed color-mix(in srgb, ${tema.text} 22%, transparent)`,
                         paddingTop: 14,
                         display: "flex",
-                        alignItems: "flex-end",
-                        justifyContent: "space-between",
-                        gap: 8,
+                        flexDirection: "column",
+                        gap: 10,
                     }}>
-                        <div>
-                            <p style={{
-                                margin: 0,
-                                fontFamily: MONO,
-                                fontSize: "0.56rem",
-                                letterSpacing: "0.25em",
-                                textTransform: "uppercase",
-                                color: `color-mix(in srgb, ${tema.text} 35%, transparent)`,
-                            }}>
-                                {p.sufijo_precio ? `Por ${p.sufijo_precio}` : "Precio"}
-                            </p>
-                            {config.mostrar_precios && (
+                        <div style={{
+                            display: "flex",
+                            alignItems: "flex-end",
+                            justifyContent: "space-between",
+                            gap: 8,
+                        }}>
+                            <div>
                                 <p style={{
-                                    margin: "2px 0 0",
-                                    fontFamily: SERIF,
-                                    fontSize: "calc(1.5rem * var(--fd-scale, 1))",
-                                    fontWeight: 600,
-                                    lineHeight: 1,
-                                    fontVariantNumeric: "tabular-nums",
-                                    color: tema.primaryDark,
+                                    margin: 0,
+                                    fontFamily: MONO,
+                                    fontSize: "0.56rem",
+                                    letterSpacing: "0.25em",
+                                    textTransform: "uppercase",
+                                    color: `color-mix(in srgb, ${tema.text} 35%, transparent)`,
                                 }}>
-                                    {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>desde </span>}
-                                    {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                        ? <>${p.precio_min.toFixed(2)} – ${p.precio_max.toFixed(2)}</>
-                                        : `$${min.precio.toFixed(2)}`}
+                                    {p.sufijo_precio ? `Por ${p.sufijo_precio}` : "Precio"}
                                 </p>
+                                {config.mostrar_precios && (
+                                    <p style={{
+                                        margin: "2px 0 0",
+                                        fontFamily: SERIF,
+                                        fontSize: "calc(1.5rem * var(--fd-scale, 1))",
+                                        fontWeight: 600,
+                                        lineHeight: 1,
+                                        fontVariantNumeric: "tabular-nums",
+                                        color: tema.primaryDark,
+                                    }}>
+                                        {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>desde </span>}
+                                        {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
+                                            ? <>${p.precio_min.toFixed(2)} – ${p.precio_max.toFixed(2)}</>
+                                            : `$${min.precio.toFixed(2)}`}
+                                    </p>
+                                )}
+                            </div>
+                            {config.mostrar_stock && !esSinStock && !agotado && (
+                                <span style={{
+                                    fontSize: "0.62rem", fontWeight: 600,
+                                    flexShrink: 0,
+                                    color: `color-mix(in srgb, ${tema.text} 40%, transparent)`,
+                                    padding: "3px 8px", borderRadius: 10,
+                                    border: `1px solid ${tema.border}`,
+                                }}>
+                                    {p.stock_total} en stock
+                                </span>
                             )}
                         </div>
-                        {config.mostrar_stock && !esSinStock && !agotado && (
-                            <span style={{
-                                fontSize: "0.62rem", fontWeight: 600,
-                                flexShrink: 0,
-                                color: `color-mix(in srgb, ${tema.text} 40%, transparent)`,
-                                padding: "3px 8px", borderRadius: 10,
-                                border: `1px solid ${tema.border}`,
-                            }}>
-                                {p.stock_total} en stock
-                            </span>
-                        )}
                         {/* Canasta (migración 083): agrega directo; con variaciones
                             abre el modal para elegirla. Agotado no se puede pedir. */}
                         {!agotado && (
-                            <BotonCanasta
-                                producto={p.producto}
-                                precio={min.precio}
-                                imagen={p.imagen}
-                                sufijo_precio={p.sufijo_precio}
-                                onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
-                                tema={tema}
-                            />
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                                <BotonCanasta
+                                    producto={p.producto}
+                                    precio={min.precio}
+                                    imagen={p.imagen}
+                                    sufijo_precio={p.sufijo_precio}
+                                    onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
+                                    tema={tema}
+                                />
+                            </div>
                         )}
                     </div>
                 </div>

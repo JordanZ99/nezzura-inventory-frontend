@@ -389,15 +389,19 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos }: {
                 aria-label="Abrir canasta"
                 style={{
                     position: "fixed", bottom: 20, right: 20, zIndex: 9000,
-                    width: 54, height: 54, borderRadius: "50%",
+                    width: 56, height: 56, borderRadius: "50%",
                     border: "none", cursor: "pointer",
-                    background: "var(--primary)",
+                    /* --primary-mid: la variable --primary NO existe en ningún
+                       tema; la declaración se invalidaba y el botón quedaba con
+                       el gris del navegador → icono blanco sobre blanco sobre
+                       fondo crema = invisible */
+                    background: "var(--primary-mid)",
                     color: "var(--on-primary)",
                     boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                 }}
             >
-                <Icon name="ShoppingBasket" size={24} />
+                <Icon name="ShoppingBasket" size={26} />
                 {totalItems > 0 && (
                     <span style={{
                         position: "absolute", top: -4, right: -4,

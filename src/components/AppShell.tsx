@@ -142,7 +142,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         {empresa}
                     </span>
                     <span style={{
-                        color: "var(--text-label)",
+                        /* layout-muted: sobre sidebar oscuro el token claro
+                           (--text-label verde oscuro) no contrasta; los temas
+                           de sidebar claro caen al fallback */
+                        color: "var(--layout-muted, var(--text-label))",
                         fontSize: "0.7rem",
                         fontWeight: 500,
                         marginTop: 3,
@@ -156,7 +159,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {/* Etiqueta sección */}
                 <div style={{
                     padding: "0 64px 10px",
-                    color: "var(--primary-light)",
+                    color: "var(--layout-muted, var(--primary-light))",
                     fontSize: "0.62rem",
                     fontWeight: 700,
                     letterSpacing: 2,
@@ -181,7 +184,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 gap: 10,
                                 padding: "11px 16px",
                                 borderRadius: 12,
-                                color: isActive(item.href) ? "var(--primary-dark)" : "var(--primary-icons)",
+                                /* Inactivo: layout-text pasa AA sobre el sidebar
+                                   oscuro; el durazno de --primary-icons queda
+                                   ~3.9:1 y solo estaba pensado para fondos claros */
+                                color: isActive(item.href) ? "var(--primary-dark)" : "var(--layout-text, var(--primary-icons))",
                                 background: isActive(item.href)
                                     ? "var(--primary-layout)"
                                     : "transparent",
@@ -223,22 +229,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                             width: "100%",
                             padding: "10px 16px",
                             background: "none",
-                            border: "1.5px solid var(--border-primary)",
+                            border: "1.5px solid var(--layout-border, var(--border-primary))",
                             borderRadius: 12,
-                            color: "var(--primary-icons)",
+                            color: "var(--layout-text, var(--primary-icons))",
                             fontSize: "0.8rem",
                             fontWeight: 700,
                             cursor: "pointer",
                             transition: "background 0.15s",
                         }}
-                        onMouseEnter={e => (e.currentTarget.style.background = "var(--primary-soft)")}
+                        onMouseEnter={e => (e.currentTarget.style.background = "var(--layout-hover, var(--primary-soft))")}
                         onMouseLeave={e => (e.currentTarget.style.background = "none")}
                     >
                         <Icon name="LogOut" size={16} />
                         Cerrar sesión
                     </button>
                     <p style={{
-                        color: "var(--primary-light)",
+                        color: "var(--layout-muted, var(--primary-light))",
                         fontSize: "0.65rem",
                         fontWeight: 500,
                         textAlign: "center",
