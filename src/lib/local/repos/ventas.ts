@@ -62,13 +62,18 @@ export async function cobrarCarrito(
     let totalCobrado = 0
     let gananciaOrden = 0
 
-    // Consumo PEPS de un conjunto de lotes candidatos
+    // Consumo PEPS de un conjunto de lotes candidatos.
+    // Replica `descontar_stock_peps` del backend: primero agota los lotes con
+    // stock positivo y, si aún falta, permite stock NEGATIVO (en el lote más
+    // reciente o en un lote virtual) en vez de rechazar la venta. Sin esto el
+    // POS local contradecía al modal que ya advirtió al vendedor.
     async function consumir(
         producto: string,
         cantidad: number,
         variacionNombre: string | undefined,
         variacionId: number | null,
-        orden_id: string
+        orden_id: string,
+        precioVirtual = 0,
     ): Promise<{ costo_total: number; consumos: { id_lote: string | null; cantidad: number; costo: number }[] }> {
         let pendiente = cantidad
         let costoTotal = 0
@@ -83,10 +88,16 @@ export async function cobrarCarrito(
 
         for (const lote of candidatos) {
             if (pendiente <= 0) break
+            if (lote.stock_lote <= 0) continue
             const tomado = Math.min(lote.stock_lote, pendiente)
-            if (tomado <= 0) continue
+            const nuevoStock = redondear(lote.stock_lote - tomado)
 
-            await d.lotes.update(lote.id_lote, { stock_lote: redondear(lote.stock_lote - tomado) })
+            await d.lotes.update(lote.id_lote, { stock_lote: nuevoStock })
+            // Actualizar también el snapshot en memoria: si otro renglón del
+            // mismo cobro vuelve a consumir este lote, debe ver el stock ya
+            // descontado (antes se reutilizaba el valor original y se podía
+            // vender dos veces el mismo stock).
+            lote.stock_lote = nuevoStock
             await registrarMovimiento({
                 producto,
                 variacion: variacionNombre ?? null,
@@ -94,7 +105,7 @@ export async function cobrarCarrito(
                 tipo: "salida",
                 origen: "venta",
                 cantidad: -tomado,
-                stock_resultante: redondear(lote.stock_lote - tomado),
+                stock_resultante: nuevoStock,
                 referencia_id: orden_id,
                 concepto: "Venta",
             })
@@ -102,9 +113,65 @@ export async function cobrarCarrito(
             consumos.push({ id_lote: lote.id_lote, cantidad: tomado, costo: lote.costo })
             pendiente = redondear(pendiente - tomado)
         }
+
+        // Segunda pasada (igual que la nube): el faltante se descuenta del
+        // lote más reciente, que puede quedar en negativo. Si el producto
+        // nunca tuvo lotes, se crea uno virtual con stock negativo y costo 0
+        // (la venta ya ocurrió; el conteo de auditoría lo regulariza).
         if (pendiente > 0.001) {
-            throw new Error(`No hay stock suficiente de "${producto}"${variacionNombre ? ` (${variacionNombre})` : ""}.`)
+            const reciente = candidatos[candidatos.length - 1]
+            if (reciente) {
+                const nuevoStock = redondear(reciente.stock_lote - pendiente)
+                await d.lotes.update(reciente.id_lote, { stock_lote: nuevoStock })
+                reciente.stock_lote = nuevoStock
+                await registrarMovimiento({
+                    producto,
+                    variacion: variacionNombre ?? null,
+                    id_lote: reciente.id_lote,
+                    tipo: "salida",
+                    origen: "venta",
+                    cantidad: -pendiente,
+                    stock_resultante: nuevoStock,
+                    referencia_id: orden_id,
+                    concepto: "Venta (sin stock suficiente)",
+                })
+                costoTotal += reciente.costo * pendiente
+                consumos.push({ id_lote: reciente.id_lote, cantidad: pendiente, costo: reciente.costo })
+            } else {
+                const idVirtual = crypto.randomUUID()
+                const nuevoStock = redondear(-pendiente)
+                const virtual: LoteLocal = {
+                    id_lote: idVirtual,
+                    producto,
+                    costo: 0,
+                    precio_venta: redondear(precioVirtual),
+                    stock_lote: nuevoStock,
+                    fecha_entrada: ahoraISO(),
+                    estado: "Activo",
+                    variacion_id: variacionId,
+                    variacion: variacionNombre,
+                    virtual: true,
+                }
+                await d.lotes.add(virtual)
+                // El snapshot alimenta los renglones siguientes del MISMO
+                // cobro: deben ver este lote igual que lo vería la nube.
+                lotes.push(virtual)
+                await registrarMovimiento({
+                    producto,
+                    variacion: variacionNombre ?? null,
+                    id_lote: idVirtual,
+                    tipo: "salida",
+                    origen: "venta",
+                    cantidad: -pendiente,
+                    stock_resultante: nuevoStock,
+                    referencia_id: orden_id,
+                    concepto: "Venta (sin lotes: lote virtual)",
+                })
+                consumos.push({ id_lote: idVirtual, cantidad: pendiente, costo: 0 })
+            }
+            pendiente = 0
         }
+
         return { costo_total: redondear(costoTotal), consumos }
     }
 
@@ -133,6 +200,10 @@ export async function cobrarCarrito(
 
         let costoUnitario = 0
         let consumo: { material: string; id_lote: string | null; cantidad: number; costo: number }[] | null = null
+        // Lote exacto cuando la venta consumió UNO solo: la nube repite el
+        // descuento sobre ese id, así el stock queda igual en ambos lados.
+        // Con varios lotes se deja null y la nube aplica su propio PEPS.
+        let idLoteVenta: string | null = null
 
         if (tipo === "servicio") {
             costoUnitario = prod?.costo_servicio || 0
@@ -159,8 +230,9 @@ export async function cobrarCarrito(
             costoUnitario = cantidad > 0 ? redondear(costoAcum / cantidad) : 0
         } else {
             // Stock normal (con o sin variación): PEPS
-            const res = await consumir(item.producto, cantidad, item.variacion, variacionId, orden_id)
+            const res = await consumir(item.producto, cantidad, item.variacion, variacionId, orden_id, precioReal)
             costoUnitario = cantidad > 0 ? redondear(res.costo_total / cantidad) : 0
+            idLoteVenta = res.consumos.length === 1 ? res.consumos[0]?.id_lote ?? null : null
             // precio de lista del lote PEPS vendido (como el backend)
             if (!item.variacion && !precioLista) {
                 const primerLote = res.consumos[0]
@@ -188,7 +260,7 @@ export async function cobrarCarrito(
             variacion: item.variacion || undefined,
             descripcion: item.descripcion || null,
             categoria: item.categoria || null,
-            id_lote: null,
+            id_lote: idLoteVenta,
             consumo,
         })
         totalCobrado = redondear(totalCobrado + totalRenglon)

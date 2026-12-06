@@ -91,6 +91,10 @@ export interface LoteLocal {
     etiqueta?: string
     variacion_id?: number | null
     variacion?: string
+    /** Lote creado por una venta sin stock (no existe físico). Local lo guarda
+     *  en negativo para no mentir sobre el inventario; la nube lo recibe en 0 y
+     *  el replay PEPS de la venta es quien lo deja negativo (ver repos/sync.ts). */
+    virtual?: boolean
 }
 
 export interface VariacionLocal {

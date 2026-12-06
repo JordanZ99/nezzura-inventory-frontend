@@ -250,7 +250,11 @@ async function extraerDelta(d: Awaited<ReturnType<typeof abrirDB>>): Promise<Del
         const guardada = espejoPorUid.get(uid)
         if (!guardada) {
             payload.lotes = payload.lotes ?? []
-            payload.lotes.push(fila)
+            // Un lote VIRTUAL (venta sin stock) existe en negativo en local
+            // para no mentir sobre el inventario, pero a la nube se manda en 0:
+            // el replay PEPS de la venta —que lleva este mismo id_lote— es
+            // quien lo deja negativo. Mandar el negativo lo descontaría dos veces.
+            payload.lotes.push(l.virtual ? { ...fila, stock_lote: 0 } : fila)
             delta.confirmar_lotes.push({ uid, fila })
             delta.cambios++
         } else if (guardada.hash !== hash) {
@@ -456,19 +460,30 @@ export interface ResumenSync {
     pendientes: number
 }
 
-/** Estado para la tarjeta: es híbrido activo, cuánto pendiente, última sync. */
+/** Estado para la tarjeta: es híbrido activo, cuánto pendiente, última sync
+ *  y —clave— qué datos hay REALMENTE en este dispositivo. Los conteos locales
+ *  evitan el engaño de "todo sincronizado" con una base vacía (nunca bajó el
+ *  catálogo), que dejaría al dueño sin productos al salir sin internet. */
 export async function estadoSync(): Promise<{
     hibrido: boolean
     ultima_sync: string | null
     pendientes: number
+    productos: number
+    lotes: number
 }> {
     const d = abrirDB()
     const estado = await d.sync_estado.get(1)
-    const delta = await extraerDelta(d)
+    const [delta, productos, lotes] = await Promise.all([
+        extraerDelta(d),
+        d.productos.count(),
+        d.lotes.where("estado").equals("Activo").count(),
+    ])
     return {
         hibrido: true,
         ultima_sync: estado?.ultima_sync ?? null,
         pendientes: delta.cambios,
+        productos,
+        lotes,
     }
 }
 

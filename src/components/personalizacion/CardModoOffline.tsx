@@ -46,6 +46,10 @@ export function CardModoOffline() {
     const [hibrido, setHibrido] = useState(false)
     const [pendientes, setPendientes] = useState<number | null>(null)
     const [ultima, setUltima] = useState<string | null>(null)
+    const [productos, setProductos] = useState<number | null>(null)
+    const [lotes, setLotes] = useState<number | null>(null)
+    const [errorSync, setErrorSync] = useState<string | null>(null)
+    const [enLinea, setEnLinea] = useState(true)
     const [ocupado, setOcupado] = useState(false)
 
     const refrescarEstado = useCallback(async () => {
@@ -56,10 +60,24 @@ export function CardModoOffline() {
             const e = await estadoSync()
             setPendientes(e.pendientes)
             setUltima(e.ultima_sync)
+            setProductos(e.productos)
+            setLotes(e.lotes)
         } catch { /* sin DB aún: queda en null */ }
     }, [])
 
     useEffect(() => { refrescarEstado() }, [refrescarEstado])
+
+    // Estado de conexión visible: "Todo al día" sin internet también engaña.
+    useEffect(() => {
+        const actualizar = () => setEnLinea(navigator.onLine)
+        actualizar()
+        window.addEventListener("online", actualizar)
+        window.addEventListener("offline", actualizar)
+        return () => {
+            window.removeEventListener("online", actualizar)
+            window.removeEventListener("offline", actualizar)
+        }
+    }, [])
 
     // Auto-sync al montar si hay conexión (el ciclo de sincronizar es barato
     // cuando no hay nada pendiente: una bajada con cursor + delta vacío).
@@ -67,15 +85,19 @@ export function CardModoOffline() {
         if (!hibrido || !navigator.onLine) return
         void (async () => {
             try {
-                const r = await ejecutarSync()
-                if (r.subida) {
-                    setPendientes(0)
-                    setUltima(new Date().toISOString().slice(0, 16))
-                    queryClient.invalidateQueries()
-                }
-            } catch { /* sin conexión ahora: el botón manual queda */ }
+                await ejecutarSync()
+                setErrorSync(null)
+                queryClient.invalidateQueries()
+                // Refrescar SIEMPRE: los conteos de productos/lotes y los
+                // pendientes cambian aunque no hubiera nada que subir.
+                await refrescarEstado()
+            } catch (e) {
+                // No tragamos el error: el dueño debe saber, antes de salir
+                // sin señal, que este dispositivo no quedó con los datos al día.
+                setErrorSync(e instanceof Error ? e.message : "No se pudo sincronizar.")
+            }
         })()
-    }, [hibrido, queryClient])
+    }, [hibrido, queryClient, refrescarEstado])
 
     // Plan local con licencia (LEGADO, retirado): no dibuja nada.
     if (obtenerModo() === "local" && obtenerLicencia() && !obtenerTenantIdHibrido()) return null
@@ -108,6 +130,7 @@ export function CardModoOffline() {
 
     async function sincronizar() {
         setOcupado(true)
+        setErrorSync(null)
         try {
             const r = await ejecutarSync()
             setPendientes(0)
@@ -135,7 +158,9 @@ export function CardModoOffline() {
                 mostrarMsg(false, `${sub.divergencias.length} producto(s) tenían cambios tanto en el teléfono como en la web — ganó lo del teléfono (quedó registrado en el log de sincronización).`)
             }
         } catch (e) {
-            mostrarMsg(false, e instanceof Error ? e.message : "Error sincronizando")
+            const texto = e instanceof Error ? e.message : "Error sincronizando"
+            setErrorSync(texto)
+            mostrarMsg(false, texto)
         } finally {
             setOcupado(false)
             refrescarEstado()
@@ -184,9 +209,33 @@ export function CardModoOffline() {
                     {pendientes === null
                         ? "Calculando cambios pendientes…"
                         : pendientes === 0
-                            ? "Todo sincronizado con la nube."
+                            ? "No hay cambios pendientes de subir."
                             : `${pendientes} cambio(s) pendiente(s) de subir.`}
                 </span>
+                <span style={{ color: "var(--text-muted)" }}>
+                    {productos === null
+                        ? "Revisando los datos guardados en este dispositivo…"
+                        : `${productos} producto(s) y ${lotes ?? 0} lote(s) guardados en este dispositivo.`}
+                </span>
+                {/* Sin catálogo local, "todo sincronizado" es una mentira: el
+                    POS abriría vacío al quedarse sin internet. Hay que avisar
+                    ANTES de que el dueño salga a vender sin señal. */}
+                {productos === 0 && (
+                    <span style={{ color: "#e53935", fontWeight: 700 }}>
+                        No hay datos descargados en este dispositivo. Conéctate a internet y pulsa
+                        “Sincronizar ahora” antes de salir a vender sin señal.
+                    </span>
+                )}
+                {!enLinea && (
+                    <span style={{ color: "var(--text-muted)" }}>
+                        Sin conexión: puedes vender; los cambios subirán al reconectar.
+                    </span>
+                )}
+                {errorSync && (
+                    <span style={{ color: "#e53935", fontWeight: 700 }}>
+                        La última sincronización falló: {errorSync} Intenta de nuevo con el botón.
+                    </span>
+                )}
                 {ultima && (
                     <span style={{ color: "var(--text-muted)" }}>Última sincronización: {haceCuando(ultima)}.</span>
                 )}
