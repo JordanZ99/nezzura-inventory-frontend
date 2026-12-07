@@ -15,9 +15,9 @@ import { useToast } from "@/components/ui/Toast"
 import { periodoActual, useAccionesCobros, useCobrosLista, useCuotas, useResumenCobros } from "@/hooks/useCobros"
 import { useTenant } from "@/contexts/TenantContext"
 import { abrirWhatsApp, textoRecordatorio } from "@/lib/whatsapp"
+import { fmtMoneda } from "@/lib/formato"
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+const fmt = (n: number) => fmtMoneda(n)
 
 /** Fecha corta para la card de próximos: '12 nov' (vencimiento 'YYYY-MM-DD'). */
 const fmtFechaCorta = (v: string | null) => {

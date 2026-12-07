@@ -13,6 +13,7 @@ import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { fmtMoneda } from "@/lib/formato"
 
 interface ProductoPublico {
     producto: string
@@ -182,8 +183,8 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                         }}>
                             {min.desde && <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>desde </span>}
                             {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                ? <>${p.precio_min.toFixed(2)} – ${p.precio_max.toFixed(2)}</>
-                                : `$${min.precio.toFixed(2)}`}
+                                ? <>{fmtMoneda(p.precio_min)} – {fmtMoneda(p.precio_max)}</>
+                                : fmtMoneda(min.precio)}
                         </span>
                     )}
                 </div>

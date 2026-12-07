@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
 import { api, CatalogoConfig, ImagenProducto, PostConfig, PostOverride, Producto } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { ConfigResuelta, CropFoto, construirUrlPreview, generarDescripcion, nombreArchivo, resolverConfig } from "@/lib/posts"
 
@@ -417,7 +418,7 @@ export default function ModalCrearPost({ producto, onClose, onOverrideGuardado }
                             Crear post
                         </h3>
                         <p style={{ margin: "2px 0 0", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {producto.producto} · ${(producto.precio_venta ?? 0).toFixed(2)}{producto.sufijo_precio ? ` · ${producto.sufijo_precio}` : ""}
+                            {producto.producto} · {fmtMoneda(producto.precio_venta ?? 0)}{producto.sufijo_precio ? ` · ${producto.sufijo_precio}` : ""}
                         </p>
                     </div>
                     {/* Badge de configuración en cascada */}

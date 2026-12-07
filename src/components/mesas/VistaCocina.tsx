@@ -10,6 +10,8 @@
 import Icon from "@/components/ui/Icon"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import type { Mesa, ItemMesa } from "@/lib/api"
+import { useTenant } from "@/contexts/TenantContext"
+import { fmtHora } from "@/lib/formato"
 
 interface Props {
     mesas: Mesa[]
@@ -27,9 +29,9 @@ const ESTILO_ESTADO: Record<Mesa["estado"], { color: string; bg: string }> = {
     "Cuenta": { color: "#6d28d9", bg: "#ede9fe" },
 }
 
-function horaDe(iso: string | null | undefined): string {
+function horaDe(iso: string | null | undefined, zona?: string): string {
     if (!iso) return ""
-    return new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
+    return fmtHora(iso, zona)
 }
 
 function minutosDesde(iso: string | null | undefined): number {
@@ -37,7 +39,7 @@ function minutosDesde(iso: string | null | undefined): number {
     return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000))
 }
 
-function RenglonCocina({ it }: { it: ItemMesa }) {
+function RenglonCocina({ it, zona }: { it: ItemMesa; zona?: string }) {
     const reciente = Date.now() - new Date(it.creado_en).getTime() < MS_RENGLON_RECIENTE
     return (
         <div style={{
@@ -66,13 +68,15 @@ function RenglonCocina({ it }: { it: ItemMesa }) {
                 )}
             </div>
             <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", whiteSpace: "nowrap", paddingTop: 2 }}>
-                {horaDe(it.creado_en)}
+                {horaDe(it.creado_en, zona)}
             </span>
         </div>
     )
 }
 
 export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Props) {
+    const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     // Solo mesas con orden abierta; las más antiguas primero (prioridad de cocina)
     const abiertas = mesas
         .filter(m => m.estado !== "Libre")
@@ -164,10 +168,10 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                                     margin: "0 0 10px", fontSize: "0.72rem", fontWeight: 700,
                                     color: mins >= 20 ? "#b71c1c" : "var(--text-muted)",
                                 }}>
-                                    Abierta {horaDe(mesa.abierta_en)} · hace {mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`}
+                                    Abierta {horaDe(mesa.abierta_en, zona)} · hace {mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`}
                                 </p>
                                 {(mesa.items || []).map(it => (
-                                    <RenglonCocina key={it.id} it={it} />
+                                    <RenglonCocina key={it.id} it={it} zona={zona} />
                                 ))}
                             </div>
                         )

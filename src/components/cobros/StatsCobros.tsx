@@ -7,6 +7,7 @@
 // ==============================================================================
 
 import type { ResumenCobros } from "@/types"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     resumen: ResumenCobros | undefined
@@ -15,8 +16,7 @@ interface Props {
     filtroPendientes: boolean
 }
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+const fmt = (n: number) => fmtMoneda(n)
 
 const AGING: { clave: keyof NonNullable<ResumenCobros["aging"]>; etiqueta: string; color: string }[] = [
     { clave: "actual", etiqueta: "Por vencer", color: "var(--primary-alter)" },

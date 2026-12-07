@@ -15,6 +15,7 @@ import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
+import { fmtMoneda } from "@/lib/formato"
 
 interface ProductoPublico {
     producto: string
@@ -252,8 +253,8 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                     }}>
                                         {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>desde </span>}
                                         {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                            ? <>${p.precio_min.toFixed(2)} – ${p.precio_max.toFixed(2)}</>
-                                            : `$${min.precio.toFixed(2)}`}
+                                            ? <>{fmtMoneda(p.precio_min)} – {fmtMoneda(p.precio_max)}</>
+                                            : fmtMoneda(min.precio)}
                                     </p>
                                 )}
                             </div>

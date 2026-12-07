@@ -14,6 +14,7 @@ import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
+import { fmtMoneda } from "@/lib/formato"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
 
 interface Props {
@@ -42,7 +43,7 @@ function resolverImagen(url: string): string {
     return url.startsWith("http") ? url : `${API_URL}/${url}`
 }
 
-const fmt = (n: number) => `$${n.toFixed(2)}`
+const fmt = (n: number) => fmtMoneda(n)
 
 /** Cuerpo del mensaje del pedido (compartido por ambos destinos).
  *  apertura: texto del tenant o el saludo por defecto (sin emoji: emojis
@@ -282,7 +283,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                                                 transition: "all 0.15s",
                                                             }}
                                                         >
-                                                            {v.nombre} ${v.precio.toFixed(2)}
+                                                            {v.nombre} {fmtMoneda(v.precio)}
                                                         </button>
                                                     )
                                                 })}

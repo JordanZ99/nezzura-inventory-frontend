@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react"
 import { api, type Producto, type Lote, type ItemCarrito, type Terminal } from "@/lib/api"
+import { fmtMoneda, fmtFecha } from "@/lib/formato"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
@@ -546,7 +547,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         if (metodoPago === "efectivo") {
             const recibio = montoRecibido.trim() !== ""
             if (recibio && recibidoNum < totalAPagarDinero - 0.005) {
-                mostrarMsg(false, `El monto recibido ($${recibidoNum.toFixed(2)}) es menor al total a pagar ($${totalAPagarDinero.toFixed(2)})`)
+                mostrarMsg(false, `El monto recibido (${fmtMoneda(recibidoNum)}) es menor al total a pagar (${fmtMoneda(totalAPagarDinero)})`)
                 return null
             }
             return {
@@ -564,7 +565,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                 return null
             }
             if (Math.abs(faltanteMixto) > 0.01) {
-                mostrarMsg(false, `Los pagos suman $${sumaMixta.toFixed(2)} de $${totalAPagarDinero.toFixed(2)} — ajusta los montos`)
+                mostrarMsg(false, `Los pagos suman ${fmtMoneda(sumaMixta)} de ${fmtMoneda(totalAPagarDinero)} — ajusta los montos`)
                 return null
             }
             return { metodo: "mixto", propina: +propinaNum.toFixed(2), pagos: lineas }
@@ -678,13 +679,13 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                     ...(ajusteNum !== 0 ? { ajuste_puntos: ajusteNum, ajuste_concepto: conceptoAjuste.trim() } : {}),
                 } : null
             )
-            const cambioTxt = res.cambio && res.cambio > 0 ? ` · Cambio: $${res.cambio.toFixed(2)}` : ""
+            const cambioTxt = res.cambio && res.cambio > 0 ? ` · Cambio: ${fmtMoneda(res.cambio)}` : ""
             const mesaTxt = res.mesa_nombre ? ` · Mesa ${res.mesa_nombre} liberada` : ""
             const ptasTxt: string[] = []
             if (res.puntos_canjeados && res.puntos_canjeados > 0) ptasTxt.push(`canje ${res.puntos_canjeados} pts`)
             if (res.puntos_ganados && res.puntos_ganados > 0 && res.cliente_nombre) ptasTxt.push(`+${res.puntos_ganados} pts para ${res.cliente_nombre}`)
             const puntosTxt = ptasTxt.length > 0 ? ` · ${ptasTxt.join(" · ")}` : ""
-            mostrarMsg(true, `Venta registrada — $${res.total_cobrado.toFixed(2)}${cambioTxt}${mesaTxt}${puntosTxt}`)
+            mostrarMsg(true, `Venta registrada — ${fmtMoneda(res.total_cobrado)}${cambioTxt}${mesaTxt}${puntosTxt}`)
             setCarrito([]); setPrecios({}); setCarritoAbierto(false);
             setPanelCobro(false); setPropina("0"); setMontoRecibido(""); setTerminalId("")
             setPagosMixtos([
@@ -704,13 +705,13 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     }
 
     function nombreLote(lote: Lote): string {
-        const fecha = new Date(lote.fecha_entrada).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "2-digit" })
+        const fecha = fmtFecha(lote.fecha_entrada, tenant?.zona_horaria)
         // Si el lote tiene etiqueta de presentación (20cm, Premium...), es lo más útil para distinguirlo
         const etiqueta = lote.etiqueta?.trim()
         if (etiqueta) {
-            return `${etiqueta} — $${lote.costo.toFixed(2)} — ${lote.stock_lote}uds`
+            return `${etiqueta} — ${fmtMoneda(lote.costo)} — ${lote.stock_lote}uds`
         }
-        return `${fecha} — $${lote.costo.toFixed(2)} — ${lote.stock_lote}uds`
+        return `${fecha} — ${fmtMoneda(lote.costo)} — ${lote.stock_lote}uds`
     }
 
     function lotePorId(id: string): Lote | undefined {

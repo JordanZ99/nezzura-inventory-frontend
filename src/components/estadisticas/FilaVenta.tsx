@@ -1,3 +1,4 @@
+"use client"
 // ==============================================================================
 // src/components/estadisticas/FilaVenta.tsx
 // Fila del historial de ventas con sus 3 modos: ver / editando (recálculo en
@@ -9,6 +10,8 @@ import type { Venta } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import Pill from "@/components/ui/Pill"
 import type { EditVenta } from "@/hooks/useEstadisticasUI"
+import { fmtMoneda, fmtFecha } from "@/lib/formato"
+import { useTenant } from "@/contexts/TenantContext"
 
 interface Props {
     v: Venta
@@ -22,13 +25,14 @@ interface Props {
 }
 
 export default function FilaVenta({ v, editando, setEditando, editVal, setEditVal, guardando, guardarEdicion, setConfirmAnularVentaId }: Props) {
+    const { tenant } = useTenant()
     return (
         <tr key={v.n_ticket} style={{ borderBottom: "1px solid var(--border-light)", opacity: v.estado === "Inactivo" ? 0.6 : 1, textDecoration: v.estado === "Inactivo" ? "line-through" : "none" }} className="hover:bg-primary-50/30">
             <td style={{ padding: "12px 16px", fontWeight: 600 }}>#{v.n_ticket || v.id}</td>
             <td style={{ padding: "12px 16px", color: "var(--text-muted)" }}>
                 {editando === v.id ? (
                     <input type="date" value={editVal.fecha.substring(0, 10)} onChange={e => setEditVal(p => ({ ...p, fecha: e.target.value + "T12:00:00.000Z" }))} className="input-primary" style={{ width: 120, padding: 4, background: "var(--bg-card2)" }} />
-                ) : new Date(v.fecha).toLocaleDateString()}
+                ) : fmtFecha(v.fecha, tenant?.zona_horaria)}
             </td>
             <td style={{ padding: "12px 16px" }}>
                 {editando === v.id ? (
@@ -67,7 +71,7 @@ export default function FilaVenta({ v, editando, setEditando, editVal, setEditVa
                             }))
                         }} className="input-primary" style={{ width: 80, padding: 4, background: "var(--bg-card2)" }} />
                     </div>
-                ) : `$${((v.total_venta || 0) - (v.ganancia_bruta || 0)).toFixed(2)}`}
+                ) : fmtMoneda((v.total_venta || 0) - (v.ganancia_bruta || 0))}
             </td>
             <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--primary-dark)" }}>
                 {editando === v.id ? (
@@ -83,7 +87,7 @@ export default function FilaVenta({ v, editando, setEditando, editVal, setEditVa
                             }))
                         }} className="input-primary" style={{ width: 80, padding: 4, background: "var(--bg-card2)" }} />
                     </div>
-                ) : `$${(v.total_venta || 0).toFixed(2)}`}
+                ) : fmtMoneda(v.total_venta || 0)}
             </td>
             <td style={{ padding: "12px 16px" }}>
                 {editando === v.id ? (
@@ -91,7 +95,7 @@ export default function FilaVenta({ v, editando, setEditando, editVal, setEditVa
                         <span style={{ fontSize: "0.6rem", color: "#999", fontWeight: 700 }}>GANANCIA</span>
                         <input type="number" step="0.01" value={editVal.ganancia_bruta} disabled className="input-primary" style={{ width: 80, padding: 4 }} />
                     </div>
-                ) : <Pill color="green">${(v.ganancia_bruta || 0).toFixed(2)}</Pill>}
+                ) : <Pill color="green">{fmtMoneda(v.ganancia_bruta || 0)}</Pill>}
             </td>
             <td style={{ padding: "12px 16px" }}>
                 {v.estado === "Inactivo" ? (

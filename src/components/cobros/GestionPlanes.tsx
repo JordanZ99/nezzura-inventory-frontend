@@ -14,8 +14,9 @@ import type { EstadoCobroPlan, PlanCliente } from "@/types"
 
 interface ClienteOption { id: string; nombre: string }
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+import { fmtMoneda } from "@/lib/formato"
+
+const fmt = (n: number) => fmtMoneda(n)
 
 const hoyISO = () => new Date().toISOString().slice(0, 10)
 

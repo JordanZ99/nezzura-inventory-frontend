@@ -12,17 +12,17 @@
 //   2. Backend: dependencies.get_tenant_id valida firma y vigencia del JWT
 //      en cada endpoint (ningún dato se sirve sin token válido).
 //
-// MODO LOCAL: un usuario con licencia de dispositivo NO tiene cookie de
-// Supabase (opera 100% offline). Se identifica con la cookie "nezzura_modo"
-// que licencia.ts escribe al activar. El middleware solo deja pasar por SU
-// EXISTENCIA — los datos viven en el IndexedDB del propio aparato, así que
-// la cookie no abre ningún dato ajeno.
+// MODO OFFLINE: un usuario con licencia de dispositivo (legado) o con el
+// modo híbrido activo NO tiene cookie de Supabase mientras opera offline. Se
+// identifica con la cookie "nezzura_modo" que modo.ts escribe al activar. El
+// middleware solo deja pasar por SU EXISTENCIA — los datos viven en el
+// IndexedDB del propio aparato, así que la cookie no abre ningún dato ajeno.
 // ==============================================================================
 
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_ROUTES = ["/login", "/catalogo", "/acceso-local", "/restablecer"]
+const PUBLIC_ROUTES = ["/login", "/catalogo", "/restablecer"]
 
 // Cookie de sesión de @supabase/ssr: 'sb-<ref>-auth-token'; cuando el valor
 // excede el límite de tamaño se particiona como 'sb-<ref>-auth-token.0', '.1'…
@@ -40,8 +40,8 @@ export function middleware(request: NextRequest) {
         .getAll()
         .filter(c => RE_COOKIE_SESION.test(c.name))
 
-    // ── MODO LOCAL: sin sesión Supabase pero con licencia de dispositivo ──
-    // (la AppShell/TenantContext del cliente validan la licencia real)
+    // ── MODO OFFLINE (híbrido o licencia legada): sin sesión Supabase ──
+    // (la AppShell/TenantContext del cliente validan el modo real)
     if (request.cookies.get("nezzura_modo")?.value === "local") {
         return NextResponse.next()
     }

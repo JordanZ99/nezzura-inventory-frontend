@@ -26,11 +26,11 @@ import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import { useChartColors } from "@/hooks/useChartColors"
 import type { RangoFechas } from "@/lib/api"
+import { fmtMoneda, fmtPuntos, fmtFecha as fmtFechaNegocio } from "@/lib/formato"
 
-const fmtDinero = (n: number) => `$${new Intl.NumberFormat("us").format(Number((Number(n) || 0).toFixed(2)))}`
-const fmtFecha = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "2-digit" }) : "—"
-const fmtEntero = (n: number) => new Intl.NumberFormat("us").format(Math.round(Number(n) || 0))
+// Dinero y puntos usan el formato único de lib/formato (es-MX, $1,234.50).
+const fmtDinero = (n: number) => fmtMoneda(n)
+const fmtEntero = (n: number) => fmtPuntos(n)
 
 const META_INTERACCION: Record<TipoInteraccion, { label: string; icon: string; color: string }> = {
     nota: { label: "Nota", icon: "FileText", color: "var(--primary-alter)" },
@@ -60,6 +60,7 @@ const FORM_VACIO: FormCliente = { nombre: "", email: "", telefono: "", pin: "", 
 
 export default function TabCRM({ rango, todo }: Props) {
     const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     const tenantId = tenant?.tenant_id
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
@@ -412,13 +413,13 @@ export default function TabCRM({ rango, todo }: Props) {
                 />
                 <CardKpi
                     label="Puntos otorgados"
-                    valor={`${Math.round(stats?.puntos_otorgados ?? 0).toLocaleString("us")}`}
+                    valor={fmtPuntos(stats?.puntos_otorgados ?? 0)}
                     detalle={`${(stats?.pct_canjeados ?? 0).toFixed(0)}% se ha canjeado`}
                     borde="rgb(var(--chart-4))"
                 />
                 <CardKpi
                     label="Puntos en circulación"
-                    valor={`${Math.round(stats?.saldo_puntos ?? 0).toLocaleString("us")} pts`}
+                    valor={`${fmtPuntos(stats?.saldo_puntos ?? 0)} pts`}
                     detalle={`Pasivo: ${fmtDinero(stats?.pasivo_monetario ?? 0)} (1 pt = ${fmtDinero(valorPunto)})`}
                     borde="var(--primary-alter)"
                 />
@@ -607,7 +608,7 @@ export default function TabCRM({ rango, todo }: Props) {
                                         <td style={{ padding: "8px 12px" }}>{t.compras}</td>
                                         <td style={{ padding: "8px 12px", fontWeight: 700 }}>{fmtDinero(t.total_gastado)}</td>
                                         <td style={{ padding: "8px 12px", fontWeight: 700 }}>{fmtEntero(t.saldo_puntos)} pts</td>
-                                        <td style={{ padding: "8px 12px", color: "var(--text-muted)" }}>{fmtFecha(t.ultima_compra)}</td>
+                                        <td style={{ padding: "8px 12px", color: "var(--text-muted)" }}>{t.ultima_compra ? fmtFechaNegocio(t.ultima_compra, zona) : "—"}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -664,7 +665,7 @@ export default function TabCRM({ rango, todo }: Props) {
                                         </div>
                                     </td>
                                     <td style={{ padding: "10px 14px", fontWeight: 800, whiteSpace: "nowrap" }}>
-                                        {c.saldo_puntos.toLocaleString("us")} pts
+                                        {fmtPuntos(c.saldo_puntos)} pts
                                         {valorPunto !== 1 && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}> (≈{fmtDinero(c.saldo_puntos * valorPunto)})</span>}
                                     </td>
                                     <td style={{ padding: "10px 14px" }}>{c.compras}</td>
@@ -672,7 +673,7 @@ export default function TabCRM({ rango, todo }: Props) {
                                     <td style={{ padding: "10px 14px", fontWeight: 700, color: "var(--primary-dark)" }}>
                                         {fmtDinero(ltvMap.get(c.id)?.ltv_proyectado ?? 0)}
                                     </td>
-                                    <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFecha(c.ultima_compra)}</td>
+                                    <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{c.ultima_compra ? fmtFechaNegocio(c.ultima_compra, zona) : "—"}</td>
                                     <td style={{ padding: "10px 14px", whiteSpace: "nowrap", textAlign: "right" }}>
                                         <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                                             <button className="btn-ghost" style={{ fontSize: "0.68rem", padding: "5px 10px" }} onClick={() => setFichaId(c.id)} title="Ficha 360°: etiquetas + seguimiento">
@@ -791,13 +792,13 @@ export default function TabCRM({ rango, todo }: Props) {
                                     </div>
                                     <div>
                                         <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.6rem", textTransform: "uppercase" }}>Pts</span>
-                                        {ficha.saldo_puntos.toLocaleString("us")}
+                                        {fmtPuntos(ficha.saldo_puntos)}
                                     </div>
                                 </div>
                             </div>
                             {(ficha.cumpleanos || ficha.origen) && (
                                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                                    {ficha.cumpleanos && <Badge icon="Cake" texto={`Cumpleaños ${fmtFecha(ficha.cumpleanos)}`} color="var(--primary-alter)" />}
+                                    {ficha.cumpleanos && <Badge icon="Cake" texto={`Cumpleaños ${fmtFechaNegocio(ficha.cumpleanos, zona)}`} color="var(--primary-alter)" />}
                                     {ficha.origen && <Badge icon="Network" texto={ficha.origen} color="var(--primary-alter)" />}
                                 </div>
                             )}
@@ -912,7 +913,7 @@ export default function TabCRM({ rango, todo }: Props) {
                                                     </p>
                                                     <p style={{ margin: "1px 0 0", color: "var(--text-main)" }}>{i.texto}</p>
                                                 </div>
-                                                <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap", fontSize: "0.7rem" }}>{fmtFecha(i.fecha)}</span>
+                                                <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap", fontSize: "0.7rem" }}>{fmtFechaNegocio(i.fecha, zona)}</span>
                                             </div>
                                         )
                                     })}
@@ -949,7 +950,7 @@ export default function TabCRM({ rango, todo }: Props) {
                 <Overlay onClose={() => setModalPuntosId(null)}>
                     <h3 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>Puntos de {modalPuntosNombre}</h3>
                     <p style={{ margin: "0 0 16px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                        Saldo vigente: <strong style={{ color: "var(--text-main)" }}>{saldoVigente.toLocaleString("us")} pts</strong> (≈{fmtDinero(saldoVigente * valorPunto)}). Da (+) o quita (−) puntos; cada cambio queda registrado.
+                        Saldo vigente: <strong style={{ color: "var(--text-main)" }}>{fmtPuntos(saldoVigente)} pts</strong> (≈{fmtDinero(saldoVigente * valorPunto)}). Da (+) o quita (−) puntos; cada cambio queda registrado.
                     </p>
                     <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
                         <div style={{ flex: 1 }}>
@@ -970,7 +971,7 @@ export default function TabCRM({ rango, todo }: Props) {
                     <div style={{ padding: "10px 14px", borderRadius: 10, background: "var(--bg-card2)", border: "1px solid var(--border-primary)", fontSize: "0.8rem", fontWeight: 700, display: "flex", justifyContent: "space-between" }}>
                         <span style={{ color: "var(--text-muted)" }}>Saldo quedará en</span>
                         <span style={{ color: saldoProyectado < 0 ? "#b71c1c" : "var(--text-main)" }}>
-                            {saldoProyectado.toLocaleString("us")} pts (≈{fmtDinero(saldoProyectado * valorPunto)})
+                            {fmtPuntos(saldoProyectado)} pts (≈{fmtDinero(saldoProyectado * valorPunto)})
                         </span>
                     </div>
                     {saldoProyectado < 0 && (
@@ -994,7 +995,7 @@ export default function TabCRM({ rango, todo }: Props) {
                                             {m.tipo === "ganados" ? "por venta" : m.tipo === "canjeados" ? "canje" : "ajuste"}{m.concepto ? ` · ${m.concepto}` : ""}
                                         </span>
                                     </div>
-                                    <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFecha(m.fecha)}</span>
+                                    <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFechaNegocio(m.fecha, zona)}</span>
                                 </div>
                             ))}
                         </div>

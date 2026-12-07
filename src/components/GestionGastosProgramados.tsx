@@ -11,6 +11,7 @@ import { api, GastoProgramado } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import { useTenant } from "@/contexts/TenantContext"
 import { hoyNegocio } from "@/lib/fechas"
+import { fmtMoneda } from "@/lib/formato"
 
 const TIPOS = ["fijo", "porcentaje"]
 const FRECUENCIAS = ["semanal", "mensual", "anual"]
@@ -177,9 +178,9 @@ export default function GestionGastosProgramados() {
             // La estimación se calcula contra la ganancia neta del período actual.
             // Si es $0 (sin ganancias), mostramos $0.00 — es información útil.
             const estimado = estimaciones[g.id] ?? g.ultimo_monto ?? 0
-            return `$${estimado.toFixed(2)}`
+            return fmtMoneda(estimado)
         }
-        return `$${g.valor.toFixed(2)}`
+        return fmtMoneda(g.valor)
     }
 
     // Etiqueta dinámica del tipo: incluye el valor del porcentaje si aplica.
@@ -223,7 +224,7 @@ export default function GestionGastosProgramados() {
                             Total Fijo/Mes
                         </p>
                         <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-pale)" }}>
-                            ${totalMensual.toFixed(0)}
+                            {fmtMoneda(totalMensual)}
                         </p>
                     </div>
                 </div>
@@ -497,7 +498,7 @@ export default function GestionGastosProgramados() {
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                 <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>Monto a descontar</span>
                                 <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text-main)" }}>
-                                    ${pagoConfirmar.montoEstimado.toFixed(2)}
+                                    {fmtMoneda(pagoConfirmar.montoEstimado)}
                                 </span>
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -524,7 +525,7 @@ export default function GestionGastosProgramados() {
                                     </p>
                                     <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#8a5e00", fontWeight: 500 }}>
                                         La fecha programada es el <strong>{pagoConfirmar.fechaPago}</strong> (aún no llega).
-                                        Se descontarán <strong>${pagoConfirmar.montoEstimado.toFixed(2)}</strong> de tu ganancia neta del período.
+                                        Se descontarán <strong>{fmtMoneda(pagoConfirmar.montoEstimado)}</strong> de tu ganancia neta del período.
                                     </p>
                                 </div>
                             </div>

@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     cobrosPorMetodo: { efectivo: number; tarjeta_debito: number; tarjeta_credito: number; no_registrado: number }
@@ -47,7 +48,7 @@ export default function ResumenCobros({ cobrosPorMetodo, propinasPeriodo, conMet
                     fontSize: "0.75rem", fontWeight: 700, color: "var(--text-main)",
                 }}>
                     <Icon name={r.icon as never} size={13} color="var(--primary-alter)" />
-                    {r.label}: ${cobrosPorMetodo[r.key].toFixed(2)}
+                    {r.label}: {fmtMoneda(cobrosPorMetodo[r.key])}
                 </span>
             ))}
             {propinasPeriodo > 0 && (
@@ -58,7 +59,7 @@ export default function ResumenCobros({ cobrosPorMetodo, propinasPeriodo, conMet
                     fontSize: "0.75rem", fontWeight: 700, color: "var(--text-main)",
                 }}>
                     <Icon name="HandCoins" size={13} color="var(--primary-alter)" />
-                    Propinas: ${propinasPeriodo.toFixed(2)}
+                    Propinas: {fmtMoneda(propinasPeriodo)}
                 </span>
             )}
             {lineasTerminal.map(e => (
@@ -69,7 +70,7 @@ export default function ResumenCobros({ cobrosPorMetodo, propinasPeriodo, conMet
                     fontSize: "0.75rem", fontWeight: 700, color: "var(--text-main)",
                 }}>
                     <Icon name="Landmark" size={13} color="var(--primary-alter)" />
-                    {e.nombre}: ${e.cobrado.toFixed(2)} − ${e.comision.toFixed(2)} = depósito ${(e.cobrado - e.comision).toFixed(2)}
+                    {e.nombre}: {fmtMoneda(e.cobrado)} − {fmtMoneda(e.comision)} = depósito {fmtMoneda(e.cobrado - e.comision)}
                 </span>
             ))}
         </div>

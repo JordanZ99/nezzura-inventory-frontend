@@ -8,8 +8,12 @@
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useTurnos } from "@/hooks/useTurnos"
+import { useTenant } from "@/contexts/TenantContext"
+import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
 
 export default function CardTurnos() {
+    const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     const { turnoAbierto, historial, cargando, abrir, cerrar, editar } = useTurnos()
     const [apertura, setApertura] = useState("")
     const [contado, setContado] = useState("")
@@ -70,7 +74,7 @@ export default function CardTurnos() {
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end" }}>
                     <div style={{ flex: "1 1 200px" }}>
                         <p style={{ margin: "0 0 4px", fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
-                            Turno abierto · {new Date(turnoAbierto.abierta_en).toLocaleString()}
+                            Turno abierto · {fmtFechaHora(turnoAbierto.abierta_en, zona)}
                         </p>
                         <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", fontSize: "0.78rem", fontWeight: 600 }}>
                             {editandoFondo ? (
@@ -88,15 +92,15 @@ export default function CardTurnos() {
                                 </>
                             ) : (
                                 <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                                    Fondo: <b>${Number(turnoAbierto.monto_apertura).toFixed(2)}</b>
+                                    Fondo: <b>{fmtMoneda(Number(turnoAbierto.monto_apertura))}</b>
                                     <button onClick={() => { setFondoEdit(String(turnoAbierto.monto_apertura)); setEditandoFondo(true) }} title="Editar fondo de caja" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                                         <Icon name="Pencil" size={12} color="var(--text-muted)" />
                                     </button>
                                 </span>
                             )}
                             <span>Órdenes: <b>{turnoAbierto.num_ordenes}</b></span>
-                            <span>Vendido: <b>${Number(turnoAbierto.total_turno).toFixed(2)}</b></span>
-                            <span>Efectivo esperado: <b style={{ color: "var(--primary-dark)" }}>${Number(turnoAbierto.efectivo_esperado).toFixed(2)}</b></span>
+                            <span>Vendido: <b>{fmtMoneda(Number(turnoAbierto.total_turno))}</b></span>
+                            <span>Efectivo esperado: <b style={{ color: "var(--primary-dark)" }}>{fmtMoneda(Number(turnoAbierto.efectivo_esperado))}</b></span>
                         </div>
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -134,10 +138,10 @@ export default function CardTurnos() {
                         <tbody>
                             {historial.slice(0, 8).map(t => (
                                 <tr key={t.id} style={{ borderBottom: "1px solid var(--border-light)" }}>
-                                    <td style={{ padding: "6px 10px" }}>{new Date(t.abierta_en).toLocaleString()}</td>
-                                    <td style={{ padding: "6px 10px" }}>{t.cerrada_en ? new Date(t.cerrada_en).toLocaleString() : "—"}</td>
-                                    <td style={{ padding: "6px 10px" }}>${Number(t.monto_apertura).toFixed(2)}</td>
-                                    <td style={{ padding: "6px 10px" }}>${Number(t.efectivo_esperado ?? 0).toFixed(2)}</td>
+                                    <td style={{ padding: "6px 10px" }}>{fmtFechaHora(t.abierta_en, zona)}</td>
+                                    <td style={{ padding: "6px 10px" }}>{t.cerrada_en ? fmtFechaHora(t.cerrada_en, zona) : "—"}</td>
+                                    <td style={{ padding: "6px 10px" }}>{fmtMoneda(Number(t.monto_apertura))}</td>
+                                    <td style={{ padding: "6px 10px" }}>{fmtMoneda(Number(t.efectivo_esperado ?? 0))}</td>
                                     {editandoTurnoId === t.id ? (
                                         <td style={{ padding: "6px 10px" }}>
                                             <input type="number" min="0" step="0.01" value={contadoEdit} autoFocus
@@ -146,10 +150,10 @@ export default function CardTurnos() {
                                                 style={{ width: 90, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card)", color: "var(--text-main)", outline: "none", fontWeight: 600, fontSize: "0.75rem" }} />
                                         </td>
                                     ) : (
-                                        <td style={{ padding: "6px 10px" }}>${Number(t.efectivo_contado ?? 0).toFixed(2)}</td>
+                                        <td style={{ padding: "6px 10px" }}>{fmtMoneda(Number(t.efectivo_contado ?? 0))}</td>
                                     )}
                                     <td style={{ padding: "6px 10px", fontWeight: 800, color: (t.diferencia ?? 0) === 0 ? "var(--text-muted)" : (t.diferencia ?? 0) > 0 ? "#2e7d32" : "#b71c1c" }}>
-                                        {(t.diferencia ?? 0) >= 0 ? "+" : ""}${Number(t.diferencia ?? 0).toFixed(2)}
+                                        {(t.diferencia ?? 0) >= 0 ? "+" : ""}{fmtMoneda(t.diferencia ?? 0)}
                                     </td>
                                     {editandoTurnoId === t.id ? (
                                         <td style={{ padding: "6px 10px" }}>

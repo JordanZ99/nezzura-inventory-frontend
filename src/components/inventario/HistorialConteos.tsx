@@ -8,6 +8,8 @@
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { api, type Conteo, type ConteoItem, type ResolucionConteo } from "@/lib/api"
+import { fmtMoneda, fmtFecha } from "@/lib/formato"
+import { useTenant } from "@/contexts/TenantContext"
 
 const ETIQUETA_RESOLUCION: Record<ResolucionConteo, string> = {
     merma: "Merma",
@@ -57,6 +59,7 @@ function textoAlcance(alcance?: Conteo["alcance"]): string | null {
 }
 
 export default function HistorialConteos({ historial, cargando }: Props) {
+    const { tenant } = useTenant()
     const [abiertoId, setAbiertoId] = useState<string | null>(null)
     const [detalle, setDetalle] = useState<{ conteo: Conteo; items: ConteoItem[] } | null>(null)
     const [cargandoDetalle, setCargandoDetalle] = useState(false)
@@ -94,7 +97,7 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
                             <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)", display: "flex", alignItems: "center", gap: 6 }}>
                                 <Icon name="ClipboardList" size={15} color="var(--primary-alter)" />
-                                {c.cerrado_at ? new Date(c.cerrado_at).toLocaleDateString() : "—"}
+                                {c.cerrado_at ? fmtFecha(c.cerrado_at, tenant?.zona_horaria) : "—"}
                                 {r?.n_ticket ? <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem" }}>· ticket #{r.n_ticket}</span> : null}
                             </p>
                             <button
@@ -112,8 +115,8 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                         {r && (
                             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                                 <ChipResumen etiqueta={`${r.cuadrados} cuadraron`} tono={TONO_RESOLUCION.cuadrado} />
-                                {r.mermas > 0 && <ChipResumen etiqueta={`− ${r.mermas} merma${r.mermas > 1 ? "s" : ""} · $${Number(r.merma_costo).toFixed(2)}`} tono={TONO_RESOLUCION.merma} />}
-                                {r.ventas > 0 && <ChipResumen etiqueta={`${r.ventas} vendido${r.ventas > 1 ? "s" : ""} · $${Number(r.venta_total).toFixed(2)}`} tono={TONO_RESOLUCION.venta} />}
+                                {r.mermas > 0 && <ChipResumen etiqueta={`− ${r.mermas} merma${r.mermas > 1 ? "s" : ""} · ${fmtMoneda(r.merma_costo)}`} tono={TONO_RESOLUCION.merma} />}
+                                {r.ventas > 0 && <ChipResumen etiqueta={`${r.ventas} vendido${r.ventas > 1 ? "s" : ""} · ${fmtMoneda(r.venta_total)}`} tono={TONO_RESOLUCION.venta} />}
                                 {r.entradas > 0 && <ChipResumen etiqueta={`+ ${r.entradas} ingreso${r.entradas > 1 ? "s" : ""}`} tono={TONO_RESOLUCION.entrada_no_registrada} />}
                                 {r.ajustes > 0 && <ChipResumen etiqueta={`${r.ajustes} corrección${r.ajustes > 1 ? "es" : ""}`} tono={TONO_RESOLUCION.error_sistema} />}
                                 {r.sin_contar > 0 && <ChipResumen etiqueta={`${r.sin_contar} sin contar`} />}

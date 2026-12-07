@@ -9,6 +9,7 @@
 import type { Producto } from "@/lib/api"
 import type { ResumenStats, FilaSerie, StatsProducto, RespuestaOrdenesPaginadas } from "@/lib/api"
 import { categoriasUnicas, compararProductos, filtrarProductos } from "@/lib/ordenamiento"
+import { fmtMoneda } from "@/lib/formato"
 
 interface PropsEstadisticasCalculos {
     resumen: ResumenStats | null
@@ -101,7 +102,7 @@ export function useEstadisticasCalculos({ resumen, serie, statsProductos, histor
         }
     }
 
-    const valFormatter = (number: number) => `$${Intl.NumberFormat("us").format(number).toString()}`
+    const valFormatter = (number: number) => fmtMoneda(number)
 
     /**
      * Genera el rango de páginas con truncado inteligente.

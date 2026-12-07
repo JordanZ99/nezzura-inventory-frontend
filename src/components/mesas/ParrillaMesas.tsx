@@ -17,6 +17,7 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import Icon from "@/components/ui/Icon"
 import type { Mesa } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     mesas: Mesa[]
@@ -89,7 +90,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar }: {
                         {mesa.num_items} artículo(s)
                     </p>
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
-                        ${mesa.total.toFixed(2)}
+                        {fmtMoneda(mesa.total)}
                     </p>
                 </div>
             ) : (

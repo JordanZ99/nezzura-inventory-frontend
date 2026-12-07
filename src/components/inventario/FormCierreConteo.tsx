@@ -18,6 +18,7 @@ import { useMemo, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import type { ConteoItem, Producto, ResolucionConteoItem } from "@/lib/api"
 import { claveConteo } from "@/hooks/useConteoData"
+import { fmtMoneda } from "@/lib/formato"
 
 const EPSILON = 0.001
 
@@ -345,12 +346,12 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                                                             Precio real al que vendió (vacío = lista):
                                                         </span>
                                                         <input type="number" min={0} step="0.01" inputMode="decimal"
-                                                            placeholder={`Lista $${lista.toFixed(2)}`}
+                                                            placeholder={`Lista ${fmtMoneda(lista)}`}
                                                             value={preciosReales[claveDe(f.item)] ?? ""}
                                                             onChange={e => setPreciosReales(prev => ({ ...prev, [claveDe(f.item)]: e.target.value }))}
                                                             style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
                                                         <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--primary-mid)" }}>
-                                                            Venta retroactiva: {uds} × ${real.toFixed(2)} = ${(uds * real).toFixed(2)}{custom ? ` (lista $${lista.toFixed(2)})` : ""}
+                                                            Venta retroactiva: {uds} × {fmtMoneda(real)} = {fmtMoneda(uds * real)}{custom ? ` (lista ${fmtMoneda(lista)})` : ""}
                                                         </span>
                                                     </div>
                                                 )
@@ -496,10 +497,10 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                         </div>
                         <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-main)", lineHeight: 1.7, background: "var(--bg-card2)", borderRadius: 12, padding: "12px 16px" }}>
                             {resumenConfirmacion.mermas > 0 && (
-                                <div>• {resumenConfirmacion.mermas} mermas: {resumenConfirmacion.mermaUds} uds fuera del inventario (costo ≈ ${resumenConfirmacion.mermaCosto.toFixed(2)})</div>
+                                <div>• {resumenConfirmacion.mermas} mermas: {resumenConfirmacion.mermaUds} uds fuera del inventario (costo ≈ {fmtMoneda(resumenConfirmacion.mermaCosto)})</div>
                             )}
                             {resumenConfirmacion.ventas > 0 && (
-                                <div>• <b>{resumenConfirmacion.ventas} ventas retroactivas por ≈ ${resumenConfirmacion.ventaTotal.toFixed(2)}</b> ({resumenConfirmacion.ventaUds} uds · se crea 1 ticket en efectivo del {fecha})</div>
+                                <div>• <b>{resumenConfirmacion.ventas} ventas retroactivas por ≈ {fmtMoneda(resumenConfirmacion.ventaTotal)}</b> ({resumenConfirmacion.ventaUds} uds · se crea 1 ticket en efectivo del {fecha})</div>
                             )}
                             {resumenConfirmacion.entradas > 0 && (
                                 <div>• {resumenConfirmacion.entradas} ingresos no registrados: +{resumenConfirmacion.entradasUds} uds al inventario</div>

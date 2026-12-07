@@ -8,6 +8,7 @@ import { abrirDB, ahoraISO } from "../db"
 import type { Gasto, GastoProgramado, RangoFechas } from "@/types"
 import type { GastoLocal, GastoProgramadoLocal } from "../db"
 import { redondear } from "./utilidades"
+import { fmtMoneda } from "@/lib/formato"
 
 function filaGasto(g: GastoLocal, id: number): Gasto {
     return {
@@ -269,7 +270,7 @@ export async function ejecutarGastoProgramado(id: string): Promise<{
         ok: true,
         monto: est.monto,
         nombre: fila.nombre,
-        mensaje: `Gasto registrado por $${est.monto}. Próxima fecha: ${proxima}.`,
+        mensaje: `Gasto registrado por ${fmtMoneda(est.monto)}. Próxima fecha: ${proxima}.`,
     }
 }
 

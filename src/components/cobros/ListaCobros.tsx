@@ -33,8 +33,9 @@ interface Props {
     onPromesa: (cobro: Cobro) => void
 }
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+import { fmtMoneda } from "@/lib/formato"
+
+const fmt = (n: number) => fmtMoneda(n)
 
 const ESTILO_ESTADO: Record<Cobro["estado"], { texto: string; bg: string; color: string }> = {
     pagado: { texto: "Pagado", bg: "rgba(76,175,80,0.12)", color: "#2e7d32" },

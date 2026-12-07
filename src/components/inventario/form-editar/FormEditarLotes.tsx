@@ -4,6 +4,7 @@ import Pill from "@/components/ui/Pill"
 import ScrollableTable from "@/components/ui/ScrollableTable"
 import type { Lote, Variacion } from "@/types"
 import type { FormEditLote } from "@/hooks/useInventarioForm"
+import { fmtMoneda } from "@/lib/formato"
 
 export interface FormEditarLotesProps {
     prodEditar: string
@@ -179,7 +180,7 @@ export default function FormEditarLotes({
                                                     style={{ width: 80, padding: 4 }}
                                                 />
                                             ) : (
-                                                `$${lote.costo.toFixed(2)}`
+                                                fmtMoneda(lote.costo)
                                             )}
                                         </td>
                                         <td style={{ padding: "8px 12px", fontWeight: 700, color: "var(--text-main)" }}>
@@ -201,7 +202,7 @@ export default function FormEditarLotes({
                                                     style={{ width: 80, padding: 4 }}
                                                 />
                                             ) : (
-                                                `$${lote.precio_venta.toFixed(2)}`
+                                                fmtMoneda(lote.precio_venta)
                                             )}
                                         </td>
                                         <td style={{ padding: "8px 12px" }}>

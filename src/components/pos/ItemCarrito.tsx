@@ -10,6 +10,7 @@
 import type { PropsItemCarrito } from "./tipos"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 
 export function ItemCarrito({
     item,
@@ -132,7 +133,7 @@ export function ItemCarrito({
                         {!item.variacion && <option value="">Elegir variación</option>}
                         {(prod?.variaciones || []).map(v => (
                             <option key={v.id} value={v.nombre}>
-                                {v.nombre} — ${v.precio.toFixed(2)}
+                                {v.nombre} — {fmtMoneda(v.precio)}
                             </option>
                         ))}
                     </select>
@@ -185,7 +186,7 @@ export function ItemCarrito({
                     />
                 ) : (
                     <span style={{ textAlign: esMovil ? undefined : "right", fontSize: esMovil ? "1rem" : "0.85rem", color: "var(--primary-dark)", fontWeight: 800 }}>
-                        ${(item.cantidad * item.precio_real).toFixed(2)}
+                        {fmtMoneda(item.cantidad * item.precio_real)}
                     </span>
                 )}
             </div>

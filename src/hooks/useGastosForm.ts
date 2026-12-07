@@ -14,6 +14,7 @@ import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { api, type Gasto } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 import { useToast } from "@/components/ui/Toast"
 import { hoyNegocio } from "@/lib/fechas"
 import { inventarioQueryKeys, obtenerCategoriasGasto } from "@/lib/inventarioQueries"
@@ -150,7 +151,7 @@ export function useGastosForm(recargar: () => Promise<void>) {
                 descripcion: form.descripcion,
                 monto
             })
-            mostrarMsg(true, `Gasto registrado: $${monto.toFixed(2)}`)
+            mostrarMsg(true, `Gasto registrado: ${fmtMoneda(monto)}`)
             setForm(f => ({ ...f, descripcion: "", monto: "" }))
             recargar()
         } catch (e: unknown) { mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`) }

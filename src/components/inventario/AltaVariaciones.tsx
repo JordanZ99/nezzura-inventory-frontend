@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
+import { fmtMoneda } from "@/lib/formato"
 
 /** Foto pendiente de una variación del alta: archivo recortado + preview local */
 export interface FotoVariacionAlta {
@@ -307,7 +308,7 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                             {tipoStock && typeof v.stock_inicial === "number" && v.stock_inicial > 0 && (
                                 <span style={{ fontWeight: 700, fontSize: "0.72rem", color: "#2e7d32" }}>{v.stock_inicial} uds</span>
                             )}
-                            <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--primary-dark)" }}>${v.precio.toFixed(2)}</span>
+                            <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--primary-dark)" }}>{fmtMoneda(v.precio)}</span>
                             <button onClick={() => quitarFila(i)} title="Quitar" style={{ background: "none", border: "none", cursor: "pointer", color: "#e53935", padding: 4 }}>
                                 <Icon name="Trash" size={15} />
                             </button>

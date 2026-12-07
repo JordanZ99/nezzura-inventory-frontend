@@ -7,6 +7,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { api, type Turno } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 
@@ -44,8 +45,8 @@ export function useTurnos() {
     async function cerrar(turnoId: string, efectivoContado: number, notas?: string) {
         try {
             const r = await api.cerrarTurno(turnoId, efectivoContado, notas)
-            const signo = r.diferencia === 0 ? "cuadrado" : r.diferencia > 0 ? `sobrante +$${r.diferencia.toFixed(2)}` : `faltante -$${Math.abs(r.diferencia).toFixed(2)}`
-            mostrarMsg(true, `Turno cerrado — esperado $${r.efectivo_esperado.toFixed(2)}, contado $${r.efectivo_contado.toFixed(2)} (${signo})`)
+            const signo = r.diferencia === 0 ? "cuadrado" : r.diferencia > 0 ? `sobrante +${fmtMoneda(r.diferencia)}` : `faltante -${fmtMoneda(Math.abs(r.diferencia))}`
+            mostrarMsg(true, `Turno cerrado — esperado ${fmtMoneda(r.efectivo_esperado)}, contado ${fmtMoneda(r.efectivo_contado)} (${signo})`)
             invalidar()
             return r
         } catch (e: unknown) {
@@ -59,8 +60,8 @@ export function useTurnos() {
         try {
             const r = await api.editarTurno(turnoId, data)
             if ("diferencia" in r && r.ok) {
-                const signo = r.diferencia === 0 ? "cuadrado" : r.diferencia > 0 ? `sobrante +$${r.diferencia.toFixed(2)}` : `faltante -$${Math.abs(r.diferencia).toFixed(2)}`
-                mostrarMsg(true, `Arqueo corregido — esperado $${r.efectivo_esperado.toFixed(2)}, contado $${r.efectivo_contado.toFixed(2)} (${signo})`)
+                const signo = r.diferencia === 0 ? "cuadrado" : r.diferencia > 0 ? `sobrante +${fmtMoneda(r.diferencia)}` : `faltante -${fmtMoneda(Math.abs(r.diferencia))}`
+                mostrarMsg(true, `Arqueo corregido — esperado ${fmtMoneda(r.efectivo_esperado)}, contado ${fmtMoneda(r.efectivo_contado)} (${signo})`)
             } else {
                 mostrarMsg(true, "Turno actualizado")
             }

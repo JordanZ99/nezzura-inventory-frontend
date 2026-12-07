@@ -16,6 +16,8 @@ import type { useConteoData } from "@/hooks/useConteoData"
 import GridConteo from "@/components/inventario/GridConteo"
 import FormCierreConteo from "@/components/inventario/FormCierreConteo"
 import HistorialConteos from "@/components/inventario/HistorialConteos"
+import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
+import { useTenant } from "@/contexts/TenantContext"
 
 interface Props {
     conteo: ReturnType<typeof useConteoData>
@@ -24,6 +26,7 @@ interface Props {
 }
 
 export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
+    const { tenant } = useTenant()
     const { mostrarMsg } = useToast()
     const {
         sesion, items, cargando, capturas, marcarContado,
@@ -70,8 +73,8 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
         if (!resumen) return
         setModo("captura")
         const partes: string[] = [`${resumen.cuadrados} cuadrados`]
-        if (resumen.mermas) partes.push(`${resumen.mermas} mermas por $${Number(resumen.merma_costo).toFixed(2)} (gasto en Egresos)`)
-        if (resumen.ventas) partes.push(`${resumen.ventas} ventas por $${Number(resumen.venta_total).toFixed(2)}${resumen.n_ticket ? ` (ticket #${resumen.n_ticket})` : ""}`)
+        if (resumen.mermas) partes.push(`${resumen.mermas} mermas por ${fmtMoneda(resumen.merma_costo)} (gasto en Egresos)`)
+        if (resumen.ventas) partes.push(`${resumen.ventas} ventas por ${fmtMoneda(resumen.venta_total)}${resumen.n_ticket ? ` (ticket #${resumen.n_ticket})` : ""}`)
         if (resumen.entradas) partes.push(`${resumen.entradas} ingresos`)
         if (resumen.ajustes) partes.push(`${resumen.ajustes} correcciones`)
         mostrarMsg(true, `Conteo cerrado — ${partes.join(", ")}`)
@@ -97,7 +100,7 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                     <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                         <div>
                             <p style={{ margin: "0 0 4px", fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
-                                Conteo abierto · {new Date(sesion.abierto_at).toLocaleString()}
+                                Conteo abierto · {fmtFechaHora(sesion.abierto_at, tenant?.zona_horaria)}
                             </p>
                             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", fontSize: "0.8rem", fontWeight: 600 }}>
                                 <span>Contados: <b style={{ color: "var(--primary-dark)" }}>{contados}</b> de {items.length}</span>

@@ -6,6 +6,8 @@
 // false y la UI muestra aviso; jamás rompe el flujo de dinero.
 // ==============================================================================
 
+import { fmtMoneda } from "@/lib/formato"
+
 /** Normaliza un teléfono a formato internacional para wa.me. Mexico-first:
  *  10 dígitos → +52. Devuelve null si no hay número utilizable. */
 export function normalizarTelefono(telefono?: string | null): string | null {
@@ -32,8 +34,7 @@ export interface DatosMensaje {
     empresa?: string
 }
 
-const _fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+const _fmt = (n: number) => fmtMoneda(n)
 
 /** Recibo de pago: confirmación amable con el saldo restante. */
 export function textoRecibo(datos: DatosMensaje, concepto: string, abono: number, fecha: string, saldoRestante: number): string {

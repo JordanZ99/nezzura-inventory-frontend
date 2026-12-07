@@ -8,6 +8,7 @@
 import type { Gasto } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import type { AccionesFilaGasto } from "./tipos"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props extends AccionesFilaGasto {
     g: Gasto
@@ -76,7 +77,7 @@ export default function FilaGasto({
                 {editandoId === g.id ? (
                     <input type="number" step="0.01" min="0.01" className="input-primary" style={{ width: 100, padding: "4px 8px", fontSize: "0.85rem", fontWeight: 700 }}
                         value={editMonto} onChange={e => setEditMonto(e.target.value)} />
-                ) : `-$${g.monto.toFixed(2)}`}
+                ) : `-${fmtMoneda(g.monto)}`}
             </td>
             <td style={{ padding: "12px 14px" }}>
                 <span style={{

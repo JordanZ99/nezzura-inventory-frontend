@@ -19,6 +19,7 @@ import GestionPlanes from "@/components/cobros/GestionPlanes"
 import ModalWhatsApp from "@/components/cobros/ModalWhatsApp"
 import { useTenant } from "@/contexts/TenantContext"
 import { abrirWhatsApp, textoRecordatorio, textoRecibo } from "@/lib/whatsapp"
+import { fmtMoneda } from "@/lib/formato"
 import { api } from "@/lib/api"
 import { periodoActual, useAccionesCobros, useCobrosLista, useResumenCobros } from "@/hooks/useCobros"
 import type { Cobro, EntradaPrograma, PagoCobro, RepartoAbono } from "@/types"
@@ -185,7 +186,7 @@ export default function Cobros() {
     async function cargarMoraDe(cobro: Cobro) {
         try {
             const r = await acciones.cargarMoratorios(cobro.id)
-            mostrarMsg(true, `Moratorios cargados: ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(r.cargado)} (aparecen como cobro aparte)`)
+            mostrarMsg(true, `Moratorios cargados: ${fmtMoneda(r.cargado)} (aparecen como cobro aparte)`)
         } catch (e) {
             mostrarMsg(false, e instanceof Error ? e.message : "Error al cargar los moratorios")
         }
@@ -667,8 +668,8 @@ export default function Cobros() {
                         <p style={{ margin: "0 0 12px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                             {pagoPara.concepto}
                             {modoAbono === "editar"
-                                ? ` · abono de ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(abonoEditando?.cobro.pagos[abonoEditando.indice]?.monto ?? 0)}`
-                                : ` · saldo ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(pagoPara.saldo)}`}
+                                ? ` · abono de ${fmtMoneda(abonoEditando?.cobro.pagos[abonoEditando.indice]?.monto ?? 0)}`
+                                : ` · saldo ${fmtMoneda(pagoPara.saldo)}`}
                         </p>
 
                         {/* Vista previa del reparto en cascada (solo cuentas, al registrar) */}
@@ -685,7 +686,7 @@ export default function Cobros() {
                                         cobros.filter(c => c.cuota_id === pagoPara.cuota_id),
                                         Number(formPago.monto),
                                     ).map(l =>
-                                        `${l.fecha.slice(8, 10)} nov ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(l.monto)}${l.sobrepago ? " (de más)" : ""}`
+                                        `${l.fecha.slice(8, 10)} nov ${fmtMoneda(l.monto)}${l.sobrepago ? " (de más)" : ""}`
                                     ).join(" · ")}
                                 </p>
                             </div>
@@ -747,14 +748,14 @@ export default function Cobros() {
                             {recibo.nombre} · {recibo.concepto}
                         </p>
                         <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                            Abono {new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(recibo.monto)}
+                            Abono {fmtMoneda(recibo.monto)}
                             {" · "}Saldo restante de la cuenta: <b style={{ color: "var(--text-main)" }}>
-                                {new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(recibo.saldoRestante)}
+                                {fmtMoneda(recibo.saldoRestante)}
                             </b>
                         </p>
                         {recibo.reparto.length > 1 && (
                             <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                Cubrió {recibo.reparto.length} cobro(s): {recibo.reparto.map(x => `${x.vencimiento?.slice(8, 10)} nov ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(x.monto)}`).join(" · ")}
+                                Cubrió {recibo.reparto.length} cobro(s): {recibo.reparto.map(x => `${x.vencimiento?.slice(8, 10)} nov ${fmtMoneda(x.monto)}`).join(" · ")}
                             </p>
                         )}
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 6 }}>

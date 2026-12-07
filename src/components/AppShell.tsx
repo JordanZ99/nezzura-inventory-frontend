@@ -41,7 +41,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         } catch (e) { }
     }, [])
     const isLoginPage = pathname === "/login"
-    const isAccesoLocal = pathname === "/acceso-local"
     const isCatalogo = pathname.startsWith("/catalogo")
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
@@ -62,19 +61,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const empresa = tenant?.empresa || "..."
 
     async function handleLogout() {
-        // ── MODO LOCAL: no hay sesión Supabase; del local se SALE (con
-        // licencia a cuestas: los datos del negocio quedan en el aparato) ──
+        // ── MODO LOCAL / HÍBRIDO: no hay sesión Supabase con la que cerrar;
+        // del modo offline se SALE limpiando el modo (los datos del negocio
+        // quedan en el aparato) y se vuelve al login normal. ──
         if (obtenerModo() === "local") {
             salirModoLocal()
-            router.replace("/acceso-local")
+            router.replace("/login")
             return
         }
         await supabase.auth.signOut()
         router.replace("/login")
     }
 
-    // En login, acceso-local y catálogo público: solo children (sin sidebar)
-    if (isLoginPage || isAccesoLocal || isCatalogo) {
+    // En login y catálogo público: solo children (sin sidebar)
+    if (isLoginPage || isCatalogo) {
         return <>{children}</>
     }
 

@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import type { Producto } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     prod: Producto
@@ -75,7 +76,7 @@ export function ModalVariacion({ prod, onSeleccionar, onCancelar }: Props) {
                                         <span style={{ fontSize: "0.62rem", fontWeight: 600, color: "#ad4955ff", border: "1px solid #ad4955ff", borderRadius: 6, padding: "1px 6px" }}>Agotado</span>
                                     )}
                                 </span>
-                                <span style={{ color: "var(--primary-dark)", fontWeight: 800 }}>${v.precio.toFixed(2)}</span>
+                                <span style={{ color: "var(--primary-dark)", fontWeight: 800 }}>{fmtMoneda(v.precio)}</span>
                             </button>
                         )
                     })}

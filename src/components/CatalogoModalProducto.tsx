@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { fmtMoneda } from "@/lib/formato"
 
 // Familias tipográficas del catálogo (migración 044): display = var(--font-display)
 const SERIF = "var(--font-display, Georgia, serif)"
@@ -695,7 +696,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                                 )}
                                                 {agotada
                                                     ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
-                                                    : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>${v.precio.toFixed(2)}</span>)}
+                                                    : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>{fmtMoneda(v.precio)}</span>)}
                                             </button>
                                         )
                                     })}
@@ -739,12 +740,12 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                         color: tema.primaryDark,
                                     }}>
                                         {hayRangoLotes
-                                            ? <>${minLote.toFixed(2)} – ${maxLote.toFixed(2)}</>
+                                            ? <>{fmtMoneda(minLote)} – {fmtMoneda(maxLote)}</>
                                             : (<>
                                                 {variaciones.length > 0 && !variacionActual && hayPreciosDistintos && (
                                                     <span style={{ fontSize: "0.85rem", fontWeight: 600, opacity: 0.65, marginRight: 4 }}>desde </span>
                                                 )}
-                                                ${precioMostrado.toFixed(2)}
+                                                {fmtMoneda(precioMostrado)}
                                             </>)}
                                     </p>
                                 </div>
@@ -771,7 +772,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                                 color: tema.textMuted,
                                                 padding: "4px 12px", fontSize: "0.72rem", fontWeight: 700,
                                             }}>
-                                                ${x.precio.toFixed(2)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
+                                                {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
                                             </span>
                                         ))}
                                         {preciosLote.length > 5 && (
@@ -1149,12 +1150,12 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                         {config.mostrar_precios ? (
                             <span style={{ fontSize: "1.5rem", fontWeight: 800, color: tema.primaryDark, lineHeight: 1 }}>
                                 {hayRangoLotes
-                                    ? <>${minLote.toFixed(2)} – ${maxLote.toFixed(2)}</>
+                                    ? <>{fmtMoneda(minLote)} – {fmtMoneda(maxLote)}</>
                                     : (<>
                                         {variaciones.length > 0 && !variacionActual && hayPreciosDistintos && (
                                             <span style={{ fontSize: "0.85rem", fontWeight: 700, opacity: 0.7, marginRight: 4 }}>desde </span>
                                         )}
-                                        ${precioMostrado.toFixed(2)}
+                                        {fmtMoneda(precioMostrado)}
                                     </>)}
                                 {sufijoMostrado && (
                                     <span style={{ fontSize: "1rem", fontWeight: 700, opacity: 0.75, marginLeft: 6 }}>
@@ -1209,7 +1210,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                     color: tema.textMuted,
                                     padding: "5px 12px", fontSize: "0.75rem", fontWeight: 700,
                                 }}>
-                                    ${x.precio.toFixed(2)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
+                                    {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
                                 </span>
                             ))}
                             {preciosLote.length > 5 && (
@@ -1263,7 +1264,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                         )}
                                         {agotada
                                             ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
-                                            : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>${v.precio.toFixed(2)}</span>)}
+                                            : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>{fmtMoneda(v.precio)}</span>)}
                                     </button>
                                 )
                             })}

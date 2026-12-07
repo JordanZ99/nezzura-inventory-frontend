@@ -1,3 +1,4 @@
+"use client"
 // ==============================================================================
 // src/components/estadisticas/ModalDetalleProducto.tsx
 // Modal de detalle de producto: galería de fotos con flechas/contador/descarga,
@@ -9,6 +10,8 @@ import type { Dispatch, SetStateAction } from "react"
 import type { Producto, Venta } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import Pill from "@/components/ui/Pill"
+import { fmtMoneda, fmtFecha } from "@/lib/formato"
+import { useTenant } from "@/contexts/TenantContext"
 
 interface Props {
     prod: Producto | null
@@ -22,6 +25,8 @@ interface Props {
 }
 
 export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, setIndiceFoto, ventas, getVentasProducto, descargarImagen, onClose }: Props) {
+    const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     if (!prod) return null
     const stats = getVentasProducto(prod)
     const costoProm = prod.costo_promedio ?? 0
@@ -193,11 +198,11 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
                             <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>${costoProm.toFixed(2)}</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(costoProm)}</p>
                         </div>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
                             <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>${precioVenta.toFixed(2)}</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(precioVenta)}</p>
                         </div>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
                             <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
@@ -251,11 +256,11 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                     </div>
                                     <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, borderLeft: "3px solid rgb(var(--chart-1))" }}>
                                         <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Total vendido</p>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>${stats.totalVendido.toFixed(2)}</p>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>{fmtMoneda(stats.totalVendido)}</p>
                                     </div>
                                     <div style={{ padding: "12px 16px", background: stats.totalGanancia >= 0 ? "var(--success-bg)" : "var(--error-bg)", borderRadius: 12, borderLeft: `3px solid ${stats.totalGanancia >= 0 ? "var(--success-main)" : "var(--error-main)"}` }}>
                                         <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ganancia total</p>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: stats.totalGanancia >= 0 ? "var(--success-text)" : "var(--error-text)" }}>${stats.totalGanancia.toFixed(2)}</p>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: stats.totalGanancia >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(stats.totalGanancia)}</p>
                                     </div>
                                 </div>
                                 {/* Tabla de ventas del producto */}
@@ -277,11 +282,11 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                                         onMouseEnter={e => e.currentTarget.style.background = "var(--bg-card2)"}
                                                         onMouseLeave={e => e.currentTarget.style.background = ""}>
                                                         <td style={{ padding: "6px 10px", fontWeight: 600 }}>#{v.n_ticket || v.id}</td>
-                                                        <td style={{ padding: "6px 10px", color: "var(--text-muted)" }}>{new Date(v.fecha).toLocaleDateString()}</td>
+                                                        <td style={{ padding: "6px 10px", color: "var(--text-muted)" }}>{fmtFecha(v.fecha, zona)}</td>
                                                         <td style={{ padding: "6px 10px" }}>{v.cantidad}</td>
-                                                        <td style={{ padding: "6px 10px", fontWeight: 600 }}>${(v.costo_unitario || 0).toFixed(2)}</td>
-                                                        <td style={{ padding: "6px 10px", fontWeight: 700, color: "var(--primary-dark)" }}>${(v.total_venta || 0).toFixed(2)}</td>
-                                                        <td style={{ padding: "6px 10px" }}><Pill color={v.ganancia_bruta >= 0 ? "green" : "red"}>${(v.ganancia_bruta || 0).toFixed(2)}</Pill></td>
+                                                        <td style={{ padding: "6px 10px", fontWeight: 600 }}>{fmtMoneda(v.costo_unitario || 0)}</td>
+                                                        <td style={{ padding: "6px 10px", fontWeight: 700, color: "var(--primary-dark)" }}>{fmtMoneda(v.total_venta || 0)}</td>
+                                                        <td style={{ padding: "6px 10px" }}><Pill color={v.ganancia_bruta >= 0 ? "green" : "red"}>{fmtMoneda(v.ganancia_bruta || 0)}</Pill></td>
                                                     </tr>
                                                 ))}
                                         </tbody>

@@ -7,6 +7,7 @@
 
 import type { Gasto } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     esMobile: boolean
@@ -30,7 +31,7 @@ export default function StatsGastos({ esMobile, totalPagado, numPagados, pendien
                 <Icon name="BanknoteArrowDown" size={32} color="var(--primary-alter)" />
                 <div>
                     <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Total Pagado</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-alter)" }}>${totalPagado.toFixed(0)}</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-alter)" }}>{fmtMoneda(totalPagado)}</p>
                 </div>
             </div>
             <div className="card fade-up" style={{ padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
@@ -62,7 +63,7 @@ export default function StatsGastos({ esMobile, totalPagado, numPagados, pendien
                         Pendientes {filtroPendientes ? "(filtrado)" : ""}
                     </p>
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-dark)" }}>
-                        {pendientes.length > 0 ? `${pendientes.length} ($${totalPendiente.toFixed(0)})` : "0"}
+                        {pendientes.length > 0 ? `${pendientes.length} (${fmtMoneda(totalPendiente)})` : "0"}
                     </p>
                 </div>
                 {filtroPendientes && (

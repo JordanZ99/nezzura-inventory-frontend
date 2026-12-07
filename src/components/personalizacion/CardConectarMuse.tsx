@@ -25,6 +25,7 @@ import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import { api, BASE_URL, type ClaveMcp, type PresetFoto, ROLES_CLAVE, ROLES_ORDEN, DEFAULTS_LIMITES } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
+import { fmtFecha } from "@/lib/formato"
 
 const inputStyle = {
     width: "100%",
@@ -199,10 +200,10 @@ function nombresDeRoles(roles: string[] | null): string {
     return ids.map(r => ROLES_CLAVE[r].nombre).join(" + ") || "Publicador"
 }
 
-function formatearFecha(iso: string | null): string {
+function formatearFecha(iso: string | null, zona?: string): string {
     if (!iso) return "—"
     try {
-        return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })
+        return fmtFecha(iso, zona)
     } catch {
         return iso
     }
@@ -845,7 +846,7 @@ export function CardConectarMuse() {
                                         {c.key_prefix}
                                     </p>
                                     <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                        {c.llamadas_hoy} llamadas hoy{escritura ? ` · ${c.escrituras_hoy} escrituras` : ""} · último uso {formatearFecha(c.ultimo_uso_en)}
+                                        {c.llamadas_hoy} llamadas hoy{escritura ? ` · ${c.escrituras_hoy} escrituras` : ""} · último uso {formatearFecha(c.ultimo_uso_en, tenant?.zona_horaria)}
                                     </p>
                                 </div>
                                 <div style={{ display: "flex", gap: 2, flexShrink: 0 }}>

@@ -13,6 +13,7 @@
 import { useState, type ComponentProps } from "react"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 import type { AnalisisInteligente as Analisis, Hallazgo, Severidad } from "@/types"
 
 type IconoNombre = ComponentProps<typeof Icon>["name"]
@@ -55,7 +56,7 @@ const GRUPO: Record<Severidad, {
 }
 
 function dinero(valor: number): string {
-    return `$${Number(valor || 0).toLocaleString("es-MX", { maximumFractionDigits: 0 })}`
+    return fmtMoneda(valor)
 }
 
 function TarjetaHallazgo({ h }: { h: Hallazgo }) {

@@ -81,7 +81,7 @@ export function borrarLicencia(): void {
 /**
  * Activa ESTE dispositivo con licencia del modo local.
  * Requiere internet + debe existir sesión o credenciales de Supabase.
- * Devuelve la empresa (para el caso "activo desde el login de /acceso-local").
+ * Devuelve la empresa del negocio activado.
  */
 export async function activarDispositivo(nombre = "Este dispositivo"): Promise<LicenciaGuardada> {
     const device_id = obtenerDeviceId()
@@ -103,7 +103,8 @@ export async function activarDispositivo(nombre = "Este dispositivo"): Promise<L
     return lic
 }
 
-/** Login completo (credenciales) + activación, para /acceso-local. */
+/** Login completo (credenciales) + activación. Helper legado: la pantalla
+ *  /acceso-local se retiró, pero se conserva para instalaciones antiguas. */
 export async function entrarYActivar(
     email: string,
     password: string,

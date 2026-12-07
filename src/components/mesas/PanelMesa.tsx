@@ -14,6 +14,7 @@ import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
+import { fmtMoneda } from "@/lib/formato"
 import type { Mesa, Producto } from "@/lib/api"
 
 interface Props {
@@ -154,7 +155,7 @@ export function PanelMesa({
                                 cursor: items.length === 0 ? "not-allowed" : "pointer",
                             }}
                         >
-                            Cobrar · ${total.toFixed(2)}
+                            Cobrar · {fmtMoneda(total)}
                         </button>
                     </div>
                 </div>
@@ -178,13 +179,13 @@ export function PanelMesa({
                                         {it.descripcion || it.producto}
                                     </p>
                                     <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                        {Number(it.cantidad)} × ${Number(it.precio_unitario).toFixed(2)}
+                                        {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
                                         {it.variacion ? ` · ${it.variacion}` : ""}
                                         {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
                                     </p>
                                 </div>
                                 <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--primary-dark)" }}>
-                                    ${(Number(it.cantidad) * Number(it.precio_unitario)).toFixed(2)}
+                                    {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}
                                 </span>
                                 <button
                                     onClick={() => void quitarItem(mesa.id, it.id)}
@@ -197,7 +198,7 @@ export function PanelMesa({
                         ))}
                         <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: 10 }}>
                             <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
-                                Total: ${total.toFixed(2)}
+                                Total: {fmtMoneda(total)}
                             </span>
                         </div>
                     </div>

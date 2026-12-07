@@ -7,6 +7,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 import { ItemCarrito } from "./ItemCarrito"
 import { PanelCobro } from "./PanelCobro"
 import type { AccionesItemCarrito } from "./tipos"
@@ -217,7 +218,7 @@ export function DrawerCarritoMovil({
                 )}
                 <div style={{ marginTop: 16, display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "1.1rem", marginBottom: 16 }}>
                     <span style={{ color: "var(--text-main)" }}>{panelCobro ? (totalAPagarDinero && totalAPagarDinero < totalAPagar ? "A pagar en dinero" : "A pagar") : "Total"}</span>
-                    <span style={{ color: "var(--primary-dark)" }}>${(panelCobro ? (totalAPagarDinero ?? totalAPagar) : totalCarrito).toFixed(2)}</span>
+                    <span style={{ color: "var(--primary-dark)" }}>{fmtMoneda(panelCobro ? (totalAPagarDinero ?? totalAPagar) : totalCarrito)}</span>
                 </div>
                 <button className="btn-primary" style={{ width: "100%", marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }} onClick={cobrarConAdvertencia} disabled={cobrando}>
                     {cobrando ? "Procesando..." : <><Icon name="Check" size={18} /> Cobrar</>}

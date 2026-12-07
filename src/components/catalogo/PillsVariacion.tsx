@@ -14,6 +14,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda } from "@/lib/formato"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 
 interface VariacionCard {
@@ -74,7 +75,7 @@ export default function PillsVariacion({ producto, variaciones, imagen, tema }: 
                         {recien && <Icon name="Check" size={12} color={tema.primary} />}
                         {v.nombre}
                         <span style={{ color: tema.primaryDark, fontWeight: 800 }}>
-                            ${v.precio.toFixed(2)}
+                            {fmtMoneda(v.precio)}
                         </span>
                         {agotada && (
                             <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.66rem" }}>

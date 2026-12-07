@@ -34,6 +34,7 @@
 // ==============================================================================
 
 import { ImageResponse } from "next/og"
+import { fmtMoneda } from "@/lib/formato"
 
 export const runtime = "edge"
 
@@ -173,11 +174,10 @@ function acortarNombre(nombre: string, max = 44): string {
     return `${limpio.slice(0, max).trimEnd()}…`
 }
 
-/** "$35" para enteros, "$35.50" para decimales (mismo estándar toFixed(2) de la app). */
+/** "$35.00" — precio con centavos y separador de miles (formato único de la app). */
 function formatearPrecio(valor: number): string {
     if (!isFinite(valor) || valor <= 0) return ""
-    if (Number.isInteger(valor)) return `$${valor}`
-    return `$${valor.toFixed(2)}`
+    return fmtMoneda(valor)
 }
 
 /**

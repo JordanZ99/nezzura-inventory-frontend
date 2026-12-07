@@ -23,6 +23,7 @@ import type {
     EventoActividad, AccionActividad, DominioActividad,
 } from "@/types"
 import { useActividad, fechaHace90Dias } from "@/hooks/useActividad"
+import { fmtNumero, fmtFechaHora } from "@/lib/formato"
 import { useTenant } from "@/contexts/TenantContext"
 
 const ELEMENTOS_POR_PAGINA = 50
@@ -114,18 +115,13 @@ const ETIQUETAS_CAMPO: Record<string, string> = {
 
 const fmtCantidad = (n: number) => {
     const limpio = Math.round(Number(n) * 1000) / 1000
-    return `${limpio > 0 ? "+" : ""}${new Intl.NumberFormat("us").format(limpio)}`
+    return `${limpio > 0 ? "+" : ""}${fmtNumero(limpio)}`
 }
 
 const fmtStock = (n: number | null) =>
     n === null || n === undefined
         ? "—"
-        : new Intl.NumberFormat("us").format(Math.round(Number(n) * 1000) / 1000)
-
-const fmtFechaHora = (iso: string) =>
-    new Date(iso).toLocaleString("es-MX", {
-        day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit",
-    })
+        : fmtNumero(Math.round(Number(n) * 1000) / 1000)
 
 /** Corta textos largos (URLs de foto, notas) para la UI. */
 const cortar = (t: string) => (t.length > 60 ? `${t.slice(0, 57)}…` : t)
@@ -134,7 +130,7 @@ const cortar = (t: string) => (t.length > 60 ? `${t.slice(0, 57)}…` : t)
 const fmtValor = (v: unknown): string => {
     if (v === null || v === undefined) return "—"
     if (typeof v === "boolean") return v ? "Sí" : "No"
-    if (typeof v === "number") return new Intl.NumberFormat("us").format(v)
+    if (typeof v === "number") return fmtNumero(v)
     if (typeof v === "string") return cortar(v)
     if (Array.isArray(v)) return v.map(x => fmtValor(x)).join(", ")
     if (typeof v === "object") {
@@ -200,6 +196,7 @@ function Paginacion(props: {
 
 export default function TabHistorialCambios() {
     const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     const tenantId = tenant?.tenant_id
 
     // ── Vista (chips) ──
@@ -369,7 +366,7 @@ export default function TabHistorialCambios() {
                                         <Fragment key={m.id}>
                                             <tr style={{ borderTop: "1px solid var(--border-primary)", cursor: "pointer" }}
                                                 onClick={() => setExpandido(abierto ? null : m.id)}>
-                                                <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFechaHora(m.fecha)}</td>
+                                                <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFechaHora(m.fecha, zona)}</td>
                                                 <td style={{ padding: "10px 14px", fontWeight: 800 }}>
                                                     {m.producto}
                                                     {m.variacion && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}> · {m.variacion}</span>}
@@ -449,7 +446,7 @@ export default function TabHistorialCambios() {
                                             <tr style={{ borderTop: "1px solid var(--border-primary)", cursor: "pointer" }}
                                                 onClick={() => setExpandido(abierto ? null : ev.id)}>
                                                 <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-                                                    {fmtFechaHora(ev.fecha)}
+                                                    {fmtFechaHora(ev.fecha, zona)}
                                                 </td>
                                                 <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
                                                     <span style={{

@@ -3,6 +3,7 @@ import Icon from "@/components/ui/Icon"
 import type { Lote, Producto } from "@/lib/api"
 import type { FormRestock as FormRestockType } from "@/hooks/useInventarioForm"
 import Input from "./Input"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     producto: Producto
@@ -46,11 +47,11 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
                 </div>
                 <div>
                     <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--primary-dark)" }}>${producto.precio_venta.toFixed(2)}</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--primary-dark)" }}>{fmtMoneda(producto.precio_venta)}</p>
                 </div>
                 <div>
                     <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)" }}>${(producto.costo_promedio ?? 0).toFixed(2)}</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)" }}>{fmtMoneda(producto.costo_promedio ?? 0)}</p>
                 </div>
                 <div>
                     <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
@@ -146,7 +147,7 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
                                                     )}
                                                 </div>
                                                 <div style={{ fontSize: "0.66rem", color: "var(--text-muted)", marginTop: 2 }}>
-                                                    #{lote.id_lote} · ${lote.precio_venta.toFixed(2)}
+                                                    #{lote.id_lote} · {fmtMoneda(lote.precio_venta)}
                                                 </div>
                                             </div>
                                             <span style={{

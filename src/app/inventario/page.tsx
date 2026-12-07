@@ -17,6 +17,7 @@ import { compararProductos, filtrarProductos } from "@/lib/ordenamiento"
 import type { Producto, PostOverride } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
+import { fmtMoneda } from "@/lib/formato"
 import { useInventarioData } from "@/hooks/useInventarioData"
 import { useInventarioForm } from "@/hooks/useInventarioForm"
 import { useInventarioUI } from "@/hooks/useInventarioUI"
@@ -205,8 +206,8 @@ export default function Inventario() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginBottom: 16 }} className="md:grid-cols-4">
                     {([
                         { label: "Productos activos", valor: totalActivos, icon: "PackagePlus", alerta: false },
-                        { label: "Valor del inventario", valor: `$${valorInv.toFixed(0)}`, icon: "PiggyBank", alerta: false },
-                        { label: "Ganancia potencial", valor: `$${ganPotencial.toFixed(0)}`, icon: "Banknote", alerta: false },
+                        { label: "Valor del inventario", valor: fmtMoneda(valorInv), icon: "PiggyBank", alerta: false },
+                        { label: "Ganancia potencial", valor: fmtMoneda(ganPotencial), icon: "Banknote", alerta: false },
                         { label: "Stock descuadrado", valor: stockDesc, icon: "TriangleAlert", alerta: false },
                     ] as { label: string; valor: string | number; icon: string; alerta: boolean }[]).map(m => (
                         <div

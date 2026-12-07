@@ -8,6 +8,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { fmtMoneda, fmtPuntos } from "@/lib/formato"
 import type { MetodoCobro, MetodoPagoSimple, LineaPagoMixto, ClientePos } from "@/hooks/usePosCarrito"
 import type { Terminal } from "@/lib/api"
 
@@ -144,7 +145,7 @@ export function PanelCobro({
                 </select>
                 {com > 0 && (
                     <p style={{ margin: "3px 0 0", fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                        Comisión ≈ ${com.toFixed(2)} — depósito ≈ ${(monto - com).toFixed(2)}
+                        Comisión ≈ {fmtMoneda(com)} — depósito ≈ {fmtMoneda(monto - com)}
                     </p>
                 )}
             </div>
@@ -161,7 +162,7 @@ export function PanelCobro({
                         <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Cliente</span>
                         {cliente && (
                             <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
-                                {Math.round(cliente.saldo).toLocaleString("us")} pts (≈${(cliente.saldo * valorPunto).toFixed(2)})
+                                {fmtPuntos(cliente.saldo)} pts (≈{fmtMoneda(cliente.saldo * valorPunto)})
                             </span>
                         )}
                     </div>
@@ -186,7 +187,7 @@ export function PanelCobro({
                         <div style={{ marginTop: 10 }}>
                             <div>
                                 <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                                    Pagar con puntos (1 pt = ${valorPunto})
+                                    Pagar con puntos (1 pt = {fmtMoneda(valorPunto)})
                                 </span>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                     <input
@@ -197,11 +198,11 @@ export function PanelCobro({
                                         style={{ ...inputStyle, flex: 1 }}
                                     />
                                     <span style={{ fontSize: "0.72rem", fontWeight: 800, color: valorCanje > 0 ? "var(--primary-dark)" : "var(--text-muted)", whiteSpace: "nowrap" }}>
-                                        −${valorCanje.toFixed(2)}
+                                        −{fmtMoneda(valorCanje)}
                                     </span>
                                 </div>
                                 <p style={{ margin: "4px 0 0", fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                    Máximo {topeCanje} pts · al cobrar quedará en <strong style={{ color: "var(--text-main)" }}>{Math.max(0, Math.round(saldoTrasCobro)).toLocaleString("us")} pts</strong>
+                                    Máximo {topeCanje} pts · al cobrar quedará en <strong style={{ color: "var(--text-main)" }}>{fmtPuntos(Math.max(0, saldoTrasCobro))} pts</strong>
                                 </p>
                             </div>
                             <div style={{ marginTop: 8 }}>
@@ -240,7 +241,7 @@ export function PanelCobro({
                             onClick={() => aplicarSubtotal(String(subtotalAlAbrir))}
                             style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.65rem", fontWeight: 700, color: "var(--primary-alter)", padding: 0 }}
                         >
-                            Restaurar ${subtotalAlAbrir.toFixed(2)}
+                            Restaurar {fmtMoneda(subtotalAlAbrir)}
                         </button>
                     )}
                 </div>
@@ -315,11 +316,11 @@ export function PanelCobro({
                     </div>
                     {efectivoInsuficiente ? (
                         <p style={{ margin: "6px 0 0", fontSize: "0.7rem", fontWeight: 700, color: "var(--error-text, #b71c1c)" }}>
-                            Faltan ${(dineroAPagar - recibidoNum).toFixed(2)}
+                            Faltan {fmtMoneda(dineroAPagar - recibidoNum)}
                         </p>
                     ) : (
                         <p style={{ margin: "6px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
-                            Cambio: <span style={{ color: "var(--text-main)", fontWeight: 800 }}>${cambio.toFixed(2)}</span>
+                            Cambio: <span style={{ color: "var(--text-main)", fontWeight: 800 }}>{fmtMoneda(cambio)}</span>
                         </p>
                     )}
                 </div>
@@ -371,12 +372,12 @@ export function PanelCobro({
                             {Math.abs(faltanteMixto) <= 0.01
                             ? "Cuadrado"
                                 : faltanteMixto > 0
-                                    ? `Faltan $${faltanteMixto.toFixed(2)}`
-                                    : `Sobran $${Math.abs(faltanteMixto).toFixed(2)}`}
+                                    ? `Faltan ${fmtMoneda(faltanteMixto)}`
+                                    : `Sobran ${fmtMoneda(Math.abs(faltanteMixto))}`}
                         </span>
                     </div>
                     <p style={{ margin: "4px 0 0", fontSize: "0.65rem", color: "var(--text-muted)" }}>
-                        Suma: ${sumaMixta.toFixed(2)} de ${dineroAPagar.toFixed(2)}{valorCanje > 0 ? ` (${totalAPagar.toFixed(2)} con canje incluido)` : ""}
+                        Suma: {fmtMoneda(sumaMixta)} de {fmtMoneda(dineroAPagar)}{valorCanje > 0 ? ` (${fmtMoneda(totalAPagar)} con canje incluido)` : ""}
                     </p>
                 </div>
             )}
@@ -389,11 +390,11 @@ export function PanelCobro({
                 <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
                     {valorCanje > 0 ? "A pagar en dinero" : "Total a pagar"}{propinaNum > 0 ? " (con propina)" : ""}
                 </span>
-                <span style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--primary-dark)" }}>${dineroAPagar.toFixed(2)}</span>
+                <span style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--primary-dark)" }}>{fmtMoneda(dineroAPagar)}</span>
             </div>
             {valorCanje > 0 && (
                 <p style={{ margin: "-8px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--success-text, #2e7d32)", textAlign: "right" }}>
-                    {puntosCanjeNum} pts cubren ${valorCanje.toFixed(2)} del ticket
+                    {puntosCanjeNum} pts cubren {fmtMoneda(valorCanje)} del ticket
                 </p>
             )}
 

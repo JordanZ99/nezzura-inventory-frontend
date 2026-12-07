@@ -372,10 +372,6 @@ export default function LoginPage() {
                         >
                             Cambiar contraseña
                         </button>
-                        <span style={{ margin: "0 8px", opacity: 0.5 }}>·</span>
-                        <a href="/acceso-local" className="footer-link">
-                            Usar en este dispositivo (sin internet)
-                        </a>
                     </p>
                 </div>
             </BorderGlow>

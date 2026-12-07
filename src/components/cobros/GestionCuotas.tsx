@@ -20,8 +20,9 @@ import type { CuotaCliente, FrecuenciaCuota, TipoCuota } from "@/types"
 
 interface ClienteOption { id: string; nombre: string }
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(n || 0)
+import { fmtMoneda } from "@/lib/formato"
+
+const fmt = (n: number) => fmtMoneda(n)
 
 const DIAS_NOMBRES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 

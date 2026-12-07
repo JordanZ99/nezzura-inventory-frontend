@@ -12,6 +12,7 @@ import { api, type Terminal } from "@/lib/api"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
+import { fmtMoneda } from "@/lib/formato"
 
 const inputStyle = {
     width: "100%",
@@ -170,7 +171,7 @@ export function CardTerminales() {
                                     </p>
                                     <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
                                         Débito {t.comision_debito_pct}% · Crédito {t.comision_credito_pct}%
-                                        {t.comision_fija > 0 && ` · +$${t.comision_fija} fija`}
+                                        {t.comision_fija > 0 && ` · +${fmtMoneda(t.comision_fija)} fija`}
                                     </p>
                                 </div>
                                 <div style={{ display: "flex", gap: 10 }}>

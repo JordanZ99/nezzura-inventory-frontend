@@ -12,6 +12,7 @@
 import type { ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
 import type { Producto } from "@/lib/api"
+import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
     prod: Producto
@@ -88,9 +89,9 @@ export function TarjetaProducto({
             <p style={{ fontWeight: 800, fontSize: "1rem", color: "var(--primary-dark)", margin: 0 }}>
                 {modoPrecio === "catalogo"
                     ? (prod.variaciones || []).length > 0
-                        ? `Desde $${Math.min(...(prod.variaciones || []).map(v => v.precio)).toFixed(2)}`
-                        : `$${(prod.precio_venta ?? 0).toFixed(2)}`
-                    : `$${(prod.precio_venta ?? 0).toFixed(2)}`}
+                        ? `Desde ${fmtMoneda(Math.min(...(prod.variaciones || []).map(v => v.precio)))}`
+                        : fmtMoneda(prod.precio_venta ?? 0)
+                    : fmtMoneda(prod.precio_venta ?? 0)}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6, alignItems: "center" }}>
                 <span

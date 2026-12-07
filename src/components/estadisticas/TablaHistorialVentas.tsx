@@ -14,6 +14,8 @@ import Pill from "@/components/ui/Pill"
 import FilaVenta from "./FilaVenta"
 import PaginacionTabla from "./PaginacionTabla"
 import type { EditVenta } from "@/hooks/useEstadisticasUI"
+import { fmtMoneda, fmtFecha } from "@/lib/formato"
+import { useTenant } from "@/contexts/TenantContext"
 
 /** Etiquetas de los métodos de pago (Fase A de cobro) */
 const ETIQUETA_METODO: Record<string, string> = {
@@ -101,6 +103,8 @@ export default function TablaHistorialVentas({
     guardarEdicionOrden,
     setConfirmAnularOrdenId,
 }: Props) {
+    const { tenant } = useTenant()
+    const zona = tenant?.zona_horaria
     const [ordenAbierta, setOrdenAbierta] = useState<string | null>(null)
 
     return (
@@ -190,7 +194,7 @@ export default function TablaHistorialVentas({
                                                 </span>
                                             )}
                                         </td>
-                                        <td style={{ padding: "12px 16px", color: "var(--text-muted)" }}>{new Date(o.fecha).toLocaleDateString()}</td>
+                                        <td style={{ padding: "12px 16px", color: "var(--text-muted)" }}>{fmtFecha(o.fecha, zona)}</td>
                                         <td style={{ padding: "12px 16px" }}>
                                             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                                                 {visibles.map(it => (
@@ -200,8 +204,8 @@ export default function TablaHistorialVentas({
                                                 {visibles.length === 0 && <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Sin renglones activos</span>}
                                             </div>
                                         </td>
-                                        <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--primary-dark)" }}>${(o.total || 0).toFixed(2)}</td>
-                                        <td style={{ padding: "12px 16px" }}><Pill color="green">${(o.ganancia || 0).toFixed(2)}</Pill></td>
+                                        <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--primary-dark)" }}>{fmtMoneda(o.total || 0)}</td>
+                                        <td style={{ padding: "12px 16px" }}><Pill color="green">{fmtMoneda(o.ganancia || 0)}</Pill></td>
                                         <td style={{ padding: "12px 16px" }}>
                                             {anulada ? <Pill color="red">Anulada</Pill> : <Pill color="green">Activa</Pill>}
                                         </td>
@@ -253,7 +257,7 @@ export default function TablaHistorialVentas({
                                                     ) : (
                                                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                                             <span style={{ fontSize: "0.8rem", fontWeight: 600 }}>
-                                                                {new Date(o.fecha).toLocaleDateString()}
+                                                                {fmtFecha(o.fecha, zona)}
                                                             </span>
                                                             {o.metodo_pago && (
                                                                 <Pill color="gray">{ETIQUETA_METODO[o.metodo_pago] || o.metodo_pago}</Pill>
