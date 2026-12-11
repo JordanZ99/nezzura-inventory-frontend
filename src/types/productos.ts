@@ -1,5 +1,3 @@
-import type { PostOverride } from "./catalogo"
-
 export interface Producto {
     producto: string;
     descripcion: string;
@@ -38,9 +36,6 @@ export interface Producto {
     // Solo compuestos: cuántas unidades se pueden vender con el stock actual
     // de sus materiales (min sobre la receta). null = sin receta → no estimable.
     disponibilidad_estimada?: number | null;
-    // Override de la tarjeta de post de ESTE producto (Posts Automáticos, Fase 1).
-    // null/undefined = usa los defaults del negocio (post_config).
-    post_override?: PostOverride | null;
 }
 
 export interface Variacion {

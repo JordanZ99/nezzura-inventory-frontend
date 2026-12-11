@@ -3,7 +3,7 @@
 //
 // El shell nativo corre la VARIANTE LOCAL de la app: bundle estático de out/
 // (generado por npm run build:nativo) + SQLite real de archivo en el sandbox
-// del dispositivo. La nube (catálogo público, MCP, posts) sigue en Vercel.
+// del dispositivo. La nube (catálogo público, MCP) sigue en Vercel.
 // ==============================================================================
 
 import type { CapacitorConfig } from "@capacitor/cli"

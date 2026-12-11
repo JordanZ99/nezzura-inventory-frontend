@@ -6,7 +6,7 @@
 // nombre con ellipsis, precio y badges de categoría/stock (con variables del
 // tema). Lo variable entra por props: modo de precio, fallback sin foto,
 // categoría clickeable, badges de tipo (servicio/compuesto) y children para
-// contenido extra al pie (p. ej. el botón Crear post de Inventario).
+// contenido extra al pie (p. ej. un botón propio de cada pantalla).
 // ==============================================================================
 
 import type { ReactNode } from "react"

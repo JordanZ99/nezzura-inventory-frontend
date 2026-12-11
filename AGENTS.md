@@ -17,7 +17,7 @@ Tailwind + CSS custom properties para temas · PWA y build nativo con Capacitor 
 
 ```text
 src/app/            Rutas App Router: login, inventario, pos, gastos, estadisticas,
-                    personalizacion, catalogo público, posts
+                    personalizacion, catalogo público
 src/components/     Componentes por módulo + ui/ compartido
 src/hooks/          Hooks de datos (fetch), UI y formularios
 src/lib/api/        Un cliente por dominio; client.ts centraliza fetch + JWT + ApiError

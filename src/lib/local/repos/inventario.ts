@@ -161,7 +161,6 @@ export async function getInventario(): Promise<Producto[]> {
             tipo_producto: p.tipo_producto || "stock",
             costo_servicio: p.costo_servicio,
             precio_servicio: p.precio_servicio,
-            post_override: (p as { post_override?: unknown }).post_override ?? null,
         }
         if (conStock.length) fila.precio_sugerido = redondear(precioSugerido)
 
@@ -385,7 +384,6 @@ export async function crearProducto(
         tipo_producto: tipo,
         costo_servicio: data.costo_servicio,
         precio_servicio: data.precio_servicio,
-        post_override: null,
         imagenes_extras: [],
     })
 
@@ -933,16 +931,6 @@ export async function subirFotoVariacion(_id: number, file: File): Promise<{ ok:
 
 export async function borrarImagen(_url: string): Promise<{ ok: boolean; mensaje: string }> {
     return { ok: true, mensaje: "Imagen eliminada de este dispositivo." }
-}
-
-/** Override de la tarjeta de post (Posts Automáticos) del producto. */
-export async function guardarPostOverride(
-    producto: string,
-    post_override: unknown
-): Promise<{ ok: boolean; producto: string; post_override: unknown }> {
-    const d = abrirDB()
-    await d.productos.update(producto, { post_override } as Partial<ProductoLocal>)
-    return { ok: true, producto, post_override }
 }
 
 // ============================================================================

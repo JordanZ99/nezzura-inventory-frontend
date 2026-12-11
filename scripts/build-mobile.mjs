@@ -1,15 +1,13 @@
 // ==============================================================================
 // scripts/build-mobile.mjs — Build nativo (Capacitor) del frontend Next.js
 //
-// Capacitor consume un bundle ESTÁTICO (`output: "export"`). Tres piezas del
+// Capacitor consume un bundle ESTÁTICO (`output: "export"`). Dos piezas del
 // proyecto NO son exportables y solo existen para la web:
 //
 //   1. src/middleware.ts          — Next no permite middleware con export.
 //       La protección real ya vive en cliente (TenantContext/LicenciaGuard)
 //       y en el backend (JWT en cada endpoint).
-//   2. src/app/posts/             — Route Handler edge con `next/og`
-//       (generación de imágenes para redes); no corre en estático.
-//   3. src/app/catalogo/[slug]/   — Server Component con generateMetadata
+//   2. src/app/catalogo/[slug]/   — Server Component con generateMetadata
 //       (fetch no-store) + opengraph-image; el catálogo público sigue
 //       servido por Vercel, y en el móvil "ver catálogo" abre la URL web.
 //       (catalogo/impresion SÍ es estática y se queda.)
@@ -32,7 +30,6 @@ const stash = path.join(raiz, ".native-stash")
 
 const A_APARTAR = [
     ["src/middleware.ts", "middleware.ts"],
-    ["src/app/posts", "posts"],
     ["src/app/catalogo/[slug]", "catalogo-slug"],
 ]
 

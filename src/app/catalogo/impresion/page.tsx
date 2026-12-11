@@ -21,7 +21,14 @@ import { obtenerModo } from "@/lib/local/modo"
 import { obtenerLicencia } from "@/lib/local/licencia"
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import { getCargaCatalogo, type CargaCatalogo } from "@/lib/local/repos/catalogo"
-import { formatearPrecio } from "@/lib/posts"
+import { fmtMoneda } from "@/lib/formato"
+
+/** "$35.00"; vacío para montos no válidos o <= 0 (no se imprime "$0.00").
+ *  Vivía en lib/posts.ts, eliminado con Posts Automáticos. */
+function formatearPrecio(valor: number): string {
+    if (!isFinite(valor) || valor <= 0) return ""
+    return fmtMoneda(valor)
+}
 
 /** Precio visible del producto:
  *  - Con variaciones → lista compacta ("Sencilla $2 · Doble $3").

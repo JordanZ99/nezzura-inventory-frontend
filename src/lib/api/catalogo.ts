@@ -1,7 +1,7 @@
 import { request, BASE_URL, ApiError } from "./client"
 import { invalidarUsoAlmacenamiento } from "@/lib/query-client"
 import { obtenerLicencia } from "@/lib/local/licencia"
-import type { CatalogoConfig, PostConfig } from "@/types"
+import type { CatalogoConfig } from "@/types"
 
 export const catalogoApi = {
     // Configuración general del catálogo (gestión privada)
@@ -46,21 +46,6 @@ export const catalogoApi = {
         hero_layout?: import("@/types").HeroLayout
     }) =>
         request<{ ok: boolean; mensaje: string }>("/catalogo_gestion", {
-            method: "PUT",
-            body: JSON.stringify(data),
-        }),
-
-    // Defaults de posts del negocio (Posts Automáticos)
-    getPostConfig: () => request<PostConfig>("/catalogo_gestion/post_config"),
-    actualizarPostConfig: (data: {
-        template_default?: string
-        font?: string
-        posicion?: string
-        mostrar?: { nombre?: boolean; precio?: boolean; negocio?: boolean }
-        color_primario?: string
-        color_secundario?: string
-    }) =>
-        request<{ ok: boolean; mensaje: string }>("/catalogo_gestion/post_config", {
             method: "PUT",
             body: JSON.stringify(data),
         }),

@@ -3,7 +3,6 @@ import Icon from "@/components/ui/Icon"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import type { Producto } from "@/lib/api"
 import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
-import { obtenerModo } from "@/lib/local/modo"
 
 interface Props {
     categoriasExistentes: string[]
@@ -16,8 +15,6 @@ interface Props {
     productosEditar: Producto[]
     cargarProductoEdicion: (prod: Producto) => void
     relacionImagen: string
-    // Abre el modal "Crear post" (Posts Automáticos, Fase 1) con este producto
-    onCrearPost: (prod: Producto) => void
 }
 
 /** Grid de productos de la pestaña Editar (buscador + categorías + tarjetas). */
@@ -29,7 +26,6 @@ export default function GridEditar({
     productosEditar,
     cargarProductoEdicion,
     relacionImagen,
-    onCrearPost,
 }: Props) {
     return (
         <>
@@ -104,29 +100,7 @@ export default function GridEditar({
                                 prod={prod}
                                 relacionImagen={relacionImagen}
                                 onClick={() => cargarProductoEdicion(prod)}
-                            >
-                                {/* Crear post (Posts Automáticos — Fase 1).
-                                    En Modo Local se oculta: la generación de posts
-                                    vive en la nube (Cloudinary/socials). */}
-                                {obtenerModo() !== "local" && (
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); onCrearPost(prod) }}
-                                    title="Genera una tarjeta lista para Instagram/WhatsApp con la foto, el nombre y el precio"
-                                    style={{
-                                        marginTop: 8, width: "100%",
-                                        padding: "6px 10px", borderRadius: 10, border: "none", cursor: "pointer",
-                                        background: "var(--gradient-1)", color: "#fff",
-                                        fontSize: "0.68rem", fontWeight: 800,
-                                        display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                                        transition: "all 0.15s",
-                                    }}
-                                    onMouseEnter={e => { e.currentTarget.style.opacity = "0.9" }}
-                                    onMouseLeave={e => { e.currentTarget.style.opacity = "1" }}
-                                >
-                                    <Icon name="ImagePlus" size={14} color="#fff" /> Crear post
-                                </button>
-                                )}
-                            </TarjetaProducto>
+                            />
                         )))}
                 </div>
         </>

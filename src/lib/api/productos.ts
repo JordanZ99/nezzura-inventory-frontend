@@ -9,7 +9,6 @@ import type {
     Variacion,
     MaterialReceta,
     ImagenProducto,
-    PostOverride,
     RespuestaCrearProducto,
     RespuestaMovimientos
 } from "@/types"
@@ -283,12 +282,5 @@ export const productosApi = {
         request<{ ok: boolean; mensaje: string }>(
             `/inventario/imagenes/${encodeURIComponent(producto)}/reordenar`,
             { method: "PATCH", body: JSON.stringify({ ids }) }
-        ),
-
-    // Posts override en producto
-    guardarPostOverride: (producto: string, post_override: PostOverride | null) =>
-        request<{ ok: boolean; producto: string; post_override: PostOverride | null }>(
-            `/inventario/${encodeURIComponent(producto)}/post_override`,
-            { method: "PATCH", body: JSON.stringify({ post_override }) }
         ),
 }

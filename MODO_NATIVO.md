@@ -64,7 +64,7 @@ Cómo era:
 ## Cómo funciona
 
 1. **Build nativo** (`scripts/build-mobile.mjs`): aparta temporalmente las
-   rutas web-only (`middleware.ts`, `app/posts/`, `app/catalogo/[slug]/`),
+   rutas web-only (`middleware.ts`, `app/catalogo/[slug]/`),
    lanza `next build` con `CAPACITOR_BUILD=1` (activa `output: "export"` en
    `next.config.mjs`) y las restaura al final. Resultado: `out/`.
 2. **Sincronización**: `npx cap sync android` copia `out/` dentro del

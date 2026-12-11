@@ -148,9 +148,6 @@ const productosLocalAdapt = {
     actualizarModoPrecioSugerido: (modo: string) => invLocal.actualizarModoPrecioSugerido(modo),
     actualizarZonaHoraria: (zona: string) => invLocal.actualizarPerfil({ zona_horaria: zona }),
     actualizarGastoComision: (activo: boolean) => invLocal.actualizarPerfil({ gasto_comision_automatico: activo }),
-
-    // Posts
-    guardarPostOverride: invLocal.guardarPostOverride,
 }
 
 const ventasLocalAdapt = {

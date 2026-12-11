@@ -74,7 +74,6 @@ export interface ProductoLocal {
     tipo_producto?: string    // 'stock' | 'servicio' | 'compuesto'
     costo_servicio?: number
     precio_servicio?: number
-    post_override?: unknown | null
     /** Galería de fotos extra (Plan Plus, local: dataURLs en IndexedDB).
      *  La principal vive en `imagen`; estas son las del índice 1+. */
     imagenes_extras?: { id: number; url: string; orden: number }[]

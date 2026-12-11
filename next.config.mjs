@@ -5,7 +5,7 @@
 // binario: SSR/Server Actions/Route Handlers dinámicos no existen ahí). Para no
 // perder nada en la web, la exportación estática SOLO se activa cuando el build
 // se lanza con CAPACITOR_BUILD=1 (ver scripts/build-mobile.mjs, que además
-// aparta temporalmente las rutas no exportables: middleware, posts/ y
+// aparta temporalmente las rutas no exportables: middleware y
 // catalogo/[slug]).
 //
 // * trailingSlash: true — el WebView de Capacitor sirve archivos por ruta de

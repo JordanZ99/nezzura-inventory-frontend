@@ -464,7 +464,6 @@ export async function cerrarConteo(
                     estado: "Activo",
                     tipo_producto: "stock",
                     categorias: [],
-                    post_override: null,
                 })
             } else if ((yaExiste.tipo_producto || "stock") !== "stock") {
                 throw new Error(

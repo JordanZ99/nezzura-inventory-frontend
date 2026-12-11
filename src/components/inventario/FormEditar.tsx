@@ -60,7 +60,6 @@ export interface FormEditarProps {
     setLoteEliminarConfirm: Dispatch<SetStateAction<string | null>>
     guardarLoteIndividual: () => Promise<void>
     eliminarLoteHandler: (id: string) => Promise<void>
-    onCrearPost: () => void
 }
 
 /** Formulario modular de edición de producto (info + variaciones + recetas + lotes). */
@@ -117,7 +116,6 @@ export default function FormEditar({
     setLoteEliminarConfirm,
     guardarLoteIndividual,
     eliminarLoteHandler,
-    onCrearPost,
 }: FormEditarProps) {
     return (
         <>
@@ -125,7 +123,6 @@ export default function FormEditar({
             <FormEditarInfo
                 prodEditar={prodEditar}
                 onVolver={onVolver}
-                onCrearPost={onCrearPost}
                 editProdNombre={editProdNombre}
                 setEditProdNombre={setEditProdNombre}
                 editProdVal={editProdVal}
