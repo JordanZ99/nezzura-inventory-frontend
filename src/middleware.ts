@@ -22,7 +22,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_ROUTES = ["/login", "/catalogo", "/restablecer"]
+const PUBLIC_ROUTES = ["/login", "/catalogo", "/restablecer", "/oauth"]
 
 // Cookie de sesión de @supabase/ssr: 'sb-<ref>-auth-token'; cuando el valor
 // excede el límite de tamaño se particiona como 'sb-<ref>-auth-token.0', '.1'…

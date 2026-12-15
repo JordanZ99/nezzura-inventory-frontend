@@ -73,7 +73,14 @@ export default function LoginPage() {
             // El token igual se usa, pero el usuario debe reloguearse al volver
         }
 
-        router.replace("/")
+        // ?next=... vuelve al consentimiento OAuth (u otra ruta interna) tras
+        // iniciar sesión; solo rutas relativas seguras.
+        let destino = "/"
+        try {
+            const next = new URLSearchParams(window.location.search).get("next")
+            if (next && next.startsWith("/") && !next.startsWith("//")) destino = next
+        } catch { /* noop */ }
+        router.replace(destino)
     }
 
     return (

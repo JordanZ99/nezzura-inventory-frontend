@@ -22,7 +22,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
-import { api, BASE_URL, type ClaveMcp, type PresetFoto, ROLES_CLAVE, ROLES_ORDEN, DEFAULTS_LIMITES } from "@/lib/api"
+import { api, BASE_URL, type ClaveMcp, type ConexionOAuth, type PresetFoto, ROLES_CLAVE, ROLES_ORDEN, DEFAULTS_LIMITES } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import { fmtFecha } from "@/lib/formato"
@@ -92,7 +92,7 @@ const CLIENTES: { id: ClienteId; nombre: string; color: string; ayuda: string }[
         id: "chatgpt",
         nombre: "ChatGPT",
         color: "#10a37f",
-        ayuda: "Abre Ajustes → Conectores; la clave queda copiada para el formulario.",
+        ayuda: "ChatGPT se conecta con OAuth: usa la sección OAuth de arriba (copia la URL y autoriza).",
     },
     {
         id: "openclaw",
@@ -110,7 +110,7 @@ const AVISOS_CLIENTE: Record<ClienteId, string> = {
     muse: "Prompt copiado. Pégalo en el chat de Muse y envíalo.",
     claude: "Clave copiada. Claude te la pedirá al añadir el conector.",
     cursor: "Abriendo Cursor… si no se abre, usa el prompt de abajo.",
-    chatgpt: "Clave copiada. En ChatGPT: Ajustes → Conectores → Añadir conector propio.",
+    chatgpt: "URL del conector OAuth copiada. En ChatGPT: Plugins → Añadir servidor MCP → pégala y elige OAuth.",
     openclaw: "Prompt copiado. Pégalo en el chat de tu OpenClaw.",
 }
 
@@ -448,7 +448,7 @@ export function CardConectarMuse() {
     // Clave recién creada (se muestra una sola vez junto con su prompt)
     const [claveNueva, setClaveNueva] = useState<string | null>(null)
     const [rolesNuevaCreada, setRolesNuevaCreada] = useState<string[]>([])
-    const [copiado, setCopiado] = useState<"clave" | "prompt" | null>(null)
+    const [copiado, setCopiado] = useState<"clave" | "prompt" | "url" | null>(null)
     // Id de la clave recién creada/regenerada: permite "Probar conexión"
     // dentro del propio panel de la clave nueva.
     const [idNueva, setIdNueva] = useState<number | null>(null)
@@ -463,6 +463,12 @@ export function CardConectarMuse() {
         enabled: Boolean(tenantId),
     })
     const claves: ClaveMcp[] = clavesQuery.data?.claves ?? []
+    const oauthQuery = useQuery({
+        queryKey: ["muse-oauth", tenantId ?? "sin-tenant"],
+        queryFn: api.getConexionesOAuth,
+        enabled: Boolean(tenantId),
+    })
+    const conexionesOAuth: ConexionOAuth[] = oauthQuery.data?.conexiones ?? []
 
     // Comandos de foto vigentes (082): entran al prompt del conector cuando
     // la clave nueva tiene roles de foto (el agente los conoce desde el
@@ -478,6 +484,39 @@ export function CardConectarMuse() {
 
     function invalidar() {
         queryClient.invalidateQueries({ queryKey: ["muse-claves", tenantId ?? "sin-tenant"] })
+        queryClient.invalidateQueries({ queryKey: ["muse-oauth", tenantId ?? "sin-tenant"] })
+    }
+
+    async function copiarUrlOAuth() {
+        const ok = await copiar(`${BASE_URL}/mcp`)
+        if (ok) {
+            setCopiado("url")
+            setTimeout(() => setCopiado(null), 2000)
+            mostrarMsg(true, "URL del conector copiada. Pégala en ChatGPT/Claude y elige OAuth.")
+        } else {
+            mostrarMsg(false, "No se pudo copiar la URL")
+        }
+    }
+
+    async function conectarOAuth(cliente: "chatgpt" | "claude") {
+        const destino = cliente === "chatgpt"
+            ? "https://chatgpt.com/plugins"
+            : "https://claude.ai/customize/connectors"
+        window.open(destino, "_blank", "noopener,noreferrer")
+        await copiarUrlOAuth()
+    }
+
+    async function revocarConexionOAuth(c: ConexionOAuth) {
+        setOcupado(true)
+        try {
+            await api.revocarConexionOAuth(c.id)
+            mostrarMsg(true, `Conexión con ${c.client_name} revocada: el agente ya no tiene acceso`)
+            invalidar()
+        } catch (e: unknown) {
+            mostrarMsg(false, e instanceof Error ? e.message : "No se pudo revocar la conexión")
+        } finally {
+            setOcupado(false)
+        }
     }
 
     function alternarRolNueva(rol: string) {
@@ -585,8 +624,10 @@ export function CardConectarMuse() {
             destino = "cursor://anysphere.cursor-deeplink/mcp/install" +
                 `?name=${encodeURIComponent(nombre)}&config=${encodeURIComponent(config)}`
         } else if (cliente === "chatgpt") {
-            portapapeles = claveNueva
-            destino = "https://chatgpt.com/#settings/Connectors"
+            // ChatGPT no acepta API key estática: su vía es OAuth con la URL
+            // del servidor MCP (sección OAuth de esta misma tarjeta).
+            portapapeles = url
+            destino = "https://chatgpt.com/plugins"
         }
         // openclaw: auto-hospedado y sin deep link estándar → solo el prompt.
 
@@ -716,12 +757,84 @@ export function CardConectarMuse() {
                 <Icon name="Bot" size={20} color="var(--primary-dark)" /> Conectar mi IA
             </h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
-                Conecta tu agente IA (<strong>Muse</strong>, Claude, Cursor, ChatGPT u OpenClaw) y elige QUÉ TRABAJO
+                Conecta tu agente IA (<strong>ChatGPT</strong>, Claude, Muse, Cursor u OpenClaw) y elige QUÉ TRABAJO
                 hace activando sus roles:
-                publicar en redes, analizar el negocio, cuidar las fotos o crear productos y recetas. El agente solo ve
-                las herramientas de los roles activos. <strong>Nunca ve tus costos unitarios</strong> salvo el permiso
-                explícito 'ver costos'. Puedes crear una clave por agente/rol.
+                publicar en redes, analizar el negocio, cuidar las fotos, crear productos y recetas, cobrar o atender mesas.
+                El agente solo ve las herramientas de los roles activos. <strong>Nunca ve tus costos unitarios</strong> salvo
+                el permiso explícito 'ver costos'.
             </p>
+
+            {/* ── OAuth 2.1: ChatGPT, Claude y clientes MCP remotos ── */}
+            <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", marginBottom: 16 }}>
+                <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 800, color: "var(--primary-dark)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    Conexión con OAuth (ChatGPT, Claude…)
+                </p>
+                <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                    ChatGPT no acepta claves API: se conecta con OAuth. Copia esta URL, pégala como servidor MCP en la app
+                    del agente y elige OAuth. Al autorizar volverás aquí para elegir los roles de esa conexión.
+                </p>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
+                    <code style={{ flex: 1, fontSize: "0.7rem", wordBreak: "break-all", fontFamily: "monospace", background: "var(--bg-card)", padding: "6px 8px", borderRadius: 6 }}>
+                        {BASE_URL}/mcp
+                    </code>
+                    <button type="button" onClick={copiarUrlOAuth} title="Copiar URL del conector" style={botonIcono}>
+                        <Icon name={copiado === "url" ? "Check" : "Copy"} size={16} color="var(--primary-dark)" />
+                    </button>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+                    <button
+                        type="button"
+                        onClick={() => conectarOAuth("chatgpt")}
+                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-primary)", background: "var(--bg-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-main)" }}
+                    >
+                        <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#10a37f" }} />
+                        Conectar ChatGPT (OAuth)
+                        <Icon name="ExternalLink" size={12} color="var(--text-muted)" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => conectarOAuth("claude")}
+                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-primary)", background: "var(--bg-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-main)" }}
+                    >
+                        <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#d97706" }} />
+                        Conectar Claude (OAuth)
+                        <Icon name="ExternalLink" size={12} color="var(--text-muted)" />
+                    </button>
+                </div>
+                <ol style={{ margin: "0 0 8px", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 2 }}>
+                    <li style={pasoStyle}>Copia la URL y pégala como servidor MCP remoto en ChatGPT (Plugins → Añadir servidor MCP) o Claude (Conectores).</li>
+                    <li style={pasoStyle}>Elige OAuth como autenticación: se abrirá esta app para que inicies sesión y elijas los roles.</li>
+                    <li style={pasoStyle}>Autoriza: la conexión aparece abajo y puedes revocarla cuando quieras.</li>
+                </ol>
+                {conexionesOAuth.length > 0 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        {conexionesOAuth.map(c => (
+                            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 9px", borderRadius: 8, background: "var(--bg-card)", border: "1px solid var(--border-primary)" }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: "0.76rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                        {c.client_name}
+                                        <span style={{ fontSize: "0.6rem", fontWeight: 800, padding: "1px 7px", borderRadius: 20, background: "var(--primary-mid)", color: "white", marginLeft: 6 }}>
+                                            OAuth · {c.roles.map(r => ROLES_CLAVE[r]?.nombre ?? r).join(" + ")}
+                                        </span>
+                                    </p>
+                                    <p style={{ margin: "2px 0 0", fontSize: "0.64rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                        {c.llamadas_hoy} llamadas hoy · último uso {formatearFecha(c.ultimo_uso_en, tenant?.zona_horaria)}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={ocupado}
+                                    onClick={() => revocarConexionOAuth(c)}
+                                    title="Revocar acceso de este agente"
+                                    style={botonIcono}
+                                >
+                                    <Icon name="Trash2" size={15} color="#b71c1c" />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             {/* ── Clave recién creada: se muestra UNA sola vez ── */}
             {claveNueva && (

@@ -113,6 +113,19 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
         advertencia: "Puede REGISTRAR VENTAS (descuenta stock y genera tickets) y GASTOS tras tu aprobación del desglose en el chat; nunca ve costos. Si registras muchos tickets al día, sube el límite de llamadas de la clave (cada venta o gasto usa 2 llamadas).",
         escritura: true,
     },
+    mesero: {
+        nombre: "Mesero",
+        descripcion: "Para operar el salón de un restaurante por chat: consulta mesas, toma comandas con notas de cocina y variaciones, pide la cuenta, cobra la mesa y cancela comandas con motivo.",
+        permisos: [
+            "Ver la parrilla de mesas y la vista de cocina (renglones, notas y horas)",
+            "Tomar comandas: platillos con receta, variaciones, notas de cocina y venta libre",
+            "Editar o quitar renglones de una comanda y pedir/regresar la cuenta",
+            "Cobrar mesas con pago simple o mixto, propina y terminal bancaria",
+            "Cancelar una comanda con motivo (queda en la auditoría)",
+        ],
+        advertencia: "Puede abrir, modificar, cobrar y cancelar comandas de mesas (cada cobro genera un ticket real y mueve stock). Solo dáselo a un agente de tu confianza.",
+        escritura: true,
+    },
     compras: {
         nombre: "Compras",
         descripcion: "Para restockear por chat: cuando le digas qué te llegó (ej. 'llegaron 10 Kuromi a $150'), busca el producto, arma la entrada con el costo real de la compra, te muestra cuánto subirá el stock y la aplica solo si la apruebas.",
@@ -128,7 +141,7 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
 }
 
 /** Orden de presentación de los toggles. */
-export const ROLES_ORDEN = ["publicador", "analista", "disenador", "inventario", "cajero", "compras"] as const
+export const ROLES_ORDEN = ["publicador", "analista", "disenador", "inventario", "cajero", "mesero", "compras"] as const
 export type RolId = (typeof ROLES_ORDEN)[number]
 
 /** Preset de FOTO por comando (082): el agente aplica el `prompt` cuando el
@@ -175,8 +188,32 @@ export const DEFAULTS_LIMITES: Record<number, { llamadas: number; escrituras: nu
     3: { llamadas: 100, escrituras: 1000 },
 }
 
+export interface ConexionOAuth {
+    id: number
+    client_id: string
+    client_name: string
+    scope: string
+    roles: string[]
+    clave_id: number
+    clave_nombre: string | null
+    ver_costos: boolean
+    llamadas_hoy: number
+    escrituras_hoy: number
+    creado_en: string
+    ultimo_uso_en: string | null
+    expira_en: string | null
+}
+
 export const museApi = {
     getClaves: () => request<{ claves: ClaveMcp[] }>("/mcp-conexion/claves"),
+
+    /** Conexiones OAuth vigentes (ChatGPT, Claude…): el cliente se autorizó
+     *  con su cuenta del gestor y usa Authorization: Bearer en /mcp. */
+    getConexionesOAuth: () =>
+        request<{ conexiones: ConexionOAuth[] }>("/mcp-conexion/oauth/conexiones"),
+
+    revocarConexionOAuth: (id: number) =>
+        request<{ ok: boolean }>(`/mcp-conexion/oauth/conexiones/${id}`, { method: "DELETE" }),
 
     /** Devuelve la clave en claro UNA sola vez: el backend solo guarda su hash.
      *  roles vacío u omitido = publicador (el backend lo normaliza). El id
