@@ -12,9 +12,9 @@
 //   2. Backend: dependencies.get_tenant_id valida firma y vigencia del JWT
 //      en cada endpoint (ningún dato se sirve sin token válido).
 //
-// MODO OFFLINE: un usuario con licencia de dispositivo (legado) o con el
-// modo híbrido activo NO tiene cookie de Supabase mientras opera offline. Se
-// identifica con la cookie "nezzura_modo" que modo.ts escribe al activar. El
+// MODO OFFLINE: un usuario con el modo híbrido activo puede NO tener cookie
+// de Supabase mientras opera offline. Se identifica con la cookie
+// "nezzura_modo" que modo.ts escribe al activar. El
 // middleware solo deja pasar por SU EXISTENCIA — los datos viven en el
 // IndexedDB del propio aparato, así que la cookie no abre ningún dato ajeno.
 // ==============================================================================
@@ -40,7 +40,7 @@ export function middleware(request: NextRequest) {
         .getAll()
         .filter(c => RE_COOKIE_SESION.test(c.name))
 
-    // ── MODO OFFLINE (híbrido o licencia legada): sin sesión Supabase ──
+    // ── MODO OFFLINE (híbrido): sin sesión Supabase ──
     // (la AppShell/TenantContext del cliente validan el modo real)
     if (request.cookies.get("nezzura_modo")?.value === "local") {
         return NextResponse.next()

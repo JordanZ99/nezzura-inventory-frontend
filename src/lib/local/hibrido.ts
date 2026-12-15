@@ -1,16 +1,14 @@
 // ==============================================================================
 // src/lib/local/hibrido.ts
-// Modo OFFLINE HÍBRIDO (plan básico/plus): la app opera contra los repos
-// locales (SQLite/Dexie) como el Modo Local, PERO la autenticación es la
-// sesión Supabase — no hay licencia de dispositivo. Al reconectar, la
-// sincronización (repos/sync.ts) sube el delta de ventas/gastos/productos
-// y baja los cambios hechos en la web.
+// Modo OFFLINE HÍBRIDO (todos los planes): la app opera contra los repos
+// locales (SQLite/Dexie) y la autenticación es la sesión Supabase. Al
+// reconectar, la sincronización (repos/sync.ts) sube el delta de
+// ventas/gastos/productos y baja los cambios hechos en la web.
 //
 // Qué guarda: el tenant_id en localStorage (offline no hay de dónde leerlo)
 // y un id de dispositivo estable (namespace de las uids de la sync).
-// La DB local es la MISMA que el viejo plan local usaba:
-// nezzura_local_<tenant_id> — los datos de un tenant local→híbrido
-// sobreviven y la primera sync los sube.
+// La DB local es nezzura_local_<tenant_id>, la misma convención de siempre:
+// los datos de una sesión anterior sobreviven y la primera sync los sube.
 // ==============================================================================
 
 import { ponerModo, obtenerModo } from "./modo"
@@ -77,13 +75,12 @@ export function obtenerIdDispositivo(): string {
     }
 }
 
-/** Sale del modo offline (híbrido o local puro) de vuelta a la nube. */
+/** Sale del modo offline de vuelta a la nube (limpia flag y cookie de modo). */
 export function salirModoOffline(): void {
     try {
         localStorage.removeItem(CLAVE_TENANT)
         localStorage.removeItem(CLAVE_EMPRESA)
         localStorage.removeItem(CLAVE_PLAN)
     } catch { /* noop */ }
-    // salirModoLocal limpia la licencia + el flag/cookie de modo (modo.ts).
-    import("./licencia").then(m => m.salirModoLocal())
+    ponerModo("nube")
 }

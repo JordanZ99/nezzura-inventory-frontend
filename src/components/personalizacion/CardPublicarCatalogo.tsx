@@ -1,12 +1,12 @@
 // ==============================================================================
 // src/components/personalizacion/CardPublicarCatalogo.tsx
-// Tarjeta "Publicar catálogo online" — EL GANCHO del plan local ($99/mes).
+// Tarjeta "Publicar catálogo online".
 //
-// Solo se muestra en Modo Local: publica un DELTA del catálogo (productos
-// visibles + identidad del negocio) al backend con la licencia del
-// dispositivo; las fotos van a Cloudinary (URLs, no dataURLs) y el catálogo
-// público se sirve por el /catalogo/{slug} de siempre (Vercel dibujando
-// desde datos). Si solo cambió 1 producto, solo 1 fila se sube.
+// Se muestra en modo offline: publica un DELTA del catálogo (productos
+// visibles + identidad del negocio) al backend con la sesión Supabase; las
+// fotos van a Cloudinary (URLs, no dataURLs) y el catálogo público se sirve
+// por el /catalogo/{slug} de siempre (Vercel dibujando desde datos). Si solo
+// cambió 1 producto, solo 1 fila se sube.
 //
 // Sin costos: el payload público jamás lleva costo_promedio/costo_unitario/
 // costo_servicio (ver repos/catalogo.ts filaProductoPublica).
@@ -56,8 +56,8 @@ export function CardPublicarCatalogo() {
             setSlug(estado.slug)
             setDelta(d)
         } catch {
-            // Sin licencia (sesión en proceso de salida): la tarjeta se queda
-            // en su estado base; el guard de licencia maneja el resto.
+            // Sin sesión/DB disponibles (proceso de salida): la tarjeta se
+            // queda en su estado base.
         }
     }
 

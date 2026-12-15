@@ -10,8 +10,6 @@
 //   * Modo híbrido → estado: pendientes de subir, última sync, botón
 //     "Sincronizar ahora" y "Volver a modo nube".
 //
-// (El viejo plan local con licencia de dispositivo está RETIRADO: no dibuja
-// nada para él.)
 // ==============================================================================
 
 import { useCallback, useEffect, useState } from "react"
@@ -20,7 +18,6 @@ import Icon from "@/components/ui/Icon"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
-import { obtenerLicencia } from "@/lib/local/licencia"
 import {
     activarModoOffline, obtenerTenantIdHibrido, salirModoOffline,
 } from "@/lib/local/hibrido"
@@ -99,9 +96,6 @@ export function CardModoOffline() {
         })()
     }, [hibrido, queryClient, refrescarEstado])
 
-    // Plan local con licencia (LEGADO, retirado): no dibuja nada.
-    if (obtenerModo() === "local" && obtenerLicencia() && !obtenerTenantIdHibrido()) return null
-
     async function activar() {
         if (!tenant?.tenant_id) return
         // ¿La DB local ya tiene datos (sesión previa del viejo plan local)?
@@ -112,7 +106,7 @@ export function CardModoOffline() {
             const productos = await d.productos.count()
             if (productos > 0) {
                 borrarLocal = window.confirm(
-                    "Este dispositivo tiene datos de una sesión anterior del Modo Local " +
+                    "Este dispositivo tiene datos de una sesión anterior del modo offline " +
                     `(${productos} producto(s)).\n\n` +
                     "• Aceptar = EMPEZAR LIMPIO (se borran los datos del teléfono; la nube no se toca)\n" +
                     "• Cancelar = MANTENER y subirlos en la primera sincronización",

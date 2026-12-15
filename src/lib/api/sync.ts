@@ -1,7 +1,7 @@
 // ==============================================================================
 // src/lib/api/sync.ts
 // HTTP de sincronización del Modo Offline híbrido. Usa request() NORMAL:
-// el híbrido opera con SESIÓN Supabase (no licencia de dispositivo), así
+// el híbrido opera con SESIÓN Supabase, así
 // que los headers estándar sirven tal cual.
 // ==============================================================================
 

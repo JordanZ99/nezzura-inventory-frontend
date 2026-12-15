@@ -6,16 +6,15 @@
 // zona horaria, método de pago por defecto, comisiones y la cartera de
 // clientes + sistema de puntos (migraciones 038/039, doc sistemaPuntos.md).
 //
-// MODO LOCAL: si hay licencia de dispositivo (licencia.ts), el perfil se lee
-// del IndexedDB del aparato — SIN Supabase y SIN red. La configuración se
-// guarda local (repos/inventario.perfil) y todo lo demás funciona igual.
+// OFFLINE HÍBRIDO: si el modo offline está activo, el perfil se lee del
+// IndexedDB del aparato — SIN red. La configuración se guarda local
+// (repos/inventario.perfil) y todo lo demás funciona igual.
 // ==============================================================================
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react"
 import { supabase } from "@/lib/supabase"
 import { api } from "@/lib/api"
 import { obtenerModo, ponerModo } from "@/lib/local/modo"
-import { obtenerLicencia, estadoLicencia, borrarLicencia } from "@/lib/local/licencia"
 import {
     obtenerTenantIdHibrido, obtenerEmpresaHibrida, obtenerPlanHibrido,
 } from "@/lib/local/hibrido"
@@ -27,7 +26,7 @@ interface TenantInfo {
     tenant_id: string
     empresa: string
     logo: string
-    plan: string  // "basico" | "plus" | "local" — local licencia de dispositivo
+    plan: string  // "basico" | "plus" (el plan solo limita uso, no funciones)
     zona_horaria: string  // IANA (ej. "America/Cancun") — día contable del negocio
     metodo_pago_default: string  // método con el que el POS preselecciona el cobro
     gasto_comision_automatico: boolean  // registra comisiones de terminal como gasto al cobrar
@@ -119,78 +118,17 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     const [tenant, setTenant] = useState<TenantInfo | null>(null)
     const [cargando, setCargando] = useState(true)
 
-    // ── Carga del perfil en MODO LOCAL (offline, desde IndexedDB) ──
+    // ── Carga del perfil en modo OFFLINE HÍBRIDO (sin red, desde IndexedDB) ──
     async function cargarLocal() {
+        const tenantHibrido = obtenerTenantIdHibrido()
+        if (!tenantHibrido) {
+            // Flag de modo sin tenant híbrido (caché corrupta): volver a nube.
+            ponerModo("nube")
+            setCargando(false)
+            return
+        }
         try {
-            const lic = obtenerLicencia()
-            const estado = estadoLicencia()
-            const tenantHibrido = obtenerTenantIdHibrido()
-            if (!lic || estado === "ausente") {
-                if (tenantHibrido) {
-                    // ── Modo OFFLINE HÍBRIDO (básico/plus con sesión) ──
-                    // Sin licencia de dispositivo: el tenant_id y el plan
-                    // se guardaron al activar (hibrido.ts) y viven en
-                    // localStorage. La DB local es la MISMA convención
-                    // nezzura_local_<tenant_id> del viejo plan local, así
-                    // que datos de local→híbrido sobreviven.
-                    await cargarHibrido(tenantHibrido)
-                    return
-                }
-                // Flag sin licencia válida (caché corrupta): volver a nube.
-                borrarLicencia()
-                ponerModo("nube")
-                setCargando(false)
-                return
-            }
-
-            const d = abrirDB()
-            let p = (await d.perfil.get(1)) as PerfilLocal | undefined
-            if (!p) {
-                // Primera vez en este aparato: perfil inicial desde la licencia
-                p = {
-                    id: 1,
-                    empresa: lic.empresa || "",
-                    logo: lic.logo || "",
-                    zona_horaria: "America/Cancun",
-                    metodo_pago_default: "efectivo",
-                    gasto_comision_automatico: false,
-                    dias_cerrados: [],
-                    clientes_activos: false,
-                    giro: "tienda",
-                    modulos: null,
-                    telefono: "", correo: "", instagram: "", facebook: "",
-                    tiktok: "", sitio_web: "", maps: "",
-                }
-                await d.perfil.put(p)
-            }
-
-            setTenant({
-                tenant_id: lic.tenant_id,
-                empresa: p.empresa || lic.empresa || "",
-                logo: p.logo || lic.logo || "",
-                plan: "local",
-                zona_horaria: p.zona_horaria || "America/Cancun",
-                metodo_pago_default: p.metodo_pago_default || "efectivo",
-                gasto_comision_automatico: p.gasto_comision_automatico ?? false,
-                dias_cerrados: p.dias_cerrados || [],
-                giro: p.giro || "tienda",
-                modulos: p.modulos ?? null,
-                clientes_activos: p.clientes_activos ?? false,
-                cliente_campos: CAMPOS_DEFAULT,
-                puntos_activos: false,
-                puntos_valor_punto: 1,
-                puntos_modo: "por_gasto",
-                puntos_gasto_monto: 10,
-                puntos_gasto_pts: 1,
-                puntos_fijos: null,
-                telefono: p.telefono || "",
-                correo: p.correo || "",
-                instagram: p.instagram || "",
-                facebook: p.facebook || "",
-                tiktok: p.tiktok || "",
-                sitio_web: p.sitio_web || "",
-                maps: p.maps || "",
-            })
+            await cargarHibrido(tenantHibrido)
         } catch (e) {
             console.error("Error cargando perfil local:", e)
         } finally {

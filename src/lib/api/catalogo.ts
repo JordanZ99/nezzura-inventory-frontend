@@ -1,6 +1,5 @@
-import { request, BASE_URL, ApiError } from "./client"
+import { request, BASE_URL, getAuthHeaders, ApiError } from "./client"
 import { invalidarUsoAlmacenamiento } from "@/lib/query-client"
-import { obtenerLicencia } from "@/lib/local/licencia"
 import type { CatalogoConfig } from "@/types"
 
 export const catalogoApi = {
@@ -52,12 +51,11 @@ export const catalogoApi = {
 }
 
 // ============================================================================
-// Publish del catálogo desde el MODO LOCAL (plan local, $99/mes)
+// Publish del catálogo desde el MODO OFFLINE (híbrido)
 //
-// Autenticación por LICENCIA de dispositivo (JWT HS256), NO sesión Supabase:
-// el dispositivo local no tiene sesión — el tenant_id sale del token en el
-// backend (tenant_de_licencia). Por eso es fetch manual en vez de request()
-// (que agrega headers de Supabase) — mismo patrón que subirFoto en productos.ts.
+// Autenticación normal con la sesión Supabase: el tenant_id sale del JWT en el
+// backend (get_tenant_id). El delta usa request(); la foto es multipart, así
+// que arma el fetch con los mismos headers de sesión.
 // ============================================================================
 
 /** Una fila del delta: '__config__' o un producto. data=null ⇒ borrar. */
@@ -72,38 +70,37 @@ export interface RespuestaDelta {
     ok: boolean
     aplicadas: number
     eliminadas: number
+    omitidas?: number
     slug: string
 }
 
 /** Envía el delta del catálogo local (filas + borrados) al backend. */
 export async function publicarDeltaCatalogo(filas: FilaDelta[]): Promise<RespuestaDelta> {
-    const lic = obtenerLicencia()
-    if (!lic) throw new ApiError("Sin licencia de dispositivo.", { status: 401, codigo: "LICENCIA_AUSENTE" })
-    const res = await fetch(`${BASE_URL}/catalogo-publicado/delta`, {
+    return request<RespuestaDelta>("/catalogo-publicado/delta", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${lic.token}` },
         body: JSON.stringify({ filas }),
     })
-    if (!res.ok) {
-        const cuerpo = await res.json().catch(() => null)
-        const detalle = typeof cuerpo?.detail === "string" ? cuerpo.detail : undefined
-        throw new ApiError(detalle || `Error publicando el catálogo (${res.status}).`, { status: res.status })
-    }
-    return res.json() as Promise<RespuestaDelta>
 }
 
 /** Sube UNA foto (dataURL→Blob) del catálogo local a Cloudinary. */
 export async function publicarFotoCatalogo(nombre: string, foto: Blob): Promise<{ ok: boolean; ruta: string }> {
-    const lic = obtenerLicencia()
-    if (!lic) throw new ApiError("Sin licencia de dispositivo.", { status: 401, codigo: "LICENCIA_AUSENTE" })
+    const authHeaders = await getAuthHeaders()
     const formData = new FormData()
     formData.append("foto", foto, "foto.jpg")
     formData.append("nombre", nombre)
-    const res = await fetch(`${BASE_URL}/catalogo-publicado/foto`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${lic.token}` },
-        body: formData,
-    })
+    let res: Response
+    try {
+        res = await fetch(`${BASE_URL}/catalogo-publicado/foto`, {
+            method: "POST",
+            headers: authHeaders,
+            body: formData,
+        })
+    } catch {
+        throw new ApiError(
+            "No se pudo conectar con el servidor — espera unos segundos e intenta de nuevo",
+            { status: 0 },
+        )
+    }
     if (!res.ok) {
         const cuerpo = await res.json().catch(() => null)
         const detalle = typeof cuerpo?.detail === "string" ? cuerpo.detail : undefined

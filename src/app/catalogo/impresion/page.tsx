@@ -10,15 +10,14 @@
 //
 // Dos modos: con fotos (catálogo a color) y lista (carta de precios compacta).
 // La ruta vive bajo /catalogo (pública en el middleware): el acceso real lo
-// decide el propio render — solo hay datos si hay licencia de dispositivo
-// activa en ESTE aparato.
+// decide el propio render — solo hay datos si el modo offline híbrido está
+// activo en ESTE aparato.
 // ==============================================================================
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
 import { obtenerModo } from "@/lib/local/modo"
-import { obtenerLicencia } from "@/lib/local/licencia"
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import { getCargaCatalogo, type CargaCatalogo } from "@/lib/local/repos/catalogo"
 import { fmtMoneda } from "@/lib/formato"
@@ -95,7 +94,7 @@ export default function CatalogoImpresion() {
     const [ocultarAgotados, setOcultarAgotados] = useState(false)
 
     useEffect(() => {
-        if (obtenerModo() !== "local" || (!obtenerLicencia() && !obtenerTenantIdHibrido())) {
+        if (obtenerModo() !== "local" || !obtenerTenantIdHibrido()) {
             setEstado("no-local")
             return
         }
@@ -124,7 +123,7 @@ export default function CatalogoImpresion() {
         return fila
     }, [carga, ocultarAgotados])
 
-    // ── No local / sin licencia ──
+    // ── Modo offline no activo ──
     if (estado === "no-local") {
         return (
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)", padding: 24 }}>
@@ -134,8 +133,8 @@ export default function CatalogoImpresion() {
                         Catálogo para imprimir
                     </h1>
                     <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
-                        El catálogo para imprimir vive en Modo Local.
-                        Abre tu app desde el dispositivo con la licencia activa.
+                        El catálogo para imprimir usa los datos guardados en este
+                        dispositivo. Activa el Modo Offline desde Ajustes para usarlo.
                     </p>
                     <Link href="/personalizacion" style={{ display: "inline-block", marginTop: 14, color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.85rem" }}>
                         ← Volver a Ajustes

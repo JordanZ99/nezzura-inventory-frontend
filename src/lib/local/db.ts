@@ -15,7 +15,6 @@
 
 import Dexie, { type Table } from "dexie"
 import { Capacitor } from "@capacitor/core"
-import { obtenerLicencia } from "./licencia"
 import { obtenerTenantIdHibrido } from "./hibrido"
 import { DBSQLite } from "./sqlite/tablas"
 
@@ -461,8 +460,8 @@ let _db: DBLocal | null = null
 let _dbNombre: string | null = null
 
 /**
- * Abre (y cachea) la DB del tenant activo. Lanza si no hay licencia:
- * el guard de licencia corre ANTES que cualquier render que toque datos.
+ * Abre (y cachea) la DB del tenant activo. Lanza si el modo offline no está
+ * activado: sin tenant híbrido no hay DB local que abrir.
  *
  * DUAL MOTOR (invisible para los repos):
  *   * Web/PWA → Dexie/IndexedDB como siempre (comportamiento intacto).
@@ -473,12 +472,10 @@ let _dbNombre: string | null = null
  *     ÚNICO punto donde los dos motores se cruzan: los repos no cambian.
  */
 export function abrirDB(): DBLocal {
-    // DUAL AUTH (híbrido): licencia de dispositivo (plan local, legado) O
-    // tenant_id guardado por el modo offline híbrido (sesión Supabase).
-    // La DB es la misma convención nezzura_local_<tenant_id> en ambos casos.
-    const lic = obtenerLicencia()
-    const tenantId = lic?.tenant_id ?? obtenerTenantIdHibrido()
-    if (!tenantId) throw new Error("Sin licencia ni sesión: no hay DB local que abrir.")
+    // El tenant_id lo guarda el modo offline híbrido al activarse (sesión
+    // Supabase). La DB es nezzura_local_<tenant_id>.
+    const tenantId = obtenerTenantIdHibrido()
+    if (!tenantId) throw new Error("Modo offline no activado: no hay DB local que abrir.")
     if (_db && _dbNombre === tenantId) return _db
     if (_db) _db.close()
     if (Capacitor.isNativePlatform()) {
@@ -493,8 +490,7 @@ export function abrirDB(): DBLocal {
 }
 
 export async function borrarDBLocal(): Promise<void> {
-    const lic = obtenerLicencia()
-    const tenantId = lic?.tenant_id ?? obtenerTenantIdHibrido()
+    const tenantId = obtenerTenantIdHibrido()
     if (!tenantId) return
     if (_db) { _db.close(); _db = null; _dbNombre = null }
     if (Capacitor.isNativePlatform()) {

@@ -259,8 +259,8 @@ export default function Personalizacion() {
                 {tab === "catalogo" && (
                     <>
                         {modoLocal ? (
-                            // Modo Local: sin catálogo en la nube; acceso directo al imprimible
-                            // y el GANCHO del plan local: publicar el catálogo online (delta).
+                            // Modo offline: acceso directo al catálogo imprimible y opción de
+                            // publicar el catálogo online (delta) con la sesión Supabase.
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
                                 <CardCatalogoImpreso />
                                 <CardPublicarCatalogo />

@@ -30,6 +30,7 @@ import type {
 import type { ProductoLocal, LoteLocal, PerfilLocal, CategoriaLocal } from "../db"
 import { redondear } from "./utilidades"
 import { DBSQLite } from "../sqlite/tablas"
+import { obtenerEmpresaHibrida } from "../hibrido"
 
 // ============================================================================
 // Utilidades
@@ -819,11 +820,10 @@ export async function asegurarPerfil(): Promise<PerfilLocal> {
     const d = abrirDB()
     let p = await d.perfil.get(PERFIL_FILA_ID)
     if (!p) {
-        const { obtenerLicencia } = await import("../licencia")
         p = {
             id: PERFIL_FILA_ID,
-            empresa: obtenerLicencia()?.empresa || "",
-            logo: obtenerLicencia()?.logo || "",
+            empresa: obtenerEmpresaHibrida(),
+            logo: "",
             zona_horaria: "America/Cancun",
             metodo_pago_default: "efectivo",
             gasto_comision_automatico: false,
@@ -944,7 +944,7 @@ export async function borrarImagen(_url: string): Promise<{ ok: boolean; mensaje
 // errores del motor salen en el arranque, no en la primera venta del día.
 // ============================================================================
 export async function initDB(): Promise<{ ok: boolean; mensaje: string }> {
-    const d = abrirDB() // valida licencia y abre la DB por si acaso; nada más
+    const d = abrirDB() // pre-calienta la DB local del tenant offline; nada más
     if (Capacitor.isNativePlatform()) {
         await (d as unknown as DBSQLite).precalentar()
     }
@@ -952,7 +952,7 @@ export async function initDB(): Promise<{ ok: boolean; mensaje: string }> {
 }
 
 // ============================================================================
-// Galería de fotos extra (API del plan Plus, espejo del endpoint
+// Galería de fotos extra (espejo del endpoint
 // /inventario/imagenes): en local son dataURLs en la fila del producto.
 //  - La principal vive en productos.imagen y NUNCA está en la galería.
 //  - Los ids son numéricos (contrato ImagenProducto) y únicos GLOBALES:

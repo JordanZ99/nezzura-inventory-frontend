@@ -7,15 +7,12 @@
 
 import { TenantProvider } from "@/contexts/TenantContext"
 import QueryProvider from "@/components/QueryProvider"
-import LicenciaGuard from "@/components/LicenciaGuard"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
     return (
         <QueryProvider>
             <TenantProvider>
-                <LicenciaGuard>
-                    {children}
-                </LicenciaGuard>
+                {children}
             </TenantProvider>
         </QueryProvider>
     )

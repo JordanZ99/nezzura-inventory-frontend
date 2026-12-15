@@ -38,7 +38,6 @@ import * as mesasLocal from "@/lib/local/repos/mesas"
 import * as clientesLocal from "@/lib/local/repos/clientes"
 import * as conteosLocal from "@/lib/local/repos/conteos"
 import { obtenerModo } from "@/lib/local/modo"
-import { obtenerLicencia } from "@/lib/local/licencia"
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import type {
     RespuestaOrdenesPaginadas, RangoFechas,
@@ -143,7 +142,7 @@ const productosLocalAdapt = {
     initDB: invLocal.initDB,
 
     // Perfil
-    getPerfil: () => invLocal.getPerfil(obtenerLicencia()?.tenant_id || obtenerTenantIdHibrido() || ""),
+    getPerfil: () => invLocal.getPerfil(obtenerTenantIdHibrido() || ""),
     actualizarPerfilNegocio: (data: Record<string, unknown>) => invLocal.actualizarPerfil(data),
     actualizarModoPrecioSugerido: (modo: string) => invLocal.actualizarModoPrecioSugerido(modo),
     actualizarZonaHoraria: (zona: string) => invLocal.actualizarPerfil({ zona_horaria: zona }),
@@ -189,7 +188,7 @@ const ventasLocalAdapt = {
 }
 
 // ============================================================================
-// `api` único: nube por default, local cuando hay licencia de dispositivo
+// `api` único: nube por default, local cuando el modo offline híbrido está activo
 // ============================================================================
 const gastosLocalAdapt = {
     getGastos: gastosLocal.getGastos,

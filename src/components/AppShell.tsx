@@ -15,7 +15,7 @@ import { obtenerTemaGestor } from "@/lib/temas"
 import { useTenant } from "@/contexts/TenantContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
-import { salirModoLocal } from "@/lib/local/licencia"
+import { salirModoOffline } from "@/lib/local/hibrido"
 import StorageMeter from "@/components/ui/StorageMeter"
 
 const NAV = [
@@ -61,11 +61,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const empresa = tenant?.empresa || "..."
 
     async function handleLogout() {
-        // ── MODO LOCAL / HÍBRIDO: no hay sesión Supabase con la que cerrar;
-        // del modo offline se SALE limpiando el modo (los datos del negocio
-        // quedan en el aparato) y se vuelve al login normal. ──
+        // ── OFFLINE HÍBRIDO: no hay sesión Supabase que cerrar mientras se
+        // opera offline; se SALE del modo limpiando el flag (los datos del
+        // negocio quedan en el aparato) y se vuelve al login normal. ──
         if (obtenerModo() === "local") {
-            salirModoLocal()
+            salirModoOffline()
             router.replace("/login")
             return
         }

@@ -75,7 +75,7 @@ export async function getCargaCatalogo(): Promise<CargaCatalogo> {
 }
 
 // ============================================================================
-// Publish de catálogo ONLINE (el gancho del plan local)
+// Publish de catálogo ONLINE
 //
 // Delta por filas contra el snapshot local (tabla catalogo_publicado):
 //   * clave '__config__'          → config pública (titulo, logo, contacto…)
@@ -433,7 +433,7 @@ export async function publicarCatalogo(
             }
         }
 
-        // ── 4. Delta de filas → backend (licencia, no sesión Supabase) ──
+        // ── 4. Delta de filas → backend (sesión Supabase) ──
         reportar({ fase: "delta", fotosTotal, fotosSubidas })
         const respuesta = await publicarDeltaCatalogo([
             ...filasSubir.map(f => ({

@@ -1,7 +1,7 @@
 // ==============================================================================
 // src/lib/local/modo.ts
-// Interruptor nube/local. "local" = la app opera 100% offline contra
-// IndexedDB del dispositivo (licencia de dispositivo, ver licencia.ts).
+// Interruptor nube/local. "local" = modo offline híbrido: la app opera
+// contra IndexedDB/SQLite del dispositivo con sesión Supabase (ver hibrido.ts).
 //
 // El flag vive en localStorage (accesible desde el cliente siempre) y se
 // espeja en una cookie (leyíble por el middleware edge de Next: es su única

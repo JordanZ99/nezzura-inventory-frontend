@@ -8,11 +8,11 @@ corra en dos mundos:
 | **Web / PWA** (Vercel) | Dexie → IndexedDB (como siempre) | `next build` | Comportamiento 100% intacto |
 | **App nativa** (Android primero) | **SQLite de archivo** en el sandbox del dispositivo | `npm run build:nativo` + `npx cap sync android` | Sobrevive a "borrar datos del navegador", transacciones atómicas, listo para SQLCipher |
 
-## Modo Offline HÍBRIDO (planes básico/plus) — el reemplazo del plan local
+## Modo Offline HÍBRIDO (todos los planes)
 
 El plan local puro (licencia de dispositivo, datos SOLO en el teléfono) está
-**retirado de la venta**; su código queda dormido. Su sucesor es el **modo
-offline híbrido**: cualquier tenant con sesión Supabase activa "Modo Offline"
+**retirado y su código fue eliminado**. El modo offline vigente es el
+**híbrido**: cualquier tenant con sesión Supabase activa "Modo Offline"
 (Personalización → Mi Negocio) y la app opera contra la DB local del
 dispositivo; al reconectar sincroniza:
 
@@ -38,39 +38,15 @@ dispositivo; al reconectar sincroniza:
 ## Historia: el plan local retirado
 
 El **plan `local` puro** (offline-first con licencia de dispositivo) se vendió
-un tiempo y hoy está **retirado de la venta**; su código queda dormido. Se
-documenta aquí porque explica parte de la arquitectura offline y porque podría
-volver como producto "datos solo en el teléfono".
+un tiempo y hoy está **retirado y eliminado del código**: se quitaron las
+rutas `/licencias/*`, el guard de licencia y la tabla `dispositivos_licencia`
+(migración 088). La publicación del catálogo pasó a usar la sesión Supabase.
 
-Cómo era:
+La base local es **la misma** (`nezzura_local_<tenant_id>`) que usa el modo
+offline híbrido; por eso el cambio de modelo no obligó a migrar datos en el
+dispositivo.
 
-- El negocio completo vivía en IndexedDB/Dexie (`nezzura_local_<tenant_id>`)
-  y operaba **sin internet**.
-- Se activaba con `tenants.plan = 'local'` y una **licencia de dispositivo**:
-  `POST /licencias/activar` devolvía un JWT HS256
-  `{tenant_id, plan, device_id, exp:+14d}`; se guardaba en `localStorage` y en
-  la cookie `nezzura_modo=local`.
-- Al vencer sin conexión, `LicenciaGuard` bloqueaba la app hasta revalidar.
-  El servidor rechazaba dispositivos revocados o con plan cambiado
-  (`tenants/dispositivos_licencia`).
-- Variables de entorno: `LICENSE_SECRET` (**obligatoria en producción**, 32+
-  caracteres), `LICENCIA_DIAS` (14) y `LICENCIA_MAX_DISPOSITIVOS` (3).
-- **El backend no arranca en producción sin `LICENSE_SECRET`**: cada proceso
-  firmaría con un secreto aleatorio en memoria (dos workers no se verifican
-  entre sí y cada deploy invalida todos los dispositivos). Genera uno con
-  `python -c "import secrets;print(secrets.token_urlsafe(48))"` y ponlo en
-  Render antes de desplegar. En local, si falta, se avisa por consola y se usa
-  uno aleatorio: los dispositivos deberán re-activarse en cada restart.
-- **Rotación sin re-activar a nadie**: define el secreto nuevo en
-  `LICENSE_SECRET` y el viejo en `LICENSE_SECRET_ANTERIOR`; el anterior solo
-  *verifica* (nunca firma). Pasados `LICENCIA_DIAS` los tokens viejos caducan
-  y puedes retirar la variable anterior. Los dispositivos renuevan su token al
-  revalidar.
-- La base local es **la misma** que usa hoy el modo offline híbrido; por eso el
-  cambio de modelo no obligó a migrar datos en el dispositivo.
-
-> El archivo `MODO_LOCAL.md` de la raíz se eliminó al retirar el plan. Esta
-> sección es su reemplazo.
+> El archivo `MODO_LOCAL.md` de la raíz se eliminó al retirar el plan.
 
 ## Cómo funciona
 
