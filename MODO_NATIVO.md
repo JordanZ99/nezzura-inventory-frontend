@@ -88,7 +88,7 @@ dispositivo.
 
 ## Gancho de suscripción: Publicar catálogo online
 
-Los tenants del plan local ($99/mes) publican su catálogo desde
+Los tenants con Modo Offline activo publican su catálogo desde
 Personalización → Catálogo → **"Publicar catálogo online"**
 (`components/personalizacion/CardPublicarCatalogo.tsx`).
 
@@ -104,13 +104,12 @@ Personalización → Catálogo → **"Publicar catálogo online"**
    vuelve a subir.
 2. **Transporte**: `POST /catalogo-publicado/foto` (dataURL→Blob, respuesta
    con la URL de Cloudinary en `catalogo_publicado/{tenant_id}`) y
-   `POST /catalogo-publicado/delta`. Autenticación por **licencia de
-   dispositivo** (Bearer del JWT HS256), NO sesión Supabase — fetch manual
-   en `lib/api/catalogo.ts`.
+   `POST /catalogo-publicado/delta`. Autenticación con la **sesión Supabase**
+   de siempre (JWT del tenant, `get_tenant_id`) como el resto de la API; la
+   licencia de dispositivo del plan local retirado ya no existe.
 3. **Backend**: tabla `catalogo_publicado` (migración 069, filas
    `clave/hash/data JSONB/orden` + RLS) en
-   `database/catalogo_publicado.py`; el guard de licencia vive en
-   `database/licencias.py::tenant_de_licencia`. El catálogo público se
+   `database/catalogo_publicado.py`. El catálogo público se
    SIRVE por el endpoint de siempre (`GET /p/{slug}`):
    `database/catalogo.py::obtener_catalogo_publico` detecta el snapshot y
    ensambla la respuesta desde él (`_catalogo_desde_snapshot`) — Vercel
