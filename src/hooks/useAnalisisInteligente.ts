@@ -3,25 +3,20 @@
 // src/hooks/useAnalisisInteligente.ts
 // Estado del botón "Análisis Inteligente": dispara la consulta bajo demanda
 // (no al abrir la página) y expone los tres estados que ve el usuario:
-// Plus → reporte, básico → tarjeta de upsell, error → mensaje.
+// cargando → reporte, error → mensaje.
 // ==============================================================================
 
 import { useCallback, useState } from "react"
 import { ApiError, api } from "@/lib/api"
 import type { AnalisisInteligente as Analisis } from "@/types"
 
-export function useAnalisisInteligente(rango: { desde?: string; hasta?: string; todo: boolean }, esPlus: boolean) {
+export function useAnalisisInteligente(rango: { desde?: string; hasta?: string; todo: boolean }) {
     const [datos, setDatos] = useState<Analisis | null>(null)
     const [cargando, setCargando] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [abierto, setAbierto] = useState(false)
 
     const generar = useCallback(async () => {
-        if (!esPlus) {
-            // Sin Plus solo se muestra la tarjeta de upsell (no gastamos request).
-            setAbierto(true)
-            return
-        }
         setCargando(true)
         setError(null)
         try {
@@ -34,7 +29,7 @@ export function useAnalisisInteligente(rango: { desde?: string; hasta?: string; 
         } finally {
             setCargando(false)
         }
-    }, [rango.desde, rango.hasta, rango.todo, esPlus])
+    }, [rango.desde, rango.hasta, rango.todo])
 
     // Si el tenant cambia de período, el reporte viejo deja de corresponder.
     const cerrar = useCallback(() => {

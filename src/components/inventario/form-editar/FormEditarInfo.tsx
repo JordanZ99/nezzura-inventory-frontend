@@ -17,7 +17,6 @@ export interface FormEditarInfoProps {
     editFotos: FotoGaleria[]
     setEditFotos: Dispatch<SetStateAction<FotoGaleria[]>>
     guardando: boolean
-    planLocked: boolean
     relacionImagen: string
     guardarProducto: () => Promise<void>
 }
@@ -33,7 +32,6 @@ export default function FormEditarInfo({
     editFotos,
     setEditFotos,
     guardando,
-    planLocked,
     relacionImagen,
     guardarProducto,
 }: FormEditarInfoProps) {
@@ -143,7 +141,6 @@ export default function FormEditarInfo({
                 maxFotos={5}
                 disabled={guardando}
                 label="Fotos del producto"
-                planLocked={planLocked}
                 aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
             />
 

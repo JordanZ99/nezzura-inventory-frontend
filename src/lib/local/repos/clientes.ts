@@ -362,7 +362,7 @@ export async function getSegmentos(): Promise<Segmento[]> {
 }
 
 // ============================================================================
-// LTV (plan Plus en nube; local igual porque ya portamos las tablas)
+// LTV (en local igual que en la nube porque ya portamos las tablas)
 // ============================================================================
 export async function getLtv(_horizonteMeses = 12): Promise<LtvResumen> {
     const d = abrirDB()

@@ -145,31 +145,11 @@ interface Props {
     datos: Analisis | null
     cargando: boolean
     error: string | null
-    esPlus: boolean
     onCerrar: () => void
 }
 
-export default function PanelAnalisisInteligente({ datos, cargando, error, esPlus, onCerrar }: Props) {
+export default function PanelAnalisisInteligente({ datos, cargando, error, onCerrar }: Props) {
     const [verTodos, setVerTodos] = useState(false)
-
-    if (!esPlus) {
-        return (
-            <div className="card fade-up" style={{ padding: "20px 24px", marginBottom: 20, borderLeft: "4px solid var(--primary-mid)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                    <Icon name="Lock" size={22} color="var(--primary-mid)" />
-                    <div style={{ flex: 1, minWidth: 220 }}>
-                        <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)" }}>
-                            Análisis Inteligente · exclusivo del plan Plus
-                        </p>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                            Reporte automático de tu negocio: qué está rotando, qué dinero está dormido en el inventario
-                            y qué conviene revisar antes del corte de caja.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        )
-    }
 
     if (cargando) {
         return (

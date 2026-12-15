@@ -18,7 +18,6 @@ export interface FormEditarProps {
     editFotos: FotoGaleria[]
     setEditFotos: Dispatch<SetStateAction<FotoGaleria[]>>
     guardando: boolean
-    planLocked: boolean
     relacionImagen: string
     guardarProducto: () => Promise<void>
     editVariaciones: Variacion[]
@@ -74,7 +73,6 @@ export default function FormEditar({
     editFotos,
     setEditFotos,
     guardando,
-    planLocked,
     relacionImagen,
     guardarProducto,
     editVariaciones,
@@ -131,7 +129,6 @@ export default function FormEditar({
                 editFotos={editFotos}
                 setEditFotos={setEditFotos}
                 guardando={guardando}
-                planLocked={planLocked}
                 relacionImagen={relacionImagen}
                 guardarProducto={guardarProducto}
             />

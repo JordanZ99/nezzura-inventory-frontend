@@ -77,14 +77,12 @@ export default function Estadisticas() {
         ? `${ETIQUETAS_PRESET.custom}: ${dates.from.toLocaleDateString()} — ${(dates.to ?? new Date()).toLocaleDateString()}`
         : ETIQUETAS_PRESET[preset]
 
-    // Análisis Inteligente (plan Plus): se genera bajo demanda para el
-    // período que está elegido arriba, así que va en la tarjeta de controles.
-    // En Modo Local la entrada se OCULTA por completo: el análisis exige la
-    // serie histórica completa del negocio (que vive en la nube) y en local
-    // no existe ese respaldo — mostrar el upsell sería ruido.
+    // Análisis Inteligente: se genera bajo demanda para el período que está
+    // elegido arriba, así que va en la tarjeta de controles. Todas las
+    // funciones están disponibles en todos los planes. En offline la
+    // entrada se oculta: el análisis exige la serie histórica de la nube.
     const esLocal = obtenerModo() === "local"
-    const esPlus = tenant?.plan === "plus"
-    const analisis = useAnalisisInteligente({ desde: rango.desde, hasta: rango.hasta, todo }, esPlus)
+    const analisis = useAnalisisInteligente({ desde: rango.desde, hasta: rango.hasta, todo })
 
     return (
         <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
@@ -164,13 +162,12 @@ export default function Estadisticas() {
 
                 <ToastBanner />
 
-                {/* ── Análisis Inteligente (bajo demanda, solo plan Plus) ── */}
+                {/* ── Análisis Inteligente (bajo demanda) ── */}
                 {analisis.abierto && (
                     <PanelAnalisisInteligente
                         datos={analisis.datos}
                         cargando={analisis.cargando}
                         error={analisis.error}
-                        esPlus={esPlus}
                         onCerrar={analisis.cerrar}
                     />
                 )}

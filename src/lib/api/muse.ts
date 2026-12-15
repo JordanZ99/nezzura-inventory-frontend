@@ -45,8 +45,6 @@ export interface RolClave {
     advertencia: string
     /** Al activarlo el agente puede MODIFICAR datos (requiere confirmación) */
     escritura: boolean
-    /** La herramienta requiere plan Plus para funcionar */
-    planPlus: boolean
 }
 
 export const ROLES_CLAVE: Record<string, RolClave> = {
@@ -60,7 +58,6 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
         ],
         advertencia: "Solo lectura de tu catálogo: no ve costos internos ni datos financieros.",
         escritura: false,
-        planPlus: false,
     },
     analista: {
         nombre: "Analista",
@@ -73,7 +70,6 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
         ],
         advertencia: "Ve métricas financieras de tu negocio (nunca costos por producto, salvo que actives 'ver costos'). Solo dáselo a un agente de tu confianza.",
         escritura: false,
-        planPlus: true,
     },
     disenador: {
         nombre: "Diseñador",
@@ -85,9 +81,8 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
             "Reordenar la galería: la primera foto pasa a ser la principal",
             "Leer el catálogo para encontrar los productos (ids de las fotos incluidos)",
         ],
-        advertencia: "Puede MODIFICAR las fotos de tus productos (agregar, eliminar, reordenar). Cada acción queda en el Historial como hecha por el agente IA, con cuota diaria de escrituras. La galería requiere plan Plus.",
+        advertencia: "Puede MODIFICAR las fotos de tus productos (agregar, eliminar, reordenar). Cada acción queda en el Historial como hecha por el agente IA, con cuota diaria de escrituras. ",
         escritura: true,
-        planPlus: true,
     },
     inventario: {
         nombre: "Inventario",
@@ -101,9 +96,8 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
             "Adjuntar imágenes a los productos que crea o edita",
             "Cada cambio lo confirmas tú en el chat y queda en el Historial como hecho por el agente IA",
         ],
-        advertencia: "Puede CREAR y EDITAR productos y RECETAS de compuestos (tras tu confirmación en el chat). Requiere plan Plus para la galería. Solo dáselo a un agente de tu máxima confianza.",
+        advertencia: "Puede CREAR y EDITAR productos y RECETAS de compuestos (tras tu confirmación en el chat). Solo dáselo a un agente de tu máxima confianza.",
         escritura: true,
-        planPlus: true,
     },
     cajero: {
         nombre: "Cajero",
@@ -118,7 +112,6 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
         ],
         advertencia: "Puede REGISTRAR VENTAS (descuenta stock y genera tickets) y GASTOS tras tu aprobación del desglose en el chat; nunca ve costos. Si registras muchos tickets al día, sube el límite de llamadas de la clave (cada venta o gasto usa 2 llamadas).",
         escritura: true,
-        planPlus: false,
     },
     compras: {
         nombre: "Compras",
@@ -131,7 +124,6 @@ export const ROLES_CLAVE: Record<string, RolClave> = {
         ],
         advertencia: "Puede AGREGAR STOCK y mover tu inventario valorado (PEPS) tras tu aprobación del desglose en el chat; el costo que aprueba es el que queda en tus números. Nunca crea productos nuevos (para eso está el rol Inventario).",
         escritura: true,
-        planPlus: false,
     },
 }
 

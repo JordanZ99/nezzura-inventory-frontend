@@ -583,7 +583,7 @@ export function useFormProductoCore({
         resetEstadoVariaciones(prod)
         resetEstadoRecetas(prod)
         // Cargar todas las fotos del producto (principal + extras) en editFotos.
-        // La principal vive en productos.imagen y (plan Plus) también en
+        // La principal vive en productos.imagen y también en
         // producto_imagenes con orden 1: se deduplican por URL y se prefiere
         // la versión con id (la fila de la galería) para que el reordenamiento
         // la trate como una foto normal y no la pise con una URL vieja.

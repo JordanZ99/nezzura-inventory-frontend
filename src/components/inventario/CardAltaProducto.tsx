@@ -19,7 +19,6 @@ interface Props {
     nuevasFotos: FotoGaleria[]
     setNuevasFotos: Dispatch<SetStateAction<FotoGaleria[]>>
     guardando: boolean
-    planLocked: boolean
     relacionImagen: string
     esMovil: boolean
     nuevasVariaciones: NuevaVariacionAlta[]
@@ -39,7 +38,7 @@ export default function CardAltaProducto({
     nuevaCategoria, setNuevaCategoria,
     agregarCategoria,
     nuevasFotos, setNuevasFotos,
-    guardando, planLocked, relacionImagen, esMovil,
+    guardando, relacionImagen, esMovil,
     nuevasVariaciones, setNuevasVariaciones,
     altaConVariaciones, setAltaConVariaciones,
     nuevosMateriales, setNuevosMateriales,
@@ -180,7 +179,6 @@ export default function CardAltaProducto({
                 maxFotos={5}
                 disabled={guardando}
                 label="Fotos del producto"
-                planLocked={planLocked}
                 aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
             />
             <div style={{ display: "grid", gridTemplateColumns: form.tipo_producto === "stock" && !altaConVariaciones ? "1fr 1fr 1fr" : "1fr 1fr", gap: 10 }}>

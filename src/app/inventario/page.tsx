@@ -302,7 +302,6 @@ export default function Inventario() {
                             nuevasFotos={nuevasFotos}
                             setNuevasFotos={setNuevasFotos}
                             guardando={guardando}
-                            planLocked={tenant?.plan === "basico"}
                             relacionImagen={relacionImagen}
                             esMovil={esMovil}
                             nuevasVariaciones={nuevasVariaciones}
@@ -407,7 +406,6 @@ export default function Inventario() {
                         editFotos={editFotos}
                         setEditFotos={setEditFotos}
                         guardando={guardando}
-                        planLocked={tenant?.plan === "basico"}
                         relacionImagen={relacionImagen}
                         guardarProducto={guardarProducto}
                         editVariaciones={editVariaciones}
