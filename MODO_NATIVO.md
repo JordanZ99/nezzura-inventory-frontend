@@ -53,8 +53,19 @@ Cómo era:
 - Al vencer sin conexión, `LicenciaGuard` bloqueaba la app hasta revalidar.
   El servidor rechazaba dispositivos revocados o con plan cambiado
   (`tenants/dispositivos_licencia`).
-- Variables de entorno: `LICENSE_SECRET` (obligatoria en producción, 32+ bytes),
-  `LICENCIA_DIAS` (14) y `LICENCIA_MAX_DISPOSITIVOS` (3).
+- Variables de entorno: `LICENSE_SECRET` (**obligatoria en producción**, 32+
+  caracteres), `LICENCIA_DIAS` (14) y `LICENCIA_MAX_DISPOSITIVOS` (3).
+- **El backend no arranca en producción sin `LICENSE_SECRET`**: cada proceso
+  firmaría con un secreto aleatorio en memoria (dos workers no se verifican
+  entre sí y cada deploy invalida todos los dispositivos). Genera uno con
+  `python -c "import secrets;print(secrets.token_urlsafe(48))"` y ponlo en
+  Render antes de desplegar. En local, si falta, se avisa por consola y se usa
+  uno aleatorio: los dispositivos deberán re-activarse en cada restart.
+- **Rotación sin re-activar a nadie**: define el secreto nuevo en
+  `LICENSE_SECRET` y el viejo en `LICENSE_SECRET_ANTERIOR`; el anterior solo
+  *verifica* (nunca firma). Pasados `LICENCIA_DIAS` los tokens viejos caducan
+  y puedes retirar la variable anterior. Los dispositivos renuevan su token al
+  revalidar.
 - La base local es **la misma** que usa hoy el modo offline híbrido; por eso el
   cambio de modelo no obligó a migrar datos en el dispositivo.
 

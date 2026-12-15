@@ -158,8 +158,15 @@ async function filaConfigPublica(
         orden_categorias: Object.fromEntries(ordenCategorias.map(c => [c.nombre, c.orden])),
     }
 
-    // Reutilización de logo ya publicado (foto_hash de la config = hash del logo).
-    const fotoHash = hashTexto(String(data.logo))
+    // Reutilización del logo ya publicado. El hash se calcula sobre el valor
+    // LOCAL (normalmente un dataURL): así una fila guardada con el logo ya
+    // subido no se re-sube, y un logo que todavía es dataURL nunca coincide
+    // con el hash guardado → fuerza la subida. Antes el logo viajaba como
+    // dataURL de ~80 KB en CADA visita al catálogo público.
+    const logoLocal = String(data.logo || "")
+    const fotoHash = hashTexto(
+        ES_DATAURL.test(logoLocal) ? `dataurl:${hashTexto(logoLocal)}` : logoLocal,
+    )
     if (guardada?.foto_hash === fotoHash && guardada.data) {
         data.logo = (guardada.data.logo as string) || ""
     }
@@ -398,7 +405,11 @@ export async function publicarCatalogo(
             const data = fila.data as Record<string, unknown>
             const g = porClave.get(fila.clave)
             if (g?.foto_hash === fila.foto_hash) continue // reutilizó URLs
-            const fotos = urlsDeFotos(data)
+            // La config publica el LOGO (no imagen/imagenes): sin este caso el
+            // dataURL del logo viajaba tal cual al snapshot público.
+            const fotos = fila.clave === "__config__"
+                ? [String(data.logo ?? "")]
+                : urlsDeFotos(data)
             const pendientes = fotos.filter(u => ES_DATAURL.test(u))
             fotosTotal += pendientes.length
             for (const dataUrl of pendientes) {
@@ -406,13 +417,17 @@ export async function publicarCatalogo(
                 const nombreFoto = fila.clave === "__config__" ? "logo" : fila.clave
                 const r = await publicarFotoCatalogo(nombreFoto, blob)
                 // Reemplaza dataURL por URL de Cloudinary EN todos los campos
-                // donde aparezca (imagen, imagenes[], variaciones[].foto).
+                // donde aparezca (logo, imagen, imagenes[], variaciones[].foto).
                 const reemplazar = (v: string) => (v === dataUrl ? r.ruta : v)
-                data.imagen = reemplazar(String(data.imagen ?? ""))
-                data.imagenes = ((data.imagenes as string[]) ?? []).map(reemplazar)
-                data.variaciones = ((data.variaciones as Record<string, unknown>[]) ?? []).map(v => ({
-                    ...v, foto: reemplazar(String(v.foto ?? "")),
-                }))
+                if (fila.clave === "__config__") {
+                    data.logo = reemplazar(String(data.logo ?? ""))
+                } else {
+                    data.imagen = reemplazar(String(data.imagen ?? ""))
+                    data.imagenes = ((data.imagenes as string[]) ?? []).map(reemplazar)
+                    data.variaciones = ((data.variaciones as Record<string, unknown>[]) ?? []).map(v => ({
+                        ...v, foto: reemplazar(String(v.foto ?? "")),
+                    }))
+                }
                 fotosSubidas++
                 reportar({ fase: "fotos", fotosTotal, fotosSubidas })
             }
