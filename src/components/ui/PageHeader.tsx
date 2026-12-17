@@ -8,7 +8,7 @@
 // ==============================================================================
 
 import dynamic from "next/dynamic"
-import type { CSSProperties, ReactNode } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
 
 const Antigravity = dynamic(() => import("@/components/Antigravity"), { ssr: false })
@@ -52,6 +52,15 @@ interface PageHeaderProps {
     extra?: ReactNode
 }
 
+/**
+ * Tope de partículas en pantallas táctiles pequeñas: Antigravity renderiza a
+ * 60 fps con WebGL y 400+ partículas castigan batería/GPU en un teléfono.
+ * El coste de red es el mismo (la librería ya se descargó), así que se limita
+ * por rendimiento y se compensa con partículas un poco más grandes.
+ */
+const PARTICULAS_MAX_MOVIL = 150
+const PARTICULA_TAMANO_MIN_MOVIL = 1.9
+
 const ANTIGRAVITY_DEFAULT: AntigravityOpciones = {
     count: 400,
     magnetRadius: 12,
@@ -85,7 +94,28 @@ export default function PageHeader({
     tituloStyle,
     extra,
 }: PageHeaderProps) {
+    // Detección SSR-safe: en el servidor siempre es escritorio; al montar se
+    // ajusta si el dispositivo es táctil (pointer: coarse) o ventana estrecha.
+    const [esMovil, setEsMovil] = useState(false)
+    useEffect(() => {
+        const mq = window.matchMedia("(pointer: coarse)")
+        const actualizar = () => setEsMovil(mq.matches || window.innerWidth < 768)
+        actualizar()
+        mq.addEventListener?.("change", actualizar)
+        window.addEventListener("resize", actualizar)
+        return () => {
+            mq.removeEventListener?.("change", actualizar)
+            window.removeEventListener("resize", actualizar)
+        }
+    }, [])
+
+    // El tope aplica DESPUÉS de las opciones por página para que también
+    // proteja los overrides (p. ej. Estadísticas pide 800 partículas).
     const ag = { ...ANTIGRAVITY_DEFAULT, color: agColor, ...agOpciones }
+    if (esMovil) {
+        ag.count = Math.min(ag.count ?? ANTIGRAVITY_DEFAULT.count ?? PARTICULAS_MAX_MOVIL, PARTICULAS_MAX_MOVIL)
+        ag.particleSize = Math.max(ag.particleSize ?? ANTIGRAVITY_DEFAULT.particleSize ?? 1.5, PARTICULA_TAMANO_MIN_MOVIL)
+    }
     return (
         <div style={{ position: "relative", overflow: "hidden", background: gradiente, padding: `32px 24px ${paddingBottom}` }}>
             <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "auto" }}>
