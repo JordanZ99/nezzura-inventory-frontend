@@ -753,29 +753,31 @@
   --gradient-layout: linear-gradient(180deg, hsl(0, 0%, 8%) 0%, hsl(0, 0%, 16%) 60%, hsl(11, 21%, 30%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(30, 3%, 25%), hsl(21, 13%, 21%));
   --primary-icons: hsl(45, 45%, 62%);
-  /* Teal más claro para iconos sobre fondo oscuro */
+  /* Dorado cálido para iconos sobre fondo oscuro */
 
   /* --- COLORES PARA KPI's (RGB) --- */
-  --chart-1: 77 184 164;
-  /* Teal */
-  --chart-2: 107 140 202;
-  /* Índigo */
-  --chart-3: 138 151 166;
-  /* Slate */
-  --chart-4: 16 185 129;
-  /* Green */
-  --chart-5: 139 92 246;
-  /* Violet */
-  --chart-6: 245 158 11;
-  /* Amber */
+  /* Paleta cálida propia de Black Grill (antes heredaba la de Midnight Slate):
+     ladrillo, dorado, taupe, naranja brasa, rosa polvoriento y gris cálido. */
+  --chart-1: 184 93 81;
+  /* Ladrillo (mismo acento del glow #b85d51) */
+  --chart-2: 207 165 94;
+  /* Dorado */
+  --chart-3: 166 143 116;
+  /* Taupe / arena */
+  --chart-4: 224 130 86;
+  /* Naranja brasa */
+  --chart-5: 164 126 126;
+  /* Rosa polvoriento */
+  --chart-6: 138 128 120;
+  /* Gris cálido */
 
   /* --- COLORES PARA GRÁFICAS (nombres de familia Tailwind, sin shade) --- */
-  --chart-color-1: teal;
-  --chart-color-2: indigo;
-  --chart-color-3: slate;
-  --chart-color-4: green;
-  --chart-color-5: violet;
-  --chart-color-6: amber;
+  --chart-color-1: red;
+  --chart-color-2: amber;
+  --chart-color-3: stone;
+  --chart-color-4: orange;
+  --chart-color-5: rose;
+  --chart-color-6: zinc;
 }
 
 
