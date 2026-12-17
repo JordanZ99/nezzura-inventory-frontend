@@ -60,7 +60,7 @@ export default function TrafficMeter({ modo = "completo" }: { modo?: "completo" 
         return (
             <Link href="/personalizacion" style={{
                 position: "fixed",
-                bottom: 112,
+                bottom: "calc(128px + env(safe-area-inset-bottom, 0px))",
                 left: 12,
                 right: 12,
                 zIndex: 190,

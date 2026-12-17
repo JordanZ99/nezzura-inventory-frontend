@@ -15,7 +15,7 @@ interface Props {
 export function BotonCarritoFlotante({ totalItems, totalCarrito, onClick }: Props) {
     return (
         <button className="flex md:hidden btn-primary" style={{
-            position: "fixed", bottom: 76, right: 16,
+            position: "fixed", bottom: "calc(88px + env(safe-area-inset-bottom, 0px))", right: 16,
             borderRadius: "50px", gap: 8, zIndex: 150,
             padding: "12px 20px", fontSize: "0.9rem",
             boxShadow: "0 6px 25px var(--primary-glow)",

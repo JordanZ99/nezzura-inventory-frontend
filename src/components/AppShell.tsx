@@ -432,7 +432,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <main className="md:ml-[240px]" style={{
                 flex: 1,
                 minWidth: 0,
-                paddingBottom: 72,
+                paddingBottom: "calc(86px + env(safe-area-inset-bottom, 0px))",
                 minHeight: "100vh",
                 background: "var(--bg-app)",
             }}>

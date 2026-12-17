@@ -36,7 +36,7 @@ export default function StorageMeter({ modo = "completo" }: { modo?: "completo" 
         return (
             <Link href="/almacenamiento" style={{
                 position: "fixed",
-                bottom: 68,
+                bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
                 left: 12,
                 right: 12,
                 zIndex: 190,
