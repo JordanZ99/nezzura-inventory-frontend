@@ -10,7 +10,6 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import Icon from "@/components/ui/Icon"
 import { api } from "@/lib/api"
 import type {
     Cliente, ClienteCampos, ResumenClientes,
@@ -26,18 +25,13 @@ import LtvView from "./crm/LtvView"
 import FichaClientePanel from "./crm/FichaClientePanel"
 import ModalCliente from "./crm/ModalCliente"
 import ModalPuntos from "./crm/ModalPuntos"
+import TabsCRM from "./crm/TabsCRM"
 import { FORM_VACIO, type FormCliente, type SubTabCRM } from "./crm/tipos"
 
 interface Props {
     rango: RangoFechas
     todo: boolean
 }
-
-const SUB_TABS: { id: SubTabCRM; label: string; icon: string }[] = [
-    { id: "clientes", label: "Clientes", icon: "Users" },
-    { id: "fidelizacion", label: "Fidelización", icon: "Coins" },
-    { id: "valor", label: "Valor (LTV)", icon: "TrendingUp" },
-]
 
 export default function TabCRM({ rango, todo }: Props) {
     const { tenant } = useTenant()
@@ -379,33 +373,8 @@ export default function TabCRM({ rango, todo }: Props) {
 
     return (
         <div style={{ marginTop: 0 }}>
-            {/* Sub-navegación interna del CRM: 3 vistas en vez de una pared de bloques */}
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }} role="tablist" aria-label="Vistas del CRM">
-                {SUB_TABS.map(t => {
-                    const activo = subTab === t.id
-                    return (
-                        <button
-                            key={t.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={activo}
-                            onClick={() => setSubTab(t.id)}
-                            style={{
-                                display: "inline-flex", alignItems: "center", gap: 7,
-                                padding: "8px 14px", borderRadius: 999,
-                                fontSize: "0.8rem", fontWeight: 700, cursor: "pointer",
-                                border: `1px solid ${activo ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                background: activo ? "var(--primary-mid)" : "var(--bg-card)",
-                                color: activo ? "#fff" : "var(--text-muted)",
-                                transition: "background 0.15s, color 0.15s, border-color 0.15s",
-                            }}
-                        >
-                            <Icon name={t.icon as never} size={15} color={activo ? "#fff" : "var(--text-muted)"} />
-                            {t.label}
-                        </button>
-                    )
-                })}
-            </div>
+            {/* Sub-navegación interna del CRM como barra de tabs (patrón Inventario) */}
+            <TabsCRM tab={subTab} setTab={setSubTab} />
 
             {subTab === "clientes" && (
                 <CarteraView

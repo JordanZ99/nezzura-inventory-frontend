@@ -201,27 +201,34 @@ export default function FichaClientePanel({
                     )}
                 </div>
 
-                {/* Pestañas */}
+                {/* Pestañas con subrayado (no pills: las pills quedan para filtros/etiquetas) */}
                 {ficha && (
-                    <div style={{ display: "flex", gap: 6, padding: "12px 20px 0", flexShrink: 0 }}>
+                    <div style={{ display: "flex", gap: 0, padding: "0 20px", borderBottom: "1px solid var(--border-primary)", flexShrink: 0 }}>
                         {([
                             { id: "resumen" as TabFicha, label: "Resumen" },
                             { id: "actividad" as TabFicha, label: `Actividad${(ficha.interacciones?.length ?? 0) > 0 ? ` (${ficha.interacciones.length})` : ""}` },
-                        ]).map(t => (
-                            <button
-                                key={t.id}
-                                type="button"
-                                onClick={() => setTab(t.id)}
-                                style={{
-                                    padding: "8px 14px", borderRadius: 10, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer",
-                                    border: "1px solid var(--border-primary)",
-                                    background: tab === t.id ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: tab === t.id ? "#fff" : "var(--text-muted)",
-                                }}
-                            >
-                                {t.label}
-                            </button>
-                        ))}
+                        ]).map(t => {
+                            const activo = tab === t.id
+                            return (
+                                <button
+                                    key={t.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activo}
+                                    onClick={() => setTab(t.id)}
+                                    style={{
+                                        padding: "10px 14px", background: "none", border: "none",
+                                        borderBottom: activo ? "2px solid var(--primary-mid)" : "2px solid transparent",
+                                        marginBottom: -1,
+                                        color: activo ? "var(--text-main)" : "var(--text-muted)",
+                                        fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
+                                        transition: "color 0.15s, border-color 0.15s",
+                                    }}
+                                >
+                                    {t.label}
+                                </button>
+                            )
+                        })}
                     </div>
                 )}
 
