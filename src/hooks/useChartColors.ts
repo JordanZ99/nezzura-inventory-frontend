@@ -43,9 +43,9 @@ function leerColoresCSS(count: number): string[] {
 }
 
 function coloresIniciales(count: number): string[] {
-    if (typeof window === "undefined") return FALLBACK.slice(0, count);
-    const delCSS = leerColoresCSS(count);
-    return delCSS.length > 0 ? [...delCSS, ...FALLBACK].slice(0, count) : FALLBACK.slice(0, count);
+    // Siempre el mismo valor en servidor y cliente para evitar warning de
+    // hidratación; el color real del tema se aplica en el efecto tras montar.
+    return FALLBACK.slice(0, count);
 }
 
 export function useChartColors(count: number = 6): string[] {
