@@ -38,6 +38,13 @@ export default function FidelizacionView({ stats, zona }: Props) {
     const animar = !reducido
     const serie = stats?.serie ?? []
 
+    // Gráfica de barras de identificación: Tickets usa el acento principal del
+    // tema (--chart-1) e Identificadas un acento contrastante (--chart-5).
+    // Antes Tickets usaba --chart-6, que es un gris/slate neutro en casi todos
+    // los temas: con identificadas=0 toda la gráfica se veía gris.
+    const colorTickets = chartColors[0] ?? "rgb(58, 125, 191)"
+    const colorIdentificadas = chartColors[4] ?? "rgb(6, 182, 212)"
+
     return (
         <div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
@@ -140,8 +147,8 @@ export default function FidelizacionView({ stats, zona }: Props) {
                         </div>
                         <div>
                             <LeyendaSeries items={[
-                                { nombre: "Identificadas", color: chartColors[2] },
-                                { nombre: "Tickets", color: chartColors[5] ?? "rgb(113, 113, 122)" },
+                                { nombre: "Identificadas", color: colorIdentificadas },
+                                { nombre: "Tickets", color: colorTickets },
                             ]} />
                             <ResponsiveContainer width="100%" height={196}>
                                 <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -167,7 +174,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                                     <Bar
                                         dataKey="identificadas"
                                         name="Identificadas"
-                                        fill={chartColors[2]}
+                                        fill={colorIdentificadas}
                                         radius={[3, 3, 0, 0]}
                                         isAnimationActive={animar}
                                         animationBegin={80}
@@ -177,7 +184,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                                     <Bar
                                         dataKey="tickets"
                                         name="Tickets"
-                                        fill={chartColors[5] ?? "rgb(113, 113, 122)"}
+                                        fill={colorTickets}
                                         radius={[3, 3, 0, 0]}
                                         isAnimationActive={animar}
                                         animationBegin={160}
