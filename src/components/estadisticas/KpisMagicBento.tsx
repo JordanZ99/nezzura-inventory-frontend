@@ -15,6 +15,7 @@ import { useMemo, type CSSProperties, type ReactNode } from "react"
 import Pill from "@/components/ui/Pill"
 import Icon from "@/components/ui/Icon"
 import { fmtMoneda } from "@/lib/formato"
+import { useCountUp } from "@/hooks/useCountUp"
 import MagicBento, { type MagicBentoItem } from "./MagicBento"
 
 interface Props {
@@ -71,14 +72,19 @@ function VisualVendido({ serie }: { serie: number[] }) {
     })
     const linea = `M${puntos.join(" L")}`
     const area = `${linea} L${width},${height} L0,${height} Z`
+    // La firma cambia cuando llega la serie real: al remontar los <path>,
+    // MagicBento vuelve a ejecutar su animación de trazado (magic-bento-draw).
+    const firma = datos.join(",")
     return (
         <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }} aria-hidden="true">
             <path
+                key={`area-${firma}`}
                 className="magic-bento__chart-area"
                 d={area}
                 style={{ fill: "rgba(var(--mb-accent-rgb), 0.16)" }}
             />
             <path
+                key={`linea-${firma}`}
                 className="magic-bento__chart-line"
                 d={linea}
                 pathLength={1}
@@ -107,7 +113,9 @@ function VisualBarras({ serie }: { serie: number[] }) {
         <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: "100%", minHeight: 0 }}>
             {alturas.map((altura, i) => (
                 <span
-                    key={i}
+                    // key con la altura: al llegar datos reales las barras se
+                    // remontan y repiten la animación de crecimiento.
+                    key={`${i}-${altura.toFixed(1)}`}
                     className="magic-bento__bar"
                     style={{
                         flex: 1,
@@ -130,6 +138,7 @@ function VisualBarras({ serie }: { serie: number[] }) {
 /** Barra horizontal animada: proporción Gastos / Ventas. */
 function VisualProporcion({ porcentaje }: { porcentaje: number }) {
     const pct = clamp(porcentaje, 0, 100)
+    const pctAnim = useCountUp(pct, { delay: 140, duration: 900 })
     return (
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, height: "100%" }}>
             <div style={{
@@ -139,7 +148,7 @@ function VisualProporcion({ porcentaje }: { porcentaje: number }) {
                 <div
                     className="magic-bento__selection"
                     style={{
-                        width: `${pct}%`,
+                        width: `${pctAnim}%`,
                         height: "100%",
                         borderRadius: 999,
                         background: pct > 0 ? "rgb(var(--mb-accent-rgb))" : "transparent",
@@ -147,7 +156,7 @@ function VisualProporcion({ porcentaje }: { porcentaje: number }) {
                 />
             </div>
             <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--mb-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {pct.toFixed(0)}% de las ventas
+                {pctAnim.toFixed(0)}% de las ventas
             </span>
         </div>
     )
@@ -157,6 +166,7 @@ function VisualProporcion({ porcentaje }: { porcentaje: number }) {
 function VisualMargen({ margenPct }: { margenPct: number }) {
     const positivo = margenPct >= 0
     const pct = clamp(Math.abs(margenPct), 0, 100)
+    const pctAnim = useCountUp(pct, { delay: 210, duration: 900 })
     return (
         <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
             <div style={{
@@ -167,7 +177,7 @@ function VisualMargen({ margenPct }: { margenPct: number }) {
                 <div
                     className="magic-bento__selection"
                     style={{
-                        width: `${pct}%`,
+                        width: `${pctAnim}%`,
                         height: "100%",
                         borderRadius: 999,
                         background: positivo ? "rgb(var(--mb-accent-rgb))" : "var(--error-main)",
@@ -184,15 +194,21 @@ function ContenidoKpi({
     valor,
     visual,
     colorValor,
-    extra,
+    delay = 0,
+    margenPct,
 }: {
     icono: string
     etiqueta: string
     valor: number
     visual: ReactNode
     colorValor?: string
-    extra?: ReactNode
+    delay?: number
+    margenPct?: number
 }) {
+    // El count-up vive dentro de la card para que las actualizaciones por
+    // frame no cambien el array `items` de MagicBento ni resincronicen su motor.
+    const valorAnimado = useCountUp(valor, { delay })
+    const margenAnimado = useCountUp(margenPct ?? 0, { delay: delay + 80 })
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, gap: 6 }}>
             <div style={{
@@ -218,9 +234,13 @@ function ContenidoKpi({
                 overflow: "hidden",
                 textOverflow: "ellipsis",
             }}>
-                {fmtMoneda(valor)}
+                {fmtMoneda(valorAnimado)}
             </div>
-            {extra}
+            {margenPct !== undefined && (
+                <Pill color={margenPct >= 0 ? "green" : "red"}>
+                    {margenAnimado.toFixed(1)}% margen neto
+                </Pill>
+            )}
         </div>
     )
 }
@@ -247,6 +267,7 @@ export default function KpisMagicBento({
                     icono="DollarSign"
                     etiqueta="Total Vendido"
                     valor={totalVendido}
+                    delay={0}
                     visual={<VisualVendido serie={serie} />}
                 />
             ),
@@ -258,6 +279,7 @@ export default function KpisMagicBento({
                     icono="Receipt"
                     etiqueta="Ticket Promedio"
                     valor={ticketPromedio}
+                    delay={70}
                     visual={<VisualBarras serie={serie} />}
                 />
             ),
@@ -269,6 +291,7 @@ export default function KpisMagicBento({
                     icono="Wallet"
                     etiqueta="Gastos del Periodo"
                     valor={totalGastos}
+                    delay={140}
                     visual={<VisualProporcion porcentaje={pctGastos} />}
                 />
             ),
@@ -280,13 +303,10 @@ export default function KpisMagicBento({
                     icono="TrendingUp"
                     etiqueta="Ganancia Neta"
                     valor={gananciaNeta}
+                    delay={210}
+                    margenPct={totalVendido > 0 ? margenPct : undefined}
                     visual={<VisualMargen margenPct={margenPct} />}
                     colorValor={gananciaNeta >= 0 ? "var(--success-text)" : "var(--error-text)"}
-                    extra={totalVendido > 0 ? (
-                        <Pill color={gananciaNeta >= 0 ? "green" : "red"}>
-                            {margenPct.toFixed(1)}% margen neto
-                        </Pill>
-                    ) : undefined}
                 />
             ),
         },
