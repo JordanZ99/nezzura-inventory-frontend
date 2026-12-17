@@ -15,8 +15,19 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { LineChart, BarChart } from "@tremor/react"
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Line,
+    LineChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts"
 import Icon from "@/components/ui/Icon"
+import { LeyendaSeries, TooltipTema, useMovimientoReducido } from "./GraficaTema"
 import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { api } from "@/lib/api"
 import type {
@@ -123,6 +134,8 @@ export default function TabCRM({ rango, todo }: Props) {
         [ltv],
     )
     const chartColors = useChartColors()
+    const reducido = useMovimientoReducido()
+    const animar = !reducido
 
     function invalidar() {
         if (!tenantId) return
@@ -555,26 +568,110 @@ export default function TabCRM({ rango, todo }: Props) {
                     </p>
                 ) : (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
-                        <LineChart
-                            className="h-52"
-                            data={stats?.serie ?? []}
-                            index="periodo"
-                            categories={["otorgados", "canjeados"]}
-                            colors={[chartColors[0], chartColors[1]]}
-                            valueFormatter={v => `${fmtEntero(Number(v))} pts`}
-                            yAxisWidth={56}
-                            showAnimation={false}
-                        />
-                        <BarChart
-                            className="h-52"
-                            data={stats?.serie ?? []}
-                            index="periodo"
-                            categories={["identificadas", "tickets"]}
-                            colors={[chartColors[2], "gray"]}
-                            valueFormatter={v => String(Math.round(Number(v)))}
-                            yAxisWidth={40}
-                            showAnimation={false}
-                        />
+                        <div>
+                            <LeyendaSeries items={[
+                                { nombre: "Otorgados", color: chartColors[0] },
+                                { nombre: "Canjeados", color: chartColors[1] },
+                            ]} />
+                            <ResponsiveContainer width="100%" height={196}>
+                                <LineChart data={stats?.serie ?? []} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                                    <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
+                                    <XAxis
+                                        dataKey="periodo"
+                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tickMargin={6}
+                                        minTickGap={20}
+                                    />
+                                    <YAxis
+                                        width={52}
+                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                    <Tooltip
+                                        cursor={{ stroke: "var(--border-primary)", strokeWidth: 1 }}
+                                        content={(props: any) => <TooltipTema {...props} formatter={v => `${fmtEntero(Number(v))} pts`} />}
+                                    />
+                                    <Line
+                                        type="monotone"
+                                        dataKey="otorgados"
+                                        name="Otorgados"
+                                        stroke={chartColors[0]}
+                                        strokeWidth={2.2}
+                                        dot={false}
+                                        activeDot={{ r: 4, strokeWidth: 0, fill: chartColors[0] }}
+                                        isAnimationActive={animar}
+                                        animationBegin={0}
+                                        animationDuration={1000}
+                                        animationEasing="ease-out"
+                                    />
+                                    <Line
+                                        type="monotone"
+                                        dataKey="canjeados"
+                                        name="Canjeados"
+                                        stroke={chartColors[1]}
+                                        strokeWidth={2.2}
+                                        dot={false}
+                                        activeDot={{ r: 4, strokeWidth: 0, fill: chartColors[1] }}
+                                        isAnimationActive={animar}
+                                        animationBegin={120}
+                                        animationDuration={1000}
+                                        animationEasing="ease-out"
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                        <div>
+                            <LeyendaSeries items={[
+                                { nombre: "Identificadas", color: chartColors[2] },
+                                { nombre: "Tickets", color: chartColors[5] ?? "rgb(113, 113, 122)" },
+                            ]} />
+                            <ResponsiveContainer width="100%" height={196}>
+                                <BarChart data={stats?.serie ?? []} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                                    <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
+                                    <XAxis
+                                        dataKey="periodo"
+                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tickMargin={6}
+                                        minTickGap={20}
+                                    />
+                                    <YAxis
+                                        width={40}
+                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                    <Tooltip
+                                        cursor={{ fill: "rgba(127, 127, 127, 0.08)" }}
+                                        content={(props: any) => <TooltipTema {...props} formatter={v => String(Math.round(Number(v)))} />}
+                                    />
+                                    <Bar
+                                        dataKey="identificadas"
+                                        name="Identificadas"
+                                        fill={chartColors[2]}
+                                        radius={[3, 3, 0, 0]}
+                                        isAnimationActive={animar}
+                                        animationBegin={80}
+                                        animationDuration={900}
+                                        animationEasing="ease-out"
+                                    />
+                                    <Bar
+                                        dataKey="tickets"
+                                        name="Tickets"
+                                        fill={chartColors[5] ?? "rgb(113, 113, 122)"}
+                                        radius={[3, 3, 0, 0]}
+                                        isAnimationActive={animar}
+                                        animationBegin={160}
+                                        animationDuration={900}
+                                        animationEasing="ease-out"
+                                    />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
                     </div>
                 )}
             </div>
