@@ -272,6 +272,8 @@ export interface MesaLocal {
     orden: number
     estado: "Libre" | "Ocupada" | "Cuenta"
     abierta_en?: string | null
+    // Snapshot de quién abrió la orden (migración 091)
+    mesero_nombre?: string | null
     creada_en: string
 }
 
@@ -286,6 +288,8 @@ export interface MesaItemLocal {
     precio_unitario: number
     costo?: number | null
     notas?: string | null
+    // Instante en que se imprimió en cocina (migración 091); null = pendiente
+    enviado_en?: string | null
     creado_en: string
 }
 

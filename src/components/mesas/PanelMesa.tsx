@@ -44,6 +44,14 @@ interface Props {
     pedirCuenta: (mesaId: string) => Promise<void>
     regresarAOcupada: (mesaId: string) => Promise<void>
     cancelarOrden: (mesaId: string) => Promise<void>
+    /** Marca los pendientes en el servidor y manda a imprimir la comanda. */
+    onEnviarCocina: () => Promise<void> | void
+    /** Reimprime TODA la orden como comanda marcada "REIMPRESIÓN". */
+    onReimprimirComanda: () => void
+    /** Imprime la cuenta de la mesa (pre-ticket para el cliente). */
+    onImprimirCuenta: () => void
+    /** El mesero no puede cancelar órdenes completas; el gerente sí. */
+    puedeCancelar: boolean
     onCobrar: () => void
     onVolver: () => void
 }
@@ -58,14 +66,30 @@ function haceCuanto(abiertaEn: string | null | undefined): string {
 export function PanelMesa({
     mesa, categorias, categoriaSeleccionada, setCategoriaSeleccionada, busqueda, setBusqueda,
     ordenamiento, setOrdenamiento, cargandoMenu, productosFiltrados, relacionImagen,
-    agregarItems, quitarItem, pedirCuenta, regresarAOcupada, cancelarOrden, onCobrar, onVolver,
+    agregarItems, quitarItem, pedirCuenta, regresarAOcupada, cancelarOrden,
+    onEnviarCocina, onReimprimirComanda, onImprimirCuenta, puedeCancelar, onCobrar, onVolver,
 }: Props) {
     const [modalVariacion, setModalVariacion] = useState<{ visible: boolean; prod: Producto | null }>({ visible: false, prod: null })
     const [modalLibre, setModalLibre] = useState(false)
     const [confirmarCancelar, setConfirmarCancelar] = useState(false)
+    const [enviandoCocina, setEnviandoCocina] = useState(false)
 
     const items = mesa.items || []
     const total = items.reduce((a, it) => a + Number(it.cantidad) * Number(it.precio_unitario), 0)
+    // Renglones que la cocina aún no ha visto (enviado_en vacío). "Enviar a
+    // cocina" solo manda estos: lo ya enviado no se cocina dos veces.
+    const pendientes = items.filter(it => !it.enviado_en).length
+    const yaEnviados = items.length - pendientes
+
+    async function manejarEnviarCocina() {
+        if (enviandoCocina || pendientes === 0) return
+        setEnviandoCocina(true)
+        try {
+            await onEnviarCocina()
+        } finally {
+            setEnviandoCocina(false)
+        }
+    }
 
     // Agregar producto del menú como renglón de la mesa (1 unidad; desde el
     // carrito local NO se puede tocar la mesa).
@@ -116,8 +140,66 @@ export function PanelMesa({
                             {haceCuanto(mesa.abierta_en)}
                         </span>
                     )}
+                    {mesa.mesero_nombre && (
+                        <span style={{
+                            display: "inline-flex", alignItems: "center", gap: 4,
+                            fontSize: "0.7rem", fontWeight: 700, color: "var(--primary-dark)",
+                            background: "var(--primary-soft)", borderRadius: 6, padding: "2px 8px",
+                        }}>
+                            <Icon name="UserRound" size={12} /> {mesa.mesero_nombre}
+                        </span>
+                    )}
 
                     <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                        {/* Enviar a cocina: solo los renglones pendientes (nuevos) */}
+                        {items.length > 0 && (
+                            pendientes > 0 ? (
+                                <button
+                                    onClick={() => void manejarEnviarCocina()}
+                                    disabled={enviandoCocina}
+                                    title="Imprimir comanda solo con los platillos nuevos"
+                                    style={{
+                                        display: "inline-flex", alignItems: "center", gap: 6,
+                                        padding: "8px 14px", borderRadius: 10, border: "none",
+                                        background: "#0f766e", color: "#fff", fontWeight: 800, fontSize: "0.78rem",
+                                        cursor: enviandoCocina ? "wait" : "pointer",
+                                        opacity: enviandoCocina ? 0.65 : 1,
+                                    }}
+                                >
+                                    <Icon name="Send" size={14} /> {enviandoCocina ? "Enviando…" : `Enviar a cocina (${pendientes})`}
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={onReimprimirComanda}
+                                    title="Volver a imprimir la comanda completa (marcada como reimpresión)"
+                                    style={{
+                                        display: "inline-flex", alignItems: "center", gap: 6,
+                                        padding: "8px 14px", borderRadius: 10,
+                                        border: "1px solid #99f6e4", background: "#f0fdfa", color: "#0f766e",
+                                        fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+                                    }}
+                                >
+                                    <Icon name="Printer" size={14} /> Reimprimir comanda
+                                </button>
+                            )
+                        )}
+
+                        {/* Cuenta de la mesa (pre-ticket para el cliente) */}
+                        {items.length > 0 && (
+                            <button
+                                onClick={onImprimirCuenta}
+                                title="Imprimir la cuenta completa de la mesa"
+                                style={{
+                                    display: "inline-flex", alignItems: "center", gap: 6,
+                                    padding: "8px 14px", borderRadius: 10,
+                                    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
+                                    color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+                                }}
+                            >
+                                <Icon name="Receipt" size={14} /> Imprimir cuenta
+                            </button>
+                        )}
+
                         {/* Cuenta ↔ Ocupada */}
                         {mesa.estado === "Ocupada" && items.length > 0 && (
                             <button
@@ -135,7 +217,7 @@ export function PanelMesa({
                                 Regresar a Ocupada
                             </button>
                         )}
-                        {items.length > 0 && (
+                        {puedeCancelar && items.length > 0 && (
                             <button
                                 onClick={() => setConfirmarCancelar(true)}
                                 style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid #f2b8b5", background: "#fdecea", color: "#b71c1c", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
@@ -165,6 +247,11 @@ export function PanelMesa({
             <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 14 }}>
                 <h3 style={{ margin: "0 0 10px", fontSize: "0.95rem", fontWeight: 800 }}>
                     Orden abierta {items.length > 0 && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>· {items.length} artículo(s)</span>}
+                    {items.length > 0 && (
+                        <span style={{ marginLeft: 8, fontSize: "0.7rem", fontWeight: 700, color: pendientes > 0 ? "#b45309" : "#2e7d32" }}>
+                            {pendientes > 0 ? `${pendientes} pendiente(s) de cocina` : `${yaEnviados} enviado(s) a cocina`}
+                        </span>
+                    )}
                 </h3>
                 {items.length === 0 ? (
                     <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
@@ -182,7 +269,16 @@ export function PanelMesa({
                                         {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
                                         {it.variacion ? ` · ${it.variacion}` : ""}
                                         {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
+                                        {" · "}
+                                        <span style={{ color: it.enviado_en ? "#2e7d32" : "#b45309", fontWeight: 700 }}>
+                                            {it.enviado_en ? "Enviado a cocina" : "Pendiente de cocina"}
+                                        </span>
                                     </p>
+                                    {it.notas?.trim() && (
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.7rem", fontWeight: 700, color: "#b45309" }}>
+                                            Nota: {it.notas.trim()}
+                                        </p>
+                                    )}
                                 </div>
                                 <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--primary-dark)" }}>
                                     {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}

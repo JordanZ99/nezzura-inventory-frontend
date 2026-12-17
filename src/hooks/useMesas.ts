@@ -8,12 +8,14 @@
 
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { api, type Mesa, type ItemCarrito } from "@/lib/api"
+import { api, type Mesa, type ItemCarrito, type ItemMesa } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useToast } from "@/components/ui/Toast"
 
 export function useMesas() {
     const { tenant } = useTenant()
+    const { empleado } = useEmpleado()
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const tenantId = tenant?.tenant_id
@@ -88,10 +90,28 @@ export function useMesas() {
         notas?: string
     }[]) {
         try {
-            await api.agregarItems(mesaDestino, items)
+            // El backend guarda mesero_nombre solo si la mesa aún no tenía uno
+            // (snapshot del primer mesero que abre la orden, migración 091).
+            await api.agregarItems(mesaDestino, items, empleado?.nombre)
             invalidar()
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
+        }
+    }
+
+    /**
+     * Marca en el servidor los renglones pendientes de la mesa como enviados a
+     * cocina y devuelve solo esos (los nuevos de este round) para imprimir la
+     * comanda. No imprime aquí: imprimir es responsabilidad de la pantalla.
+     */
+    async function enviarCocina(mesaDestino: string): Promise<ItemMesa[]> {
+        try {
+            const r = await api.enviarCocina(mesaDestino)
+            invalidar()
+            return r.enviados || []
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "Error al enviar a cocina"}`)
+            return []
         }
     }
 
@@ -160,6 +180,7 @@ export function useMesas() {
         reordenar,
         agregarItems,
         quitarItem,
+        enviarCocina,
         pedirCuenta,
         regresarAOcupada,
         cancelarOrden,

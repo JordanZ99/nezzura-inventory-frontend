@@ -16,13 +16,16 @@
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import PageHeader from "@/components/ui/PageHeader"
-import { ToastBanner } from "@/components/ui/Toast"
+import { ToastBanner, useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
 import { usePosCarrito } from "@/hooks/usePosCarrito"
 import { useMesas } from "@/hooks/useMesas"
+import { imprimirComanda, imprimirCuenta, type LineaTicket } from "@/lib/ticket"
+import type { Mesa } from "@/lib/api"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
 import { BotonCarritoFlotante } from "@/components/pos/BotonCarritoFlotante"
@@ -34,13 +37,53 @@ import { ParrillaMesas } from "./ParrillaMesas"
 import { PanelMesa } from "./PanelMesa"
 import { VistaCocina } from "./VistaCocina"
 import { ModalNuevaMesa } from "./ModalNuevaMesa"
+import { LoginEmpleado } from "./LoginEmpleado"
 
 type Vista = "mesas" | "cocina" | "menu"
 
+/** Renglones de una mesa al formato común de tickets (comanda/cuenta). */
+function lineasDeMesa(mesa: Mesa): LineaTicket[] {
+    return (mesa.items || []).map(it => ({
+        nombre: it.descripcion || it.producto,
+        variacion: it.variacion,
+        cantidad: Number(it.cantidad),
+        precioUnitario: Number(it.precio_unitario),
+        notas: it.notas,
+        categoria: it.categoria,
+    }))
+}
+
+/**
+ * Puerta del POS restaurante (migración 091): sin empleado elegido en esta
+ * tablet se muestra el login con PIN. Los hooks de dominio viven en el hijo
+ * para no cargar productos/mesas antes de que alguien entre a atender.
+ */
 export default function PosRestaurante() {
+    const { empleado, cargando } = useEmpleado()
+
+    if (cargando) {
+        return (
+            <div style={{
+                minHeight: "100vh", background: "var(--gradient-1)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "#fff", fontWeight: 700, fontSize: "0.9rem",
+            }}>
+                Cargando sesión de empleado…
+            </div>
+        )
+    }
+    if (!empleado) return <LoginEmpleado />
+    return <PosRestaurantePOS />
+}
+
+function PosRestaurantePOS() {
     const { tenant } = useTenant()
+    const { empleado } = useEmpleado()
+    const { mostrarMsg } = useToast()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
+    const esMesero = empleado?.rol === "mesero"
+    const puedeGestionar = empleado?.rol === "gerente"
 
     // ── Hooks de dominio (mismos que el POS clásico) ──
     const datos = usePosDatos()
@@ -83,6 +126,62 @@ export default function PosRestaurante() {
     }
 
     const mesaEditar = modalMesa.mesaId ? mesas.mesas.find(m => m.id === modalMesa.mesaId) ?? null : null
+
+    // Mesero: solo la parrilla de mesas (Cocina y Menú son de gerente; el
+    // menú aparece para él únicamente dentro del cobro de una mesa).
+    const vistaEfectiva: Vista = esMesero ? "mesas" : vista
+
+    // ── Impresión de comanda / cuenta de la mesa abierta ────────────────────
+    async function enviarCocinaMesa() {
+        const mesaActual = mesas.mesa
+        if (!mesaActual) return
+        const enviados = await mesas.enviarCocina(mesaActual.id)
+        if (enviados.length === 0) {
+            mostrarMsg(false, "No hay platillos nuevos para enviar a cocina")
+            return
+        }
+        imprimirComanda({
+            negocio: empresa,
+            mesaNombre: mesaActual.nombre,
+            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            items: enviados.map(it => ({
+                nombre: it.descripcion || it.producto,
+                variacion: it.variacion,
+                cantidad: Number(it.cantidad),
+                precioUnitario: Number(it.precio_unitario),
+                notas: it.notas,
+                categoria: it.categoria,
+            })),
+            zonaHoraria: tenant?.zona_horaria,
+        })
+        const platillos = enviados.reduce((a, it) => a + Number(it.cantidad), 0)
+        mostrarMsg(true, `Comanda enviada a cocina (${platillos} platillo(s))`)
+    }
+
+    function reimprimirComandaMesa() {
+        const mesaActual = mesas.mesa
+        if (!mesaActual || (mesaActual.items || []).length === 0) return
+        imprimirComanda({
+            negocio: empresa,
+            mesaNombre: mesaActual.nombre,
+            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            items: lineasDeMesa(mesaActual),
+            zonaHoraria: tenant?.zona_horaria,
+            reimpresion: true,
+        })
+    }
+
+    function imprimirCuentaMesa() {
+        const mesaActual = mesas.mesa
+        if (!mesaActual || (mesaActual.items || []).length === 0) return
+        imprimirCuenta({
+            negocio: empresa,
+            mesaNombre: mesaActual.nombre,
+            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            items: lineasDeMesa(mesaActual),
+            zonaHoraria: tenant?.zona_horaria,
+        })
+    }
 
     // ── Cuerpo clásico del POS: grid del menú + carrito lateral/drawer ──
     const cuerpoMenu = (
@@ -178,6 +277,7 @@ export default function PosRestaurante() {
                             Punto de Venta
                         </h1>
                         <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.875rem", margin: 0 }}>
+                            {empleado ? `${empleado.nombre} · ` : ""}
                             {ocupadas > 0 ? `${ocupadas} mesa(s) con orden abierta` : "Todas las mesas libres"}
                         </p>
                     </>
@@ -216,8 +316,9 @@ export default function PosRestaurante() {
                     </div>
                 )}
 
-                {/* Toggle de vista: Mesas · Cocina · Menú (solo fuera del cobro) */}
-                {!cobrandoMesa && (
+                {/* Toggle de vista: Mesas · Cocina · Menú (solo gerente; el
+                    mesero trabaja únicamente en Mesas y el cobro de la mesa) */}
+                {!cobrandoMesa && !esMesero && (
                     <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                         {([
                             { valor: "mesas" as Vista, etiqueta: "Mesas", icono: "UtensilsCrossed" as const },
@@ -245,7 +346,7 @@ export default function PosRestaurante() {
                 {/* ── Cuerpo por vista ── */}
                 {cobrandoMesa
                     ? cuerpoMenu
-                    : vista === "cocina"
+                    : vistaEfectiva === "cocina"
                         ? (
                             <VistaCocina
                                 mesas={mesas.mesas}
@@ -254,7 +355,7 @@ export default function PosRestaurante() {
                                 onActualizar={mesas.recargar}
                             />
                         )
-                        : vista === "mesas"
+                        : vistaEfectiva === "mesas"
                             ? (mesas.mesa
                             ? (
                                 <PanelMesa
@@ -274,6 +375,10 @@ export default function PosRestaurante() {
                                     pedirCuenta={mesas.pedirCuenta}
                                     regresarAOcupada={mesas.regresarAOcupada}
                                     cancelarOrden={mesas.cancelarOrden}
+                                    onEnviarCocina={enviarCocinaMesa}
+                                    onReimprimirComanda={reimprimirComandaMesa}
+                                    onImprimirCuenta={imprimirCuentaMesa}
+                                    puedeCancelar={puedeGestionar}
                                     onCobrar={cobrarMesaActual}
                                     onVolver={() => mesas.setMesaId(null)}
                                 />
@@ -286,13 +391,14 @@ export default function PosRestaurante() {
                                     onNuevaMesa={() => setModalMesa({ visible: true, mesaId: null })}
                                     onEditarMesa={m => setModalMesa({ visible: true, mesaId: m.id })}
                                     onReordenar={mesas.reordenar}
+                                    puedeGestionar={puedeGestionar}
                                 />
                             ))
                         : cuerpoMenu}
             </div>
 
             {/* ── Botón flotante carrito (móvil) ── */}
-            {posCarrito.carrito.length > 0 && (cobrandoMesa || vista === "menu") && (
+            {posCarrito.carrito.length > 0 && (cobrandoMesa || vistaEfectiva === "menu") && (
                 <BotonCarritoFlotante
                     totalItems={posCarrito.totalItems}
                     totalCarrito={posCarrito.totalCarrito}
@@ -379,8 +485,8 @@ export default function PosRestaurante() {
                 />
             )}
 
-            {/* ── Modal alta/edición de mesa ── */}
-            {modalMesa.visible && (
+            {/* ── Modal alta/edición de mesa (solo gerente/dueño) ── */}
+            {modalMesa.visible && puedeGestionar && (
                 <ModalNuevaMesa
                     mesa={mesaEditar}
                     onGuardar={(nombre, capacidad) => {

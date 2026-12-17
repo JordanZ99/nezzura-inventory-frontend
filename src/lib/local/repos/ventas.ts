@@ -34,6 +34,7 @@ export interface RespuestaCobro {
     metodo_pago?: string | null
     propina?: number
     cambio?: number | null
+    mesa_nombre?: string | null
 }
 
 export async function cobrarCarrito(
@@ -305,7 +306,7 @@ export async function cobrarCarrito(
             mesaId = mesa.id
             mesaNombre = mesa.nombre
             await d.mesa_items.where("mesa_id").equals(mesa.id).delete()
-            await d.mesas.update(mesa.id, { estado: "Libre" as MesaLocal["estado"], abierta_en: null })
+            await d.mesas.update(mesa.id, { estado: "Libre" as MesaLocal["estado"], abierta_en: null, mesero_nombre: null })
         }
     }
 
@@ -343,6 +344,7 @@ export async function cobrarCarrito(
         metodo_pago: orden.metodo_pago,
         propina,
         cambio: orden.cambio,
+        mesa_nombre: mesaNombre,
     }
 }
 

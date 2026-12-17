@@ -22,6 +22,7 @@ import { turnosApi } from "./turnos"
 import { terminalesApi } from "./terminales"
 import { statsApi } from "./stats"
 import { mesasApi } from "./mesas"
+import { empleadosApi } from "./empleados"
 import { clientesApi } from "./clientes"
 import { conteosApi } from "./conteos"
 import { analiticaApi } from "./analitica"
@@ -35,6 +36,7 @@ import * as gastosLocal from "@/lib/local/repos/gastos"
 import * as terminalesLocal from "@/lib/local/repos/terminales"
 import * as turnosLocal from "@/lib/local/repos/turnos"
 import * as mesasLocal from "@/lib/local/repos/mesas"
+import * as empleadosLocal from "@/lib/local/repos/empleados"
 import * as clientesLocal from "@/lib/local/repos/clientes"
 import * as conteosLocal from "@/lib/local/repos/conteos"
 import { obtenerModo } from "@/lib/local/modo"
@@ -52,6 +54,7 @@ export * from "./turnos"
 export * from "./terminales"
 export * from "./stats"
 export * from "./mesas"
+export * from "./empleados"
 export * from "./clientes"
 export * from "./conteos"
 export * from "./analitica"
@@ -235,12 +238,22 @@ const mesasLocalAdapt = {
     actualizarMesa: mesasLocal.actualizarMesa,
     eliminarMesa: mesasLocal.eliminarMesa,
     reordenarMesas: mesasLocal.reordenarMesas,
-    agregarItems: mesasLocal.agregarItems,
+    agregarItems: (mesaId: string, items: Parameters<typeof mesasLocal.agregarItems>[1], meseroNombre?: string | null) =>
+        mesasLocal.agregarItems(mesaId, items, meseroNombre),
     editarItem: mesasLocal.editarItem,
     quitarItem: mesasLocal.quitarItem,
     pedirCuenta: mesasLocal.pedirCuenta,
     regresarAOcupada: mesasLocal.regresarAOcupada,
     cancelarOrden: mesasLocal.cancelarOrden,
+    enviarCocina: mesasLocal.enviarCocina,
+}
+
+const empleadosLocalAdapt = {
+    getEmpleados: empleadosLocal.getEmpleados,
+    crearEmpleado: empleadosLocal.crearEmpleado,
+    actualizarEmpleado: empleadosLocal.actualizarEmpleado,
+    eliminarEmpleado: empleadosLocal.eliminarEmpleado,
+    verificarEmpleado: empleadosLocal.verificarEmpleado,
 }
 
 const clientesLocalAdapt = {
@@ -299,6 +312,7 @@ export const api = {
     ...conModoDoble(terminalesApi, terminalesLocalAdapt),
     ...conModoDoble(statsApi, statsLocalAdapt),
     ...conModoDoble(mesasApi, mesasLocalAdapt),
+    ...conModoDoble(empleadosApi, empleadosLocalAdapt),
     ...conModoDoble(clientesApi, clientesLocalAdapt),
     ...conModoDoble(conteosApi, conteosLocalAdapt),
     // Analítica Inteligente: sin puerto local (exige serie histórica de toda

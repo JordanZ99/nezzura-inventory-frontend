@@ -6,13 +6,16 @@
 // ==============================================================================
 
 import { TenantProvider } from "@/contexts/TenantContext"
+import { EmpleadoProvider } from "@/contexts/EmpleadoContext"
 import QueryProvider from "@/components/QueryProvider"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
     return (
         <QueryProvider>
             <TenantProvider>
-                {children}
+                <EmpleadoProvider>
+                    {children}
+                </EmpleadoProvider>
             </TenantProvider>
         </QueryProvider>
     )

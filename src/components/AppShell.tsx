@@ -13,6 +13,7 @@ import Icon from "@/components/ui/Icon"
 import { supabase } from "@/lib/supabase"
 import { obtenerTemaGestor } from "@/lib/temas"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
@@ -29,6 +30,8 @@ const NAV = [
 /** Cobros y Órdenes solo existen en el giro 'servicios' (migs 061/077). */
 const NAV_COBROS = { href: "/cobros", icon: "Wallet", label: "Cobros" }
 const NAV_ORDENES = { href: "/ordenes", icon: "Wrench", label: "Órdenes" }
+/** Gestión de empleados: solo restaurante y solo gerente/dueño (migración 091). */
+const NAV_EMPLEADOS = { href: "/empleados", icon: "Users", label: "Empleados" }
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
@@ -44,10 +47,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const isCatalogo = pathname.startsWith("/catalogo")
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
+    const esRestaurante = useModulo("mesas")
+    const { empleado, cargando: cargandoEmpleado, salir } = useEmpleado()
+
+    // Sin empleado en una tablet de restaurante la pantalla de login de PIN
+    // ocupa todo (sin sidebar). En cualquier otra ruta se regresa al POS.
+    const sinEmpleado = esRestaurante && !cargandoEmpleado && !empleado
+    const esMesero = esRestaurante && empleado?.rol === "mesero"
+
+    useEffect(() => {
+        if (sinEmpleado && pathname !== "/") router.replace("/")
+    }, [sinEmpleado, pathname, router])
+    useEffect(() => {
+        if (esMesero && pathname !== "/") router.replace("/")
+    }, [esMesero, pathname, router])
 
     // Nav según giro: 'Cobros' y 'Órdenes' se insertan solo en servicios. El
     // POS se re-etiqueta como Panel ya que el home de este giro no vende productos.
-    const nav = esServicios
+    // En restaurante: el gerente ve todo + Empleados; el mesero SOLO el POS.
+    const navBase = esServicios
         ? [
               { ...NAV[0], icon: "Wallet", label: "Panel" },
               ...NAV.slice(1, 4),
@@ -56,11 +74,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               NAV[4],
           ]
         : NAV
+    const nav = esRestaurante && empleado
+        ? (esMesero ? [NAV[0]] : [NAV[0], NAV_EMPLEADOS, ...NAV.slice(1)])
+        : navBase
 
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "..."
 
     async function handleLogout() {
+        // Cerrar sesión del EMPLEADO en esta tablet (no solo la de Supabase):
+        // sin esto, la siguiente persona entraría directo con el rol anterior.
+        salir()
         // ── OFFLINE HÍBRIDO: no hay sesión Supabase que cerrar mientras se
         // opera offline; se SALE del modo limpiando el flag (los datos del
         // negocio quedan en el aparato) y se vuelve al login normal. ──
@@ -73,9 +97,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         router.replace("/login")
     }
 
+    function cambiarEmpleado() {
+        salir()
+        if (pathname !== "/") router.replace("/")
+    }
+
     // En login y catálogo público: solo children (sin sidebar)
     if (isLoginPage || isCatalogo) {
         return <>{children}</>
+    }
+    // Sin empleado en restaurante: el POS muestra el login de PIN a pantalla
+    // completa; si se estaba en otra ruta, el effect ya está redirigiendo.
+    if (sinEmpleado) {
+        return pathname === "/" ? <>{children}</> : null
+    }
+    if (esMesero && pathname !== "/") {
+        return null
     }
 
     function isActive(href: string): boolean {
@@ -87,6 +124,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         }
         if (href === "/ordenes") {
             return pathname === "/ordenes" || pathname.startsWith("/ordenes/")
+        }
+        if (href === "/empleados") {
+            return pathname === "/empleados" || pathname.startsWith("/empleados/")
         }
         return pathname === href
     }
@@ -222,6 +262,48 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     flexDirection: "column",
                     gap: 8,
                 }}>
+                    {/* Empleado activo en la tablet + cambio rápido de turno */}
+                    {esRestaurante && empleado && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 2 }}>
+                            <div style={{
+                                display: "flex", alignItems: "center", gap: 8,
+                                padding: "8px 10px", borderRadius: 10,
+                                background: "var(--layout-hover, var(--primary-soft))",
+                            }}>
+                                <Icon name="UserRound" size={15} color="var(--layout-text, var(--primary-icons))" />
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{
+                                        margin: 0, fontSize: "0.78rem", fontWeight: 800,
+                                        color: "var(--layout-text, var(--primary-icons))",
+                                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                                    }}>
+                                        {empleado.nombre}
+                                    </p>
+                                    <p style={{
+                                        margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
+                                        color: "var(--layout-muted, var(--primary-light))",
+                                    }}>
+                                        {empleado.rol === "gerente" ? "Gerente" : "Mesero"}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={cambiarEmpleado}
+                                style={{
+                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                    width: "100%", padding: "9px 12px",
+                                    background: "none",
+                                    border: "1.5px dashed var(--layout-border, var(--border-primary))",
+                                    borderRadius: 12,
+                                    color: "var(--layout-text, var(--primary-icons))",
+                                    fontSize: "0.75rem", fontWeight: 700, cursor: "pointer",
+                                }}
+                            >
+                                <Icon name="ArrowLeftRight" size={14} />
+                                Cambiar empleado
+                            </button>
+                        </div>
+                    )}
                     <button
                         id="btn-logout"
                         onClick={handleLogout}

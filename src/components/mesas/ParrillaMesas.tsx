@@ -26,6 +26,8 @@ interface Props {
     onNuevaMesa: () => void
     onEditarMesa: (mesa: Mesa) => void
     onReordenar: (ordenNuevo: { id: string; orden: number }[]) => void
+    /** Solo gerente/dueño: el mesero no crea, edita ni borra mesas. */
+    puedeGestionar: boolean
 }
 
 // Colores por estado (borde superior de la tarjeta + pill)
@@ -35,19 +37,25 @@ const ESTILO_ESTADO: Record<Mesa["estado"], { color: string; bg: string }> = {
     "Cuenta": { color: "#6d28d9", bg: "#ede9fe" },
 }
 
-function TarjetaMesa({ mesa, onAbrir, onEditar }: {
+function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar }: {
     mesa: Mesa
     onAbrir: (mesa: Mesa) => void
     onEditar: (mesa: Mesa) => void
+    puedeGestionar: boolean
 }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: mesa.id })
+    // El mesero no reordena mesas: se desactiva el drag en @dnd-kit y no se
+    // esparcen listeners para que el toque abra la mesa sin iniciar arrastre.
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: mesa.id,
+        disabled: !puedeGestionar,
+    })
     const estilo = ESTILO_ESTADO[mesa.estado] ?? ESTILO_ESTADO["Libre"]
 
     return (
         <div
             ref={setNodeRef}
-            {...attributes}
-            {...listeners}
+            {...(puedeGestionar ? attributes : {})}
+            {...(puedeGestionar ? listeners : {})}
             onClick={() => onAbrir(mesa)}
             className="card fade-up"
             style={{
@@ -56,8 +64,8 @@ function TarjetaMesa({ mesa, onAbrir, onEditar }: {
                 opacity: isDragging ? 0.55 : 1,
                 zIndex: isDragging ? 10 : 1,
                 padding: 12,
-                cursor: "grab",
-                touchAction: "none",
+                cursor: puedeGestionar ? "grab" : "pointer",
+                touchAction: puedeGestionar ? "none" : "manipulation",
                 borderTop: `4px solid ${estilo.color}`,
                 position: "relative",
                 minHeight: 118,
@@ -68,14 +76,16 @@ function TarjetaMesa({ mesa, onAbrir, onEditar }: {
                 <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {mesa.nombre}
                 </p>
-                <button
-                    onClick={e => { e.stopPropagation(); onEditar(mesa) }}
-                    onPointerDown={e => e.stopPropagation()}
-                    title="Editar mesa"
-                    style={{ background: "none", border: "none", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}
-                >
-                    <Icon name="Pencil" size={14} color="var(--text-muted)" />
-                </button>
+                {puedeGestionar && (
+                    <button
+                        onClick={e => { e.stopPropagation(); onEditar(mesa) }}
+                        onPointerDown={e => e.stopPropagation()}
+                        title="Editar mesa"
+                        style={{ background: "none", border: "none", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}
+                    >
+                        <Icon name="Pencil" size={14} color="var(--text-muted)" />
+                    </button>
+                )}
             </div>
             <span style={{
                 alignSelf: "flex-start",
@@ -92,6 +102,11 @@ function TarjetaMesa({ mesa, onAbrir, onEditar }: {
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
                         {fmtMoneda(mesa.total)}
                     </p>
+                    {mesa.mesero_nombre && (
+                        <p style={{ margin: "2px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <Icon name="UserRound" size={11} /> {mesa.mesero_nombre}
+                        </p>
+                    )}
                 </div>
             ) : (
                 <p style={{ margin: "auto 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
@@ -102,7 +117,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar }: {
     )
 }
 
-export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEditarMesa, onReordenar }: Props) {
+export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEditarMesa, onReordenar, puedeGestionar }: Props) {
     // Orden local (optimista) para que el drag no "salte" mientras llega el refetch
     const [ordenLocal, setOrdenLocal] = useState<Mesa[]>(mesas)
     useEffect(() => { setOrdenLocal(mesas) }, [mesas])
@@ -139,29 +154,31 @@ export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEdi
                     gap: 12,
                 }}>
                     {ordenLocal.map(m => (
-                        <TarjetaMesa key={m.id} mesa={m} onAbrir={onAbrirMesa} onEditar={onEditarMesa} />
+                        <TarjetaMesa key={m.id} mesa={m} onAbrir={onAbrirMesa} onEditar={onEditarMesa} puedeGestionar={puedeGestionar} />
                     ))}
-                    {/* Tile para crear mesa */}
-                    <button
-                        onClick={onNuevaMesa}
-                        title="Agregar mesa"
-                        style={{
-                            textAlign: "center",
-                            padding: 12,
-                            cursor: "pointer",
-                            borderRadius: 16,
-                            border: "2px dashed var(--border-primary)",
-                            background: "var(--bg-card)",
-                            display: "flex", flexDirection: "column",
-                            alignItems: "center", justifyContent: "center",
-                            minHeight: 118, gap: 8,
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--primary-mid)" }}
-                        onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-primary)" }}
-                    >
-                        <Icon name="Plus" size={30} color="var(--primary-mid)" />
-                        <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>Mesa</span>
-                    </button>
+                    {/* Tile para crear mesa (solo gerente/dueño) */}
+                    {puedeGestionar && (
+                        <button
+                            onClick={onNuevaMesa}
+                            title="Agregar mesa"
+                            style={{
+                                textAlign: "center",
+                                padding: 12,
+                                cursor: "pointer",
+                                borderRadius: 16,
+                                border: "2px dashed var(--border-primary)",
+                                background: "var(--bg-card)",
+                                display: "flex", flexDirection: "column",
+                                alignItems: "center", justifyContent: "center",
+                                minHeight: 118, gap: 8,
+                            }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--primary-mid)" }}
+                            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-primary)" }}
+                        >
+                            <Icon name="Plus" size={30} color="var(--primary-mid)" />
+                            <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>Mesa</span>
+                        </button>
+                    )}
                 </div>
             </SortableContext>
         </DndContext>

@@ -1,5 +1,5 @@
 import { request } from "./client"
-import type { Mesa } from "@/types"
+import type { Mesa, ItemMesa } from "@/types"
 
 export const mesasApi = {
     getMesas: () => request<Mesa[]>("/mesas/"),
@@ -30,10 +30,15 @@ export const mesasApi = {
         costo?: number
         categoria?: string
         notas?: string
-    }[]) =>
+    }[], meseroNombre?: string | null) =>
         request<{ ok: boolean; agregados: number }>(`/mesas/${mesaId}/items`, {
             method: "POST",
-            body: JSON.stringify({ items }),
+            body: JSON.stringify({
+                items,
+                // Snapshot de quién comanda (migración 091); el backend lo
+                // guarda solo si la mesa aún no tiene mesero asignado.
+                ...(meseroNombre ? { mesero_nombre: meseroNombre } : {}),
+            }),
         }),
 
     editarItem: (mesaId: string, itemId: string, data: { cantidad?: number; precio_unitario?: number; notas?: string }) =>
@@ -50,4 +55,14 @@ export const mesasApi = {
 
     cancelarOrden: (mesaId: string) =>
         request<{ ok: boolean; cancelados: number }>(`/mesas/${mesaId}/cancelar`, { method: "POST" }),
+
+    /**
+     * Marca los renglones pendientes de la mesa como enviados a cocina y los
+     * devuelve para imprimir la comanda. Solo manda lo nuevo de cada round
+     * (enviado_en IS NULL) para no cocinar dos veces el mismo platillo.
+     */
+    enviarCocina: (mesaId: string) =>
+        request<{ ok: boolean; mesa_id: string; enviados: ItemMesa[] }>(`/mesas/${mesaId}/enviar-cocina`, {
+            method: "POST",
+        }),
 }

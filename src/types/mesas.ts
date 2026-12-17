@@ -19,6 +19,10 @@ export interface ItemMesa {
     // Categoría del tenant elegida en el POS (migración 060, solo venta libre)
     categoria?: string | null;
     notas?: string | null;
+    // Instante en que el renglón se mandó a cocina (migración 091).
+    // null/undefined = pendiente de enviar; el botón "Enviar a cocina" solo
+    // toma los pendientes para no cocinar dos veces el mismo platillo.
+    enviado_en?: string | null;
     creado_en: string;
 }
 
@@ -31,6 +35,9 @@ export interface Mesa {
     estado: "Libre" | "Ocupada" | "Cuenta";
     // Instante en que se abrió la orden (null = Libre)
     abierta_en?: string | null;
+    // Snapshot de quién abrió/comandó la orden (migración 091); se limpia al
+    // liberar la mesa. Solo es etiqueta de trazabilidad/ticket, no seguridad.
+    mesero_nombre?: string | null;
     creada_en: string;
     num_items: number;
     total: number;

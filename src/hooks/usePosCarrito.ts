@@ -16,6 +16,8 @@ import { fmtMoneda, fmtFecha } from "@/lib/formato"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
+import { imprimirRecibo, type LineaTicket } from "@/lib/ticket"
 
 /** Cliente de la cartera ligado al ticket del POS (Fase B del sistema de puntos). */
 export interface ClientePos {
@@ -51,6 +53,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     const { mostrarMsg } = useToast()
     // Config del negocio: activación de la cartera, puntos y su regla de ganancia
     const { tenant } = useTenant()
+    const { empleado } = useEmpleado()
 
     // ── Claves de localStorage SCOPED POR TENANT ──
     // Antes las claves eran globales ("pos_carrito"), así que al cambiar de
@@ -671,6 +674,15 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                 ...i,
                 id_lote: i.id_lote || undefined
             }))
+            // Snapshot para el recibo: el carrito se vacía al cobrar y la mesa
+            // ya no está en el panel. Solo se imprime si este cobro es de mesa.
+            const mesaCobradaId = mesaCobrando
+            const itemsRecibo: LineaTicket[] = itemsParaCobro.map(i => ({
+                nombre: i.descripcion || i.producto,
+                variacion: i.variacion,
+                cantidad: Number(i.cantidad),
+                precioUnitario: Number(i.precio_real),
+            }))
             const res = await api.cobrarCarrito(
                 itemsParaCobro, pago, mesaCobrando,
                 clientePos ? {
@@ -686,6 +698,27 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
             if (res.puntos_ganados && res.puntos_ganados > 0 && res.cliente_nombre) ptasTxt.push(`+${res.puntos_ganados} pts para ${res.cliente_nombre}`)
             const puntosTxt = ptasTxt.length > 0 ? ` · ${ptasTxt.join(" · ")}` : ""
             mostrarMsg(true, `Venta registrada — ${fmtMoneda(res.total_cobrado)}${cambioTxt}${mesaTxt}${puntosTxt}`)
+
+            // Recibo del cliente: SOLO el cobro de mesa lo imprime solo (el POS
+            // clásico de tienda no cambia su comportamiento).
+            if (mesaCobradaId && res.mesa_nombre) {
+                imprimirRecibo({
+                    negocio: tenant?.empresa || "Nezzura Digital",
+                    nTicket: res.n_ticket ?? null,
+                    fecha: new Date().toISOString(),
+                    zonaHoraria: tenant?.zona_horaria,
+                    mesaNombre: res.mesa_nombre,
+                    mesero: empleado?.nombre,
+                    clienteNombre: res.cliente_nombre ?? clientePos?.nombre ?? null,
+                    items: itemsRecibo,
+                    total: Number(res.total_cobrado) || 0,
+                    propina: res.propina ?? pago.propina ?? 0,
+                    metodoPago: res.metodo_pago ?? pago.metodo,
+                    recibido: pago.monto_recibido ?? null,
+                    cambio: res.cambio ?? null,
+                })
+            }
+
             setCarrito([]); setPrecios({}); setCarritoAbierto(false);
             setPanelCobro(false); setPropina("0"); setMontoRecibido(""); setTerminalId("")
             setPagosMixtos([
