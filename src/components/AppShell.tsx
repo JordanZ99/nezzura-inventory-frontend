@@ -31,6 +31,7 @@ import { salirModoOffline } from "@/lib/local/hibrido"
 import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
+import MobileBottomNav from "@/components/MobileBottomNav"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import type { SeccionInterfaz } from "@/types"
 
@@ -445,44 +446,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <StorageMeter modo="alerta" />
             </div>
 
-            {/* ── Bottom Navigation móvil ── */}
-            <nav className="flex md:hidden" style={{
-                position: "fixed",
-                bottom: 0, left: 0, right: 0,
-                background: "var(--bg-card)",
-                justifyContent: "space-around",
-                alignItems: "center",
-                height: 64,
-                zIndex: 200,
-                boxShadow: "0 -4px 20px rgba(47, 24, 194, 0.08)",
-            }}>
-                {nav.map(item => {
-                    const active = isActive(item.href)
-                    return (
-                        <Link key={item.href} href={item.href} style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            gap: 3,
-                            textDecoration: "none",
-                            flex: 1,
-                            padding: "8px 0",
-                        }}>
-                            <Icon name={item.icon as any} size={22}
-                                color={active ? "var(--primary-mid)" : "var(--primary-icons)"}
-                            />
-                            <span style={{
-                                fontSize: "0.6rem",
-                                fontWeight: 700,
-                                color: active ? "var(--primary-mid)" : "var(--primary-icons)",
-                                letterSpacing: 0.3,
-                            }}>
-                                {item.label.split(" ")[0]}
-                            </span>
-                        </Link>
-                    )
-                })}
-            </nav>
+            {/* ── Bottom Navigation móvil con efecto Liquid Bulge ── */}
+            <MobileBottomNav items={nav} pathname={pathname} />
 
         </div>
     )
