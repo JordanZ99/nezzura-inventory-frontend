@@ -13,6 +13,7 @@ import type { ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
 
 interface Props {
     prod: Producto
@@ -69,7 +70,13 @@ export function TarjetaProducto({
             }}>
                 {prod.imagen && prod.imagen !== "No hay foto" ? (
                     <img
-                        src={prod.imagen.startsWith("http") ? prod.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${prod.imagen}`}
+                        /* Entrega optimizada (w_600, f_auto, q_auto) en vez del original
+                         * de Cloudinary (~100-300 KB): el grid solo muestra la foto a
+                         * ~200 px. Rutas relativas y data URLs pasan intactas. */
+                        src={optimizarImagenCloudinary(
+                            prod.imagen.startsWith("http") ? prod.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${prod.imagen}`,
+                            600
+                        )}
                         alt={prod.producto}
                         /*
                          * objectFit "contain": las imágenes verticales no se

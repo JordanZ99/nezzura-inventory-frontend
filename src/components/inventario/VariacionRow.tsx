@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import type { Variacion } from "@/lib/api"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
 
 /**
  * Fila editable de una variación: nombre + precio + tamaño (cm) propios. Los
@@ -54,7 +55,8 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
                     }}
                 >
                     {tieneFoto ? (
-                        <img src={variacion.foto} alt={variacion.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        /* Miniatura de 44 px: w_200 de Cloudinary en vez del original */
+                        <img src={optimizarImagenCloudinary(variacion.foto, 200)} alt={variacion.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     ) : (
                         <Icon name="Image" size={18} color="var(--text-muted)" />
                     )}

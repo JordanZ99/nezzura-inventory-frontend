@@ -29,6 +29,7 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import Icon from "./Icon"
 import ImageCropperModal from "./ImageCropperModal"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
 
 // ── Tipos exportados ──
 
@@ -97,7 +98,8 @@ function SortablePhoto({ id, foto, index, disabled, onDelete, aspectRatio = 1 }:
             title="Arrastrar para reordenar"
         >
             <img
-                src={foto.url}
+                /* Thumbnails de reordenado: w_300 optimizado; blobs locales pasan intactos */
+                src={optimizarImagenCloudinary(foto.url, 300)}
                 alt={`Foto ${index + 1}`}
                 style={{
                     width: "100%",
