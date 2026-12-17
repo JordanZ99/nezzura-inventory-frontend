@@ -5,7 +5,9 @@
 // ==============================================================================
 
 import { DateRangePicker } from "@tremor/react"
-import { useState } from "react"
+import dynamic from "next/dynamic"
+import { useEffect, useState } from "react"
+import { normalizarTema } from "@/lib/temas"
 import PageHeader from "@/components/ui/PageHeader"
 import Icon from "@/components/ui/Icon"
 import { ToastBanner } from "@/components/ui/Toast"
@@ -31,6 +33,21 @@ import ModalDetalleProducto from "@/components/estadisticas/ModalDetalleProducto
 import ModalConfirmarAnular from "@/components/estadisticas/ModalConfirmarAnular"
 import ModalConfirmarAnularOrden from "@/components/estadisticas/ModalConfirmarAnularOrden"
 
+// Prueba visual: Magic Bento solo se descarga si el tema activo es
+// Black Grill o Midnight Slate; el resto de temas no paga su chunk.
+const KpisMagicBento = dynamic(() => import("@/components/estadisticas/KpisMagicBento"), {
+    ssr: false,
+    loading: () => <div style={{ height: 170, marginBottom: 24 }} aria-hidden />,
+})
+
+// Glow por tema: colores icónicos definidos en globals.css.
+// Midnight Slate → teal #4db8a4 (--ag-color-2 / --chart-1)
+// Black Grill → ladrillo #b85d51 (--gradient-5 hsl(7, 42%, 52%))
+const GLOW_BENTO_POR_TEMA: Record<string, string> = {
+    midnightSlate: "77, 184, 164",
+    blackGrill: "184, 93, 81",
+}
+
 const ETIQUETAS_PRESET: Record<PresetPeriodo, string> = {
     mtd: "Desde este mes",
     "mes-anterior": "Mes anterior",
@@ -52,6 +69,18 @@ const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
 
 export default function Estadisticas() {
     const [tabPanel, setTabPanel] = useState<TabPanel>("ventas")
+
+    // Tema activo en <html data-theme>: se lee al montar (evita mismatch SSR)
+    // y se observa para reaccionar si el tema cambia sin recargar la página.
+    const [temaActivo, setTemaActivo] = useState("default")
+    useEffect(() => {
+        const leerTema = () => setTemaActivo(normalizarTema(document.documentElement.getAttribute("data-theme")))
+        leerTema()
+        const observer = new MutationObserver(leerTema)
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+        return () => observer.disconnect()
+    }, [])
+    const glowBento = GLOW_BENTO_POR_TEMA[temaActivo] ?? null
     const { productos, cargando: cargandoBase, recargar, relacionImagen, isMobile } = useEstadisticasDatos()
     const { dates, setDates, preset, setPreset, paginaActual, setPaginaActual, busquedaVentas, setBusquedaVentas, busquedaVentasDebounced, ordenVentas, setOrdenVentas, busquedaProd, setBusquedaProd, busquedaProdDebounced, catSelecProd, setCatSelecProd, ordenProd, setOrdenProd, prodSeleccionado, setProdSeleccionado, fotosModal, indiceFoto, setIndiceFoto, editando, setEditando, editVal, setEditVal, guardando, confirmAnularVentaId, setConfirmAnularVentaId, confirmAnularOrdenId, setConfirmAnularOrdenId, ordenEditando, setOrdenEditando, ordenFecha, setOrdenFecha, ordenMetodo, setOrdenMetodo, guardarEdicion, anularVenta, iniciarEdicionOrden, guardarEdicionOrden, anularOrden, descargarImagen } = useEstadisticasUI(recargar)
 
@@ -208,7 +237,18 @@ export default function Estadisticas() {
                         {/* ── CONTENEDOR PARA EL PDF ── */}
                         <div id="report-container" style={{ padding: 16, background: "var(--bg-card)", borderRadius: 12, overflow: "hidden", maxWidth: "100%" }}>
                             <ReporteHeader logoSrc={logoSrc} empresa={empresa} dates={dates} periodoLabel={periodoLabel} />
-                            <KpisReporte totalVendido={totalVendido} totalGastos={totalGastos} gananciaNeta={gananciaNeta} ticketPromedio={ticketPromedio} />
+                            {glowBento ? (
+                                <KpisMagicBento
+                                    totalVendido={totalVendido}
+                                    totalGastos={totalGastos}
+                                    gananciaNeta={gananciaNeta}
+                                    ticketPromedio={ticketPromedio}
+                                    chartDataLine={chartDataLine}
+                                    glowColor={glowBento}
+                                />
+                            ) : (
+                                <KpisReporte totalVendido={totalVendido} totalGastos={totalGastos} gananciaNeta={gananciaNeta} ticketPromedio={ticketPromedio} />
+                            )}
                             <ResumenCobros cobrosPorMetodo={cobrosPorMetodo} propinasPeriodo={propinasPeriodo} conMetodo={conMetodo} porTerminal={porTerminal} />
                             <GraficasReporte cargando={cargando} totalVendido={totalVendido} top5={top5} globalCostProfit={globalCostProfit} chartDataLine={chartDataLine} chartDataBar={chartDataBar} chartColors={chartColors} valFormatter={valFormatter} />
                         </div>
