@@ -813,6 +813,8 @@ export interface PerfilNegocio {
     puntos_gasto_monto: number
     puntos_gasto_pts: number
     puntos_fijos: number | null
+    /** Interruptor del modo empleados (migración 092), editable en cualquier giro/plan. */
+    modo_empleados: boolean
 }
 
 /** Crea la fila del perfil si el negocio está recién activado en este aparato. */
@@ -831,6 +833,7 @@ export async function asegurarPerfil(): Promise<PerfilLocal> {
             clientes_activos: false,
             giro: "tienda",
             modulos: null,
+            modo_empleados: false,
         }
         await d.perfil.put(p)
     }
@@ -859,13 +862,14 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
         puntos_gasto_monto: 10,
         puntos_gasto_pts: 1,
         puntos_fijos: null,
+        modo_empleados: p.modo_empleados ?? false,
     }
 }
 
 const CLAVES_PERFIL: string[] = [
     "empresa", "logo", "zona_horaria", "metodo_pago_default",
     "gasto_comision_automatico", "dias_cerrados", "clientes_activos",
-    "modo_precio_sugerido",
+    "modo_precio_sugerido", "modo_empleados",
     // Contacto (migración 043)
     "telefono", "correo", "instagram", "facebook", "tiktok", "sitio_web", "maps",
 ]

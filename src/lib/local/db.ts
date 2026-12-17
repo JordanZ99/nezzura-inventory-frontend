@@ -33,6 +33,8 @@ export interface PerfilLocal {
     modo_precio_sugerido?: string
     giro: string
     modulos: Record<string, boolean> | null
+    /** Modo empleados (migración 092): si true la tablet exige empleado/PIN. */
+    modo_empleados?: boolean
     // ── Datos de contacto (como tenants en Supabase, migración 043) ──
     telefono?: string
     correo?: string

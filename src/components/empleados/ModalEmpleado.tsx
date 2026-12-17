@@ -1,8 +1,10 @@
 "use client"
 // ==============================================================================
 // src/components/empleados/ModalEmpleado.tsx
-// Alta/edición de un empleado del restaurante (migración 091): nombre, rol
-// (mesero / gerente), PIN de 4-6 dígitos y, al editar, activo/inactivo.
+// Alta/edición de un empleado (migraciones 091/092): nombre, rol del catálogo
+// propio del tenant, PIN de 4-6 dígitos y, al editar, activo/inactivo.
+// El PRIMER empleado del negocio queda forzado al rol propietario (dueño):
+// así siempre existe alguien que pueda recuperar el acceso.
 // En edición el PIN vacío conserva el actual (no se puede "leer" el viejo:
 // solo se reemplaza).
 // ==============================================================================
@@ -10,39 +12,53 @@
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import Switch from "@/components/ui/Switch"
-import type { Empleado, RolEmpleado } from "@/types"
+import type { Empleado, RolTenant } from "@/types"
 
 interface Props {
     empleado?: Empleado | null          // null/undefined = crear
+    roles: RolTenant[]
+    /** true cuando aún no hay ningún empleado en el negocio (alta inicial). */
+    esPrimerEmpleado?: boolean
+    cargandoRoles?: boolean
     /** Devuelve true si guardó: la página cierra el modal al recibirlo. */
-    onGuardar: (data: { nombre: string; pin: string; rol: RolEmpleado; activo: boolean }) => Promise<boolean>
+    onGuardar: (data: { nombre: string; pin: string; rol_id: string; activo: boolean }) => Promise<boolean>
     onCancelar: () => void
 }
 
-const ROLES: { valor: RolEmpleado; titulo: string; icono: "HandPlatter" | "ShieldCheck"; descripcion: string }[] = [
-    {
-        valor: "mesero",
-        titulo: "Mesero",
-        icono: "HandPlatter",
-        descripcion: "Toma pedidos, envía comandas, imprime la cuenta y cobra. No ve Cocina ni Empleados y no puede cancelar órdenes.",
-    },
-    {
-        valor: "gerente",
-        titulo: "Gerente",
-        icono: "ShieldCheck",
-        descripcion: "Todo lo del mesero + vista de Cocina, cancelar órdenes y gestionar empleados.",
-    },
-]
-
-export default function ModalEmpleado({ empleado, onGuardar, onCancelar }: Props) {
+export default function ModalEmpleado({
+    empleado,
+    roles,
+    esPrimerEmpleado = false,
+    cargandoRoles = false,
+    onGuardar,
+    onCancelar,
+}: Props) {
     const esEdicion = Boolean(empleado)
+    const forzarPropietario = esPrimerEmpleado && !esEdicion
     const [nombre, setNombre] = useState(empleado?.nombre ?? "")
-    const [rol, setRol] = useState<RolEmpleado>(empleado?.rol ?? "mesero")
+    const [rolId, setRolId] = useState(empleado?.rol_id ?? "")
     const [pin, setPin] = useState("")
     const [activo, setActivo] = useState(empleado?.activo ?? true)
     const [guardando, setGuardando] = useState(false)
     const [error, setError] = useState("")
     const refNombre = useRef<HTMLInputElement>(null)
+
+    const rolPropietario = roles.find(r => r.es_propietario) ?? null
+    const rolForzado = forzarPropietario ? rolPropietario : null
+    const rolElegido = rolForzado ?? roles.find(r => r.id === rolId) ?? null
+
+    // Mantener una selección válida cuando el catálogo carga o cambia.
+    useEffect(() => {
+        if (!roles.length) return
+        if (forzarPropietario) {
+            if (rolPropietario && rolId !== rolPropietario.id) setRolId(rolPropietario.id)
+            return
+        }
+        if (!roles.some(r => r.id === rolId)) {
+            const defecto = roles.find(r => !r.es_propietario) ?? roles[0]
+            if (defecto) setRolId(defecto.id)
+        }
+    }, [roles, rolId, forzarPropietario, rolPropietario])
 
     useEffect(() => {
         refNombre.current?.focus()
@@ -69,9 +85,13 @@ export default function ModalEmpleado({ empleado, onGuardar, onCancelar }: Props
             setError("El PIN debe tener entre 4 y 6 dígitos (solo números)")
             return
         }
+        if (!rolElegido) {
+            setError("Selecciona un rol para el empleado")
+            return
+        }
         setError("")
         setGuardando(true)
-        const ok = await onGuardar({ nombre: nombreLimpio, pin: pinLimpio, rol, activo })
+        const ok = await onGuardar({ nombre: nombreLimpio, pin: pinLimpio, rol_id: rolElegido.id, activo })
         setGuardando(false)
         if (!ok) setError("No se pudo guardar el empleado. Revisa el mensaje de arriba.")
     }
@@ -89,7 +109,7 @@ export default function ModalEmpleado({ empleado, onGuardar, onCancelar }: Props
                 background: "var(--bg-card)",
                 borderRadius: 20,
                 padding: "28px 24px 24px",
-                maxWidth: 440,
+                maxWidth: 500,
                 width: "100%",
                 maxHeight: "calc(100vh - 40px)",
                 overflowY: "auto",
@@ -125,29 +145,72 @@ export default function ModalEmpleado({ empleado, onGuardar, onCancelar }: Props
 
                     <div>
                         <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 6 }}>
-                            Pantalla de PIN
+                            Rol del empleado *
                         </label>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                            {ROLES.map(r => (
-                                <button
-                                    key={r.valor}
-                                    type="button"
-                                    onClick={() => setRol(r.valor)}
-                                    style={{
-                                        padding: "12px 10px", borderRadius: 12, cursor: "pointer",
-                                        border: rol === r.valor ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                        background: rol === r.valor ? "var(--primary-soft)" : "var(--bg-card2)",
-                                        color: "var(--text-main)", display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
-                                    }}
-                                >
-                                    <Icon name={r.icono} size={22} color={rol === r.valor ? "var(--primary-dark)" : "var(--text-muted)"} />
-                                    <span style={{ fontWeight: 800, fontSize: "0.82rem" }}>{r.titulo}</span>
-                                </button>
-                            ))}
-                        </div>
-                        <p style={{ margin: "6px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.4 }}>
-                            {ROLES.find(r => r.valor === rol)?.descripcion}
-                        </p>
+                        {forzarPropietario && (
+                            <div style={{
+                                marginBottom: 8, padding: "8px 10px", borderRadius: 10,
+                                background: "#fff8e1", border: "1px solid #f3d27a",
+                                display: "flex", alignItems: "flex-start", gap: 7,
+                            }}>
+                                <Icon name="ShieldCheck" size={15} color="#8a5a00" />
+                                <p style={{ margin: 0, fontSize: "0.72rem", color: "#6b4a00", fontWeight: 600, lineHeight: 1.4 }}>
+                                    El primer empleado debe ser el dueño: así siempre queda alguien que pueda recuperar el acceso.
+                                </p>
+                            </div>
+                        )}
+                        {cargandoRoles ? (
+                            <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                                Cargando roles…
+                            </p>
+                        ) : roles.length === 0 ? (
+                            <p style={{ margin: 0, fontSize: "0.78rem", color: "#b71c1c", fontWeight: 600 }}>
+                                No hay roles configurados en este negocio.
+                            </p>
+                        ) : (
+                            <>
+                                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8 }}>
+                                    {roles.map(r => {
+                                        const activa = rolElegido?.id === r.id
+                                        const deshabilitada = forzarPropietario && !r.es_propietario
+                                        return (
+                                            <button
+                                                key={r.id}
+                                                type="button"
+                                                disabled={deshabilitada}
+                                                onClick={() => setRolId(r.id)}
+                                                style={{
+                                                    padding: "10px 8px", borderRadius: 12,
+                                                    cursor: deshabilitada ? "not-allowed" : "pointer",
+                                                    opacity: deshabilitada ? 0.42 : 1,
+                                                    border: activa ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
+                                                    background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
+                                                    color: "var(--text-main)",
+                                                    display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                                                }}
+                                            >
+                                                <Icon
+                                                    name={r.es_propietario ? "ShieldCheck" : "UserRound"}
+                                                    size={19}
+                                                    color={activa ? "var(--primary-dark)" : "var(--text-muted)"}
+                                                />
+                                                <span style={{ fontWeight: 800, fontSize: "0.78rem", lineHeight: 1.2 }}>
+                                                    {r.nombre}
+                                                </span>
+                                                {r.es_propietario && (
+                                                    <span style={{ fontSize: "0.58rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "#6d28d9" }}>
+                                                        Propietario
+                                                    </span>
+                                                )}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                                <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+                                    {rolElegido?.descripcion || "Describe los permisos de este rol en Empleados → Roles."}
+                                </p>
+                            </>
+                        )}
                     </div>
 
                     <div>
@@ -192,8 +255,8 @@ export default function ModalEmpleado({ empleado, onGuardar, onCancelar }: Props
                     <button
                         className="btn-primary"
                         onClick={() => void guardar()}
-                        disabled={guardando}
-                        style={{ width: "100%", marginTop: 4, opacity: guardando ? 0.6 : 1 }}
+                        disabled={guardando || cargandoRoles || !rolElegido}
+                        style={{ width: "100%", marginTop: 4, opacity: guardando || cargandoRoles || !rolElegido ? 0.6 : 1 }}
                     >
                         {guardando ? "Guardando…" : esEdicion ? "Guardar cambios" : "Crear empleado"}
                     </button>

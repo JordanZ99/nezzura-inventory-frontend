@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import Switch from "@/components/ui/Switch"
 
 interface Props {
     zonaHoraria: string
@@ -21,6 +22,10 @@ interface Props {
     diasCerrados: string[]
     toggleDiaCerrado: (dia: string) => void
     guardandoDias: boolean
+    // Modo empleados (migración 092): PIN/empleado al abrir la tablet.
+    modoEmpleados: boolean
+    toggleModoEmpleados: (v: boolean) => void
+    guardandoModoEmpleados: boolean
 }
 
 /** Días de la semana en orden natural; sin acento (mismas claves del backend). */
@@ -111,6 +116,9 @@ export function CardMiNegocio({
     diasCerrados,
     toggleDiaCerrado,
     guardandoDias,
+    modoEmpleados,
+    toggleModoEmpleados,
+    guardandoModoEmpleados,
 }: Props) {
     const [reloj, setReloj] = useState(() => horaEnZona(zonaHoraria))
 
@@ -256,6 +264,36 @@ export function CardMiNegocio({
                         {diasCerrados.length === 0
                             ? "Abre los 7 días — no hay días de descanso marcados."
                             : `Sin abrir: ${DIAS_SEMANA.filter(d => diasCerrados.includes(d.valor)).map(d => d.etiqueta).join(", ")}.`}
+                    </p>
+                </div>
+
+                {/* Modo empleados (migración 092): disponible en cualquier giro y plan.
+                    Apagado = POS clásico; encendido = la tablet pide empleado/PIN. */}
+                <div style={{ marginTop: 20 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                        <div>
+                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 2 }}>
+                                Modo empleados
+                            </span>
+                            <p style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-main)", margin: 0 }}>
+                                {modoEmpleados ? "Activado: la tablet pide empleado y PIN" : "Desactivado: POS clásico sin PIN"}
+                            </p>
+                        </div>
+                        <Switch
+                            checked={modoEmpleados}
+                            onChange={() => !guardandoModoEmpleados && toggleModoEmpleados(!modoEmpleados)}
+                            disabled={guardandoModoEmpleados || cargandoTenant}
+                        />
+                    </div>
+                    <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "8px 0 0", fontWeight: 500, lineHeight: 1.45 }}>
+                        Funciona en cualquier giro y plan. Encendido, cada persona entra con su PIN y sólo ve las
+                        secciones y acciones de su rol; el dueño y los gerentes administran la nómina y los roles
+                        desde <strong>Empleados</strong>. Apagarlo oculta el flujo y deja el POS clásico, pero
+                        <strong> conserva empleados y roles</strong> para cuando lo vuelvas a activar.
+                    </p>
+                    <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: "6px 0 0", fontWeight: 600, lineHeight: 1.45 }}>
+                        Los permisos del rol son gating de la interfaz del POS: el JWT del negocio sigue siendo la
+                        credencial de la API hasta la fase de autorización por rol en el servidor.
                     </p>
                 </div>
             </div>

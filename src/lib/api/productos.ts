@@ -206,6 +206,8 @@ export const productosApi = {
             gasto_comision_automatico: boolean
             // Días de descanso del negocio (migración 051)
             dias_cerrados: string[]
+            // Modo empleados (migración 092): exige empleado/PIN al abrir la tablet
+            modo_empleados: boolean
             // Cartera de clientes + sistema de puntos (migraciones 038/039)
             clientes_activos: boolean
             cliente_campos: import("@/types").ClienteCampos

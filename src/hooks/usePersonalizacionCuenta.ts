@@ -38,8 +38,10 @@ interface UsePersonalizacionCuentaArgs {
         tenant_id: string; empresa: string; logo: string; plan: string
         zona_horaria: string; metodo_pago_default: string; gasto_comision_automatico: boolean
         dias_cerrados?: string[]
+        /** Modo empleados (migración 092): PIN/empleado al abrir la tablet. */
+        modo_empleados?: boolean
     } | null
-    actualizar: (data: { empresa?: string; logo?: string; zona_horaria?: string; metodo_pago_default?: string; gasto_comision_automatico?: boolean; dias_cerrados?: string[] } & Partial<ContactoNegocio>) => Promise<void>
+    actualizar: (data: { empresa?: string; logo?: string; zona_horaria?: string; metodo_pago_default?: string; gasto_comision_automatico?: boolean; dias_cerrados?: string[]; modo_empleados?: boolean } & Partial<ContactoNegocio>) => Promise<void>
 }
 
 /** Días de la semana en orden natural (lunes → domingo). */
@@ -74,6 +76,10 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     // Días de descanso del negocio (migración 051): 'sabado', 'domingo', ...
     const [diasCerrados, setDiasCerrados] = useState<string[]>([])
     const [guardandoDias, setGuardandoDias] = useState(false)
+    // Modo empleados (migración 092): exige empleado/PIN al abrir la tablet.
+    // Apagarlo oculta el flujo pero conserva empleados y roles.
+    const [modoEmpleados, setModoEmpleados] = useState(false)
+    const [guardandoModoEmpleados, setGuardandoModoEmpleados] = useState(false)
     const [subiendoLogo, setSubiendoLogo] = useState(false)
     // Recorte del logo en curso (mismo modal que banners): { url: blob URL }
     const [logoCrop, setLogoCrop] = useState<{ url: string } | null>(null)
@@ -103,6 +109,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
             setZonaHorario(tenant.zona_horaria || "America/Cancun")
             setGastoComision(tenant.gasto_comision_automatico)
             if (Array.isArray(tenant.dias_cerrados)) setDiasCerrados(tenant.dias_cerrados)
+            setModoEmpleados(Boolean(tenant.modo_empleados))
             setContacto(prev => {
                 const nuevo: ContactoNegocio = { ...prev }
                 for (const clave of CLAVES_CONTACTO) {
@@ -330,6 +337,27 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         }
     }
 
+    /** Activa/desactiva el modo empleados (PIN/empleado al abrir la tablet). */
+    async function toggleModoEmpleados(v: boolean) {
+        const previo = modoEmpleados
+        setModoEmpleados(v)
+        setGuardandoModoEmpleados(true)
+        try {
+            await actualizar({ modo_empleados: v })
+            mostrarMsg(
+                true,
+                v
+                    ? "Modo empleados activado — al abrir la tablet se pedirá empleado y PIN"
+                    : "Modo empleados desactivado — el POS queda clásico; empleados y roles se conservan",
+            )
+        } catch (err: unknown) {
+            setModoEmpleados(previo)
+            mostrarMsg(false, `${err instanceof Error ? err.message : "Error al cambiar el modo empleados"}`)
+        } finally {
+            setGuardandoModoEmpleados(false)
+        }
+    }
+
     return {
         // Estado (lectura + escritura según lo que consume el JSX)
         cargando,
@@ -349,6 +377,9 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         diasCerrados,
         toggleDiaCerrado,
         guardandoDias,
+        modoEmpleados,
+        toggleModoEmpleados,
+        guardandoModoEmpleados,
         subiendoLogo,
         descargando,
         inputFileRef,

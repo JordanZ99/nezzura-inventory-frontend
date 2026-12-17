@@ -1,12 +1,23 @@
 "use client"
 // ==============================================================================
 // src/components/AppShell.tsx
-// Shell del layout: sidebar, bottom-nav y botón logout.
-// Gastos ahora es un link plano (toda la funcionalidad está unificada en /gastos).
-// Se oculta completamente en /login para mostrar la pantalla limpia.
+// Shell del layout: sidebar, bottom-nav, medidores y botón logout.
+//
+// Con `tenant.modo_empleados` apagado (default) se comporta como siempre: sin
+// PIN, sin restricciones de rol y el menú clásico por giro.
+// Encendido (migración 092):
+//   - Exige una sesión de empleado en la tablet; si no la hay, el home muestra
+//     LoginEmpleado y cualquier otra ruta regresa a "/".
+//   - El menú se arma EXACTAMENTE en el orden de `empleado.interfaz`.
+//   - Si el rol no incluye la sección de la ruta actual, redirige a su
+//     `inicio` (si está permitido) o a la primera sección permitida.
+//   - Tras iniciar sesión en "/", si su inicio es otra ruta, aterriza ahí una
+//     sola vez (después puede navegar libremente por sus secciones).
+//
+// Se oculta completamente en /login y en el catálogo público.
 // ==============================================================================
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
@@ -17,21 +28,36 @@ import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
+import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
+import TrafficMeter from "@/components/ui/TrafficMeter"
+import type { SeccionInterfaz } from "@/types"
 
-const NAV = [
-    { href: "/", icon: "ShoppingCart", label: "Punto de Venta" },
-    { href: "/inventario", icon: "Package", label: "Inventario" },
-    { href: "/estadisticas", icon: "ChartPie", label: "Estadísticas" },
-    { href: "/gastos", icon: "DollarSign", label: "Gastos" },
-    { href: "/personalizacion", icon: "UserRoundPen", label: "Ajustes" }
-]
+interface NavItem {
+    href: string
+    icon: string
+    label: string
+    seccion: SeccionInterfaz
+}
 
-/** Cobros y Órdenes solo existen en el giro 'servicios' (migs 061/077). */
-const NAV_COBROS = { href: "/cobros", icon: "Wallet", label: "Cobros" }
-const NAV_ORDENES = { href: "/ordenes", icon: "Wrench", label: "Órdenes" }
-/** Gestión de empleados: solo restaurante y solo gerente/dueño (migración 091). */
-const NAV_EMPLEADOS = { href: "/empleados", icon: "Users", label: "Empleados" }
+/** Construye los ítems de menú disponibles para las secciones del sistema. */
+function navsPorSeccion(esServicios: boolean): Record<SeccionInterfaz, NavItem> {
+    return {
+        pos: {
+            href: "/",
+            icon: esServicios ? "Wallet" : "ShoppingCart",
+            label: esServicios ? "Panel" : "Punto de Venta",
+            seccion: "pos",
+        },
+        inventario: { href: "/inventario", icon: "Package", label: "Inventario", seccion: "inventario" },
+        estadisticas: { href: "/estadisticas", icon: "ChartPie", label: "Estadísticas", seccion: "estadisticas" },
+        gastos: { href: "/gastos", icon: "DollarSign", label: "Gastos", seccion: "gastos" },
+        cobros: { href: "/cobros", icon: "Wallet", label: "Cobros", seccion: "cobros" },
+        ordenes: { href: "/ordenes", icon: "Wrench", label: "Órdenes", seccion: "ordenes" },
+        empleados: { href: "/empleados", icon: "Users", label: "Empleados", seccion: "empleados" },
+        ajustes: { href: "/personalizacion", icon: "UserRoundPen", label: "Ajustes", seccion: "ajustes" },
+    }
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
@@ -43,40 +69,74 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             document.documentElement.setAttribute('data-theme', obtenerTemaGestor())
         } catch (e) { }
     }, [])
+
     const isLoginPage = pathname === "/login"
     const isCatalogo = pathname.startsWith("/catalogo")
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
-    const esRestaurante = useModulo("mesas")
-    const { empleado, cargando: cargandoEmpleado, salir } = useEmpleado()
+    const { empleado, cargando: cargandoEmpleado, modoEmpleados, salir } = useEmpleado()
 
-    // Sin empleado en una tablet de restaurante la pantalla de login de PIN
-    // ocupa todo (sin sidebar). En cualquier otra ruta se regresa al POS.
-    const sinEmpleado = esRestaurante && !cargandoEmpleado && !empleado
-    const esMesero = esRestaurante && empleado?.rol === "mesero"
+    // Sin empleado con el modo encendido: el home muestra LoginEmpleado a
+    // pantalla completa y cualquier otra ruta se regresa a "/".
+    const sinEmpleado = modoEmpleados && !cargandoEmpleado && !empleado
+
+    // Destino válido para el rol: su pantalla de inicio si está en su interfaz;
+    // si no, la primera sección permitida; si no hay interfaz, "/".
+    const interfaz = empleado?.interfaz ?? []
+    let destinoInicio = "/"
+    if (empleado && interfaz.length > 0) {
+        const inicio = empleado.inicio || "/"
+        const seccionInicio = seccionDeRuta(inicio)
+        if (seccionInicio && interfaz.includes(seccionInicio)) {
+            destinoInicio = inicio
+        } else {
+            destinoInicio = rutaDeSeccion(interfaz[0])
+        }
+    }
+
+    // Clave de la sesión para el aterrizaje único en la pantalla de inicio.
+    const claveSesion = empleado
+        ? `${empleado.id ?? "sin-id"}:${empleado.nombre}:${empleado.inicio}`
+        : ""
+    const ultimoInicioAplicado = useRef<string | null>(null)
 
     useEffect(() => {
+        if (!empleado) ultimoInicioAplicado.current = null
+    }, [empleado])
+
+    useEffect(() => {
+        if (isLoginPage || isCatalogo) return
         if (sinEmpleado && pathname !== "/") router.replace("/")
-    }, [sinEmpleado, pathname, router])
-    useEffect(() => {
-        if (esMesero && pathname !== "/") router.replace("/")
-    }, [esMesero, pathname, router])
+    }, [sinEmpleado, pathname, router, isLoginPage, isCatalogo])
 
-    // Nav según giro: 'Cobros' y 'Órdenes' se insertan solo en servicios. El
-    // POS se re-etiqueta como Panel ya que el home de este giro no vende productos.
-    // En restaurante: el gerente ve todo + Empleados; el mesero SOLO el POS.
-    const navBase = esServicios
-        ? [
-              { ...NAV[0], icon: "Wallet", label: "Panel" },
-              ...NAV.slice(1, 4),
-              NAV_ORDENES,
-              NAV_COBROS,
-              NAV[4],
-          ]
-        : NAV
-    const nav = esRestaurante && empleado
-        ? (esMesero ? [NAV[0]] : [NAV[0], NAV_EMPLEADOS, ...NAV.slice(1)])
-        : navBase
+    useEffect(() => {
+        if (isLoginPage || isCatalogo) return
+        if (!modoEmpleados || cargandoEmpleado || !empleado) return
+        if (!empleado.interfaz || empleado.interfaz.length === 0) return
+
+        // 1) Aterrizar en la pantalla de inicio del rol UNA vez tras el login.
+        if (pathname === "/" && destinoInicio !== "/" && ultimoInicioAplicado.current !== claveSesion) {
+            ultimoInicioAplicado.current = claveSesion
+            router.replace(destinoInicio)
+            return
+        }
+
+        // 2) Ruta de una sección no incluida en la interfaz del rol → a su inicio.
+        const seccionActual = seccionDeRuta(pathname)
+        if (seccionActual && !empleado.interfaz.includes(seccionActual) && pathname !== destinoInicio) {
+            router.replace(destinoInicio)
+        }
+    }, [pathname, empleado, modoEmpleados, cargandoEmpleado, destinoInicio, claveSesion, router, isLoginPage, isCatalogo])
+
+    // ── Menú: clásico por giro con el modo apagado; por rol con el modo encendido ──
+    const mapaNav = navsPorSeccion(esServicios)
+    const navClasico: SeccionInterfaz[] = esServicios
+        ? ["pos", "inventario", "estadisticas", "gastos", "ordenes", "cobros", "ajustes"]
+        : ["pos", "inventario", "estadisticas", "gastos", "ajustes"]
+    const seccionesNav: SeccionInterfaz[] = modoEmpleados && empleado
+        ? empleado.interfaz.filter(s => Boolean(mapaNav[s]))
+        : navClasico
+    const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
 
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "..."
@@ -106,29 +166,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (isLoginPage || isCatalogo) {
         return <>{children}</>
     }
-    // Sin empleado en restaurante: el POS muestra el login de PIN a pantalla
+    // Mientras se lee la sesión con el modo encendido no se pinta el shell.
+    if (modoEmpleados && cargandoEmpleado) {
+        return pathname === "/" ? <>{children}</> : null
+    }
+    // Sin empleado en el modo encendido: el home muestra el login a pantalla
     // completa; si se estaba en otra ruta, el effect ya está redirigiendo.
     if (sinEmpleado) {
         return pathname === "/" ? <>{children}</> : null
     }
-    if (esMesero && pathname !== "/") {
-        return null
+    // Ruta de una sección no permitida para el rol: null mientras redirige.
+    if (modoEmpleados && empleado && interfaz.length > 0) {
+        const seccionActual = seccionDeRuta(pathname)
+        if (seccionActual && !interfaz.includes(seccionActual) && pathname !== destinoInicio) {
+            return null
+        }
     }
 
     function isActive(href: string): boolean {
-        if (href === "/gastos") {
-            return pathname === "/gastos" || pathname.startsWith("/gastos/")
-        }
-        if (href === "/cobros") {
-            return pathname === "/cobros" || pathname.startsWith("/cobros/")
-        }
-        if (href === "/ordenes") {
-            return pathname === "/ordenes" || pathname.startsWith("/ordenes/")
-        }
-        if (href === "/empleados") {
-            return pathname === "/empleados" || pathname.startsWith("/empleados/")
-        }
-        return pathname === href
+        if (href === "/") return pathname === "/"
+        return pathname === href || pathname.startsWith(`${href}/`)
     }
 
     return (
@@ -212,7 +269,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     Menú principal
                 </div>
 
-                {/* Links de navegación */}
+                {/* Links de navegación (orden del rol cuando modo_empleados está activo) */}
                 <nav style={{
                     display: "flex",
                     flexDirection: "column",
@@ -248,9 +305,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     ))}
                 </nav>
 
-                {/* Medidor de almacenamiento (cuota por plan, migración 071):
-                    anclado al fondo junto al footer, con aire respecto al menú */}
+                {/* Medidores (tráfico 093 + almacenamiento 071): anclados al fondo
+                    junto al footer, con aire respecto al menú */}
                 <div style={{ marginTop: "auto", paddingTop: 20 }}>
+                    <TrafficMeter modo="completo" />
                     <StorageMeter />
                 </div>
 
@@ -263,7 +321,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     gap: 8,
                 }}>
                     {/* Empleado activo en la tablet + cambio rápido de turno */}
-                    {esRestaurante && empleado && (
+                    {modoEmpleados && empleado && (
                         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 2 }}>
                             <div style={{
                                 display: "flex", alignItems: "center", gap: 8,
@@ -283,7 +341,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                         margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
                                         color: "var(--layout-muted, var(--primary-light))",
                                     }}>
-                                        {empleado.rol === "gerente" ? "Gerente" : "Mesero"}
+                                        {empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")}
                                     </p>
                                 </div>
                             </div>
@@ -352,9 +410,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {children}
             </main>
 
-            {/* Alerta de almacenamiento en móvil: solo aparece al cruzar 80%
-                del plan o excederlo (cuota por plan, migración 071) */}
+            {/* Alertas móviles: tráfico (arriba) y almacenamiento (abajo), solo
+                aparecen al cruzar los umbrales; nunca estorban al POS */}
             <div className="md:hidden">
+                <TrafficMeter modo="alerta" />
                 <StorageMeter modo="alerta" />
             </div>
 

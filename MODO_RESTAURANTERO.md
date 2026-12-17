@@ -1,11 +1,14 @@
-# Modo restaurantero — Empleados con PIN y comandas impresas
+# Modo restaurantero — Empleados, roles configurables, comandas y límites de tráfico
 
-Guía del flujo implementado (migración **091**, backend + frontend) para el
-escenario que pidió el dueño:
+Guía del flujo implementado (migraciones **091**, **092** y **093**, backend +
+frontend). Nació para el escenario que pidió el dueño:
 
 > "Mis meseros entran a la tablet con su PIN, toman pedidos y cobran. La cocina
 > nunca toca el sistema: solo recibe el papel de la comanda. El mesero también
 > puede imprimir la cuenta completa de la mesa."
+
+Después se generalizó a **cualquier giro y plan** con roles editables por
+negocio, un interruptor `modo_empleados` y límites de tráfico uniformes.
 
 ## 1. Qué resuelve
 
@@ -13,10 +16,15 @@ Antes el POS restaurante tenía **una sola sesión** (la del dueño en Supabase)
 cualquiera en la tablet podía ver Cocina, cancelar órdenes o tocar ajustes, y
 la cocina tenía que consultar la pantalla de VistaCocina. Ahora:
 
-- **Empleados con PIN y rol** (`mesero` | `gerente`) sobre la tablet ya
-  autenticada con el JWT del negocio — patrón *device code + employee passcode*
-  de Square/Toast.
-- **Comanda de cocina impressa** (80 mm) por el mesero: la cocina trabaja del
+- **Empleados con PIN** sobre la tablet ya autenticada con el JWT del negocio —
+  patrón *device code + employee passcode* de Square/Toast.
+- **Roles configurables por tenant** (`roles_tenant`): nombre, permisos
+  funcionales, secciones de interfaz en orden y pantalla de inicio. Se siembran
+  por giro (`restaurante`, `tienda`, `servicios`) y se editan desde la UI.
+- **Interruptor `tenants.modo_empleados`** en Personalización → Negocio, usable
+  en cualquier giro y plan. Apagado: POS clásico sin PIN. Encendido: la tablet
+  exige empleado/PIN al abrir. Apagarlo **conserva** empleados y roles.
+- **Comanda de cocina impresa** (80 mm) por el mesero: la cocina trabaja del
   papel y nunca inicia sesión.
 - **Envío incremental**: "Enviar a cocina" solo imprime los platillos nuevos
   (pendientes), así un segundo round no vuelve a cocinar lo ya enviado.
@@ -24,70 +32,134 @@ la cocina tenía que consultar la pantalla de VistaCocina. Ahora:
 - **Recibo automático** al cobrar una mesa.
 - **Snapshot de quién abre la mesa** (`mesero_nombre`) para el ticket y la
   vista del gerente.
+- **Límites de tráfico uniformes** (API, MCP y catálogo público) con contadores
+  durables en Postgres y medidores en la UI (migración 093).
 
-## 2. Roles y sesión
+## 2. Modo empleados y roles configurables
 
-| Rol | Qué ve / puede hacer |
+### Interruptor por negocio (migración 092)
+
+- Columna `tenants.modo_empleados BOOLEAN NOT NULL DEFAULT false`.
+- Se lee/escribe con `GET/PATCH /inventario/me` y en la UI desde
+  **Personalización → Negocio → Modo empleados**.
+- `false` (default): el POS clásico no exige PIN ni empleado; los helpers de
+  permisos devuelven `true` y la navegación es la clásica por giro.
+- `true`: todas las pantallas exigen una sesión de empleado en la tablet
+  (`EmpleadoGate` en `/`; `AppShell` oculta el shell y muestra el login a
+  pantalla completa). El menú se arma **exactamente en el orden de
+  `empleado.interfaz`** y las rutas fuera de su interfaz redirigen a su
+  `inicio` o a la primera sección permitida.
+
+### Catálogo `roles_tenant` (migración 092)
+
+Cada negocio tiene su propio catálogo. Al primer acceso se siembran los roles
+base según `tenants.giro` (siembra perezosa e idempotente con advisory lock):
+
+| Giro | Roles base |
 |---|---|
-| **Mesero** | Solo la parrilla de mesas y el panel de cada mesa: tomar pedidos, enviar a cocina, reimprimir comanda, imprimir cuenta, pedir/regresar cuenta, **cobrar**. No ve Cocina, Menú ni Empleados; no crea/edita mesas ni cancela órdenes. |
-| **Gerente** | Todo lo del mesero + vista de Cocina, Menú, cancelar órdenes, CRUD de mesas y gestión de Empleados. |
-| **Dueño** | Entra sin PIN con el botón **"Entrar como dueño"** de la pantalla de empleado y opera como `gerente` (`esDueno`). |
+| `restaurante` | `mesero`, `gerente`, `dueno` (propietario) |
+| `tienda` | `vendedor`, `encargado`, `dueno` (propietario) |
+| `servicios` | `cobrador`, `gerente`, `dueno` (propietario) |
 
-### Modelo de autenticación
+Cada rol guarda:
 
-1. La tablet mantiene la sesión de Supabase del **negocio** (JWT en el backend).
-2. Al abrir el POS restaurante, si no hay empleado elegido, se muestra
-   `LoginEmpleado` (pantalla de PIN a borde completo, sin sidebar).
-3. El empleado toca su nombre, tecla su PIN de 4-6 dígitos y entra.
-   `POST /empleados/verificar` valida contra el hash de la base.
-4. La sesión se guarda en `localStorage` por tenant (`pos_empleado:{tenant_id}`)
-   para sobrevivir recargas. **"Cambiar empleado"** en el sidebar la borra y
-   regresa a la pantalla de PIN.
-5. "Cerrar sesión" en el sidebar también borra la sesión del empleado antes de
-   cerrar Supabase.
+- `nombre`, `descripcion`, `clave` (inmutable tras crear), `es_sistema`,
+  `es_propietario`.
+- `permisos` (JSONB): `pos`, `mesas`, `cocina`, `cancelar_ordenes`,
+  `mesas_gestionar`, `inventario`, `estadisticas`, `gastos`, `clientes`,
+  `cobros`, `ordenes`, `empleados`, `ajustes`.
+- `interfaz` (JSONB, lista ordenada): `pos`, `inventario`, `estadisticas`,
+  `gastos`, `cobros`, `ordenes`, `empleados`, `ajustes`. Define el orden del
+  menú lateral y móvil.
+- `inicio`: `/`, `/inventario`, `/estadisticas`, `/gastos`, `/cobros`,
+  `/ordenes`, `/empleados` o `/personalizacion`.
 
-> **Advertencia de seguridad:** el rol y el gating de pantallas viven en el
-> cliente. Es una comodidad operativa del POS, **no una frontera de
-> seguridad del servidor**: la API sigue autorizando solo con el JWT del negocio
-> (cualquier llamada directa con ese JWT tiene acceso completo). En la
-> base, el PIN se guarda hasheado con **PBKDF2-SHA256** (120,000 iteraciones y
-> sal aleatoria); el hash nunca sale del backend.
+Reglas de negocio:
 
-## 3. Flujo operativo (demo)
+- El **rol propietario** (`es_propietario=true`, clave `dueno`) no se puede
+  eliminar. Sus campos de nombre/descripción/permisos/interfaz/inicio sí son
+  editables.
+- `clave`, `es_propietario` y `es_sistema` son inmutables vía API.
+- Un rol con empleados asignados **no se puede eliminar** (reasígnalos antes).
+- El **primer empleado del negocio debe tener el rol propietario**.
+- No se puede desactivar, eliminar ni cambiar de rol al **último dueño activo**.
+- Empleados guardan `rol_id UUID REFERENCES roles_tenant(id) ON DELETE SET NULL`;
+  la columna legacy `empleados.rol` queda nullable para backfill.
+- `GET/POST/PATCH/DELETE /roles/` gestionan el catálogo (el `tenant_id` sale
+  del JWT; nunca del cliente).
 
-1. **Abrir el POS** (`/`): aparece la pantalla de empleado.
-   - Dueño: "Entrar como dueño".
-   - Mesero: toca su tarjeta y teclea su PIN.
-2. **Mesero** ve la parrilla de mesas (sin botón "＋ Mesa" ni lápiz de edición).
-3. **Toma pedido**: toca una mesa → `PanelMesa` → agrega platillos del menú
+### Empleados y sesión
+
+| Concepto | Valor |
+|---|---|
+| Entrada | Elegir empleado activo + PIN de 4-6 dígitos (`POST /empleados/verificar`) |
+| Dueño | Entra con **su PIN** una vez que hay empleados. El botón "Entrar como dueño" sin PIN **sólo** existe mientras el negocio tiene cero empleados (configuración inicial) |
+| Sesión | `localStorage["pos_empleado:{tenant_id}"]` con el snapshot del rol (`permisos`, `interfaz`, `inicio`) devuelto por `/empleados/verificar` |
+| Cambio de turno | "Cambiar empleado" borra la sesión del empleado (no cierra Supabase) y vuelve al login |
+| Cerrar sesión | Borra la sesión del empleado y además cierra Supabase (o sale del modo offline) |
+| Migración legacy | Sesiones guardadas del formato 091 (`rol: "mesero"|"gerente"`, `esDueno`) se normalizan a permisos/interfaz equivalentes al cargar |
+
+Campos públicos de empleado: `id`, `nombre`, `rol_id`, `rol_clave`,
+`rol_nombre`, `es_propietario`, `activo`, `creado_en`. El PIN/hash nunca sale
+del backend.
+
+> **Advertencia de seguridad (fase 4 pendiente):** los permisos, la interfaz y
+> el gating de secciones viven en el cliente. Es una comodidad operativa del
+> POS, **no una frontera de seguridad del servidor**: la tablet sigue
+> autorizando la API con el JWT del negocio (cualquier llamada directa con ese
+> JWT tiene acceso completo). La autorización real por rol en el servidor
+> (tokens/validación por endpoint) queda explícitamente diferida. En la base,
+> el PIN se guarda hasheado con **PBKDF2-SHA256**; en Modo Local con SHA-256 +
+> sal.
+
+### Permisos en la UI
+
+`EmpleadoContext` expone:
+
+- `puede(permiso)`: `true` si el modo está apagado; si está encendido, lee el
+  snapshot del rol. Se usa para POS, mesas, cocina, cancelar órdenes, gestión
+  de mesas y acceso a Empleados.
+- `tieneSeccion(seccion)`: comprueba la interfaz ordenada del rol.
+- `puedeGestionar`: `true` sin modo empleados; con el modo encendido exige
+  `es_propietario` o permiso `empleados`.
+
+El POS restaurante permite alternar vistas (Mesas · Cocina · Menú) según los
+permisos del rol; si el rol no tiene `pos`, `mesas` ni `cocina`, muestra una
+tarjeta de "sin acceso al punto de venta".
+
+### Flujo operativo (demo)
+
+1. **Activar modo empleados** en Personalización → Negocio (cualquier giro/plan).
+2. **Abrir `/`**: aparece la pantalla de empleado.
+   - Sin empleados aún: "Entrar como dueño" (acceso inicial sin PIN).
+   - Crea el primer empleado con rol **Dueño** y su PIN.
+   - Con empleados: cada persona toca su nombre y teclea su PIN.
+3. **Personalizar roles** en Empleados → Roles: permisos, orden de secciones e
+   inicio. Crea roles nuevos si hace falta.
+4. **Mesero** (giro restaurante): ve la parrilla de mesas; sin botón "＋ Mesa"
+   ni edición si no tiene `mesas_gestionar`.
+5. **Toma pedido**: toca una mesa → `PanelMesa` → agrega platillos del menú
    (con variación o venta libre). El primer pedido deja la mesa **Ocupada** y
    registra `mesero_nombre = <nombre del empleado>`.
-4. **Enviar a cocina**: aparece el botón verde `Enviar a cocina (N)` con los
-   platillos pendientes. Al tocarlo:
+6. **Enviar a cocina**: botón verde `Enviar a cocina (N)` con los pendientes.
    - El backend marca `mesa_items.enviado_en = now()` y devuelve solo esos.
    - El frontend imprime la **comanda de cocina** (80 mm): mesa en grande,
      hora, mesero, cantidad, platillo, variación y `NOTA:` resaltada; **sin
      precios**.
-   - Cada renglón del panel muestra `Enviado a cocina` o `Pendiente de cocina`.
-5. **Más pedidos**: agregar postres/bebidas después → solo esos quedan
-   pendientes → `Enviar a cocina (N)` imprime una comanda nueva con lo nuevo.
-6. **Reimprimir comanda**: cuando no hay pendientes aparece `Reimprimir comanda`,
-   que imprime **todo** con la leyenda `*** REIMPRESIÓN ***` (si el papel se
-   perdió).
-7. **Pedir cuenta**: pasa la mesa `Ocupada → Cuenta` (y `Regresar a Ocupada`).
-   `Imprimir cuenta` imprime la pre-cuenta completa con totales (sin cambiar el
-   estado).
-8. **Cobrar**: `Cobrar · $total` carga la orden en el carrito y abre el flujo
-   de cobro existente (efectivo/tarjeta/mixto, propina, puntos). Al confirmar:
-   - El backend cobra atómicamente y libera la mesa (limpia `abierta_en` y
-     `mesero_nombre`).
-   - El frontend imprime **automáticamente el recibo** del cliente (ticket #,
-     mesa, mesero, renglones, subtotal, propina, total, método, recibido,
-     cambio).
-9. **Gerente**: además puede cambiar a `Cocina`, `Menú`, crear/editar mesas,
-   cancelar órdenes y administrar empleados en `/empleados`.
+   - Cada renglón muestra `Enviado a cocina` o `Pendiente de cocina`.
+7. **Más pedidos**: los nuevos quedan pendientes → `Enviar a cocina (N)` imprime
+   una comanda nueva solo con lo agregado.
+8. **Reimprimir comanda**: cuando no hay pendientes aparece `Reimprimir comanda`,
+   que imprime **todo** con la leyenda `*** REIMPRESIÓN ***`.
+9. **Pedir cuenta**: `Ocupada → Cuenta` (y `Regresar a Ocupada`).
+   `Imprimir cuenta` imprime la pre-cuenta completa con totales.
+10. **Cobrar**: carga la orden en el carrito y abre el flujo de cobro existente
+    (efectivo/tarjeta/mixto, propina, puntos). Al confirmar, el backend cobra
+    atómicamente y libera la mesa; el frontend imprime automáticamente el
+    **recibo** del cliente.
+11. **Cancelar orden**: sólo si el rol tiene `cancelar_ordenes`.
 
-## 4. Impresión
+## 3. Impresión
 
 Todo se imprime con el **diálogo del navegador** (`window.print`) desde un
 iframe oculto (`src/lib/ticket.ts`), sin abrir ventanas ni hardware ESC/POS:
@@ -97,9 +169,8 @@ iframe oculto (`src/lib/ticket.ts`), sin abrir ventanas ni hardware ESC/POS:
 - Un solo iframe de impresión a la vez; se limpia tras `onafterprint` y con
   timeout de seguridad.
 - En el diálogo del sistema se puede elegir la impresora térmica de 80 mm o
-  "Guardar como PDF" (útil para demos y pruebas).
-- Todo texto dinámico se escapa (`escaparHtml`) para no inyectar HTML en el
-  ticket.
+  "Guardar como PDF".
+- Todo texto dinámico se escapa (`escaparHtml`).
 
 Funciones de `src/lib/ticket.ts`:
 
@@ -112,57 +183,149 @@ Funciones de `src/lib/ticket.ts`:
 > El recibo automático se dispara **solo** en cobros de mesa
 > (`mesaCobrando` + `res.mesa_nombre`); el POS clásico de tienda no cambia.
 
-## 5. Cambios de datos (migración 091)
+## 4. Límites de tráfico uniformes (migración 093)
 
-Archivo: `backend/migrations/091_empleados_y_comanda.sql`
+Todos los negocios, en cualquier plan, comparten la misma política. Los
+contadores viven en Postgres (`trafico_minuto` y `trafico_dia`, con RLS por
+tenant) para sobrevivir reinicios y múltiples workers. Ventanas en **UTC**.
+
+| Bucket | Default minuto | Default día | Qué cuenta |
+|---|---|---|---|
+| `api` | 300 | 30,000 | Cada request autenticada con JWT válido (`dependencies.get_tenant_id`) |
+| `mcp` | 120 | 10,000 | Llamadas POST reales al servidor MCP por tenant; además conserva la cuota diaria por clave (`mcp_api_keys`) y añade una ráfaga por minuto **por clave** (default 60, override `mcp_api_keys.limite_llamadas_minuto`) |
+| `catalogo` | 180 | 20,000 | `GET /public/catalogo/{slug}` una vez resuelto el tenant |
+
+- Los buckets son **independientes**: un pico de visitantes o bots en el catálogo
+  público nunca consume el cupo del POS ni del agente.
+- Al exceder un límite se responde **429** con cabecera `Retry-After` y cuerpo
+  `{ codigo: "LIMITE_TRAFICO", detail, mensaje, bucket, motivo, reintentar_en,
+  limite_minuto, limite_dia }`.
+- **Fail-open**: si el contador falla (BD lenta, tabla ausente, etc.) se deja
+  pasar la solicitud y se registra el error; un contador roto no debe tumbar la
+  caja. La cuota diaria por clave del MCP sigue en `mcp_api_keys`.
+- Limpieza oportunista (~0.2% de requests) de ventanas viejas para que las
+  tablas no crezcan sin límite.
+- Endpoint de uso: `GET /trafico/uso` devuelve `disponible`, `generado_en`,
+  `ventana_minuto`, `dia`, `unidad`, `buckets` (por bucket: minuto y día
+  actual/límite/restante/porcentaje/excedido) y `totales`. Si la lectura falla
+  devuelve `disponible: false` con ceros.
+- Variables de entorno: `TRAFICO_API_POR_MINUTO`, `TRAFICO_API_POR_DIA`,
+  `TRAFICO_MCP_POR_MINUTO`, `TRAFICO_MCP_POR_DIA`,
+  `TRAFICO_CATALOGO_POR_MINUTO`, `TRAFICO_CATALOGO_POR_DIA`,
+  `TRAFICO_MCP_CLAVE_POR_MINUTO`.
+- UI:
+  - Sidebar desktop: `TrafficMeter modo="completo"` con minuto y día (totales)
+    encima de `StorageMeter`.
+  - Móvil: `TrafficMeter modo="alerta"` solo si cruza 80% o se excede
+    (posicionado sobre la alerta de almacenamiento).
+  - Personalización → Negocio → `CardTrafico`: desglose por bucket con barras,
+    porcentajes, estado y aviso de 429/fail-open.
+  - Umbrales visuales: ≥80% ámbar, ≥95%/excedido rojo. Si falla, carga o no
+    está disponible, el medidor no se dibuja.
+  - `ApiError` del cliente expone `status`, `codigo`, `bucket`, `motivo`,
+    `reintentar_en`, `limite_minuto`, `limite_dia`; si el cuerpo no trae
+    segundos se usa la cabecera `Retry-After`.
+
+## 5. Cambios de datos
+
+### Migración 091 — `091_empleados_y_comanda.sql`
 
 - Tabla `empleados` (`id`, `tenant_id`, `nombre`, `pin_hash`, `rol`, `activo`,
   `creado_en`) con RLS por tenant e índice único `(tenant_id, LOWER(nombre))`.
 - `mesa_items.enviado_en TIMESTAMPTZ NULL` + índice parcial de pendientes.
 - `mesas.mesero_nombre TEXT NULL`.
 
-Endpoints nuevos:
+### Migración 092 — `092_modo_empleados_y_roles.sql`
+
+- `tenants.modo_empleados BOOLEAN NOT NULL DEFAULT false`.
+- Tabla `roles_tenant` (`id`, `tenant_id`, `clave`, `nombre`, `descripcion`,
+  `permisos JSONB`, `interfaz JSONB`, `inicio`, `es_sistema`,
+  `es_propietario`, `creado_en`, `actualizado_en`), únicos
+  `(tenant_id, clave)` y un solo propietario por tenant, RLS por tenant.
+- `empleados.rol_id UUID REFERENCES roles_tenant(id) ON DELETE SET NULL`.
+- Se suelta `empleados_rol_check`; `empleados.rol` queda nullable sin default
+  (legacy/backfill).
+
+### Migración 093 — `093_limites_trafico.sql`
+
+- `trafico_minuto (tenant_id, bucket, ventana TIMESTAMPTZ, conteo, PK)` y
+  `trafico_dia (tenant_id, bucket, dia DATE, conteo, PK)` con RLS por tenant.
+- Columnas MCP por clave: `llamadas_minuto`, `minuto_uso`,
+  `limite_llamadas_minuto` en `mcp_api_keys` (override opcional del burst).
+
+### Endpoints
 
 - `GET/POST /empleados/`, `PATCH/DELETE /empleados/{id}`,
-  `POST /empleados/verificar`.
+  `POST /empleados/verificar` (devuelve snapshot `permisos`, `interfaz`,
+  `inicio`).
+- `GET/POST /roles/`, `PATCH/DELETE /roles/{id}`.
+- `GET /trafico/uso`.
 - `POST /mesas/{id}/enviar-cocina` → `{ ok, mesa_id, enviados: ItemMesa[] }`.
 - `POST /mesas/{id}/items` acepta `mesero_nombre` en la raíz del body.
+- `PATCH /mcp/conexion/claves/{id}` acepta `limite_llamadas_minuto`.
 
-Contratos: `backend/contracts/empleados.contract.json` y
-`backend/contracts/mesas.contract.json`.
+Contratos: `backend/contracts/empleados.contract.json`,
+`backend/contracts/roles.contract.json`,
+`backend/contracts/trafico.contract.json`,
+`backend/contracts/mesas.contract.json` y `backend/contracts/README.md`.
 
 ## 6. Archivos clave
 
 **Backend**
-- `migrations/091_empleados_y_comanda.sql`
+- `migrations/091_empleados_y_comanda.sql`,
+  `migrations/092_modo_empleados_y_roles.sql`,
+  `migrations/093_limites_trafico.sql`
 - `schemas/empleados.py`, `database/empleados.py`, `routers/empleados.py`
+- `schemas/roles.py`, `database/roles.py`, `routers/roles.py`
+- `database/trafico.py`, `routers/trafico.py`
 - `schemas/mesas.py`, `database/mesas.py`, `routers/mesas.py`
-- `database/ventas.py` (limpia `mesero_nombre` al liberar la mesa en `_liberar_mesa`)
-- `main.py` (registro del router de empleados)
+- `database/ventas.py` (limpia `mesero_nombre` al liberar la mesa)
+- `database/tenants.py`, `schemas/inventario.py` (`modo_empleados`)
+- `dependencies.py`, `main.py` (hook de tráfico API y handler 429),
+  `database/catalogo.py` (hook catálogo),
+  `muse/auth.py` (hook MCP agregado + 429),
+  `database/mcp_claves.py`, `database/oauth_mcp.py` (burst por clave),
+  `schemas/mcp.py`, `routers/mcp_conexion.py` (`limite_llamadas_minuto`)
 
 **Frontend**
-- `src/types/empleados.ts`, `src/types/mesas.ts`
-- `src/lib/api/empleados.ts`, `src/lib/api/mesas.ts`, `src/lib/api/index.ts`
-- `src/lib/local/repos/empleados.ts`, `src/lib/local/repos/mesas.ts`,
-  `src/lib/local/repos/ventas.ts`, `src/lib/local/db.ts` (paridad Modo Local)
-- `src/contexts/EmpleadoContext.tsx`
+- `src/types/empleados.ts`, `src/types/trafico.ts`, `src/types/index.ts`
+- `src/lib/roles.ts` (catálogos de permisos, secciones e inicios)
+- `src/lib/api/empleados.ts`, `src/lib/api/roles.ts`,
+  `src/lib/api/trafico.ts`, `src/lib/api/client.ts`, `src/lib/api/index.ts`
+- `src/lib/local/repos/empleados.ts`, `src/lib/local/repos/inventario.ts`,
+  `src/lib/local/db.ts` (paridad Modo Local)
+- `src/contexts/EmpleadoContext.tsx`, `src/contexts/TenantContext.tsx`
+- `src/components/EmpleadoGate.tsx`
 - `src/lib/ticket.ts`
 - `src/components/mesas/LoginEmpleado.tsx`, `PosRestaurante.tsx`,
   `PanelMesa.tsx`, `ParrillaMesas.tsx`
-- `src/components/empleados/ModalEmpleado.tsx`, `src/app/empleados/page.tsx`
-- `src/hooks/useEmpleados.ts`, `src/hooks/useMesas.ts`,
+- `src/components/empleados/ModalEmpleado.tsx`,
+  `src/components/empleados/ModalRol.tsx`, `src/app/empleados/page.tsx`
+- `src/hooks/useEmpleados.ts`, `src/hooks/useRoles.ts`,
+  `src/hooks/useTrafico.ts`, `src/hooks/useMesas.ts`,
   `src/hooks/usePosCarrito.ts`
+- `src/components/ui/TrafficMeter.tsx`,
+  `src/components/personalizacion/CardTrafico.tsx`,
+  `src/components/personalizacion/CardMiNegocio.tsx`,
+  `src/app/personalizacion/page.tsx`,
+  `src/hooks/usePersonalizacionCuenta.ts`
 - `src/components/AppShell.tsx`, `src/components/Providers.tsx`
 
 ## 7. Modo Local (offline)
 
-- Los empleados se guardan en `localStorage` por tenant
-  (`pos_empleados_local:{tenant_id}`) con PIN hasheado SHA-256 + sal mediante
-  `crypto.subtle` (defensa básica del dispositivo; el JWT del negocio sigue
-  siendo la credencial real).
-- Mesas: `agregarItems` guarda `mesero_nombre` y `enviarCocina` marca
+- **Roles y empleados** se guardan en `localStorage` por tenant
+  (`pos_roles_local:{tenant_id}` y `pos_empleados_local:{tenant_id}`). Los roles
+  base se siembran según `PerfilLocal.giro`, con las mismas plantillas y
+  guardrails que el backend (propietario protegido, primer empleado dueño,
+  último dueño activo, rol asignado no se elimina). El PIN se guarda como
+  SHA-256 + sal mediante `crypto.subtle` (defensa básica del dispositivo).
+- **Modo empleados** también se guarda en el perfil local
+  (`PerfilLocal.modo_empleados`) y se aplica en el POS offline.
+- **Mesas**: `agregarItems` guarda `mesero_nombre` y `enviarCocina` marca
   `enviado_en` igual que el backend.
-- Cobro local devuelve `mesa_nombre` para que el recibo automático funcione.
+- **Cobro local** devuelve `mesa_nombre` para que el recibo automático funcione.
+- **Tráfico**: no existe medidor local; `useTrafico` se deshabilita y las
+  tarjetas/medidores no se renderizan.
 
 ## 8. Límites conocidos / siguientes pasos
 
@@ -170,8 +333,11 @@ Contratos: `backend/contracts/empleados.contract.json` y
   navegador (una vez por comanda/recibo). Para impresión directa en Android se
   requeriría un plugin nativo/Capacitor o una impresora con app propia.
 - Sin división de mesas/cuentas separadas ni unión de mesas.
-- El gating de roles es de cliente (ver advertencia arriba). Si se necesita
+- **Fase 4 diferida**: el gating de roles es de cliente. Si se necesita
   autorización real por rol en el servidor habría que emitir tokens de empleado
   o validar rol por endpoint.
 - La cocina no tiene pantalla propia interactiva; `VistaCocina` sigue siendo la
-  vista read-only para el gerente.
+  vista read-only para quien tenga el permiso `cocina`.
+- La migración 092 y 093 requieren aplicar las migraciones en el backend antes
+  de usar los endpoints/UI nuevos (el arranque del backend las ejecuta con
+  `inicializar_db()`).

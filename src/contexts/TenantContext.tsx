@@ -33,6 +33,8 @@ interface TenantInfo {
     dias_cerrados: string[]  // días de la semana en que el negocio NO abre (migración 051)
     giro: string  // 'tienda' | 'restaurante' | 'servicios' — preset de módulos del negocio (migs 035/061)
     modulos: Record<string, boolean> | null  // override de módulos; null = preset del giro
+    /** Modo empleados (migración 092): exige empleado/PIN al abrir la tablet. */
+    modo_empleados: boolean
     // ── Cartera de clientes (migración 038) ──
     clientes_activos: boolean
     cliente_campos: ClienteCampos
@@ -75,6 +77,8 @@ export interface ActualizarTenant {
     puntos_gasto_monto?: number
     puntos_gasto_pts?: number
     puntos_fijos?: number | null
+    // Modo empleados (migración 092)
+    modo_empleados?: boolean
     // Datos de contacto (migración 043)
     telefono?: string
     correo?: string
@@ -96,6 +100,7 @@ const CLAVES_API: (keyof ActualizarTenant)[] = [
     "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
+    "modo_empleados",
 ]
 
 const ZONA_DEFAULT = "America/Cancun"
@@ -159,6 +164,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 clientes_activos: false,
                 giro: "tienda",
                 modulos: null,
+                modo_empleados: false,
                 telefono: "", correo: "", instagram: "", facebook: "",
                 tiktok: "", sitio_web: "", maps: "",
             }
@@ -175,6 +181,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             dias_cerrados: p.dias_cerrados || [],
             giro: p.giro || "tienda",
             modulos: p.modulos ?? null,
+            modo_empleados: p.modo_empleados ?? false,
             clientes_activos: p.clientes_activos ?? false,
             cliente_campos: CAMPOS_DEFAULT,
             puntos_activos: false,
@@ -223,6 +230,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 // columna poblada, 'tienda' = comportamiento actual.
                 giro: data?.giro || "tienda",
                 modulos: (data?.modulos as Record<string, boolean> | null) ?? null,
+                modo_empleados: perfil.modo_empleados ?? false,
                 // Cartera de clientes + puntos (migraciones 038/039) — config del backend
                 clientes_activos: perfil.clientes_activos ?? false,
                 cliente_campos: perfil.cliente_campos ?? CAMPOS_DEFAULT,

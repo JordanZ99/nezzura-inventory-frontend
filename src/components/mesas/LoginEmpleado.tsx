@@ -1,10 +1,11 @@
 "use client"
 // ==============================================================================
 // src/components/mesas/LoginEmpleado.tsx
-// Pantalla de entrada del EMPLEADO para el POS restaurante (migración 091).
-// La tablet ya está autenticada como el negocio; aquí se elige quién atiende:
+// Pantalla de entrada del EMPLEADO (migraciones 091/092). La tablet ya está
+// autenticada como el negocio; aquí se elige quién atiende:
 //   - Un empleado activo de la nómina → teclado numérico de PIN (4-6 dígitos).
-//   - "Entrar como dueño" → sesión de gerente sin PIN (dueño del negocio).
+//   - "Entrar como dueño" sin PIN → SOLO si el negocio aún no tiene empleados
+//     (configuración inicial). Con empleados, el dueño entra con su PIN.
 // La cocina nunca ve esta pantalla; el cocinero trabaja del papel impreso.
 // ==============================================================================
 
@@ -26,6 +27,16 @@ function iniciales(nombre: string): string {
         .join("") || "?"
 }
 
+function nombreRol(e: Pick<Empleado, "rol_nombre" | "rol_clave" | "es_propietario">): string {
+    return e.rol_nombre || e.rol_clave || (e.es_propietario ? "Dueño" : "Empleado")
+}
+
+function estiloRolRol(e: Pick<Empleado, "es_propietario">) {
+    return e.es_propietario
+        ? { color: "#6d28d9", background: "#ede9fe", icon: "ShieldCheck" as const }
+        : { color: "var(--primary-dark)", background: "var(--primary-soft)", icon: "HandPlatter" as const }
+}
+
 export function LoginEmpleado() {
     const { tenant } = useTenant()
     const { entrar, entrarComoDueno } = useEmpleado()
@@ -35,8 +46,10 @@ export function LoginEmpleado() {
     const [pin, setPin] = useState("")
     const [error, setError] = useState("")
     const [verificando, setVerificando] = useState(false)
+    const [entrandoDueno, setEntrandoDueno] = useState(false)
 
     const activos = empleados.filter(e => e.activo)
+    const hayEmpleados = empleados.length > 0
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
@@ -79,6 +92,15 @@ export function LoginEmpleado() {
         }
     }
 
+    async function handleEntrarComoDueno() {
+        if (entrandoDueno) return
+        setEntrandoDueno(true)
+        setError("")
+        const res = await entrarComoDueno()
+        setEntrandoDueno(false)
+        if (!res.ok) setError(res.mensaje || "No se pudo entrar como dueño")
+    }
+
     // Enter confirma el PIN cuando el teclado físico está disponible.
     useEffect(() => {
         if (!seleccionado) return
@@ -104,6 +126,8 @@ export function LoginEmpleado() {
         if (pin.length >= 6) return
         setPin(p => p + tecla)
     }
+
+    const estiloSeleccionado = seleccionado ? estiloRolRol(seleccionado) : null
 
     return (
         <div style={{
@@ -155,10 +179,12 @@ export function LoginEmpleado() {
                                 border: "1px solid var(--border-light)", marginBottom: 18, textAlign: "center",
                             }}>
                                 <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)" }}>
-                                    Todavía no hay empleados activos
+                                    {hayEmpleados ? "No hay empleados activos" : "Todavía no hay empleados"}
                                 </p>
                                 <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                    Entra como dueño y créalos en la sección Empleados.
+                                    {hayEmpleados
+                                        ? "Pide al dueño que reactive a alguien en la sección Empleados."
+                                        : "Entra como dueño y crea primero al dueño con su PIN; después podrás agregar al equipo."}
                                 </p>
                             </div>
                         ) : (
@@ -167,42 +193,44 @@ export function LoginEmpleado() {
                                 gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
                                 gap: 10, marginBottom: 18,
                             }}>
-                                {activos.map(e => (
-                                    <button
-                                        key={e.id}
-                                        onClick={() => elegir(e)}
-                                        style={{
-                                            display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                                            padding: "16px 10px", borderRadius: 16,
-                                            border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                            cursor: "pointer", transition: "all 0.15s",
-                                        }}
-                                        onMouseEnter={ev => { ev.currentTarget.style.borderColor = "var(--primary-mid)"; ev.currentTarget.style.transform = "translateY(-1px)" }}
-                                        onMouseLeave={ev => { ev.currentTarget.style.borderColor = "var(--border-primary)"; ev.currentTarget.style.transform = "none" }}
-                                    >
-                                        <span style={{
-                                            width: 48, height: 48, borderRadius: "50%",
-                                            background: "var(--primary-mid)", color: "#fff",
-                                            display: "flex", alignItems: "center", justifyContent: "center",
-                                            fontWeight: 800, fontSize: "1rem",
-                                        }}>
-                                            {iniciales(e.nombre)}
-                                        </span>
-                                        <span style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-main)", textAlign: "center", lineHeight: 1.2 }}>
-                                            {e.nombre}
-                                        </span>
-                                        <span style={{
-                                            display: "inline-flex", alignItems: "center", gap: 4,
-                                            fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
-                                            color: e.rol === "gerente" ? "#6d28d9" : "var(--primary-dark)",
-                                            background: e.rol === "gerente" ? "#ede9fe" : "var(--primary-soft)",
-                                            borderRadius: 6, padding: "2px 7px",
-                                        }}>
-                                            <Icon name={e.rol === "gerente" ? "ShieldCheck" : "HandPlatter"} size={11} />
-                                            {e.rol === "gerente" ? "Gerente" : "Mesero"}
-                                        </span>
-                                    </button>
-                                ))}
+                                {activos.map(e => {
+                                    const estilo = estiloRolRol(e)
+                                    return (
+                                        <button
+                                            key={e.id}
+                                            onClick={() => elegir(e)}
+                                            style={{
+                                                display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                                                padding: "16px 10px", borderRadius: 16,
+                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
+                                                cursor: "pointer", transition: "all 0.15s",
+                                            }}
+                                            onMouseEnter={ev => { ev.currentTarget.style.borderColor = "var(--primary-mid)"; ev.currentTarget.style.transform = "translateY(-1px)" }}
+                                            onMouseLeave={ev => { ev.currentTarget.style.borderColor = "var(--border-primary)"; ev.currentTarget.style.transform = "none" }}
+                                        >
+                                            <span style={{
+                                                width: 48, height: 48, borderRadius: "50%",
+                                                background: "var(--primary-mid)", color: "#fff",
+                                                display: "flex", alignItems: "center", justifyContent: "center",
+                                                fontWeight: 800, fontSize: "1rem",
+                                            }}>
+                                                {iniciales(e.nombre)}
+                                            </span>
+                                            <span style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-main)", textAlign: "center", lineHeight: 1.2 }}>
+                                                {e.nombre}
+                                            </span>
+                                            <span style={{
+                                                display: "inline-flex", alignItems: "center", gap: 4,
+                                                fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
+                                                color: estilo.color, background: estilo.background,
+                                                borderRadius: 6, padding: "2px 7px",
+                                            }}>
+                                                <Icon name={estilo.icon} size={11} />
+                                                {nombreRol(e)}
+                                            </span>
+                                        </button>
+                                    )
+                                })}
                             </div>
                         )}
 
@@ -214,17 +242,43 @@ export function LoginEmpleado() {
                             <div style={{ flex: 1, height: 1, background: "var(--border-light)" }} />
                         </div>
 
-                        <button
-                            onClick={entrarComoDueno}
-                            className="btn-primary"
-                            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-                        >
-                            <Icon name="KeyRound" size={17} color="#fff" />
-                            Entrar como dueño
-                        </button>
-                        <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center", fontWeight: 600 }}>
-                            El dueño tiene acceso completo (Cocina, cancelaciones, Empleados y ajustes).
-                        </p>
+                        {error && (
+                            <p style={{ margin: "0 0 12px", textAlign: "center", fontSize: "0.78rem", fontWeight: 700, color: "#b71c1c" }}>
+                                {error}
+                            </p>
+                        )}
+
+                        {!cargando && !hayEmpleados ? (
+                            <>
+                                <button
+                                    onClick={() => void handleEntrarComoDueno()}
+                                    disabled={entrandoDueno}
+                                    className="btn-primary"
+                                    style={{
+                                        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                        opacity: entrandoDueno ? 0.6 : 1,
+                                    }}
+                                >
+                                    <Icon name="KeyRound" size={17} color="#fff" />
+                                    {entrandoDueno ? "Entrando…" : "Entrar como dueño"}
+                                </button>
+                                <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center", fontWeight: 600 }}>
+                                    Acceso inicial sin PIN: solo está disponible mientras el negocio aún no tiene empleados.
+                                    Al crear al dueño con su PIN, este acceso se cierra.
+                                </p>
+                            </>
+                        ) : !cargando ? (
+                            <div style={{
+                                padding: "12px 14px", borderRadius: 12, background: "var(--bg-card2)",
+                                border: "1px solid var(--border-light)", display: "flex", alignItems: "flex-start", gap: 9,
+                            }}>
+                                <Icon name="KeyRound" size={16} color="var(--primary-mid)" />
+                                <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.45 }}>
+                                    El dueño también entra con su PIN: elige su nombre en la lista.
+                                    El acceso directo sin PIN solo existe en la configuración inicial, cuando aún no hay empleados.
+                                </p>
+                            </div>
+                        ) : null}
                     </>
                 ) : (
                     <>
@@ -237,14 +291,17 @@ export function LoginEmpleado() {
                             >
                                 <Icon name="ArrowLeft" size={16} /> Cambiar
                             </button>
-                            <span style={{
-                                fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
-                                color: seleccionado.rol === "gerente" ? "#6d28d9" : "var(--primary-dark)",
-                                background: seleccionado.rol === "gerente" ? "#ede9fe" : "var(--primary-soft)",
-                                borderRadius: 6, padding: "3px 8px",
-                            }}>
-                                {seleccionado.rol === "gerente" ? "Gerente" : "Mesero"}
-                            </span>
+                            {estiloSeleccionado && (
+                                <span style={{
+                                    display: "inline-flex", alignItems: "center", gap: 4,
+                                    fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
+                                    color: estiloSeleccionado.color, background: estiloSeleccionado.background,
+                                    borderRadius: 6, padding: "3px 8px",
+                                }}>
+                                    <Icon name={estiloSeleccionado.icon} size={11} />
+                                    {nombreRol(seleccionado)}
+                                </span>
+                            )}
                         </div>
 
                         {/* Indicador de dígitos (no muestra el PIN) */}

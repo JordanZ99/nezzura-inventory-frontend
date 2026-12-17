@@ -1,15 +1,30 @@
 // ==============================================================================
 // src/hooks/useEmpleados.ts
-// Dominio "Empleados" del modo restaurante (migración 091): nómina del negocio
-// con rol y PIN. Toda mutación invalida la query del tenant para que la
-// pantalla de login y la lista reflejen el alta/edición al instante.
+// Dominio "Empleados" (migraciones 091/092): nómina del negocio con rol del
+// catálogo propio y PIN. Toda mutación invalida empleados Y roles: el conteo
+// de asignados por rol y la pantalla de login deben reflejarse al instante.
 // ==============================================================================
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
-import type { RolEmpleado } from "@/types"
+
+export interface DatosEmpleado {
+    nombre: string
+    pin: string
+    rol_id?: string | null
+    /** Clave legacy: solo fallback si no se envía rol_id. */
+    rol?: string | null
+}
+
+export interface DatosActualizarEmpleado {
+    nombre?: string
+    pin?: string
+    rol_id?: string | null
+    rol?: string | null
+    activo?: boolean
+}
 
 export function useEmpleados() {
     const { tenant } = useTenant()
@@ -27,10 +42,12 @@ export function useEmpleados() {
     })
 
     function invalidar() {
-        if (tenantId) queryClient.invalidateQueries({ queryKey: ["empleados", tenantId] })
+        if (!tenantId) return
+        queryClient.invalidateQueries({ queryKey: ["empleados", tenantId] })
+        queryClient.invalidateQueries({ queryKey: ["roles", tenantId] })
     }
 
-    async function crear(data: { nombre: string; pin: string; rol: RolEmpleado }): Promise<boolean> {
+    async function crear(data: DatosEmpleado): Promise<boolean> {
         try {
             await api.crearEmpleado(data)
             mostrarMsg(true, `Empleado "${data.nombre}" creado`)
@@ -42,10 +59,7 @@ export function useEmpleados() {
         }
     }
 
-    async function actualizar(
-        id: string,
-        data: { nombre?: string; pin?: string; rol?: RolEmpleado; activo?: boolean }
-    ): Promise<boolean> {
+    async function actualizar(id: string, data: DatosActualizarEmpleado): Promise<boolean> {
         try {
             await api.actualizarEmpleado(id, data)
             mostrarMsg(true, "Empleado actualizado")

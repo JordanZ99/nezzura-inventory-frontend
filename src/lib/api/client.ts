@@ -15,14 +15,28 @@ export async function getAuthHeaders(): Promise<Record<string, string>> {
 }
 
 /**
- * Error de la API con metadatos del cuerpo de respuesta (status, codigo, sqlstate).
+ * Error de la API con metadatos del cuerpo de respuesta (status, codigo,
+ * sqlstate) y del límite de tráfico 429 (bucket, motivo, reintentar_en).
  */
 export class ApiError extends Error {
     status?: number
     codigo?: string
     sqlstate?: string
+    bucket?: string
+    motivo?: string
+    /** Segundos sugeridos por Retry-After / cuerpo del 429 LIMITE_TRAFICO. */
+    reintentar_en?: number
+    limite_minuto?: number | null
+    limite_dia?: number | null
 
-    constructor(mensaje: string, detalles: { status?: number; codigo?: string; sqlstate?: string } = {}) {
+    constructor(
+        mensaje: string,
+        detalles: {
+            status?: number; codigo?: string; sqlstate?: string;
+            bucket?: string; motivo?: string; reintentar_en?: number;
+            limite_minuto?: number | null; limite_dia?: number | null;
+        } = {},
+    ) {
         super(mensaje)
         this.name = "ApiError"
         Object.assign(this, detalles)
@@ -77,15 +91,34 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
         let errStr = "Error en la petición"
         let codigo: string | undefined
         let sqlstate: string | undefined
+        let bucket: string | undefined
+        let motivo: string | undefined
+        let reintentarEn: number | undefined
+        let limiteMinuto: number | null | undefined
+        let limiteDia: number | null | undefined
         try {
             const err = await res.json()
             errStr = detalleATexto(err.detail) || err.mensaje || JSON.stringify(err)
             codigo = err.codigo
             sqlstate = err.sqlstate
+            bucket = err.bucket
+            motivo = err.motivo
+            if (typeof err.reintentar_en === "number") reintentarEn = err.reintentar_en
+            if (err.limite_minuto !== undefined) limiteMinuto = err.limite_minuto
+            if (err.limite_dia !== undefined) limiteDia = err.limite_dia
         } catch {
             // ignore
         }
-        throw new ApiError(errStr, { status: res.status, codigo, sqlstate })
+        // 429: si el cuerpo no trae los segundos, respetar la cabecera estándar.
+        if (reintentarEn === undefined) {
+            const retryAfter = res.headers.get("Retry-After")
+            if (retryAfter && /^\d+$/.test(retryAfter.trim())) reintentarEn = Number(retryAfter)
+        }
+        throw new ApiError(errStr, {
+            status: res.status, codigo, sqlstate,
+            bucket, motivo, reintentar_en: reintentarEn,
+            limite_minuto: limiteMinuto, limite_dia: limiteDia,
+        })
     }
     return res.json()
 }

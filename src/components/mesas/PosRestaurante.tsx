@@ -54,13 +54,16 @@ function lineasDeMesa(mesa: Mesa): LineaTicket[] {
 }
 
 /**
- * Puerta del POS restaurante (migración 091): sin empleado elegido en esta
- * tablet se muestra el login con PIN. Los hooks de dominio viven en el hijo
- * para no cargar productos/mesas antes de que alguien entre a atender.
+ * Puerta del POS restaurante (migraciones 091/092): si el negocio activó
+ * `modo_empleados`, sin empleado elegido en esta tablet se muestra el login
+ * con PIN. Con el modo apagado se entra directo al POS clásico. Los hooks de
+ * dominio viven en el hijo para no cargar productos/mesas antes de que
+ * alguien entre a atender.
  */
 export default function PosRestaurante() {
-    const { empleado, cargando } = useEmpleado()
+    const { empleado, cargando, modoEmpleados } = useEmpleado()
 
+    if (!modoEmpleados) return <PosRestaurantePOS />
     if (cargando) {
         return (
             <div style={{
@@ -78,12 +81,15 @@ export default function PosRestaurante() {
 
 function PosRestaurantePOS() {
     const { tenant } = useTenant()
-    const { empleado } = useEmpleado()
+    const { empleado, puede } = useEmpleado()
     const { mostrarMsg } = useToast()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
-    const esMesero = empleado?.rol === "mesero"
-    const puedeGestionar = empleado?.rol === "gerente"
+    const puedeMesas = puede("mesas")
+    const puedePos = puede("pos")
+    const puedeCocina = puede("cocina")
+    const puedeCancelarOrdenes = puede("cancelar_ordenes")
+    const puedeGestionarMesas = puede("mesas_gestionar")
 
     // ── Hooks de dominio (mismos que el POS clásico) ──
     const datos = usePosDatos()
@@ -98,8 +104,18 @@ function PosRestaurantePOS() {
     })
     const mesas = useMesas()
 
-    const [vista, setVista] = useState<Vista>("mesas")
     const tieneCocina = useModulo("cocina")
+    const mostrarCocina = puedeCocina && tieneCocina
+    // Vistas permitidas por el rol + módulos activos del giro. El orden de
+    // pestañas es fijo (Mesas · Cocina · Menú); el rol decide cuáles ve.
+    const vistasDisponibles: { valor: Vista; etiqueta: string; icono: "UtensilsCrossed" | "ChefHat" | "ShoppingBag" }[] = [
+        ...(puedeMesas ? [{ valor: "mesas" as Vista, etiqueta: "Mesas", icono: "UtensilsCrossed" as const }] : []),
+        ...(mostrarCocina ? [{ valor: "cocina" as Vista, etiqueta: "Cocina", icono: "ChefHat" as const }] : []),
+        ...(puedePos ? [{ valor: "menu" as Vista, etiqueta: "Menú", icono: "ShoppingBag" as const }] : []),
+    ]
+    const vistaPorDefecto: Vista = puedeMesas ? "mesas" : mostrarCocina ? "cocina" : puedePos ? "menu" : "mesas"
+    const [vista, setVista] = useState<Vista>(vistaPorDefecto)
+    const sinAccesoPos = vistasDisponibles.length === 0
     const [modalVentaLibre, setModalVentaLibre] = useState(false)
     const [modalMesa, setModalMesa] = useState<{ visible: boolean; mesaId: string | null }>({ visible: false, mesaId: null })
 
@@ -127,9 +143,8 @@ function PosRestaurantePOS() {
 
     const mesaEditar = modalMesa.mesaId ? mesas.mesas.find(m => m.id === modalMesa.mesaId) ?? null : null
 
-    // Mesero: solo la parrilla de mesas (Cocina y Menú son de gerente; el
-    // menú aparece para él únicamente dentro del cobro de una mesa).
-    const vistaEfectiva: Vista = esMesero ? "mesas" : vista
+    // Si el rol cambió o la vista actual no está permitida, caer a la default.
+    const vistaEfectiva: Vista = vistasDisponibles.some(v => v.valor === vista) ? vista : vistaPorDefecto
 
     // ── Impresión de comanda / cuenta de la mesa abierta ────────────────────
     async function enviarCocinaMesa() {
@@ -316,25 +331,21 @@ function PosRestaurantePOS() {
                     </div>
                 )}
 
-                {/* Toggle de vista: Mesas · Cocina · Menú (solo gerente; el
-                    mesero trabaja únicamente en Mesas y el cobro de la mesa) */}
-                {!cobrandoMesa && !esMesero && (
+                {/* Toggle de vista: Mesas · Cocina · Menú según permisos del rol
+                    (solo se dibuja si hay más de una vista disponible) */}
+                {!cobrandoMesa && vistasDisponibles.length > 1 && (
                     <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-                        {([
-                            { valor: "mesas" as Vista, etiqueta: "Mesas", icono: "UtensilsCrossed" as const },
-                            ...(tieneCocina ? [{ valor: "cocina" as Vista, etiqueta: "Cocina", icono: "ChefHat" as const }] : []),
-                            { valor: "menu" as Vista, etiqueta: "Menú", icono: "ShoppingBag" as const },
-                        ]).map(v => (
+                        {vistasDisponibles.map(v => (
                             <button
                                 key={v.valor}
                                 onClick={() => setVista(v.valor)}
                                 style={{
-                                    display: "flex", alignItems: "center", gap: 6,
+                                    display: "flex", alignItems: "center", gap: 5,
                                     padding: "8px 16px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.8rem",
                                     cursor: "pointer", transition: "all 0.2s",
-                                    background: vista === v.valor ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: vista === v.valor ? "#fff" : "var(--primary-dark)",
-                                    boxShadow: vista === v.valor ? "0 2px 6px var(--primary-glow)" : "none",
+                                    background: vistaEfectiva === v.valor ? "var(--primary-mid)" : "var(--bg-card2)",
+                                    color: vistaEfectiva === v.valor ? "#fff" : "var(--primary-dark)",
+                                    boxShadow: vistaEfectiva === v.valor ? "0 2px 6px var(--primary-glow)" : "none",
                                 }}
                             >
                                 <Icon name={v.icono} size={15} /> {v.etiqueta}
@@ -344,7 +355,17 @@ function PosRestaurantePOS() {
                 )}
 
                 {/* ── Cuerpo por vista ── */}
-                {cobrandoMesa
+                {sinAccesoPos ? (
+                    <div className="card fade-up" style={{ padding: 28, textAlign: "center" }}>
+                        <Icon name="ShieldCheck" size={32} color="var(--text-muted)" />
+                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                            Tu rol no tiene acceso al punto de venta
+                        </p>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                            Pide al dueño que active el permiso de Punto de Venta o Mesas en tu rol.
+                        </p>
+                    </div>
+                ) : cobrandoMesa
                     ? cuerpoMenu
                     : vistaEfectiva === "cocina"
                         ? (
@@ -378,7 +399,7 @@ function PosRestaurantePOS() {
                                     onEnviarCocina={enviarCocinaMesa}
                                     onReimprimirComanda={reimprimirComandaMesa}
                                     onImprimirCuenta={imprimirCuentaMesa}
-                                    puedeCancelar={puedeGestionar}
+                                    puedeCancelar={puedeCancelarOrdenes}
                                     onCobrar={cobrarMesaActual}
                                     onVolver={() => mesas.setMesaId(null)}
                                 />
@@ -391,7 +412,7 @@ function PosRestaurantePOS() {
                                     onNuevaMesa={() => setModalMesa({ visible: true, mesaId: null })}
                                     onEditarMesa={m => setModalMesa({ visible: true, mesaId: m.id })}
                                     onReordenar={mesas.reordenar}
-                                    puedeGestionar={puedeGestionar}
+                                    puedeGestionar={puedeGestionarMesas}
                                 />
                             ))
                         : cuerpoMenu}
@@ -485,8 +506,8 @@ function PosRestaurantePOS() {
                 />
             )}
 
-            {/* ── Modal alta/edición de mesa (solo gerente/dueño) ── */}
-            {modalMesa.visible && puedeGestionar && (
+            {/* ── Modal alta/edición de mesa (permiso mesas_gestionar) ── */}
+            {modalMesa.visible && puedeGestionarMesas && (
                 <ModalNuevaMesa
                     mesa={mesaEditar}
                     onGuardar={(nombre, capacidad) => {

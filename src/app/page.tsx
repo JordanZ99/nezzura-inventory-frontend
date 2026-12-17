@@ -11,9 +11,14 @@
 //     clásico (usePosCarrito.mesaCobrando).
 //   - preset 'tienda' (todos los demás) → PosClasico: la misma interfaz de
 //     siempre, sin ningún cambio de comportamiento.
+//
+// El contenido elegido pasa por EmpleadoGate: si el tenant encendió
+// `modo_empleados` (migración 092), cualquier giro exige empleado/PIN antes
+// de mostrar el home; apagado, el home queda exactamente igual que siempre.
 // ==============================================================================
 
 import { useModulo } from "@/hooks/useModulo"
+import EmpleadoGate from "@/components/EmpleadoGate"
 import PosClasico from "@/components/pos/PosClasico"
 import PosRestaurante from "@/components/mesas/PosRestaurante"
 import DashboardServicios from "@/components/servicios/DashboardServicios"
@@ -22,7 +27,11 @@ export default function Home() {
     // Ambos flags se leen SIEMPRE (reglas de hooks); el giro decide qué render.
     const esServicios = useModulo("cobros")
     const esRestaurante = useModulo("mesas")
-    if (esServicios) return <DashboardServicios />
-    if (esRestaurante) return <PosRestaurante />
-    return <PosClasico />
+
+    let contenido: React.ReactNode
+    if (esServicios) contenido = <DashboardServicios />
+    else if (esRestaurante) contenido = <PosRestaurante />
+    else contenido = <PosClasico />
+
+    return <EmpleadoGate>{contenido}</EmpleadoGate>
 }
