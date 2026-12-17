@@ -8,6 +8,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { useAccionesOrdenes } from "@/hooks/useOrdenes"
 import { ESTADOS_ORDEN, TIPOS_ORDEN, type EstadoOrden, type OrdenServicio } from "@/types"
 
@@ -57,11 +58,7 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
     const [cambiando, setCambiando] = useState<string | null>(null)
 
     if (cargando) {
-        return (
-            <div style={{ padding: 24, textAlign: "center", color: "var(--text-muted)", fontWeight: 600 }}>
-                Cargando órdenes...
-            </div>
-        )
+        return <CargandoBloque mensaje="Cargando órdenes…" tamano="lg" />
     }
     if (ordenes.length === 0) {
         return (

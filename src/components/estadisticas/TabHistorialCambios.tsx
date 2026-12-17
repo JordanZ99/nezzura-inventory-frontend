@@ -17,6 +17,7 @@
 import { Fragment, useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { api } from "@/lib/api"
 import type {
     MovimientoInventario, OrigenMovimiento, TipoMovimiento,
@@ -349,7 +350,7 @@ export default function TabHistorialCambios() {
                             </thead>
                             <tbody>
                                 {movimientosQuery.isPending && (
-                                    <tr><td colSpan={7} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>Cargando historial…</td></tr>
+                                    <tr><td colSpan={7} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando historial…" compacto style={{ padding: 28 }} /></td></tr>
                                 )}
                                 {!movimientosQuery.isPending && movimientos.length === 0 && (
                                     <tr>
@@ -429,7 +430,7 @@ export default function TabHistorialCambios() {
                             </thead>
                             <tbody>
                                 {cargando && (
-                                    <tr><td colSpan={4} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>Cargando actividad…</td></tr>
+                                    <tr><td colSpan={4} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando actividad…" compacto style={{ padding: 28 }} /></td></tr>
                                 )}
                                 {!cargando && eventos.length === 0 && (
                                     <tr>

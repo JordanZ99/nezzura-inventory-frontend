@@ -13,6 +13,7 @@
 import { useMemo, useState } from "react"
 import PageHeader from "@/components/ui/PageHeader"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import Switch from "@/components/ui/Switch"
@@ -233,9 +234,7 @@ export default function EmpleadosPage() {
                                 </div>
 
                                 {cargandoEmpleados ? (
-                                    <div style={{ textAlign: "center", padding: 40, color: "var(--text-muted)" }}>
-                                        Cargando empleados...
-                                    </div>
+                                    <CargandoBloque mensaje="Cargando empleados…" tamano="lg" style={{ padding: 40 }} />
                                 ) : empleados.length === 0 ? (
                                     <div className="card" style={{ padding: 30, textAlign: "center" }}>
                                         <Icon name="Users" size={34} color="var(--text-muted)" />
@@ -359,9 +358,7 @@ export default function EmpleadosPage() {
                                 </div>
 
                                 {cargandoRoles ? (
-                                    <div style={{ textAlign: "center", padding: 40, color: "var(--text-muted)" }}>
-                                        Cargando roles...
-                                    </div>
+                                    <CargandoBloque mensaje="Cargando roles…" tamano="lg" style={{ padding: 40 }} />
                                 ) : roles.length === 0 ? (
                                     <div className="card" style={{ padding: 30, textAlign: "center" }}>
                                         <Icon name="ShieldCheck" size={34} color="var(--text-muted)" />

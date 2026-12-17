@@ -17,6 +17,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
+import { CargandoPantalla } from "@/components/ui/Loader"
 import { obtenerModo } from "@/lib/local/modo"
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import { getCargaCatalogo, type CargaCatalogo } from "@/lib/local/repos/catalogo"
@@ -144,24 +145,33 @@ export default function CatalogoImpresion() {
         )
     }
 
+    if (estado === "cargando") {
+        return (
+            <CargandoPantalla
+                mensaje="Cargando catálogo…"
+                detalle="Leyendo los productos guardados en este dispositivo."
+                fondo="var(--bg-app)"
+                colorTexto="var(--text-main)"
+            />
+        )
+    }
+
     if (estado !== "listo" || !carga) {
         return (
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)", padding: 24 }}>
                 <div style={{ textAlign: "center", maxWidth: 420 }}>
                     <Icon name="Store" size={44} color="var(--primary-dark)" />
                     <h1 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)", margin: "12px 0 8px" }}>
-                        {estado === "cargando" ? "Cargando catálogo..." : "Nada que imprimir todavía"}
+                        Nada que imprimir todavía
                     </h1>
                     <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
                         {estado === "vacio"
                             ? "Marca productos como visibles en catálogo (Inventario → tarjeta del producto) y vuelve aquí."
                             : ""}
                     </p>
-                    {estado !== "cargando" && (
-                        <Link href="/inventario" style={{ display: "inline-block", marginTop: 14, color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.85rem" }}>
-                            ← Ir a Inventario
-                        </Link>
-                    )}
+                    <Link href="/inventario" style={{ display: "inline-block", marginTop: 14, color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.85rem" }}>
+                        ← Ir a Inventario
+                    </Link>
                 </div>
             </div>
         )

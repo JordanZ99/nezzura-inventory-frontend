@@ -38,6 +38,7 @@ import { PanelMesa } from "./PanelMesa"
 import { VistaCocina } from "./VistaCocina"
 import { ModalNuevaMesa } from "./ModalNuevaMesa"
 import { LoginEmpleado } from "./LoginEmpleado"
+import { CargandoPantalla } from "@/components/ui/Loader"
 
 type Vista = "mesas" | "cocina" | "menu"
 
@@ -66,13 +67,13 @@ export default function PosRestaurante() {
     if (!modoEmpleados) return <PosRestaurantePOS />
     if (cargando) {
         return (
-            <div style={{
-                minHeight: "100vh", background: "var(--gradient-1)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff", fontWeight: 700, fontSize: "0.9rem",
-            }}>
-                Cargando sesión de empleado…
-            </div>
+            <CargandoPantalla
+                mensaje="Cargando sesión de empleado…"
+                fondo="var(--gradient-1)"
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
         )
     }
     if (!empleado) return <LoginEmpleado />

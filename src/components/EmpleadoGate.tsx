@@ -3,33 +3,52 @@
 // src/components/EmpleadoGate.tsx
 // Puerta de empleado para el home de CUALQUIER giro (migración 092).
 //
-// - `tenant.modo_empleados = false` → no hace nada: deja pasar el contenido.
-// - `true` → exige una sesión de empleado en esta tablet; si no la hay muestra
-//   LoginEmpleado a pantalla completa. Así el modo empleados ya no depende de
-//   que el giro sea 'restaurante'.
+// - Mientras carga el tenant se muestra un loader NEUTRO: todavía no se sabe
+//   si el negocio tiene `modo_empleados` activo y no se debe hablar de
+//   "sesión de empleado" a un negocio que ni siquiera usa el modo.
+// - `tenant.modo_empleados = false` → no hace nada: deja pasar el contenido
+//   sin esperar la lectura de la sesión de empleado.
+// - `true` → espera la sesión de la tablet; si no la hay muestra LoginEmpleado
+//   a pantalla completa.
 // ==============================================================================
 
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { LoginEmpleado } from "@/components/mesas/LoginEmpleado"
+import { CargandoPantalla } from "@/components/ui/Loader"
+
+const FONDO_GATE = "var(--gradient-1)"
 
 export default function EmpleadoGate({ children }: { children: React.ReactNode }) {
     const { tenant, cargando: cargandoTenant } = useTenant()
     const { empleado, cargando, modoEmpleados } = useEmpleado()
 
-    if (cargandoTenant || cargando) {
+    // 1) Aún no se conoce el negocio: loader neutro, sin mencionar empleados.
+    if (cargandoTenant) {
         return (
-            <div style={{
-                minHeight: "100vh", background: "var(--gradient-1)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff", fontWeight: 700, fontSize: "0.9rem",
-            }}>
-                Cargando sesión de empleado…
-            </div>
+            <CargandoPantalla
+                mensaje="Cargando…"
+                fondo={FONDO_GATE}
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
         )
     }
-    // Con el modo apagado no se exige PIN ni se restringe la interfaz.
+    // 2) Modo apagado: el home no depende de la sesión de empleado.
     if (!modoEmpleados) return <>{children}</>
+    // 3) Modo activo: ahora sí se espera el snapshot de la sesión local.
+    if (cargando) {
+        return (
+            <CargandoPantalla
+                mensaje="Cargando sesión de empleado…"
+                fondo={FONDO_GATE}
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
+        )
+    }
     if (!tenant) return <>{children}</>
     if (!empleado) return <LoginEmpleado />
     return <>{children}</>

@@ -949,3 +949,100 @@ input::-webkit-inner-spin-button {
 input[type=number] {
   -moz-appearance: textfield;
 }
+
+/* ============================================================================
+   SISTEMA DE CARGA (.carga-*)
+   Centraliza barras, skeletons y animaciones para todas las pantallas.
+   El fade de aparición retrasa 120 ms: si la respuesta es inmediata el loader
+   ni se percibe y se evita el parpadeo.
+   ============================================================================ */
+
+.carga-aparecer {
+  animation: cargaAparecer 0.25s ease 0.12s both;
+}
+
+@keyframes cargaAparecer {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.carga-barra {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--carga-fondo, var(--border-primary));
+}
+
+.carga-barra-relleno {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--carga-color, var(--primary-mid));
+  transition: width 0.25s ease;
+}
+
+.carga-barra-indeterminada .carga-barra-relleno {
+  width: 40%;
+  animation: cargaDeslizar 1.15s ease-in-out infinite;
+}
+
+@keyframes cargaDeslizar {
+  0% {
+    transform: translateX(-110%);
+  }
+
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.carga-esqueleto {
+  background: linear-gradient(90deg,
+      var(--border-primary) 25%,
+      var(--bg-card2) 37%,
+      var(--border-primary) 63%);
+  background-size: 400% 100%;
+  animation: cargaShimmer 1.4s ease infinite;
+}
+
+@keyframes cargaShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.carga-girar {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .carga-aparecer,
+  .carga-esqueleto,
+  .carga-girar {
+    animation: none;
+  }
+
+  .carga-barra-indeterminada .carga-barra-relleno {
+    animation: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+}

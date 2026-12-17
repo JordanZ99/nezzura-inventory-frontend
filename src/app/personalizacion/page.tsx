@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useTenant } from "@/contexts/TenantContext"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
 import PageHeader from "@/components/ui/PageHeader"
 import { usePersonalizacionCuenta } from "@/hooks/usePersonalizacionCuenta"
@@ -277,8 +278,12 @@ export default function Personalizacion() {
                                 <CardPublicarCatalogo />
                             </div>
                         ) : config.cargandoCatalogo ? (
-                            <div className="card fade-up" style={{ padding: "40px", textAlign: "center", color: "var(--text-muted)" }}>
-                                Cargando configuración...
+                            <div className="card fade-up" style={{ padding: "40px 24px" }}>
+                                <CargandoBloque
+                                    mensaje="Cargando configuración del catálogo…"
+                                    detalle="Trayendo tema, plantilla y secciones."
+                                    tamano="lg"
+                                />
                             </div>
                         ) : config.errorCatalogo ? (
                             <div className="card fade-up" style={{ padding: "32px", textAlign: "center", maxWidth: 560, margin: "0 auto" }}>

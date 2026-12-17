@@ -8,6 +8,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import type { Mesa, ItemMesa } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
@@ -85,11 +86,7 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
     const totalRenglones = abiertas.reduce((a, m) => a + (m.items?.length ?? 0), 0)
 
     if (cargando) {
-        return (
-            <div style={{ textAlign: "center", padding: 40, color: "var(--text-muted)" }}>
-                Cargando órdenes...
-            </div>
-        )
+        return <CargandoBloque mensaje="Cargando órdenes…" tamano="lg" style={{ padding: 40 }} />
     }
 
     return (

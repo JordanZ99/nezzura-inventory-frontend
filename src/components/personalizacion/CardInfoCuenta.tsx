@@ -10,6 +10,7 @@
 
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
+import { LoaderInline } from "@/components/ui/Loader"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
 import { fmtPeso } from "@/lib/api/almacenamiento"
 
@@ -48,11 +49,11 @@ export function CardInfoCuenta({
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div style={{ borderBottom: "1px solid var(--border-light)", paddingBottom: 12 }}>
                     <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Correo Electrónico</span>
-                    <span style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-main)" }}>{cargando ? "Cargando..." : userEmail}</span>
+                    <span style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-main)" }}>{cargando ? <LoaderInline mensaje="Cargando…" size={12} /> : userEmail}</span>
                 </div>
                 <div style={{ borderBottom: "1px solid var(--border-light)", paddingBottom: 12 }}>
                     <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Tenant ID</span>
-                    <span style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "var(--text-main)", fontWeight: 700, wordBreak: "break-all" }}>{cargandoTenant ? "Cargando..." : tenantId}</span>
+                    <span style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "var(--text-main)", fontWeight: 700, wordBreak: "break-all" }}>{cargandoTenant ? <LoaderInline mensaje="Cargando…" size={12} /> : tenantId}</span>
                 </div>
                 <div style={{ borderBottom: "1px solid var(--border-light)", paddingBottom: 12 }}>
                     <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 8 }}>Mis Datos</span>
@@ -80,8 +81,14 @@ export function CardInfoCuenta({
                             onMouseEnter={e => { if (descargando === null) e.currentTarget.style.background = "var(--primary-soft)" }}
                             onMouseLeave={e => e.currentTarget.style.background = "none"}
                         >
-                            <Icon name="Download" size={16} />
-                            {descargando === "json" ? "Descargando..." : "Descargar Datos (JSON)"}
+                            {descargando === "json" ? (
+                                <LoaderInline mensaje="Descargando…" size={15} />
+                            ) : (
+                                <>
+                                    <Icon name="Download" size={16} />
+                                    Descargar Datos (JSON)
+                                </>
+                            )}
                         </button>
                         <button
                             id="btn-descargar-xlsx"
@@ -106,8 +113,14 @@ export function CardInfoCuenta({
                             onMouseEnter={e => { if (descargando === null) e.currentTarget.style.background = "var(--primary-soft)" }}
                             onMouseLeave={e => e.currentTarget.style.background = "none"}
                         >
-                            <Icon name="FileSpreadsheet" size={16} />
-                            {descargando === "xlsx" ? "Descargando..." : "Descargar Excel (XLSX)"}
+                            {descargando === "xlsx" ? (
+                                <LoaderInline mensaje="Descargando…" size={15} />
+                            ) : (
+                                <>
+                                    <Icon name="FileSpreadsheet" size={16} />
+                                    Descargar Excel (XLSX)
+                                </>
+                            )}
                         </button>
                     </div>
                 </div>

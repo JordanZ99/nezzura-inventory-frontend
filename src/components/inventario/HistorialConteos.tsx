@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { api, type Conteo, type ConteoItem, type ResolucionConteo } from "@/lib/api"
 import { fmtMoneda, fmtFecha } from "@/lib/formato"
 import { useTenant } from "@/contexts/TenantContext"
@@ -76,7 +77,7 @@ export default function HistorialConteos({ historial, cargando }: Props) {
     }, [abiertoId])
 
     if (cargando) {
-        return <p style={{ margin: "8px 0", fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>Cargando historial…</p>
+        return <CargandoBloque mensaje="Cargando historial…" tamano="sm" compacto style={{ padding: "8px 0" }} />
     }
 
     if (historial.length === 0) {
@@ -127,7 +128,7 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                         {expandido && (
                             <div style={{ marginTop: 10, maxHeight: 320, overflowY: "auto", borderTop: "1px solid var(--border-light)", paddingTop: 8 }}>
                                 {cargandoDetalle ? (
-                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>Cargando detalle…</p>
+                                    <CargandoBloque mensaje="Cargando detalle…" tamano="sm" compacto style={{ padding: "6px 0" }} />
                                 ) : detalle && abiertoId === detalle.conteo.id ? (
                                     detalle.items
                                         .filter(it => it.resolucion && it.resolucion !== "cuadrado" && it.resolucion !== "sin_contar")

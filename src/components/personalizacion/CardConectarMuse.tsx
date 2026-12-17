@@ -21,6 +21,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import { api, BASE_URL, type ClaveMcp, type ConexionOAuth, type PresetFoto, ROLES_CLAVE, ROLES_ORDEN, DEFAULTS_LIMITES } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
@@ -332,7 +333,7 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
     }
 
     if (estilosQuery.isLoading) {
-        return <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)" }}>Cargando comandos de foto…</p>
+        return <CargandoBloque mensaje="Cargando comandos de foto…" tamano="sm" compacto style={{ padding: "8px 0" }} />
     }
 
     return (

@@ -7,6 +7,7 @@
 import type { Dispatch, SetStateAction } from "react"
 import type { Producto } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import { invertirOrden, OPCIONES_ORDEN_ESTADISTICAS } from "@/lib/ordenamiento"
 
@@ -108,12 +109,16 @@ export default function CatalogoProductosEstadisticas({
             </div>
 
             {/* Grid de productos */}
-            {productosFiltrados.length === 0 ? (
+            {cargando ? (
+                <div className="card" style={{ borderRadius: 16, border: "2px dashed var(--border-light)" }}>
+                    <CargandoBloque mensaje="Cargando productos…" tamano="lg" style={{ padding: "56px 20px" }} />
+                </div>
+            ) : productosFiltrados.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)" }}>
                     <span style={{ fontSize: "4rem", display: "block", marginBottom: 16, opacity: 0.3 }}>—</span>
                     <h2 style={{ fontSize: "1.5rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
                     <p style={{ fontSize: "1rem", color: "var(--text-main)", fontWeight: 600, margin: 0 }}>
-                        {cargando ? "Cargando productos..." : "Intenta con otra búsqueda o categoría"}
+                        Intenta con otra búsqueda o categoría
                     </p>
                 </div>
             ) : (

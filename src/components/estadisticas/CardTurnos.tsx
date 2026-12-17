@@ -7,6 +7,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { useTurnos } from "@/hooks/useTurnos"
 import { useTenant } from "@/contexts/TenantContext"
 import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
@@ -69,7 +70,7 @@ export default function CardTurnos() {
             </div>
 
             {cargando ? (
-                <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>Cargando turnos...</p>
+                <CargandoBloque mensaje="Cargando turnos…" tamano="sm" compacto style={{ padding: 8 }} />
             ) : turnoAbierto ? (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end" }}>
                     <div style={{ flex: "1 1 200px" }}>

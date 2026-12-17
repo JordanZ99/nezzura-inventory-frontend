@@ -31,6 +31,7 @@ import { salirModoOffline } from "@/lib/local/hibrido"
 import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
+import { CargandoPantalla } from "@/components/ui/Loader"
 import type { SeccionInterfaz } from "@/types"
 
 interface NavItem {
@@ -168,19 +169,45 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         return <>{children}</>
     }
     // Mientras se lee la sesión con el modo encendido no se pinta el shell.
+    // En el home el loader lo muestra EmpleadoGate; en rutas internas se usa
+    // el loader neutro para no dejar un hueco en blanco durante la espera.
     if (modoEmpleados && cargandoEmpleado) {
-        return pathname === "/" ? <>{children}</> : null
+        return pathname === "/" ? <>{children}</> : (
+            <CargandoPantalla
+                mensaje="Cargando…"
+                fondo="var(--gradient-1)"
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
+        )
     }
     // Sin empleado en el modo encendido: el home muestra el login a pantalla
     // completa; si se estaba en otra ruta, el effect ya está redirigiendo.
     if (sinEmpleado) {
-        return pathname === "/" ? <>{children}</> : null
+        return pathname === "/" ? <>{children}</> : (
+            <CargandoPantalla
+                mensaje="Redirigiendo…"
+                fondo="var(--gradient-1)"
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
+        )
     }
-    // Ruta de una sección no permitida para el rol: null mientras redirige.
+    // Ruta de una sección no permitida para el rol: loader mientras redirige.
     if (modoEmpleados && empleado && interfaz.length > 0) {
         const seccionActual = seccionDeRuta(pathname)
         if (seccionActual && !interfaz.includes(seccionActual) && pathname !== destinoInicio) {
-            return null
+            return (
+                <CargandoPantalla
+                    mensaje="Redirigiendo…"
+                    fondo="var(--gradient-1)"
+                    colorTexto="#fff"
+                    colorBarra="#fff"
+                    fondoBarra="rgba(255,255,255,0.25)"
+                />
+            )
         }
     }
 

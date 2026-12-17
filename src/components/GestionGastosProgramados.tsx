@@ -9,6 +9,7 @@
 import { useState, useEffect } from "react"
 import { api, GastoProgramado } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { useTenant } from "@/contexts/TenantContext"
 import { hoyNegocio } from "@/lib/fechas"
 import { fmtMoneda } from "@/lib/formato"
@@ -350,10 +351,16 @@ export default function GestionGastosProgramados() {
                             onClick={guardar}
                             disabled={!form.nombre || !form.valor || parseFloat(form.valor) <= 0 || !form.proxima_fecha || guardando}
                         >
-                            <span style={{ marginRight: 6, verticalAlign: "middle", display: "inline-flex" }}>
-                                <Icon name={guardando ? "Loader" : "Save"} size={16} className={guardando ? "animate-spin" : ""} />
-                            </span>
-                            {guardando ? "Guardando..." : "Guardar Regla"}
+                            {guardando ? (
+                                <LoaderInline mensaje="Guardando…" size={15} />
+                            ) : (
+                                <>
+                                    <span style={{ marginRight: 6, verticalAlign: "middle", display: "inline-flex" }}>
+                                        <Icon name="Save" size={16} />
+                                    </span>
+                                    Guardar Regla
+                                </>
+                            )}
                         </button>
                     </div>
                 </div>
@@ -387,6 +394,13 @@ export default function GestionGastosProgramados() {
                                 </tr>
                             </thead>
                             <tbody>
+                                {cargando && (
+                                    <tr>
+                                        <td colSpan={6} style={{ padding: 0 }}>
+                                            <CargandoBloque mensaje="Cargando reglas…" compacto style={{ padding: 28 }} />
+                                        </td>
+                                    </tr>
+                                )}
                                 {reglas.map(g => (
                                     <tr key={g.id} style={{ borderBottom: "1px solid var(--bg-card)" }} className="hover:bg-primary-50/20">
                                         <td style={{ padding: "12px 14px", fontWeight: 600 }}>{g.nombre}</td>
@@ -431,12 +445,14 @@ export default function GestionGastosProgramados() {
                                                     transition: "all 0.15s",
                                                 }}
                                             >
-                                                <Icon
-                                                    name={ejecutando === g.id ? "Loader" : "DollarSign"}
-                                                    size={14}
-                                                    className={ejecutando === g.id ? "animate-spin" : ""}
-                                                />
-                                                {ejecutando === g.id ? "Calculando..." : "Pagar"}
+                                                {ejecutando === g.id ? (
+                                                    <LoaderInline mensaje="Calculando…" size={13} />
+                                                ) : (
+                                                    <>
+                                                        <Icon name="DollarSign" size={14} />
+                                                        Pagar
+                                                    </>
+                                                )}
                                             </button>
                                         </td>
                                     </tr>

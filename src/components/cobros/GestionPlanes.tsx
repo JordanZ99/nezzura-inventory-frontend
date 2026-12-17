@@ -9,6 +9,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { useAccionesPlanes, usePlanes } from "@/hooks/usePlanes"
 import type { EstadoCobroPlan, PlanCliente } from "@/types"
 
@@ -214,7 +215,7 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                 </div>
 
                 {cargando ? (
-                    <p style={{ textAlign: "center", color: "var(--text-muted)", fontWeight: 600 }}>Cargando cuentas...</p>
+                    <CargandoBloque mensaje="Cargando cuentas…" tamano="lg" />
                 ) : visibles.length === 0 ? (
                     <div style={{
                         padding: "34px 20px", textAlign: "center", borderRadius: 16,

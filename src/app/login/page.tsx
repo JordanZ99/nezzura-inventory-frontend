@@ -8,6 +8,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import Icon from "@/components/ui/Icon"
+import { LoaderInline } from "@/components/ui/Loader"
 import BorderGlow from "@/components/ui/BorderGlow"
 
 export default function LoginPage() {
@@ -349,12 +350,7 @@ export default function LoginPage() {
                             onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)" }}
                         >
                             {loading ? (
-                                <>
-                                    <div style={{ animation: "spin 1s linear infinite", display: "flex" }}>
-                                        <Icon name="Loader" size={18} color="#6841d2" />
-                                    </div>
-                                    Iniciando...
-                                </>
+                                <LoaderInline mensaje="Iniciando…" size={18} />
                             ) : (
                                 <>
                                     <Icon name="LogIn" size={18} color="#6841d2" />
@@ -539,12 +535,7 @@ export default function LoginPage() {
                                     }}
                                 >
                                     {resetLoading ? (
-                                        <>
-                                            <div style={{ animation: "spin 1s linear infinite", display: "flex" }}>
-                                                <Icon name="Loader" size={18} color="#6841d2" />
-                                            </div>
-                                            Enviando...
-                                        </>
+                                        <LoaderInline mensaje="Enviando…" size={18} />
                                     ) : (
                                         <>
                                             <Icon name="Mail" size={18} color="#6841d2" />
@@ -584,7 +575,6 @@ export default function LoginPage() {
 
             <style>{`
                 input::placeholder { color: rgba(255,255,255,0.45) !important; }
-                @keyframes spin { to { transform: rotate(360deg); } }
                 @keyframes fadeUp {
                     from { opacity: 0; transform: translateY(20px); }
                     to   { opacity: 1; transform: translateY(0); }

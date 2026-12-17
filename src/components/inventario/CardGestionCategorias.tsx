@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import type { Categoria } from "@/lib/api"
 
 interface Props {
@@ -84,9 +85,7 @@ export default function CardGestionCategorias({
 
             {/* Lista de categorías existentes — scrollable si sobran */}
             {cargandoCats ? (
-                <p style={{ textAlign: "center", color: "var(--text-muted)", padding: 20, fontSize: "0.8rem" }}>
-                    Cargando categorías...
-                </p>
+                <CargandoBloque mensaje="Cargando categorías…" compacto style={{ padding: 20 }} />
             ) : categorias.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "24px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
                     <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, fontWeight: 600 }}>

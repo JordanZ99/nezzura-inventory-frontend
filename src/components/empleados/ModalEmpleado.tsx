@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import Switch from "@/components/ui/Switch"
 import type { Empleado, RolTenant } from "@/types"
 
@@ -162,9 +163,7 @@ export default function ModalEmpleado({
                             </div>
                         )}
                         {cargandoRoles ? (
-                            <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                Cargando roles…
-                            </p>
+                            <CargandoBloque mensaje="Cargando roles…" tamano="sm" compacto style={{ padding: "8px 0" }} />
                         ) : roles.length === 0 ? (
                             <p style={{ margin: 0, fontSize: "0.78rem", color: "#b71c1c", fontWeight: 600 }}>
                                 No hay roles configurados en este negocio.

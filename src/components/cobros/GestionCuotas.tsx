@@ -14,6 +14,7 @@
 import { useState } from "react"
 import { useQueries } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { api } from "@/lib/api"
 import { useAccionesCobros, useCuotas } from "@/hooks/useCobros"
 import type { CuotaCliente, FrecuenciaCuota, TipoCuota } from "@/types"
@@ -287,7 +288,7 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
             {/* Listas: ventas a plazos arriba, cuotas después */}
             <div style={{ flex: "1 1 340px", minWidth: 0 }}>
                 {cargando ? (
-                    <p style={{ textAlign: "center", color: "var(--text-muted)", fontWeight: 600 }}>Cargando...</p>
+                    <CargandoBloque mensaje="Cargando cuotas…" tamano="lg" />
                 ) : cuotas.length === 0 ? (
                     <div style={{
                         padding: "34px 20px", textAlign: "center", borderRadius: 16,

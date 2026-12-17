@@ -10,6 +10,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
 import type { ResumenConteo } from "@/lib/api"
 import type { useConteoData } from "@/hooks/useConteoData"
@@ -91,8 +92,8 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
             <ToastBanner />
 
             {cargando ? (
-                <div className="card" style={{ padding: 24, textAlign: "center" }}>
-                    <p style={{ margin: 0, color: "var(--text-muted)", fontWeight: 600 }}>Cargando auditoría…</p>
+                <div className="card" style={{ padding: 24 }}>
+                    <CargandoBloque mensaje="Cargando auditoría…" compacto />
                 </div>
             ) : sesion ? (
                 <>

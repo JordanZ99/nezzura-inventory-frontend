@@ -10,6 +10,7 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { CargandoBloque, CargandoPantalla, LoaderInline } from "@/components/ui/Loader"
 import { BASE_URL, ROLES_CLAVE, ROLES_ORDEN } from "@/lib/api"
 import { getAuthHeaders } from "@/lib/api/client"
 import { supabase } from "@/lib/supabase"
@@ -191,13 +192,13 @@ function Consentimiento() {
                                 Denegar
                             </button>
                             <button type="button" disabled={ocupado} onClick={aprobar} className="btn-primary" style={{ padding: "7px 16px", fontSize: "0.74rem" }}>
-                                {ocupado ? "Autorizando…" : "Autorizar conexión"}
+                                {ocupado ? <LoaderInline mensaje="Autorizando…" size={13} /> : "Autorizar conexión"}
                             </button>
                         </div>
                     </>
                 )}
                 {cargando && (
-                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)" }}>Cargando…</p>
+                    <CargandoBloque mensaje="Cargando…" tamano="sm" compacto style={{ padding: "8px 0" }} />
                 )}
                 {error && !token && (
                     <p style={{ margin: 0, fontSize: "0.74rem", color: "#b71c1c", fontWeight: 700 }}>{error}</p>
@@ -209,7 +210,7 @@ function Consentimiento() {
 
 export default function OAuthConsentPage() {
     return (
-        <Suspense fallback={<div style={{ padding: 24 }}>Cargando…</div>}>
+        <Suspense fallback={<CargandoPantalla mensaje="Cargando…" fondo="var(--bg-app)" colorTexto="var(--text-main)" />}>
             <Consentimiento />
         </Suspense>
     )

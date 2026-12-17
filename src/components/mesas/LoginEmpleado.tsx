@@ -13,6 +13,7 @@
 
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useTenant } from "@/contexts/TenantContext"
 import { api } from "@/lib/api"
@@ -198,9 +199,7 @@ export function LoginEmpleado() {
                     <>
                         {/* ── Selector de empleado ── */}
                         {cargando ? (
-                            <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", padding: 18 }}>
-                                Cargando empleados...
-                            </p>
+                            <CargandoBloque mensaje="Cargando empleados…" compacto />
                         ) : activos.length === 0 ? (
                             <div style={{
                                 padding: "16px 18px", borderRadius: 14, background: "var(--bg-card2)",

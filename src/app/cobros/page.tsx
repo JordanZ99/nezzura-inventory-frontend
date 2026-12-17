@@ -11,6 +11,7 @@ import { useQueries } from "@tanstack/react-query"
 import PageHeader from "@/components/ui/PageHeader"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
 import StatsCobros from "@/components/cobros/StatsCobros"
 import ListaCobros from "@/components/cobros/ListaCobros"
@@ -866,7 +867,7 @@ export default function Cobros() {
                             Interés simple diario sobre el saldo VENCIDO de cada cobro. Se muestra aparte y solo se cobra cuando tú lo cargas. Aviso: la tasa debe estar pactada con el cliente (sin pacto, la ley da 6% anual tras requerimiento).
                         </p>
                         {cargandoMora ? (
-                            <p style={{ margin: "10px 0", textAlign: "center", color: "var(--text-muted)", fontWeight: 600 }}>Cargando...</p>
+                            <CargandoBloque mensaje="Cargando configuración…" compacto />
                         ) : (
                             <>
                                 <label style={{ ...estLabel, marginTop: 8, display: "flex", alignItems: "center", gap: 10 }}>

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
+import { LoaderInline } from "@/components/ui/Loader"
 import type { ClientePos } from "@/hooks/usePosCarrito"
 import type { ClienteCampos } from "@/types"
 
@@ -220,7 +221,7 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
                             />
                             <div style={{ marginTop: 8, maxHeight: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
                                 {clientesQuery.isPending && (
-                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)" }}>Buscando…</p>
+                                    <LoaderInline mensaje="Buscando…" size={12} />
                                 )}
                                 {!clientesQuery.isPending && resultados.length === 0 && (
                                     <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)" }}>

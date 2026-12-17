@@ -17,6 +17,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import Icon from "@/components/ui/Icon"
+import { CargandoPantalla, LoaderInline } from "@/components/ui/Loader"
 
 type Estado = "verificando" | "formulario" | "listo" | "error"
 
@@ -81,14 +82,12 @@ export default function RestablecerPage() {
     // ── Verificando el token ──
     if (estado === "verificando") {
         return (
-            <div style={EST_PANTALLA}>
-                <div style={{
-                    width: 44, height: 44, borderRadius: "50%",
-                    border: "4px solid var(--border-light, rgba(255,255,255,0.2))",
-                    borderTopColor: "var(--primary-mid)", animation: "spin 1s linear infinite",
-                }} />
-                <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-            </div>
+            <CargandoPantalla
+                mensaje="Verificando tu enlace…"
+                detalle="Esto toma solo un momento."
+                fondo="var(--gradient-bg-login, var(--bg-app))"
+                colorTexto="var(--text-main)"
+            />
         )
     }
 
@@ -227,7 +226,7 @@ export default function RestablecerPage() {
                         }}
                     >
                         {guardando
-                            ? <> <div style={{ animation: "spin 1s linear infinite", display: "flex" }}> <Icon name="Loader" size={18} color="#fff" /> </div> Guardando… </>
+                            ? <LoaderInline mensaje="Guardando…" size={17} />
                             : <> <Icon name="Check" size={18} color="#fff" /> Guardar contraseña </>}
                     </button>
                 </form>
@@ -238,7 +237,6 @@ export default function RestablecerPage() {
                     </Link>
                 </p>
             </div>
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
     )
 }

@@ -28,6 +28,7 @@ import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
+import { CargandoPantalla } from "@/components/ui/Loader"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
 
@@ -550,15 +551,16 @@ export default function CatalogoView({ slug }: { slug: string }) {
     }, [])
 
     // ── Loading ──
+    // El catálogo público usa el mismo sistema de carga que el gestor; los
+    // colores salen de las variables del tema activo hasta que llegue `datos`.
     if (cargando) {
         return (
-            <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
-                <div style={{ textAlign: "center" }}>
-                    <div style={{ width: 48, height: 48, border: "4px solid var(--border-primary)", borderTopColor: "var(--primary-mid)", borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
-                    <p style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.9rem" }}>Cargando catálogo...</p>
-                </div>
-                <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-            </div>
+            <CargandoPantalla
+                mensaje="Cargando catálogo…"
+                detalle="Estamos preparando los productos y precios."
+                fondo="var(--bg-app)"
+                colorTexto="var(--text-main)"
+            />
         )
     }
 

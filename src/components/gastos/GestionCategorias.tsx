@@ -7,6 +7,7 @@
 
 import { useState, type Dispatch, type SetStateAction } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 
 interface Props {
     esMobile: boolean
@@ -134,9 +135,7 @@ export default function GestionCategorias({
 
                 {/* Lista de categorías */}
                 {cargandoCats ? (
-                    <p style={{ textAlign: "center", color: "var(--text-muted)", padding: 20, fontSize: "0.8rem" }}>
-                        Cargando categorías...
-                    </p>
+                    <CargandoBloque mensaje="Cargando categorías…" />
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", flex: 1, minHeight: 0, scrollbarWidth: "thin" }}>
                         {categoriasGasto.map(cat => {

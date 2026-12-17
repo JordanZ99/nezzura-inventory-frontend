@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import type { Dispatch, SetStateAction } from "react"
 import type { Producto } from "@/lib/api"
@@ -110,9 +111,7 @@ export function GridProductos({
             </div>
 
             {cargando ? (
-                <div style={{ textAlign: "center", padding: 40, color: "var(--text-muted)" }}>
-                    Cargando productos...
-                </div>
+                <CargandoBloque mensaje="Cargando productos…" tamano="lg" style={{ padding: 40 }} />
             ) : (
                 <div style={{
                     display: "grid",

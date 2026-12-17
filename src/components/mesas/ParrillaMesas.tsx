@@ -16,6 +16,7 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import type { Mesa } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 
@@ -138,11 +139,7 @@ export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEdi
     }
 
     if (cargando) {
-        return (
-            <div style={{ textAlign: "center", padding: 40, color: "var(--text-muted)" }}>
-                Cargando mesas...
-            </div>
-        )
+        return <CargandoBloque mensaje="Cargando mesas…" tamano="lg" style={{ padding: 40 }} />
     }
 
     return (

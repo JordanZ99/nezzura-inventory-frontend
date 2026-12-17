@@ -10,6 +10,7 @@
 
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque } from "@/components/ui/Loader"
 import { useAccionesCobros } from "@/hooks/useCobros"
 import type { Cobro, PagoCobro } from "@/types"
 
@@ -86,11 +87,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
     }
 
     if (cargando) {
-        return (
-            <div style={{ padding: 24, textAlign: "center", color: "var(--text-muted)", fontWeight: 600 }}>
-                Cargando cobros...
-            </div>
-        )
+        return <CargandoBloque mensaje="Cargando cobros…" tamano="lg" />
     }
     if (cobros.length === 0) {
         return (

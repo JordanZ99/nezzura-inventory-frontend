@@ -22,6 +22,7 @@ import { useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import PageHeader from "@/components/ui/PageHeader"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
 import {
     almacenamientoApi,
@@ -259,8 +260,14 @@ export default function Almacenamiento() {
                                 fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-icons, #555)",
                             }}
                         >
-                            <Icon name="Download" size={16} />
-                            {descargando ? "Preparando respaldo…" : "Descargar respaldo completo"}
+                            {descargando ? (
+                                <LoaderInline mensaje="Preparando respaldo…" size={15} />
+                            ) : (
+                                <>
+                                    <Icon name="Download" size={16} />
+                                    Descargar respaldo completo
+                                </>
+                            )}
                         </button>
                         {/* El upgrade solo tiene sentido en básico: en Plus ya
                             están en el plan tope (evita el botón confuso) */}
@@ -313,9 +320,11 @@ export default function Almacenamiento() {
                         </div>
 
                         {isLoading && (
-                            <p style={{ padding: 24, fontSize: "0.85rem", color: "var(--text-label, #777)" }}>
-                                Cargando tu inventario de imágenes…
-                            </p>
+                            <CargandoBloque
+                                mensaje="Cargando tu inventario de imágenes…"
+                                detalle="Solo se descargan miniaturas ligeras."
+                                style={{ padding: 28 }}
+                            />
                         )}
                         {isError && (
                             <p style={{ padding: 24, fontSize: "0.85rem", color: "#b71c1c" }}>

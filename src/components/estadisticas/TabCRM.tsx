@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { LineChart, BarChart } from "@tremor/react"
 import Icon from "@/components/ui/Icon"
+import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { api } from "@/lib/api"
 import type {
     Cliente, ClienteCampos, ResumenClientes,
@@ -632,7 +633,7 @@ export default function TabCRM({ rango, todo }: Props) {
                         </thead>
                         <tbody>
                             {clientesQuery.isPending && (
-                                <tr><td colSpan={9} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>Cargando clientes…</td></tr>
+                                <tr><td colSpan={9} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando clientes…" compacto style={{ padding: 28 }} /></td></tr>
                             )}
                             {!clientesQuery.isPending && clientesFiltrados.length === 0 && (
                                 <tr>
@@ -770,7 +771,7 @@ export default function TabCRM({ rango, todo }: Props) {
             {fichaId && (
                 <Overlay onClose={() => setFichaId(null)} ancho={560}>
                     {fichaQuery.isPending || !ficha ? (
-                        <p style={{ margin: "20px 0", textAlign: "center", color: "var(--text-muted)", fontSize: "0.8rem" }}>Cargando ficha…</p>
+                        <CargandoBloque mensaje="Cargando ficha…" detalle="Consultando compras y seguimiento." />
                     ) : (
                         <>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
@@ -807,7 +808,7 @@ export default function TabCRM({ rango, todo }: Props) {
                             <div style={{ marginTop: 16 }}>
                                 <p style={{ margin: "0 0 6px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Etiquetas</p>
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                    {etiquetasQuery.isPending && <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Cargando…</span>}
+                                    {etiquetasQuery.isPending && <LoaderInline mensaje="Cargando…" size={12} />}
                                     {etiquetas.map(e => {
                                         const asignada = (ficha.etiquetas ?? []).some(x => x.id === e.id)
                                         const idsActuales = (ficha.etiquetas ?? []).map(x => x.id)
