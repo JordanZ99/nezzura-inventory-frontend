@@ -9,6 +9,7 @@
 // ==============================================================================
 
 import { useEffect, useRef, useState } from "react"
+import SlidingPills from "@/components/ui/SlidingPills"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
@@ -265,37 +266,20 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                     boxShadow: pegada ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
                     transition: "background-color 1s ease, border-color 1s ease, box-shadow 1s ease",
                 }}>
-                    <div
-                        className="cmn-chips"
-                        style={{
-                            display: "flex",
-                            gap: 8,
-                            overflowX: "auto",
-                            padding: "10px 20px 8px",
-                            scrollbarWidth: "none",
-                            boxSizing: "border-box",
-                        }}
-                    >
-                        {categoriasOrdenadas.map(cat => (
-                            <button
-                                key={cat}
-                                onClick={() => saltarA(cat)}
-                                style={{
-                                    padding: "8px 16px", borderRadius: 20,
-                                    border: "none", cursor: "pointer",
-                                    fontSize: "0.8rem", fontWeight: 700,
-                                    whiteSpace: "nowrap",
-                                    background: catActiva === cat ? tema.primary : tema.bgCard,
-                                    color: catActiva === cat ? "var(--on-primary)" : tema.textMuted,
-                                    transition: "all 0.15s",
-                                    flexShrink: 0,
-                                    fontFamily: SERIF,
-                                }}
-                            >
-                                {cat}
-                            </button>
-                        ))}
-                    </div>
+                    <SlidingPills
+                        items={categoriasOrdenadas.map(cat => ({ value: cat, label: cat }))}
+                        value={catActiva ?? ""}
+                        onChange={saltarA}
+                        ariaLabel="Categorías del menú"
+                        activeBackground={tema.primary}
+                        activeColor="var(--on-primary)"
+                        inactiveColor={tema.textMuted}
+                        radius={20}
+                        padding="8px 16px"
+                        fontSize="0.8rem"
+                        buttonStyle={{ fontFamily: SERIF }}
+                        trackStyle={{ padding: "10px 20px 8px" }}
+                    />
                 </div>
             )}
 

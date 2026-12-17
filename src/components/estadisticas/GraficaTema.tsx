@@ -8,21 +8,8 @@
 //    leyendas con variables CSS del tema).
 // ==============================================================================
 
-import { useEffect, useState } from "react"
-
-export function useMovimientoReducido(): boolean {
-    const [reducido, setReducido] = useState(false)
-
-    useEffect(() => {
-        const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-        const actualizar = () => setReducido(mq.matches)
-        actualizar()
-        mq.addEventListener?.("change", actualizar)
-        return () => mq.removeEventListener?.("change", actualizar)
-    }, [])
-
-    return reducido
-}
+// Re-exporta el hook compartido para no romper imports existentes de las gráficas.
+export { useMovimientoReducido } from "@/hooks/useMovimientoReducido"
 
 interface TooltipItem {
     name?: string | number

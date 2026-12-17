@@ -23,6 +23,7 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarFuente, FUENTES_CATALOGO as FUENTES_HERO } from "@/lib/catalogo-fuentes"
 import { normalizarTema } from "@/lib/temas"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import CatalogoGridClasico from "@/components/CatalogoGridClasico"
 import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
@@ -1240,41 +1241,23 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     onBlur={e => e.currentTarget.style.borderColor = tema.border}
                 />
 
-                {/* Filtros de categoría estilo POS: una sola fila scrolleable horizontal (sin flechas) */}
+                {/* Filtros de categoría con Sliding Pill (una fila scrolleable sin flechas) */}
                 {config.mostrar_categorias && categorias.length > 2 && config.template === "grid-clasico" && (
-                    <div style={{ marginTop: 16 }}>
-                        <div
-                            className="catalogo-chips"
-                            style={{
-                                display: "flex",
-                                gap: 8,
-                                overflowX: "auto",
-                                padding: "4px 4px 8px",
-                                scrollbarWidth: "none",
-                                WebkitOverflowScrolling: "touch",
-                            }}
-                        >
-                            <style>{`.catalogo-chips { -ms-overflow-style: none; scrollbar-width: none; } .catalogo-chips::-webkit-scrollbar { display: none; }`}</style>
-                            {categorias.map(cat => (
-                                <button
-                                    key={cat}
-                                    onClick={() => setCatFiltro(cat)}
-                                    style={{
-                                        padding: "8px 16px", borderRadius: 20,
-                                        border: "none", cursor: "pointer",
-                                        fontSize: "0.8rem", fontWeight: 700,
-                                        whiteSpace: "nowrap",
-                                        background: catFiltro === cat ? tema.primary : tema.bgCard,
-                                        color: catFiltro === cat ? "var(--on-primary)" : tema.textMuted,
-                                        transition: "all 0.15s",
-                                        boxShadow: catFiltro === cat ? `0 2px 8px color-mix(in srgb, ${tema.primary} 33%, transparent)` : "0 1px 3px rgba(0,0,0,0.06)",
-                                    }}
-                                >
-                                    {cat}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                    <SlidingPills
+                        items={categorias.map(cat => ({ value: cat, label: cat }))}
+                        value={catFiltro}
+                        onChange={setCatFiltro}
+                        ariaLabel="Categorías del catálogo"
+                        activeBackground={tema.primary}
+                        activeColor="var(--on-primary)"
+                        inactiveColor={tema.textMuted}
+                        radius={20}
+                        padding="8px 16px"
+                        fontSize="0.8rem"
+                        pillStyle={{ boxShadow: `0 2px 8px color-mix(in srgb, ${tema.primary} 33%, transparent)` }}
+                        trackStyle={{ padding: "4px 4px 8px" }}
+                        style={{ marginTop: 16 }}
+                    />
                 )}
             </div>
 

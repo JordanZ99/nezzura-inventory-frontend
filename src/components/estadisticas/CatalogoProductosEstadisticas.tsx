@@ -7,6 +7,7 @@
 import type { Dispatch, SetStateAction } from "react"
 import type { Producto } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import { invertirOrden, OPCIONES_ORDEN_ESTADISTICAS } from "@/lib/ordenamiento"
@@ -49,24 +50,14 @@ export default function CatalogoProductosEstadisticas({
                 <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>{productosFiltrados.length} producto(s)</span>
             </div>
 
-            {/* Pills de categorías */}
-            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, marginBottom: 8, scrollbarWidth: "none" }}>
-                {categoriasCatalogo.map(cat => (
-                    <button
-                        key={cat}
-                        onClick={() => setCatSelecProd(cat)}
-                        style={{
-                            padding: "6px 14px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.78rem",
-                            whiteSpace: "nowrap", cursor: "pointer", transition: "all 0.2s",
-                            background: catSelecProd === cat ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: catSelecProd === cat ? "#fff" : "var(--primary-dark)",
-                            boxShadow: catSelecProd === cat ? "0 2px 6px var(--primary-glow)" : "none"
-                        }}
-                    >
-                        {cat}
-                    </button>
-                ))}
-            </div>
+            {/* Pills de categorías con Sliding Pill */}
+            <SlidingPills
+                items={categoriasCatalogo.map(cat => ({ value: cat, label: cat }))}
+                value={catSelecProd}
+                onChange={setCatSelecProd}
+                ariaLabel="Categorías del catálogo"
+                style={{ paddingBottom: 8, marginBottom: 8 }}
+            />
 
             {/* Buscador + Orden — réplica del diseño de Restock */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

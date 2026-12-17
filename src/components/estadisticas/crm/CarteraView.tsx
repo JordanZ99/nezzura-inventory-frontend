@@ -7,10 +7,13 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import type { Cliente, LtvCliente, ResumenClientes, Segmento } from "@/types"
 import { fmtMoneda, fmtPuntos, fmtFecha as fmtFechaNegocio } from "@/lib/formato"
-import { CardKpi, ChipEtiqueta, ChipSegmento } from "./crmUi"
+import { CardKpi, ChipEtiqueta } from "./crmUi"
+
+const SEGMENTO_TODOS = "__todos__"
 
 const fmtDinero = (n: number) => fmtMoneda(n)
 
@@ -132,26 +135,46 @@ export default function CarteraView({
                     display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
                     marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--border-primary)",
                 }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0 }}>
                         <Icon name="Tags" size={14} color="var(--primary-alter)" /> Segmentos
                     </span>
-                    <ChipSegmento
-                        activo={segmentoSel === null}
-                        onClick={() => setSegmentoSel(null)}
-                        label="Todos"
-                        conteo={clientes.length}
-                        descripcion="Toda la cartera (con los filtros de búsqueda)"
+                    <SlidingPills
+                        items={[
+                            {
+                                value: SEGMENTO_TODOS,
+                                title: "Toda la cartera (con los filtros de búsqueda)",
+                                label: (
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                        Todos
+                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.62rem" }}>
+                                            {clientes.length}
+                                        </span>
+                                    </span>
+                                ),
+                            },
+                            ...segmentos.map(s => ({
+                                value: s.id,
+                                title: s.descripcion,
+                                label: (
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                        {s.nombre}
+                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.62rem" }}>
+                                            {s.conteo}
+                                        </span>
+                                    </span>
+                                ),
+                            })),
+                        ]}
+                        value={segmentoSel ?? SEGMENTO_TODOS}
+                        onChange={v => setSegmentoSel(v === SEGMENTO_TODOS ? null : v)}
+                        ariaLabel="Segmentos de clientes"
+                        activeBackground="var(--primary-mid)"
+                        inactiveColor="var(--text-main)"
+                        padding="5px 11px"
+                        fontSize="0.72rem"
+                        wrap
+                        style={{ flex: "1 1 280px", minWidth: 0 }}
                     />
-                    {segmentos.map(s => (
-                        <ChipSegmento
-                            key={s.id}
-                            activo={segmentoSel === s.id}
-                            onClick={() => setSegmentoSel(segmentoSel === s.id ? null : s.id)}
-                            label={s.nombre}
-                            conteo={s.conteo}
-                            descripcion={s.descripcion}
-                        />
-                    ))}
                 </div>
             </div>
 

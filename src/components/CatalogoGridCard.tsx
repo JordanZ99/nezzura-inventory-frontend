@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
@@ -324,39 +325,29 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                     boxShadow: pegada ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
                     transition: "background-color 1s ease, border-color 1s ease, box-shadow 1s ease",
                 }}>
-                    <div
-                        className="catalogo-chips"
-                        style={{
-                            display: "flex",
-                            gap: 8,
-                            overflowX: "auto",
-                            padding: "10px 20px 8px",
-                            scrollbarWidth: "none",
-                            boxSizing: "border-box",
-                        }}
-                    >
-                        {categoriasOrdenadas.map(cat => (
-                            <button
-                                key={cat}
-                                onClick={() => saltarA(cat)}
-                                style={{
-                                    padding: "8px 16px", borderRadius: 20,
-                                    border: "none", cursor: "pointer",
-                                    fontSize: "0.8rem", fontWeight: 700,
-                                    whiteSpace: "nowrap",
-                                    background: catActiva === cat ? tema.primary : tema.bgCard,
-                                    color: catActiva === cat ? "var(--on-primary)" : tema.textMuted,
-                                    transition: "all 0.15s",
-                                    flexShrink: 0,
-                                }}
-                            >
-                                {cat}
-                                <span style={{ opacity: 0.65, marginLeft: 6, fontSize: "0.7rem", fontWeight: 600 }}>
-                                    {agrupados[cat].length}
-                                </span>
-                            </button>
-                        ))}
-                    </div>
+                    <SlidingPills
+                        items={categoriasOrdenadas.map(cat => ({
+                            value: cat,
+                            label: (
+                                <>
+                                    {cat}
+                                    <span style={{ opacity: 0.65, marginLeft: 2, fontSize: "0.7rem", fontWeight: 600 }}>
+                                        {agrupados[cat].length}
+                                    </span>
+                                </>
+                            ),
+                        }))}
+                        value={catActiva ?? ""}
+                        onChange={saltarA}
+                        ariaLabel="Categorías del catálogo"
+                        activeBackground={tema.primary}
+                        activeColor="var(--on-primary)"
+                        inactiveColor={tema.textMuted}
+                        radius={20}
+                        padding="8px 16px"
+                        fontSize="0.8rem"
+                        trackStyle={{ padding: "10px 20px 8px" }}
+                    />
                 </div>
             )}
 

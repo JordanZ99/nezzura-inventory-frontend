@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import type { ConteoItem, Producto } from "@/lib/api"
 import { claveConteo } from "@/hooks/useConteoData"
 import { categoriasUnicas, filtrarProductos } from "@/lib/ordenamiento"
@@ -176,23 +177,15 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
 
     return (
         <>
-            {/* Categorías */}
-            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, marginBottom: 8, scrollbarWidth: "none" }}>
-                {categorias.map(cat => (
-                    <button
-                        key={cat}
-                        onClick={() => setCatSelec(cat)}
-                        style={{
-                            padding: "6px 14px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.8rem", whiteSpace: "nowrap", cursor: "pointer", transition: "all 0.2s",
-                            background: catSelec === cat ? "var(--gradient-1)" : "var(--bg-card2)",
-                            color: catSelec === cat ? "#fff" : "var(--primary-dark)",
-                            boxShadow: catSelec === cat ? "0 2px 6px var(--primary-glow)" : "none"
-                        }}
-                    >
-                        {cat}
-                    </button>
-                ))}
-            </div>
+            {/* Categorías con Sliding Pill */}
+            <SlidingPills
+                items={categorias.map(cat => ({ value: cat, label: cat }))}
+                value={catSelec}
+                onChange={setCatSelec}
+                ariaLabel="Categorías del conteo"
+                fontSize="0.8rem"
+                style={{ paddingBottom: 8, marginBottom: 8 }}
+            />
 
             {/* Buscador + orden + modo a ciegas */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

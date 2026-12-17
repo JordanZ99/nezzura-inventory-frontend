@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
 import { normalizarTema } from "@/lib/temas"
 import PageHeader from "@/components/ui/PageHeader"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { ToastBanner } from "@/components/ui/Toast"
 import CardTurnos from "@/components/estadisticas/CardTurnos"
 import TabCRM from "@/components/estadisticas/TabCRM"
@@ -201,33 +202,28 @@ export default function Estadisticas() {
                     />
                 )}
 
-                {/* ── Tabs: Ventas | Clientes (mismo período contable) ── */}
-                <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-                    {TABS_PANEL.map(t => (
-                        <button
-                            key={t.id}
-                            onClick={() => setTabPanel(t.id)}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: "10px 20px",
-                                borderRadius: 12,
-                                border: "none",
-                                fontWeight: 700,
-                                fontSize: "0.85rem",
-                                cursor: "pointer",
-                                background: tabPanel === t.id ? "var(--primary-mid)" : "var(--bg-card)",
-                                color: tabPanel === t.id ? "#fff" : "var(--text-muted)",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-                                transition: "all 0.2s",
-                            }}
-                        >
-                            <Icon name={t.icon as any} size={16} />
-                            {t.label}
-                        </button>
-                    ))}
-                </div>
+                {/* ── Tabs: Ventas | CRM | Historial (mismo período contable) ── */}
+                <SlidingPills
+                    items={TABS_PANEL.map(t => ({
+                        value: t.id,
+                        label: (
+                            <>
+                                <Icon name={t.icon as any} size={16} />
+                                {t.label}
+                            </>
+                        ),
+                    }))}
+                    value={tabPanel}
+                    onChange={setTabPanel}
+                    ariaLabel="Secciones de Estadísticas"
+                    activeBackground="var(--primary-mid)"
+                    wrap
+                    radius={12}
+                    gap={8}
+                    padding="10px 20px"
+                    fontSize="0.85rem"
+                    style={{ marginBottom: 16 }}
+                />
 
                 {tabPanel === "ventas" && (
                     <>

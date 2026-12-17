@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { fmtMoneda } from "@/lib/formato"
@@ -659,48 +660,45 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                             {/* Variaciones (selector, igual que en el modo IG): primero el
                                 selector para que el precio de abajo refleje la elección */}
                             {variaciones.length > 0 && (
-                                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-                                    {variaciones.map(v => {
-                                        const activa = v.nombre === variacionSel
+                                <SlidingPills
+                                    items={variaciones.map(v => {
                                         const agotada = stockPorVar && (v.stock ?? 0) <= 0
                                         // Tamaño propio (066): pill "X cm" junto al nombre,
                                         // salvo que el nombre ya lo mencione (ej. "30 cm").
                                         const muestraTamano = v.tamano_cm != null && !/cm/i.test(v.nombre)
-                                        return (
-                                            <button
-                                                key={v.id}
-                                                disabled={agotada}
-                                                onClick={() => setVariacionSel(v.nombre)}
-                                                style={{
-                                                    display: "flex", alignItems: "center", gap: 8,
-                                                    padding: "7px 14px",
-                                                    borderRadius: 999,
-                                                    border: `1.5px solid ${activa ? tema.primary : tema.border}`,
-                                                    background: activa ? `color-mix(in srgb, ${tema.primary} 10%, transparent)` : tema.bgCard,
-                                                    color: agotada ? tema.textMuted : tema.text,
-                                                    fontWeight: 700,
-                                                    fontSize: "0.78rem",
-                                                    cursor: agotada ? "not-allowed" : "pointer",
-                                                    opacity: agotada ? 0.55 : 1,
-                                                    transition: "all 0.15s",
-                                                }}
-                                            >
-                                                {v.nombre}
-                                                {muestraTamano && (
-                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: "0.66rem", fontWeight: 600, opacity: 0.8 }}>
-                                                        <Icon name="Ruler" size={11} /> {Number(v.tamano_cm)} cm
-                                                    </span>
-                                                )}
-                                                {stockPorVar && !agotada && (
-                                                    <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
-                                                )}
-                                                {agotada
-                                                    ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
-                                                    : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>{fmtMoneda(v.precio)}</span>)}
-                                            </button>
-                                        )
+                                        return {
+                                            value: v.nombre,
+                                            disabled: agotada,
+                                            label: (
+                                                <>
+                                                    {v.nombre}
+                                                    {muestraTamano && (
+                                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: "0.66rem", fontWeight: 600, opacity: 0.8 }}>
+                                                            <Icon name="Ruler" size={11} /> {Number(v.tamano_cm)} cm
+                                                        </span>
+                                                    )}
+                                                    {stockPorVar && !agotada && (
+                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
+                                                    )}
+                                                    {agotada
+                                                        ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
+                                                        : (config.mostrar_precios && <span style={{ fontWeight: 800, opacity: 0.88 }}>{fmtMoneda(v.precio)}</span>)}
+                                                </>
+                                            ),
+                                        }
                                     })}
-                                </div>
+                                    value={variacionSel}
+                                    onChange={setVariacionSel}
+                                    ariaLabel="Variaciones del producto"
+                                    activeBackground={tema.primary}
+                                    activeColor="var(--on-primary)"
+                                    inactiveColor={tema.text}
+                                    radius={999}
+                                    padding="7px 14px"
+                                    fontSize="0.78rem"
+                                    wrap
+                                    style={{ marginBottom: 14 }}
+                                />
                             )}
 
                             {producto.descripcion && (
@@ -1227,48 +1225,44 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                     {/* Selector de variación (siempre visible si el producto tiene,
                         incluso con precios ocultos — Fase 6) */}
                     {variaciones.length > 0 && (
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                            {variaciones.map(v => {
-                                const activa = v.nombre === variacionSel
+                        <SlidingPills
+                            items={variaciones.map(v => {
                                 const agotada = stockPorVar && (v.stock ?? 0) <= 0
                                 // Tamaño propio (066): pill "X cm" junto al nombre,
                                 // salvo que el nombre ya lo mencione (ej. "30 cm").
                                 const muestraTamano = v.tamano_cm != null && !/cm/i.test(v.nombre)
-                                return (
-                                    <button
-                                        key={v.id}
-                                        disabled={agotada}
-                                        onClick={() => setVariacionSel(v.nombre)}
-                                        style={{
-                                            display: "flex", alignItems: "center", gap: 8,
-                                            padding: "7px 14px",
-                                            borderRadius: 20,
-                                            border: `1.5px solid ${activa ? tema.primary : tema.border}`,
-                                            background: activa ? `color-mix(in srgb, ${tema.primary} 10%, transparent)` : tema.bg,
-                                            color: agotada ? tema.textMuted : tema.text,
-                                            fontWeight: 700,
-                                            fontSize: "0.78rem",
-                                            cursor: agotada ? "not-allowed" : "pointer",
-                                            opacity: agotada ? 0.55 : 1,
-                                            transition: "all 0.15s",
-                                        }}
-                                    >
-                                        {v.nombre}
-                                        {muestraTamano && (
-                                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: "0.66rem", fontWeight: 600, opacity: 0.8 }}>
-                                                <Icon name="Ruler" size={11} /> {Number(v.tamano_cm)} cm
-                                            </span>
-                                        )}
-                                        {stockPorVar && !agotada && (
-                                            <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
-                                        )}
-                                        {agotada
-                                            ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
-                                            : (config.mostrar_precios && <span style={{ color: tema.primaryDark, fontWeight: 800 }}>{fmtMoneda(v.precio)}</span>)}
-                                    </button>
-                                )
+                                return {
+                                    value: v.nombre,
+                                    disabled: agotada,
+                                    label: (
+                                        <>
+                                            {v.nombre}
+                                            {muestraTamano && (
+                                                <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: "0.66rem", fontWeight: 600, opacity: 0.8 }}>
+                                                    <Icon name="Ruler" size={11} /> {Number(v.tamano_cm)} cm
+                                                </span>
+                                            )}
+                                            {stockPorVar && !agotada && (
+                                                <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
+                                            )}
+                                            {agotada
+                                                ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
+                                                : (config.mostrar_precios && <span style={{ fontWeight: 800, opacity: 0.88 }}>{fmtMoneda(v.precio)}</span>)}
+                                        </>
+                                    ),
+                                }
                             })}
-                        </div>
+                            value={variacionSel}
+                            onChange={setVariacionSel}
+                            ariaLabel="Variaciones del producto"
+                            activeBackground={tema.primary}
+                            activeColor="var(--on-primary)"
+                            inactiveColor={tema.text}
+                            radius={20}
+                            padding="7px 14px"
+                            fontSize="0.78rem"
+                            wrap
+                        />
                     )}
 
                     {/* Categorías */}

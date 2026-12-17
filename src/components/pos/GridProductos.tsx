@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import type { Dispatch, SetStateAction } from "react"
@@ -50,25 +51,15 @@ export function GridProductos({
 }: Props) {
     return (
         <>
-            {/* ── Filtro de categorías como pills (inspirado en Editar Prod.) ── */}
+            {/* ── Filtro de categorías con Sliding Pill ── */}
             <div style={{ marginTop: 22, marginBottom: 12 }}>
-                <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "4px 8px 8px", scrollbarWidth: "none" }}>
-                    {categorias.map(cat => (
-                        <button
-                            key={cat}
-                            onClick={() => setCategoriaSeleccionada(cat)}
-                            style={{
-                                padding: "6px 14px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.78rem",
-                                whiteSpace: "nowrap", cursor: "pointer", transition: "all 0.2s",
-                                background: categoriaSeleccionada === cat ? "var(--primary-mid)" : "var(--bg-card2)",
-                                color: categoriaSeleccionada === cat ? "#fff" : "var(--primary-dark)",
-                                boxShadow: categoriaSeleccionada === cat ? "0 2px 6px var(--primary-glow)" : "none"
-                            }}
-                        >
-                            {cat}
-                        </button>
-                    ))}
-                </div>
+                <SlidingPills
+                    items={categorias.map(cat => ({ value: cat, label: cat }))}
+                    value={categoriaSeleccionada}
+                    onChange={setCategoriaSeleccionada}
+                    ariaLabel="Categorías de productos"
+                    trackStyle={{ padding: "4px 8px 8px" }}
+                />
             </div>
 
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

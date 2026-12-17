@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react"
 import Icon from "@/components/ui/Icon"
+import SlidingPills from "@/components/ui/SlidingPills"
 import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
 import type { Producto } from "@/lib/api"
 import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
@@ -29,23 +30,15 @@ export default function GridEditar({
 }: Props) {
     return (
         <>
-            {/* Categorías */}
-            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, marginBottom: 8, scrollbarWidth: "none" }}>
-                {["Todas", ...categoriasExistentes].map(cat => (
-                    <button
-                        key={cat}
-                        onClick={() => setCatSelecEditar(cat)}
-                        style={{
-                            padding: "6px 14px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.8rem", whiteSpace: "nowrap", cursor: "pointer", transition: "all 0.2s",
-                            background: catSelecEditar === cat ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: catSelecEditar === cat ? "#fff" : "var(--primary-dark)",
-                            boxShadow: catSelecEditar === cat ? "0 2px 6px var(--primary-glow)" : "none"
-                        }}
-                    >
-                        {cat}
-                    </button>
-                ))}
-            </div>
+            {/* Categorías con Sliding Pill */}
+            <SlidingPills
+                items={["Todas", ...categoriasExistentes].map(cat => ({ value: cat, label: cat }))}
+                value={catSelecEditar}
+                onChange={setCatSelecEditar}
+                ariaLabel="Categorías para editar"
+                fontSize="0.8rem"
+                style={{ paddingBottom: 8, marginBottom: 8 }}
+            />
 
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 200 }}>
