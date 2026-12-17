@@ -26,16 +26,19 @@ export interface DatosActualizarEmpleado {
     activo?: boolean
 }
 
-export function useEmpleados() {
+export function useEmpleados({ enabled = true }: { enabled?: boolean } = {}) {
     const { tenant } = useTenant()
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const tenantId = tenant?.tenant_id
 
+    // `enabled` permite no disparar GET /empleados/ cuando el rol activo no
+    // tiene el permiso `empleados` (el backend responde 403 y la UI solo
+    // muestra la tarjeta de acceso restringido).
     const empleadosQuery = useQuery({
         queryKey: tenantId ? ["empleados", tenantId] : ["empleados", "sin-tenant"],
         queryFn: () => api.getEmpleados(),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enabled,
         // La lista se usa en el login de la tablet y en la gestión: un refresco
         // suave mantiene altas/bajas visibles sin recargar.
         refetchInterval: 60_000,
@@ -85,7 +88,7 @@ export function useEmpleados() {
 
     return {
         empleados: empleadosQuery.data ?? [],
-        cargando: empleadosQuery.isPending,
+        cargando: enabled ? empleadosQuery.isLoading : false,
         recargar: invalidar,
         crear,
         actualizar,

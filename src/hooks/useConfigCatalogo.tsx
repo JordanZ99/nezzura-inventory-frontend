@@ -28,6 +28,10 @@ export function useConfigCatalogo(tab: string) {
     // ── Configuración del catálogo público ──
     const [catalogoConfig, setCatalogoConfig] = useState<CatalogoConfig | null>(null)
     const [cargandoCatalogo, setCargandoCatalogo] = useState(false)
+    /** Error de carga de la config del catálogo (p. ej. 403 sin permiso `ajustes`). */
+    const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null)
+    // Contador para reintentar la carga tras un error.
+    const [recargaCatalogo, setRecargaCatalogo] = useState(0)
     const configCargadaRef = useRef(false)
 
     // ── Tarjeta Compartir ──
@@ -114,6 +118,7 @@ export function useConfigCatalogo(tab: string) {
     useEffect(() => {
         async function loadCatalogo() {
             setCargandoCatalogo(true)
+            setErrorCatalogo(null)
             try {
                 const [config, cats] = await Promise.all([
                     api.getConfigCatalogo(),
@@ -121,8 +126,11 @@ export function useConfigCatalogo(tab: string) {
                 ])
                 setCatalogoConfig(config)
                 setCategoriasCatalogo(cats)
-            } catch (e) {
+            } catch (e: unknown) {
+                // Se guarda el mensaje para mostrar un fallback en vez de
+                // renderizar la configuración con datos nulos.
                 console.error("Error cargando config del catálogo:", e)
+                setErrorCatalogo(e instanceof Error ? e.message : "No se pudo cargar la configuración del catálogo")
             } finally {
                 setCargandoCatalogo(false)
             }
@@ -135,7 +143,13 @@ export function useConfigCatalogo(tab: string) {
             configCargadaRef.current = true
             loadCatalogo()
         }
-    }, [tab])
+    }, [tab, recargaCatalogo]);
+
+    /** Vuelve a intentar la carga de la configuración del catálogo. */
+    function reintentarCatalogo() {
+        configCargadaRef.current = false
+        setRecargaCatalogo(n => n + 1)
+    }
 
     // ── Alternar visibilidad de una categoría ──
     async function toggleCategoria(categoria: string) {
@@ -273,6 +287,8 @@ export function useConfigCatalogo(tab: string) {
         catalogoConfig,
         setCatalogoConfig,
         cargandoCatalogo,
+        errorCatalogo,
+        reintentarCatalogo,
         categoriasCatalogo,
         categoriaToggling,
         campoGuardando,

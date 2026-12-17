@@ -35,6 +35,8 @@ export interface PerfilLocal {
     modulos: Record<string, boolean> | null
     /** Modo empleados (migración 092): si true la tablet exige empleado/PIN. */
     modo_empleados?: boolean
+    /** Duración de la sesión de empleado en servidor (migración 094): 1–24 h. */
+    empleado_sesion_horas?: number
     // ── Datos de contacto (como tenants en Supabase, migración 043) ──
     telefono?: string
     correo?: string

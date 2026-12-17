@@ -1,7 +1,15 @@
 import { request } from "./client"
-import type { Empleado, RespuestaVerificarEmpleado } from "@/types"
+import type {
+    Empleado, RespuestaLoginEmpleados, RespuestaVerificarEmpleado,
+} from "@/types"
 
 export const empleadosApi = {
+    /**
+     * Nómina mínima para la pantalla de login: solo JWT de Supabase, sin
+     * sesión de empleado todavía. No expone permisos ni datos sensibles.
+     */
+    getEmpleadosLogin: () => request<RespuestaLoginEmpleados>("/empleados/login"),
+
     getEmpleados: () => request<Empleado[]>("/empleados/"),
 
     crearEmpleado: (data: {
@@ -32,13 +40,23 @@ export const empleadosApi = {
 
     /**
      * Login del empleado sobre la tablet ya autenticada como el negocio.
-     * Un PIN incorrecto responde 200 con ok=false y `mensaje`: es un flujo
-     * normal del POS, no un error de red. Si es correcto trae el snapshot del
-     * rol (permisos, interfaz e inicio).
+     * Un PIN incorrecto o un bloqueo responden 200 con ok=false y `mensaje`:
+     * es un flujo normal del POS, no un error de red. Si es correcto trae el
+     * snapshot del rol (permisos, interfaz e inicio) y la sesión opaca
+     * (`sesion_token`, `expira_en`, `sesion_horas`).
      */
     verificarEmpleado: (data: { empleado_id: string; pin: string }) =>
         request<RespuestaVerificarEmpleado>("/empleados/verificar", {
             method: "POST",
             body: JSON.stringify(data),
+        }),
+
+    /**
+     * Revoca en el servidor la sesión de empleado del header
+     * `X-Empleado-Sesion`. Idempotente; solo requiere el JWT del negocio.
+     */
+    salirEmpleado: () =>
+        request<{ ok: boolean; revocada: boolean }>("/empleados/salir", {
+            method: "POST",
         }),
 }

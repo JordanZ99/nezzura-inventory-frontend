@@ -12,16 +12,17 @@ import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import type { ActualizarRol, NuevoRol } from "@/types"
 
-export function useRoles() {
+export function useRoles({ enabled = true }: { enabled?: boolean } = {}) {
     const { tenant } = useTenant()
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const tenantId = tenant?.tenant_id
 
+    // `enabled` evita GET /roles/ si el rol activo no tiene permiso `empleados`.
     const rolesQuery = useQuery({
         queryKey: tenantId ? ["roles", tenantId] : ["roles", "sin-tenant"],
         queryFn: () => api.getRoles(),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enabled,
         refetchInterval: 60_000,
     })
 
@@ -69,7 +70,7 @@ export function useRoles() {
 
     return {
         roles: rolesQuery.data ?? [],
-        cargando: rolesQuery.isPending,
+        cargando: enabled ? rolesQuery.isLoading : false,
         recargar: invalidar,
         crear,
         actualizar,

@@ -26,6 +26,11 @@ interface Props {
     modoEmpleados: boolean
     toggleModoEmpleados: (v: boolean) => void
     guardandoModoEmpleados: boolean
+    // Sesión de empleado en servidor (migración 094): duración en horas 1–24.
+    horasSesion: string
+    setHorasSesion: (v: string) => void
+    guardarHorasSesion: () => void
+    guardandoHorasSesion: boolean
 }
 
 /** Días de la semana en orden natural; sin acento (mismas claves del backend). */
@@ -119,6 +124,10 @@ export function CardMiNegocio({
     modoEmpleados,
     toggleModoEmpleados,
     guardandoModoEmpleados,
+    horasSesion,
+    setHorasSesion,
+    guardarHorasSesion,
+    guardandoHorasSesion,
 }: Props) {
     const [reloj, setReloj] = useState(() => horaEnZona(zonaHoraria))
 
@@ -286,15 +295,56 @@ export function CardMiNegocio({
                         />
                     </div>
                     <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "8px 0 0", fontWeight: 500, lineHeight: 1.45 }}>
-                        Funciona en cualquier giro y plan. Encendido, cada persona entra con su PIN y sólo ve las
-                        secciones y acciones de su rol; el dueño y los gerentes administran la nómina y los roles
-                        desde <strong>Empleados</strong>. Apagarlo oculta el flujo y deja el POS clásico, pero
-                        <strong> conserva empleados y roles</strong> para cuando lo vuelvas a activar.
+                        Funciona en cualquier giro y plan. Encendido, cada persona entra con su PIN de 6 dígitos
+                        y el servidor autoriza cada acción según su rol: no solo se ocultan secciones, los permisos
+                        se validan en el backend en cada petición. El dueño y los gerentes administran la nómina y
+                        los roles desde <strong>Empleados</strong>. Apagarlo oculta el flujo y deja el POS clásico,
+                        pero <strong> conserva empleados y roles</strong> para cuando lo vuelvas a activar.
                     </p>
                     <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: "6px 0 0", fontWeight: 600, lineHeight: 1.45 }}>
-                        Los permisos del rol son gating de la interfaz del POS: el JWT del negocio sigue siendo la
-                        credencial de la API hasta la fase de autorización por rol en el servidor.
+                        La sesión de cada empleado expira a las horas configuradas (sin renovación automática):
+                        al vencer se pedirá el PIN otra vez. Cinco PIN incorrectos bloquean el acceso 1 minuto;
+                        10 fallos, 5 minutos; 15 o más, 15 minutos.
                     </p>
+
+                    {/* Duración de la sesión de empleado en servidor (migración 094) */}
+                    <div style={{ marginTop: 14 }}>
+                        <label
+                            htmlFor="empleado-sesion-horas"
+                            style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}
+                        >
+                            Duración de la sesión de empleado (horas)
+                        </label>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0 0 8px", fontWeight: 500, lineHeight: 1.45 }}>
+                            Entre 1 y 24 horas (por defecto 12). Aplica a las sesiones nuevas: las ya abiertas
+                            conservan su vencimiento actual. Se guarda y revoca en el servidor, no en la tablet.
+                        </p>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                            <input
+                                id="empleado-sesion-horas"
+                                type="number"
+                                min={1}
+                                max={24}
+                                step={1}
+                                inputMode="numeric"
+                                value={horasSesion}
+                                onChange={e => setHorasSesion(e.target.value)}
+                                onKeyDown={e => e.key === "Enter" && guardarHorasSesion()}
+                                className="input-primary"
+                                style={{ width: 96, fontSize: "0.85rem" }}
+                            />
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={guardarHorasSesion}
+                                disabled={guardandoHorasSesion || cargandoTenant}
+                                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: "0.75rem", padding: "8px 14px" }}
+                            >
+                                <Icon name="Save" size={14} />
+                                {guardandoHorasSesion ? "Guardando..." : "Guardar duración"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

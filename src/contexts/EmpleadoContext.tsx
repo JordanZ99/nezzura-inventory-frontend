@@ -1,31 +1,37 @@
 "use client"
 // ==============================================================================
 // src/contexts/EmpleadoContext.tsx
-// Sesión de EMPLEADO del negocio (migraciones 091/092): quién está usando la
-// tablet AHORA. La tablet sigue autenticada con el JWT del negocio (Supabase);
-// el empleado entra encima con su PIN — modelo device code + employee passcode.
+// Sesión de EMPLEADO del negocio (migraciones 091/092/094): quién está usando
+// la tablet AHORA. La tablet sigue autenticada con el JWT del negocio
+// (Supabase); el empleado entra encima con su PIN — modelo device code +
+// employee passcode.
 //
 // Con `tenant.modo_empleados` apagado (default) no hay login ni restricciones:
 // los helpers `puede()`/`tieneSeccion()` devuelven true y el POS clásico
-// funciona igual que siempre. Encendido, se guarda en localStorage por tenant
-// el snapshot del rol que devolvió /empleados/verificar (permisos, interfaz
-// ordenada e inicio) para aplicar la UI sin otra petición.
+// funciona igual que siempre. Encendido, el login emite una sesión opaca en el
+// servidor (`sesion_token`, guardado en `pos_empleado_token:{tenant}`), el
+// snapshot del rol vive en `pos_empleado:{tenant}` y cada request lleva la
+// cabecera `X-Empleado-Sesion`. El backend lee los permisos del rol en cada
+// petición y responde 401/403 si la sesión venció o el permiso falta: el
+// gating de UI es solo comodidad, la frontera real es el servidor.
 //
-// ── Por qué es solo gating de cliente ──
-// Hasta la fase 4 es una comodidad operativa del POS (el mesero no ve Cocina/
-// Ajustes/Empleados y no puede cancelar órdenes), NO una frontera de seguridad
-// del servidor: el JWT del negocio sigue teniendo todos los permisos. Se
-// documenta así en MODO_RESTAURANTERO.md para no prometer una garantía que no
-// existe.
+// En Modo Local (offline) no hay servidor: la sesión vive en el snapshot local
+// y no requiere token; ver MODO_RESTAURANTERO.md (limitación documentada).
 // ==============================================================================
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
 import { api } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
+import { obtenerModo } from "@/lib/local/modo"
 import {
     INTERFAZ_COMPLETA, PERMISOS_COMPLETOS, normalizarPermisos,
     SECCIONES_ROL,
 } from "@/lib/roles"
+import {
+    borrarTokenEmpleado, claveSnapshotEmpleado, guardarTokenEmpleado,
+    leerTokenEmpleado, limpiarSesionEmpleadoLocal,
+    suscribirSesionEmpleadoPerdida,
+} from "@/lib/sesion-empleado"
 import type {
     PermisoRol, PermisosRol, SeccionInterfaz, SesionEmpleado,
 } from "@/types"
@@ -49,8 +55,11 @@ interface EmpleadoContextValue {
      * (configuración inicial). Con empleados existentes el dueño usa su PIN.
      */
     entrarComoDueno: () => Promise<{ ok: boolean; mensaje?: string }>
-    /** Cierra la sesión del empleado en esta tablet (no cierra Supabase). */
-    salir: () => void
+    /**
+     * Cierra la sesión del empleado en esta tablet: revoca la sesión opaca en
+     * el servidor y limpia token/snapshot (no cierra Supabase).
+     */
+    salir: () => Promise<void>
 }
 
 const EmpleadoContext = createContext<EmpleadoContextValue>({
@@ -62,7 +71,7 @@ const EmpleadoContext = createContext<EmpleadoContextValue>({
     tieneSeccion: () => true,
     entrar: async () => ({ ok: false }),
     entrarComoDueno: async () => ({ ok: false }),
-    salir: () => {},
+    salir: async () => {},
 })
 
 const SECCIONES_VALIDAS = new Set<string>(SECCIONES_ROL.map(s => s.clave))
@@ -125,6 +134,7 @@ function normalizarSesion(raw: unknown): SesionEmpleado | null {
         permisos: normalizarPermisos(obj.permisos as Partial<PermisosRol>),
         interfaz,
         inicio: typeof obj.inicio === "string" && obj.inicio.startsWith("/") ? obj.inicio : "/",
+        ...(typeof obj.expira_en === "string" ? { expira_en: obj.expira_en } : {}),
         ...(obj.esDueno ? { esDueno: true } : {}),
     }
 }
@@ -137,6 +147,9 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
     const [cargando, setCargando] = useState(true)
 
     // Leer la sesión guardada cuando ya se sabe de qué tenant es la tablet.
+    // En modo nube una sesión persistida SIN token no sirve (el servidor la
+    // rechaza): se descarta y se pide PIN. La sesión de bootstrap no se
+    // persiste: vive solo en memoria mientras el negocio no tiene empleados.
     useEffect(() => {
         if (cargandoTenant) return
         if (!tenantId) {
@@ -145,29 +158,55 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
             return
         }
         try {
-            const raw = localStorage.getItem(`pos_empleado:${tenantId}`)
+            const modoLocal = obtenerModo() === "local"
+            const clave = claveSnapshotEmpleado(tenantId)
+            const raw = localStorage.getItem(clave)
+            const token = leerTokenEmpleado(tenantId)
             if (!raw) {
+                if (token) borrarTokenEmpleado(tenantId)
                 setEmpleado(null)
             } else {
                 const normalizada = normalizarSesion(JSON.parse(raw))
-                setEmpleado(normalizada)
-                // Reescribir la versión migrada (quita campos legacy y deja snapshot).
-                if (normalizada) localStorage.setItem(`pos_empleado:${tenantId}`, JSON.stringify(normalizada))
+                if (!normalizada) {
+                    limpiarSesionEmpleadoLocal(tenantId)
+                    setEmpleado(null)
+                } else if (!modoLocal && !token) {
+                    limpiarSesionEmpleadoLocal(tenantId)
+                    setEmpleado(null)
+                } else {
+                    setEmpleado(normalizada)
+                    // Reescribir la versión migrada (quita campos legacy y deja snapshot).
+                    localStorage.setItem(clave, JSON.stringify(normalizada))
+                }
             }
         } catch {
+            try { limpiarSesionEmpleadoLocal(tenantId) } catch { /* noop */ }
             setEmpleado(null)
         }
         setCargando(false)
     }, [tenantId, cargandoTenant])
 
-    const persistir = useCallback((sesion: SesionEmpleado | null) => {
+    // El servidor rechazó la sesión de empleado (401). client.ts ya limpió
+    // token/snapshot; aquí solo volvemos a pedir PIN.
+    useEffect(() => suscribirSesionEmpleadoPerdida(() => {
+        setEmpleado(null)
+    }), [])
+
+    const persistir = useCallback((sesion: SesionEmpleado | null, token?: string | null) => {
         if (!tenantId) {
             setEmpleado(sesion)
             return
         }
         try {
-            if (sesion) localStorage.setItem(`pos_empleado:${tenantId}`, JSON.stringify(sesion))
-            else localStorage.removeItem(`pos_empleado:${tenantId}`)
+            const clave = claveSnapshotEmpleado(tenantId)
+            if (sesion) {
+                localStorage.setItem(clave, JSON.stringify(sesion))
+                if (token) guardarTokenEmpleado(tenantId, token)
+                else borrarTokenEmpleado(tenantId)
+            } else {
+                localStorage.removeItem(clave)
+                borrarTokenEmpleado(tenantId)
+            }
         } catch { /* storage lleno/deshabilitado: la sesión vive solo en memoria */ }
         setEmpleado(sesion)
     }, [tenantId])
@@ -177,6 +216,14 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
             const res = await api.verificarEmpleado({ empleado_id: empleadoId, pin })
             if (!res.ok || !res.empleado) {
                 return { ok: false, mensaje: res.mensaje || "No se pudo iniciar sesión" }
+            }
+            const token = typeof res.sesion_token === "string" && res.sesion_token
+                ? res.sesion_token
+                : null
+            // En la nube el servidor SIEMPRE emite token; si faltara, la sesión
+            // no podría autorizar ninguna petición.
+            if (obtenerModo() !== "local" && !token) {
+                return { ok: false, mensaje: "El servidor no emitió una sesión válida. Intenta de nuevo." }
             }
             const e = res.empleado
             persistir({
@@ -189,7 +236,8 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
                 permisos: normalizarPermisos(e.permisos),
                 interfaz: Array.isArray(e.interfaz) ? e.interfaz : [],
                 inicio: e.inicio || "/",
-            })
+                expira_en: res.expira_en ?? null,
+            }, token)
             return { ok: true }
         } catch (e: unknown) {
             return { ok: false, mensaje: e instanceof Error ? e.message : "Error al verificar el PIN" }
@@ -200,8 +248,8 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
         // El acceso sin PIN es SOLO para la configuración inicial: en cuanto
         // existe al menos un empleado, el dueño debe entrar con su PIN.
         try {
-            const empleados = await api.getEmpleados()
-            if (empleados.length > 0) {
+            const nomina = await api.getEmpleadosLogin()
+            if (nomina.hay_empleados || nomina.empleados.length > 0) {
                 return {
                     ok: false,
                     mensaje: "Ya hay empleados registrados: entra con el PIN del dueño o de un gerente.",
@@ -213,7 +261,16 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
                 mensaje: e instanceof Error ? e.message : "No se pudo verificar la nómina del negocio",
             }
         }
-        persistir({
+        // Bootstrap en memoria (sin token ni snapshot persistido): el backend
+        // permite el JWT sin sesión solo mientras hay 0 empleados y solo para
+        // empleados/roles/PATCH /inventario/me. Al recargar se vuelve a pedir.
+        if (tenantId) {
+            try {
+                localStorage.removeItem(claveSnapshotEmpleado(tenantId))
+                borrarTokenEmpleado(tenantId)
+            } catch { /* noop */ }
+        }
+        setEmpleado({
             id: null,
             nombre: "Dueño",
             rol_id: null,
@@ -226,9 +283,14 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
             esDueno: true,
         })
         return { ok: true }
-    }, [persistir])
+    }, [tenantId])
 
-    const salir = useCallback(() => {
+    const salir = useCallback(async () => {
+        // Revocar en servidor ANTES de borrar el token local (el request
+        // necesita la cabecera). Si falla la red, igual cerramos en la tablet.
+        try {
+            await api.salirEmpleado()
+        } catch { /* logout local siempre procede */ }
         persistir(null)
     }, [persistir])
 

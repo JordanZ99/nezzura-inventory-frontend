@@ -11,6 +11,7 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { BASE_URL, ROLES_CLAVE, ROLES_ORDEN } from "@/lib/api"
+import { getAuthHeaders } from "@/lib/api/client"
 import { supabase } from "@/lib/supabase"
 
 function Consentimiento() {
@@ -56,11 +57,15 @@ function Consentimiento() {
         setOcupado(true)
         setError(null)
         try {
+            // La aprobación exige JWT + (con modo empleados) sesión de empleado
+            // del propietario: getAuthHeaders adjunta X-Empleado-Sesion si hay
+            // una sesión activa en esta tablet. Nunca se manda como anon.
+            const authHeaders = await getAuthHeaders()
             const res = await fetch(`${BASE_URL}/oauth/authorize/approve`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
+                    ...authHeaders,
                 },
                 body: JSON.stringify({
                     client_id: clientId,
@@ -76,6 +81,13 @@ function Consentimiento() {
             })
             const data = await res.json()
             if (!res.ok || !data.redirect_url) {
+                if (res.status === 401 || res.status === 403) {
+                    throw new Error(
+                        data.detail === "SESION_EMPLEADO_REQUERIDA"
+                            ? "Esta tablet necesita una sesión de empleado del dueño para autorizar la conexión. Entra con tu PIN en el gestor y vuelve a intentarlo."
+                            : data.detail || data.error_description || "Solo el propietario puede autorizar conexiones MCP"
+                    )
+                }
                 throw new Error(data.error_description || data.detail || "No se pudo autorizar la conexión")
             }
             window.location.href = data.redirect_url

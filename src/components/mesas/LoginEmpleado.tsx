@@ -1,20 +1,22 @@
 "use client"
 // ==============================================================================
 // src/components/mesas/LoginEmpleado.tsx
-// Pantalla de entrada del EMPLEADO (migraciones 091/092). La tablet ya está
+// Pantalla de entrada del EMPLEADO (migraciones 091/092/094). La tablet ya está
 // autenticada como el negocio; aquí se elige quién atiende:
-//   - Un empleado activo de la nómina → teclado numérico de PIN (4-6 dígitos).
+//   - Un empleado activo de la nómina → teclado numérico de PIN (los PIN
+//     nuevos son de 6 dígitos; los legacy de 4–5 siguen validando).
 //   - "Entrar como dueño" sin PIN → SOLO si el negocio aún no tiene empleados
 //     (configuración inicial). Con empleados, el dueño entra con su PIN.
+// La nómina mínima viene de GET /empleados/login (solo JWT, sin sesión aún).
 // La cocina nunca ve esta pantalla; el cocinero trabaja del papel impreso.
 // ==============================================================================
 
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
-import { useEmpleados } from "@/hooks/useEmpleados"
 import { useTenant } from "@/contexts/TenantContext"
-import type { Empleado } from "@/types"
+import { api } from "@/lib/api"
+import type { EmpleadoLogin } from "@/types"
 
 const TECLAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"] as const
 
@@ -27,11 +29,11 @@ function iniciales(nombre: string): string {
         .join("") || "?"
 }
 
-function nombreRol(e: Pick<Empleado, "rol_nombre" | "rol_clave" | "es_propietario">): string {
-    return e.rol_nombre || e.rol_clave || (e.es_propietario ? "Dueño" : "Empleado")
+function nombreRol(e: Pick<EmpleadoLogin, "rol_nombre" | "es_propietario">): string {
+    return e.rol_nombre || (e.es_propietario ? "Dueño" : "Empleado")
 }
 
-function estiloRolRol(e: Pick<Empleado, "es_propietario">) {
+function estiloRolRol(e: Pick<EmpleadoLogin, "es_propietario">) {
     return e.es_propietario
         ? { color: "#6d28d9", background: "#ede9fe", icon: "ShieldCheck" as const }
         : { color: "var(--primary-dark)", background: "var(--primary-soft)", icon: "HandPlatter" as const }
@@ -40,16 +42,40 @@ function estiloRolRol(e: Pick<Empleado, "es_propietario">) {
 export function LoginEmpleado() {
     const { tenant } = useTenant()
     const { entrar, entrarComoDueno } = useEmpleado()
-    const { empleados, cargando } = useEmpleados()
 
-    const [seleccionado, setSeleccionado] = useState<Empleado | null>(null)
+    const [empleados, setEmpleados] = useState<EmpleadoLogin[]>([])
+    const [hayEmpleados, setHayEmpleados] = useState(false)
+    const [cargando, setCargando] = useState(true)
+    const [seleccionado, setSeleccionado] = useState<EmpleadoLogin | null>(null)
     const [pin, setPin] = useState("")
     const [error, setError] = useState("")
     const [verificando, setVerificando] = useState(false)
     const [entrandoDueno, setEntrandoDueno] = useState(false)
 
-    const activos = empleados.filter(e => e.activo)
-    const hayEmpleados = empleados.length > 0
+    // Cargar la nómina mínima (solo JWT). No se usa useEmpleados porque ese
+    // endpoint exige sesión/permiso `empleados`: justo lo que aún no hay.
+    useEffect(() => {
+        let vivo = true
+        setCargando(true)
+        api.getEmpleadosLogin()
+            .then(res => {
+                if (!vivo) return
+                setEmpleados(res.empleados)
+                setHayEmpleados(res.hay_empleados)
+            })
+            .catch(e => {
+                if (!vivo) return
+                setEmpleados([])
+                setHayEmpleados(false)
+                setError(e instanceof Error ? e.message : "No se pudo cargar la nómina")
+            })
+            .finally(() => {
+                if (vivo) setCargando(false)
+            })
+        return () => { vivo = false }
+    }, [])
+
+    const activos = empleados
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
@@ -64,7 +90,7 @@ export function LoginEmpleado() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [empleados])
 
-    function elegir(e: Empleado) {
+    function elegir(e: EmpleadoLogin) {
         setSeleccionado(e)
         setPin("")
         setError("")
@@ -78,6 +104,8 @@ export function LoginEmpleado() {
 
     async function verificar() {
         if (!seleccionado || verificando) return
+        // El backend acepta PIN legacy de 4–5 y exige 6 en los nuevos; en el
+        // login se deja teclear de 4 a 6 y el servidor decide.
         if (!/^\d{4,6}$/.test(pin)) {
             setError("El PIN tiene entre 4 y 6 dígitos")
             return
@@ -184,7 +212,7 @@ export function LoginEmpleado() {
                                 <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
                                     {hayEmpleados
                                         ? "Pide al dueño que reactive a alguien en la sección Empleados."
-                                        : "Entra como dueño y crea primero al dueño con su PIN; después podrás agregar al equipo."}
+                                        : "Entra como dueño y crea primero al dueño con su PIN de 6 dígitos; después podrás agregar al equipo."}
                                 </p>
                             </div>
                         ) : (
@@ -315,7 +343,7 @@ export function LoginEmpleado() {
                             ))}
                         </div>
                         <p style={{ margin: "0 0 12px", textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: error ? "#b71c1c" : "var(--text-muted)", minHeight: 18 }}>
-                            {error || "Ingresa tu PIN de 4 a 6 dígitos"}
+                            {error || "Ingresa tu PIN (6 dígitos; los PIN anteriores de 4 a 5 siguen funcionando)"}
                         </p>
 
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 14 }}>

@@ -196,7 +196,10 @@ export const productosApi = {
         return res.json()
     },
 
-    // Perfil y configuración de inventario
+    // Perfil y configuración de inventario (GET/PATCH /inventario/me).
+    // Incluye identidad y contacto del negocio: la migración 095 cerró el
+    // acceso directo a `tenants` por PostgREST, así que este endpoint es la
+    // única fuente del perfil.
     getPerfil: () =>
         request<{
             tenant_id: string
@@ -208,6 +211,22 @@ export const productosApi = {
             dias_cerrados: string[]
             // Modo empleados (migración 092): exige empleado/PIN al abrir la tablet
             modo_empleados: boolean
+            // Duración de la sesión de empleado en servidor (migración 094): 1–24 h
+            empleado_sesion_horas: number
+            // Identidad del negocio (antes leída directo de Supabase)
+            empresa: string
+            logo: string
+            plan: string
+            giro: string
+            modulos: Record<string, boolean> | null
+            // Contacto del negocio (migración 043)
+            telefono: string
+            correo: string
+            instagram: string
+            facebook: string
+            tiktok: string
+            sitio_web: string
+            maps: string
             // Cartera de clientes + sistema de puntos (migraciones 038/039)
             clientes_activos: boolean
             cliente_campos: import("@/types").ClienteCampos

@@ -1,17 +1,54 @@
 import { supabase } from "@/lib/supabase"
 import type { RangoFechas } from "@/types"
+import {
+    CABECERA_SESION_EMPLEADO,
+    leerTokenEmpleado,
+    limpiarSesionEmpleadoLocal,
+    notificarSesionEmpleadoPerdida,
+    tenantIdDelJwt,
+} from "@/lib/sesion-empleado"
 
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
 /**
- * Obtiene el token JWT de la sesión activa de Supabase.
- * Si no hay sesión, devuelve objeto vacío y el backend rechazará la petición.
+ * Obtiene el JWT de Supabase y, si hay una sesión de empleado guardada para
+ * ese tenant, también su token opaco (`X-Empleado-Sesion`). El backend ignora
+ * la cabecera cuando `modo_empleados` está apagado; encendido, la exige en
+ * todos los endpoints de negocio.
  */
 export async function getAuthHeaders(): Promise<Record<string, string>> {
     const { data } = await supabase.auth.getSession()
     const token = data.session?.access_token
     if (!token) return {}
-    return { Authorization: `Bearer ${token}` }
+    const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
+    const tenantId = tenantIdDelJwt(token)
+    const tokenEmpleado = tenantId ? leerTokenEmpleado(tenantId) : null
+    if (tokenEmpleado) headers[CABECERA_SESION_EMPLEADO] = tokenEmpleado
+    return headers
+}
+
+const CODIGOS_SESION_EMPLEADO = new Set([
+    "SESION_EMPLEADO_REQUERIDA",
+    "SESION_EMPLEADO_EXPIRADA",
+])
+
+/**
+ * Si el backend rechazó una sesión de empleado que sí estaba guardada, limpia
+ * token/snapshot y avisa a EmpleadoContext. Si no había token (p. ej. sesión
+ * de bootstrap en memoria), no hace nada: esa ventana no debe cerrarse sola.
+ */
+function manejarSesionEmpleadoPerdida(
+    status: number,
+    codigo: string | undefined,
+    authHeader: string | undefined,
+): void {
+    if (status !== 401 || !codigo || !CODIGOS_SESION_EMPLEADO.has(codigo)) return
+    const jwt = authHeader?.replace(/^Bearer\s+/i, "")
+    const tenantId = tenantIdDelJwt(jwt)
+    if (!tenantId) return
+    if (!leerTokenEmpleado(tenantId)) return
+    limpiarSesionEmpleadoLocal(tenantId)
+    notificarSesionEmpleadoPerdida()
 }
 
 /**
@@ -114,6 +151,7 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
             const retryAfter = res.headers.get("Retry-After")
             if (retryAfter && /^\d+$/.test(retryAfter.trim())) reintentarEn = Number(retryAfter)
         }
+        manejarSesionEmpleadoPerdida(res.status, codigo, authHeaders.Authorization)
         throw new ApiError(errStr, {
             status: res.status, codigo, sqlstate,
             bucket, motivo, reintentar_en: reintentarEn,
@@ -183,13 +221,16 @@ async function descargarArchivo(path: string, fallback: string): Promise<void> {
     }
     if (!res.ok) {
         let detail = "Error al descargar"
+        let codigo: string | undefined
         try {
             const err = await res.json()
-            detail = err.detail || detail
+            detail = detalleATexto(err.detail) || err.mensaje || detail
+            codigo = typeof err.codigo === "string" ? err.codigo : undefined
         } catch {
             // ignore
         }
-        throw new Error(detail)
+        manejarSesionEmpleadoPerdida(res.status, codigo, authHeaders.Authorization)
+        throw new ApiError(detail, { status: res.status, codigo })
     }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)

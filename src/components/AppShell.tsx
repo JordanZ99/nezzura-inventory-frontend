@@ -143,8 +143,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
     async function handleLogout() {
         // Cerrar sesión del EMPLEADO en esta tablet (no solo la de Supabase):
-        // sin esto, la siguiente persona entraría directo con el rol anterior.
-        salir()
+        // revoca la sesión en el servidor y limpia token/snapshot. Sin esto, la
+        // siguiente persona entraría directo con el rol anterior.
+        await salir()
         // ── OFFLINE HÍBRIDO: no hay sesión Supabase que cerrar mientras se
         // opera offline; se SALE del modo limpiando el flag (los datos del
         // negocio quedan en el aparato) y se vuelve al login normal. ──
@@ -158,7 +159,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     function cambiarEmpleado() {
-        salir()
+        void salir()
         if (pathname !== "/") router.replace("/")
     }
 

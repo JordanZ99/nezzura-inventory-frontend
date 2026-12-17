@@ -815,6 +815,21 @@ export interface PerfilNegocio {
     puntos_fijos: number | null
     /** Interruptor del modo empleados (migración 092), editable en cualquier giro/plan. */
     modo_empleados: boolean
+    /** Duración de la sesión de empleado en servidor (migración 094), 1–24 h. */
+    empleado_sesion_horas: number
+    // Identidad del negocio (misma forma que GET /inventario/me)
+    empresa: string
+    logo: string
+    giro: string
+    modulos: Record<string, boolean> | null
+    // Contacto (migración 043)
+    telefono: string
+    correo: string
+    instagram: string
+    facebook: string
+    tiktok: string
+    sitio_web: string
+    maps: string
 }
 
 /** Crea la fila del perfil si el negocio está recién activado en este aparato. */
@@ -834,6 +849,7 @@ export async function asegurarPerfil(): Promise<PerfilLocal> {
             giro: "tienda",
             modulos: null,
             modo_empleados: false,
+            empleado_sesion_horas: 12,
         }
         await d.perfil.put(p)
     }
@@ -863,13 +879,25 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
         puntos_gasto_pts: 1,
         puntos_fijos: null,
         modo_empleados: p.modo_empleados ?? false,
+        empleado_sesion_horas: p.empleado_sesion_horas ?? 12,
+        empresa: p.empresa || obtenerEmpresaHibrida(),
+        logo: p.logo || "",
+        giro: p.giro || "tienda",
+        modulos: p.modulos ?? null,
+        telefono: p.telefono || "",
+        correo: p.correo || "",
+        instagram: p.instagram || "",
+        facebook: p.facebook || "",
+        tiktok: p.tiktok || "",
+        sitio_web: p.sitio_web || "",
+        maps: p.maps || "",
     }
 }
 
 const CLAVES_PERFIL: string[] = [
     "empresa", "logo", "zona_horaria", "metodo_pago_default",
     "gasto_comision_automatico", "dias_cerrados", "clientes_activos",
-    "modo_precio_sugerido", "modo_empleados",
+    "modo_precio_sugerido", "modo_empleados", "empleado_sesion_horas",
     // Contacto (migración 043)
     "telefono", "correo", "instagram", "facebook", "tiktok", "sitio_web", "maps",
 ]

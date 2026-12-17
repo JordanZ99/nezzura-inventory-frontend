@@ -254,10 +254,12 @@ const mesasLocalAdapt = {
 
 const empleadosLocalAdapt = {
     getEmpleados: empleadosLocal.getEmpleados,
+    getEmpleadosLogin: empleadosLocal.getEmpleadosLogin,
     crearEmpleado: empleadosLocal.crearEmpleado,
     actualizarEmpleado: empleadosLocal.actualizarEmpleado,
     eliminarEmpleado: empleadosLocal.eliminarEmpleado,
     verificarEmpleado: empleadosLocal.verificarEmpleado,
+    salirEmpleado: empleadosLocal.salirEmpleado,
 }
 
 const rolesLocalAdapt = {

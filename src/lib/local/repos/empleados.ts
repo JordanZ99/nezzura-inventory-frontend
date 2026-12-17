@@ -16,16 +16,17 @@
 //
 // ── PIN en local ──
 // Se guarda un SHA-256 con sal en vez del PIN en claro (misma intención que el
-// PBKDF2 del backend). Es una defensa básica del dispositivo, no una frontera
-// de seguridad: el JWT del negocio sigue siendo la credencial real.
+// PBKDF2 del backend). Es una defensa básica del dispositivo; en la nube la
+// frontera de seguridad es la sesión de empleado que valida el servidor
+// (migración 094), no este almacenamiento local.
 // ==============================================================================
 
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import { asegurarPerfil } from "@/lib/local/repos/inventario"
 import { normalizarPermisos, PERMISOS_ROL, SECCIONES_ROL, INICIOS_ROL } from "@/lib/roles"
 import type {
-    ActualizarRol, Empleado, NuevoRol, PermisosRol, RespuestaVerificarEmpleado,
-    RolTenant, SeccionInterfaz,
+    ActualizarRol, Empleado, NuevoRol, PermisosRol, RespuestaLoginEmpleados,
+    RespuestaVerificarEmpleado, RolTenant, SeccionInterfaz,
 } from "@/types"
 
 interface EmpleadoLocalGuardado {
@@ -421,7 +422,7 @@ function salAleatoria(): string {
 
 function validarPin(pin: string): string | null {
     const limpio = (pin || "").trim()
-    if (!/^\d{4,6}$/.test(limpio)) return "El PIN debe tener entre 4 y 6 dígitos"
+    if (!/^\d{6}$/.test(limpio)) return "El PIN debe tener exactamente 6 dígitos (solo números)"
     return null
 }
 
@@ -487,6 +488,26 @@ export async function getEmpleados(): Promise<Empleado[]> {
             Number(b.activo) - Number(a.activo)
             || a.nombre.localeCompare(b.nombre, "es"))
         .map(e => publico(e, roles))
+}
+
+/** Nómina mínima para la pantalla de login (espejo de GET /empleados/login). */
+export async function getEmpleadosLogin(): Promise<RespuestaLoginEmpleados> {
+    const roles = await asegurarRoles()
+    const activos = leerEmpleados()
+        .filter(e => e.activo)
+        .map(e => {
+            const rol = rolDeEmpleado(roles, e)
+            return {
+                id: e.id,
+                nombre: e.nombre,
+                rol_nombre: rol?.nombre ?? null,
+                es_propietario: Boolean(rol?.es_propietario),
+            }
+        })
+        .sort((a, b) =>
+            Number(a.es_propietario) - Number(b.es_propietario)
+            || a.nombre.localeCompare(b.nombre, "es"))
+    return { hay_empleados: activos.length > 0, empleados: activos }
 }
 
 export async function crearEmpleado(data: {
@@ -632,4 +653,12 @@ export async function verificarEmpleado(data: {
             inicio: rol?.inicio ?? "/",
         },
     }
+}
+
+/**
+ * Cierre de sesión en Modo Local: no hay sesión de servidor que revocar; el
+ * contexto borra el snapshot local. Existe para paridad con la API.
+ */
+export async function salirEmpleado(): Promise<{ ok: boolean; revocada: boolean }> {
+    return { ok: true, revocada: false }
 }

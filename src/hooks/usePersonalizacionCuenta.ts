@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/Toast"
 import { useQueryClient } from "@tanstack/react-query"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { CLAVES_CONTACTO } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 
 /** Datos de contacto opcionales del negocio (tenants, migración 043). */
 interface ContactoNegocio {
@@ -40,8 +41,10 @@ interface UsePersonalizacionCuentaArgs {
         dias_cerrados?: string[]
         /** Modo empleados (migración 092): PIN/empleado al abrir la tablet. */
         modo_empleados?: boolean
+        /** Duración de la sesión de empleado en servidor (migración 094). */
+        empleado_sesion_horas?: number
     } | null
-    actualizar: (data: { empresa?: string; logo?: string; zona_horaria?: string; metodo_pago_default?: string; gasto_comision_automatico?: boolean; dias_cerrados?: string[]; modo_empleados?: boolean } & Partial<ContactoNegocio>) => Promise<void>
+    actualizar: (data: { empresa?: string; logo?: string; zona_horaria?: string; metodo_pago_default?: string; gasto_comision_automatico?: boolean; dias_cerrados?: string[]; modo_empleados?: boolean; empleado_sesion_horas?: number } & Partial<ContactoNegocio>) => Promise<void>
 }
 
 /** Días de la semana en orden natural (lunes → domingo). */
@@ -54,6 +57,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const router = useRouter()
+    const { salir } = useEmpleado()
 
     // Email del usuario (y flag de carga del bloque de cuenta)
     const [cargando, setCargando] = useState(true)
@@ -80,6 +84,10 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     // Apagarlo oculta el flujo pero conserva empleados y roles.
     const [modoEmpleados, setModoEmpleados] = useState(false)
     const [guardandoModoEmpleados, setGuardandoModoEmpleados] = useState(false)
+    // Duración de la sesión de empleado en el servidor (migración 094): horas
+    // 1–24 por negocio; se aplica a las sesiones nuevas.
+    const [horasSesion, setHorasSesion] = useState("12")
+    const [guardandoHorasSesion, setGuardandoHorasSesion] = useState(false)
     const [subiendoLogo, setSubiendoLogo] = useState(false)
     // Recorte del logo en curso (mismo modal que banners): { url: blob URL }
     const [logoCrop, setLogoCrop] = useState<{ url: string } | null>(null)
@@ -88,6 +96,14 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     const inputFileRef = useRef<HTMLInputElement>(null)
 
     async function handleLogout() {
+        // Revocar primero la sesión opaca del empleado en el servidor (usa la
+        // cabecera X-Empleado-Sesion) y limpiar su snapshot local; después se
+        // cierra la sesión de Supabase del negocio.
+        try {
+            await salir()
+        } catch {
+            // salir() ya limpia localmente aunque falle la red
+        }
         await supabase.auth.signOut()
         router.replace("/login")
     }
@@ -110,6 +126,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
             setGastoComision(tenant.gasto_comision_automatico)
             if (Array.isArray(tenant.dias_cerrados)) setDiasCerrados(tenant.dias_cerrados)
             setModoEmpleados(Boolean(tenant.modo_empleados))
+            setHorasSesion(String(tenant.empleado_sesion_horas ?? 12))
             setContacto(prev => {
                 const nuevo: ContactoNegocio = { ...prev }
                 for (const clave of CLAVES_CONTACTO) {
@@ -358,6 +375,24 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         }
     }
 
+    /** Guarda la duración (1–24 h) de las sesiones nuevas de empleado. */
+    async function guardarHorasSesion() {
+        const horas = Number(horasSesion)
+        if (!Number.isInteger(horas) || horas < 1 || horas > 24) {
+            mostrarMsg(false, "La duración de la sesión debe ser un número entero entre 1 y 24 horas")
+            return
+        }
+        try {
+            setGuardandoHorasSesion(true)
+            await actualizar({ empleado_sesion_horas: horas })
+            mostrarMsg(true, `Sesión de empleados: ${horas} ${horas === 1 ? "hora" : "horas"} (aplica a las sesiones nuevas)`)
+        } catch (err: unknown) {
+            mostrarMsg(false, `${err instanceof Error ? err.message : "Error al guardar la duración de la sesión"}`)
+        } finally {
+            setGuardandoHorasSesion(false)
+        }
+    }
+
     return {
         // Estado (lectura + escritura según lo que consume el JSX)
         cargando,
@@ -380,6 +415,10 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         modoEmpleados,
         toggleModoEmpleados,
         guardandoModoEmpleados,
+        horasSesion,
+        setHorasSesion,
+        guardarHorasSesion,
+        guardandoHorasSesion,
         subiendoLogo,
         descargando,
         inputFileRef,

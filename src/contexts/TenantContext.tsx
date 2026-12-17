@@ -1,10 +1,11 @@
 "use client"
 // ==============================================================================
 // src/contexts/TenantContext.tsx
-// Contexto global con logo y nombre del negocio leídos desde Supabase tenants.
-// También carga (y enruta) la config del negocio vía el backend FastAPI:
-// zona horaria, método de pago por defecto, comisiones y la cartera de
-// clientes + sistema de puntos (migraciones 038/039, doc sistemaPuntos.md).
+// Contexto global con la configuración del negocio (empresa, logo, plan, giro,
+// módulos, contacto y ajustes del POS). Todo llega del backend FastAPI vía
+// GET/PATCH /inventario/me: desde la migración 095 PostgREST dejó de exponer
+// las tablas de negocio (tenants incluida) a anon/authenticated, así que el
+// frontend ya no hace lecturas ni escrituras directas a Supabase.
 //
 // OFFLINE HÍBRIDO: si el modo offline está activo, el perfil se lee del
 // IndexedDB del aparato — SIN red. La configuración se guarda local
@@ -35,6 +36,8 @@ interface TenantInfo {
     modulos: Record<string, boolean> | null  // override de módulos; null = preset del giro
     /** Modo empleados (migración 092): exige empleado/PIN al abrir la tablet. */
     modo_empleados: boolean
+    /** Duración de la sesión de empleado en servidor (migración 094): 1–24 h. */
+    empleado_sesion_horas: number
     // ── Cartera de clientes (migración 038) ──
     clientes_activos: boolean
     cliente_campos: ClienteCampos
@@ -45,7 +48,7 @@ interface TenantInfo {
     puntos_gasto_monto: number  // Y en "X puntos por cada $Y"
     puntos_gasto_pts: number    // X en "X puntos por cada $Y"
     puntos_fijos: number | null // puntos fijos por venta (modo 'fijo')
-    // ── Datos de contacto (migración 043, opcionales; Supabase directo) ──
+    // ── Datos de contacto (migración 043, opcionales) ──
     telefono: string
     correo: string
     instagram: string
@@ -61,7 +64,7 @@ interface TenantContextValue {
     actualizar: (data: Partial<ActualizarTenant>) => Promise<void>
 }
 
-/** Campos que se pueden actualizar; los de backend viajan por PATCH /inventario/me. */
+/** Campos que se pueden actualizar; todos viajan por PATCH /inventario/me. */
 export interface ActualizarTenant {
     empresa?: string
     logo?: string
@@ -77,8 +80,9 @@ export interface ActualizarTenant {
     puntos_gasto_monto?: number
     puntos_gasto_pts?: number
     puntos_fijos?: number | null
-    // Modo empleados (migración 092)
+    // Modo empleados (migración 092) y duración de su sesión (094)
     modo_empleados?: boolean
+    empleado_sesion_horas?: number
     // Datos de contacto (migración 043)
     telefono?: string
     correo?: string
@@ -89,21 +93,25 @@ export interface ActualizarTenant {
     maps?: string
 }
 
-/** Columnas de contacto opcionales de tenants (migración 043), cargadas/guardadas directo en Supabase. */
+/** Columnas de contacto opcionales de tenants (migración 043). */
 export const CLAVES_CONTACTO: (keyof ActualizarTenant)[] = [
     "telefono", "correo", "instagram", "facebook", "tiktok", "sitio_web", "maps",
 ]
 
-// Claves de TenantInfo que viven en el backend (NO se mandan directo a Supabase).
+// Claves de TenantInfo que persiste el backend por PATCH /inventario/me
+// (incluye identidad y contacto: ya no se escribe directo a Supabase).
 const CLAVES_API: (keyof ActualizarTenant)[] = [
+    "empresa", "logo",
     "zona_horaria", "gasto_comision_automatico", "dias_cerrados",
     "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
-    "modo_empleados",
+    "modo_empleados", "empleado_sesion_horas",
+    ...CLAVES_CONTACTO,
 ]
 
 const ZONA_DEFAULT = "America/Cancun"
+const HORAS_SESION_DEFAULT = 12
 
 const CAMPOS_DEFAULT: ClienteCampos = {
     email: { activo: true, requerido: true },
@@ -165,6 +173,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 giro: "tienda",
                 modulos: null,
                 modo_empleados: false,
+                empleado_sesion_horas: HORAS_SESION_DEFAULT,
                 telefono: "", correo: "", instagram: "", facebook: "",
                 tiktok: "", sitio_web: "", maps: "",
             }
@@ -182,6 +191,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             giro: p.giro || "tienda",
             modulos: p.modulos ?? null,
             modo_empleados: p.modo_empleados ?? false,
+            empleado_sesion_horas: p.empleado_sesion_horas ?? HORAS_SESION_DEFAULT,
             clientes_activos: p.clientes_activos ?? false,
             cliente_campos: CAMPOS_DEFAULT,
             puntos_activos: false,
@@ -206,31 +216,30 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             const { data: sessionData } = await supabase.auth.getSession()
             if (!sessionData.session?.user) { setCargando(false); return }
 
-            // Obtener el tenant_id desde el backend (FastAPI)
+            // El backend resuelve el tenant desde el JWT y devuelve perfil,
+            // identidad (empresa/logo/plan/giro/módulos) y contacto en una
+            // sola lectura (sin PostgREST: migración 095).
             const perfil = await api.getPerfil()
             if (!perfil?.tenant_id) { setCargando(false); return }
 
-            // Leer empresa, logo, plan y giro desde la tabla tenants de Supabase usando el 'id' (UserID)
-            const { data, error } = await supabase
-                .from("tenants")
-                .select("id, empresa, logo, plan, giro, modulos, telefono, correo, instagram, facebook, tiktok, sitio_web, maps")
-                .eq("id", perfil.tenant_id)
-                .single()
-
-            const mapaTenant = (id: string) => ({
-                tenant_id: id,
-                empresa: data?.empresa || "",
-                logo: data?.logo || "",
-                plan: data?.plan || "basico",
+            const horas = Number(perfil.empleado_sesion_horas)
+            setTenant({
+                tenant_id: perfil.tenant_id,
+                empresa: perfil.empresa || "",
+                logo: perfil.logo || "",
+                plan: perfil.plan || "basico",
                 zona_horaria: perfil.zona_horaria || ZONA_DEFAULT,
                 metodo_pago_default: perfil.metodo_pago_default || "efectivo",
                 gasto_comision_automatico: perfil.gasto_comision_automatico ?? false,
                 dias_cerrados: Array.isArray(perfil.dias_cerrados) ? perfil.dias_cerrados : [],
                 // Giro del negocio (migración 035): si la fila aún no tiene la
                 // columna poblada, 'tienda' = comportamiento actual.
-                giro: data?.giro || "tienda",
-                modulos: (data?.modulos as Record<string, boolean> | null) ?? null,
+                giro: perfil.giro || "tienda",
+                modulos: (perfil.modulos as Record<string, boolean> | null) ?? null,
                 modo_empleados: perfil.modo_empleados ?? false,
+                empleado_sesion_horas: Number.isInteger(horas) && horas >= 1 && horas <= 24
+                    ? horas
+                    : HORAS_SESION_DEFAULT,
                 // Cartera de clientes + puntos (migraciones 038/039) — config del backend
                 clientes_activos: perfil.clientes_activos ?? false,
                 cliente_campos: perfil.cliente_campos ?? CAMPOS_DEFAULT,
@@ -241,20 +250,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 puntos_gasto_pts: perfil.puntos_gasto_pts ?? 1,
                 puntos_fijos: perfil.puntos_fijos ?? null,
                 // Datos de contacto (migración 043) — opcionales, default vacío
-                telefono: (data?.telefono as string) || "",
-                correo: (data?.correo as string) || "",
-                instagram: (data?.instagram as string) || "",
-                facebook: (data?.facebook as string) || "",
-                tiktok: (data?.tiktok as string) || "",
-                sitio_web: (data?.sitio_web as string) || "",
-                maps: (data?.maps as string) || "",
+                telefono: perfil.telefono || "",
+                correo: perfil.correo || "",
+                instagram: perfil.instagram || "",
+                facebook: perfil.facebook || "",
+                tiktok: perfil.tiktok || "",
+                sitio_web: perfil.sitio_web || "",
+                maps: perfil.maps || "",
             })
-            if (!error && data) {
-                setTenant(mapaTenant(data.id))
-            } else {
-                // Si no tiene fila aún, guardamos solo el tenant_id
-                setTenant(mapaTenant(perfil.tenant_id))
-            }
         } catch (e) {
             console.error("Error cargando tenant:", e)
         } finally {
@@ -263,7 +266,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        // Local → perfil desde IndexedDB; nube → Supabase + backend (lo de hoy)
+        // Local → perfil desde IndexedDB; nube → backend con el JWT de Supabase
         if (obtenerModo() === "local") {
             void cargarLocal()
             return
@@ -291,7 +294,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         }
 
         // La config del negocio viaja por el backend (afecta cómo se registran
-        // ventas/gastos/cobros con puntos); solo empresa/logo van directo a Supabase.
+        // ventas/gastos/cobros con puntos y cómo autoriza el servidor); incluye
+        // identidad y contacto: PostgREST ya no da acceso directo a tenants.
         const datosApi: Record<string, unknown> = {}
         for (const clave of CLAVES_API) {
             if ((data as Record<string, unknown>)[clave] !== undefined) {
@@ -304,18 +308,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             for (const clave of CLAVES_API) {
                 if (r[clave] !== undefined) (data as Record<string, unknown>)[clave] = r[clave]
             }
-        }
-
-        const datosSupabase: Record<string, unknown> = {}
-        for (const [clave, valor] of Object.entries(data)) {
-            if (!CLAVES_API.includes(clave as keyof ActualizarTenant)) datosSupabase[clave] = valor
-        }
-        if (Object.keys(datosSupabase).length > 0) {
-            const { error } = await supabase
-                .from("tenants")
-                .update(datosSupabase)
-                .eq("id", tenant.tenant_id)
-            if (error) throw new Error(error.message)
         }
 
         // Actualizar el estado local inmediatamente (optimistic update)

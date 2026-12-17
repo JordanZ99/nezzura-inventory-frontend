@@ -13,7 +13,7 @@
 import { useMemo, useState } from "react"
 import PageHeader from "@/components/ui/PageHeader"
 import Icon from "@/components/ui/Icon"
-import { ToastBanner } from "@/components/ui/Toast"
+import { ToastBanner, useToast } from "@/components/ui/Toast"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import Switch from "@/components/ui/Switch"
 import ModalEmpleado from "@/components/empleados/ModalEmpleado"
@@ -46,15 +46,18 @@ function nombreInicio(ruta: string): string {
 }
 
 export default function EmpleadosPage() {
+    const { puedeGestionar, empleado, salir } = useEmpleado()
+    const { mostrarMsg } = useToast()
+    // Sin permiso `empleados` no se disparan GET /empleados/ ni GET /roles/
+    // (el servidor los rechaza con 403); la página muestra el aviso de acceso.
     const {
         empleados, cargando: cargandoEmpleados,
         crear: crearEmpleado, actualizar: actualizarEmpleado, eliminar: eliminarEmpleado,
-    } = useEmpleados()
+    } = useEmpleados({ enabled: puedeGestionar })
     const {
         roles, cargando: cargandoRoles,
         crear: crearRol, actualizar: actualizarRol, eliminar: eliminarRol,
-    } = useRoles()
-    const { puedeGestionar } = useEmpleado()
+    } = useRoles({ enabled: puedeGestionar })
 
     const [tab, setTab] = useState<Tab>("empleados")
     const [modalEmpleado, setModalEmpleado] = useState<{ visible: boolean; empleado: Empleado | null }>({ visible: false, empleado: null })
@@ -97,6 +100,13 @@ export default function EmpleadosPage() {
             rol_id: data.rol_id,
         })
         if (ok) setModalEmpleado({ visible: false, empleado: null })
+        // Bootstrap (acceso sin PIN con 0 empleados): al crear el primer
+        // empleado, la sesión en memoria se cierra para que la tablet pida
+        // el PIN recién creado en las siguientes acciones protegidas.
+        if (ok && empleado?.esDueno && empleado.id === null) {
+            await salir()
+            mostrarMsg(true, "Primer empleado creado. Entra ahora con su nombre y PIN.")
+        }
         return ok
     }
 

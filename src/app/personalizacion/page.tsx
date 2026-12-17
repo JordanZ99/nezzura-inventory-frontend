@@ -245,6 +245,10 @@ export default function Personalizacion() {
                             modoEmpleados={cuenta.modoEmpleados}
                             toggleModoEmpleados={cuenta.toggleModoEmpleados}
                             guardandoModoEmpleados={cuenta.guardandoModoEmpleados}
+                            horasSesion={cuenta.horasSesion}
+                            setHorasSesion={cuenta.setHorasSesion}
+                            guardarHorasSesion={cuenta.guardarHorasSesion}
+                            guardandoHorasSesion={cuenta.guardandoHorasSesion}
                         />
                         {/* Cartera de clientes + sistema de puntos (migraciones 038/039) */}
                         <CardClientesConfig cargandoTenant={cargandoTenant} />
@@ -275,6 +279,20 @@ export default function Personalizacion() {
                         ) : config.cargandoCatalogo ? (
                             <div className="card fade-up" style={{ padding: "40px", textAlign: "center", color: "var(--text-muted)" }}>
                                 Cargando configuración...
+                            </div>
+                        ) : config.errorCatalogo ? (
+                            <div className="card fade-up" style={{ padding: "32px", textAlign: "center", maxWidth: 560, margin: "0 auto" }}>
+                                <Icon name="Lock" size={30} color="var(--text-muted)" />
+                                <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                                    No se pudo cargar la configuración del catálogo
+                                </p>
+                                <p style={{ margin: "6px 0 14px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+                                    {config.errorCatalogo}
+                                </p>
+                                <button className="btn-primary" onClick={config.reintentarCatalogo}
+                                    style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", padding: "9px 16px" }}>
+                                    <Icon name="RefreshCw" size={15} color="#fff" /> Reintentar
+                                </button>
                             </div>
                         ) : (
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>

@@ -1,12 +1,13 @@
 // ==============================================================================
 // src/types/empleados.ts
-// Empleados y roles configurables por tenant (migraciones 091/092): cuentas
+// Empleados y roles configurables por tenant (migraciones 091/092/094): cuentas
 // humanas del POS con PIN y un rol del catálogo propio (`roles_tenant`). La
 // tablet sigue autenticada con el JWT del negocio y el empleado entra ENCIMA
 // con su PIN — modelo device code + employee passcode.
 //
-// Hasta la fase 4 los permisos/interfaz del rol son gating de la UI del POS:
-// el JWT del negocio sigue siendo la credencial real del servidor.
+// Desde la migración 094 la autorización es real en el servidor: el login
+// emite una sesión opaca (`sesion_token`) que viaja en `X-Empleado-Sesion` y
+// cada endpoint exige el permiso del rol actual.
 // ==============================================================================
 
 export type PermisoRol =
@@ -81,11 +82,11 @@ export interface Empleado {
 }
 
 /**
- * Sesión de empleado activa en ESTA tablet. Vive en localStorage
- * (`pos_empleado:{tenant_id}`) para sobrevivir recargas. Guarda el snapshot
- * del rol (permisos/interfaz/inicio) que devolvió /empleados/verificar para
- * aplicar la UI sin depender de otra petición. `esDueno` marca la sesión de
- * configuración inicial sin empleados ("Entrar como dueño").
+ * Sesión de empleado activa en ESTA tablet. El snapshot vive en localStorage
+ * (`pos_empleado:{tenant_id}`) para aplicar la UI sin otra petición; el token
+ * opaco vive aparte en `pos_empleado_token:{tenant_id}` (ver
+ * `lib/sesion-empleado.ts`). `esDueno` marca la sesión de configuración
+ * inicial sin empleados ("Entrar como dueño"), que vive solo en memoria.
  */
 export interface SesionEmpleado {
     id: string | null
@@ -98,6 +99,8 @@ export interface SesionEmpleado {
     interfaz: SeccionInterfaz[]
     inicio: string
     esDueno?: boolean
+    /** Instante fijo de expiración (informativo; el servidor manda). */
+    expira_en?: string | null
     /** Solo para migrar sesiones guardadas con el formato anterior (091). */
     rol?: "mesero" | "gerente"
 }
@@ -113,4 +116,23 @@ export interface RespuestaVerificarEmpleado {
     ok: boolean
     empleado?: EmpleadoVerificado
     mensaje?: string
+    /** Solo si ok=true: token opaco para la cabecera X-Empleado-Sesion. */
+    sesion_token?: string
+    expira_en?: string | null
+    sesion_horas?: number
+    /** Segundos que faltan para terminar el bloqueo por intentos fallidos. */
+    segundos_restantes?: number
+}
+
+/** Fila mínima que expone GET /empleados/login (pantalla de entrada). */
+export interface EmpleadoLogin {
+    id: string
+    nombre: string
+    rol_nombre: string | null
+    es_propietario: boolean
+}
+
+export interface RespuestaLoginEmpleados {
+    hay_empleados: boolean
+    empleados: EmpleadoLogin[]
 }

@@ -1,6 +1,6 @@
 # Modo restaurantero — Empleados, roles configurables, comandas y límites de tráfico
 
-Guía del flujo implementado (migraciones **091**, **092** y **093**, backend +
+Guía del flujo implementado (migraciones **091** a **095**, backend +
 frontend). Nació para el escenario que pidió el dueño:
 
 > "Mis meseros entran a la tablet con su PIN, toman pedidos y cobran. La cocina
@@ -17,7 +17,10 @@ cualquiera en la tablet podía ver Cocina, cancelar órdenes o tocar ajustes, y
 la cocina tenía que consultar la pantalla de VistaCocina. Ahora:
 
 - **Empleados con PIN** sobre la tablet ya autenticada con el JWT del negocio —
-  patrón *device code + employee passcode* de Square/Toast.
+  patrón *device code + employee passcode* de Square/Toast. Con
+  `modo_empleados = true` el backend emite una **sesión opaca** al validar el PIN
+  y autoriza cada endpoint según los permisos del rol (fase 4, migraciones
+  094/095).
 - **Roles configurables por tenant** (`roles_tenant`): nombre, permisos
   funcionales, secciones de interfaz en orden y pantalla de inicio. Se siembran
   por giro (`restaurante`, `tienda`, `servicios`) y se editan desde la UI.
@@ -92,25 +95,61 @@ Reglas de negocio:
 
 | Concepto | Valor |
 |---|---|
-| Entrada | Elegir empleado activo + PIN de 4-6 dígitos (`POST /empleados/verificar`) |
-| Dueño | Entra con **su PIN** una vez que hay empleados. El botón "Entrar como dueño" sin PIN **sólo** existe mientras el negocio tiene cero empleados (configuración inicial) |
-| Sesión | `localStorage["pos_empleado:{tenant_id}"]` con el snapshot del rol (`permisos`, `interfaz`, `inicio`) devuelto por `/empleados/verificar` |
-| Cambio de turno | "Cambiar empleado" borra la sesión del empleado (no cierra Supabase) y vuelve al login |
-| Cerrar sesión | Borra la sesión del empleado y además cierra Supabase (o sale del modo offline) |
-| Migración legacy | Sesiones guardadas del formato 091 (`rol: "mesero"|"gerente"`, `esDueno`) se normalizan a permisos/interfaz equivalentes al cargar |
+| Entrada | Elegir empleado activo + PIN de **6 dígitos** (`POST /empleados/verificar`). Los PIN existentes de 4–5 dígitos siguen validando hasta cambiarse; todo PIN nuevo (alta o cambio) debe tener exactamente 6 dígitos |
+| Bloqueo por PIN | 5 fallos → 1 min, 10 → 5 min, 15 o más → 15 min (`empleados.pin_intentos` / `pin_bloqueado_hasta`). Un login correcto resetea el contador. Se responde 200 `{ ok:false, tipo:"auth", mensaje, segundos_restantes? }` |
+| Dueño | Entra con **su PIN** una vez que hay empleados. El acceso sin PIN ("Entrar como dueño") **sólo** existe mientras el negocio tiene cero empleados (bootstrap); al crear el primer empleado la sesión en memoria se cierra y se pide el PIN creado |
+| Sesión | Token opaco aleatorio emitido por el backend, guardado en `localStorage["pos_empleado_token:{tenant_id}"]` y enviado en la cabecera `X-Empleado-Sesion` junto al `Authorization: Bearer <JWT Supabase>`. El snapshot del rol (`permisos`, `interfaz`, `inicio`, `expira_en`) vive en `localStorage["pos_empleado:{tenant_id}"]` |
+| Duración | Por negocio en `tenants.empleado_sesion_horas` (default 12, rango 1–24), editable en Personalización → Negocio junto al interruptor. Aplica a sesiones **nuevas**; las abiertas conservan su `expira_en`. Sin renovación deslizante |
+| Expiración | Al vencer, el backend responde 401 `SESION_EMPLEADO_EXPIRADA`; el frontend borra token y snapshot y pide PIN otra vez |
+| Revocación inmediata | Logout, "cambiar empleado", desactivar/eliminar al empleado y cambiarle el PIN o el rol revocan sus sesiones en `sesiones_empleado` |
+| Cambios de permisos | Los permisos del rol se leen en cada request del rol actual: editar un rol aplica en vivo a las sesiones activas |
+| Cambio de turno | "Cambiar empleado" revoca la sesión del empleado (no cierra Supabase) y vuelve al login |
+| Cerrar sesión | Revoca la sesión del empleado en el servidor (en `AppShell` y en `CardInfoCuenta`) y además cierra Supabase (o sale del modo offline) |
+| Migración legacy | Sesiones guardadas del formato 091 (`rol: "mesero"|"gerente"`, `esDueno`) se normalizan a permisos/interfaz equivalentes al cargar. En la nube una sesión persistida sin token se descarta al cargar |
 
 Campos públicos de empleado: `id`, `nombre`, `rol_id`, `rol_clave`,
-`rol_nombre`, `es_propietario`, `activo`, `creado_en`. El PIN/hash nunca sale
-del backend.
+`rol_nombre`, `es_propietario`, `activo`, `creado_en`. El PIN/hash y los
+contadores de intentos nunca salen del backend.
 
-> **Advertencia de seguridad (fase 4 pendiente):** los permisos, la interfaz y
-> el gating de secciones viven en el cliente. Es una comodidad operativa del
-> POS, **no una frontera de seguridad del servidor**: la tablet sigue
-> autorizando la API con el JWT del negocio (cualquier llamada directa con ese
-> JWT tiene acceso completo). La autorización real por rol en el servidor
-> (tokens/validación por endpoint) queda explícitamente diferida. En la base,
-> el PIN se guarda hasheado con **PBKDF2-SHA256**; en Modo Local con SHA-256 +
-> sal.
+> **Autorización real en el servidor (fase 4):** con `modo_empleados = true`
+> cada request exige el JWT de Supabase **y** la cabecera `X-Empleado-Sesion`
+> válida (salvo los endpoints de arranque: `/inventario/me` GET,
+> `/empleados/login`, `/empleados/verificar` y `/empleados/salir`). El backend
+> valida el hash SHA-256 del token, que no esté revocado ni vencido, que el
+> empleado siga activo y lee los permisos de su rol actual. Códigos estables:
+> `SESION_REQUERIDA`, `SESION_INVALIDA`, `SESION_EMPLEADO_REQUERIDA`,
+> `SESION_EMPLEADO_EXPIRADA`, `SIN_PERMISO` (401/403 con `{ detail, codigo,
+> permiso? }`; el cliente los expone en `ApiError.codigo`).
+>
+> - **Bootstrap:** con `modo_empleados = true` y **0 empleados** se permite el
+>   JWT sin sesión de empleado sólo para `empleados`, `roles` y
+>   `PATCH /inventario/me` (crear al dueño y activar/configurar el modo). En
+>   cuanto existe un empleado, todo requiere sesión opaca.
+> - **Anti-escalamiento:** un actor no propietario con permiso `empleados` no
+>   puede asignar el rol propietario, editar la cuenta/rol del dueño, cambiar
+>   su propio rol, conceder permisos que no tiene ni gestionar roles o
+>   empleados con más permisos que él.
+> - **Matriz de permisos:** cada router declara su dependencia
+>   (`requiere_permiso_tenant`, `requiere_alguno_tenant`,
+>   `requiere_propietario_tenant`). Ejemplos: `/export/json` y `/export/xlsx`
+>   → `ajustes`; `/export/respaldo`, `mcp_conexion.*` y
+>   `/oauth/authorize/approve` → solo propietario; `/trafico/uso` y
+>   `/almacenamiento/uso` → cualquier sesión activa; `POST /ventas/cobrar` →
+>   `pos`; cancelar/editar/borrar ventas → `cancelar_ordenes`; `gastos*` →
+>   `gastos`; `cobros`/`planes_clientes` → `cobros`; `ordenes` → `ordenes`;
+>   `stats`/`analitica`/`actividad` → `estadisticas`; `/turnos` → `pos`.
+>   El conector MCP (`muse/`) conserva su auth propia (API key/OAuth).
+> - **Nivel 2 — PostgREST cerrado (migración 095):** `anon` y `authenticated`
+>   ya no tienen DML sobre `public`; el frontend dejó de llamar
+>   `supabase.from("tenants")` (identidad/contacto/horas se leen y guardan por
+>   `GET/PATCH /inventario/me`). El JWT del dueño en la tablet ya no permite
+>   saltarse la autorización por rol vía PostgREST.
+> - **PIN:** en la nube se guarda hasheado con **PBKDF2-SHA256**; en Modo Local
+>   con SHA-256 + sal.
+> - **UI:** el gating de secciones/acciones sigue existiendo como comodidad
+>   (ocultar botones y no disparar llamadas que darían 403), pero la frontera
+>   real es el servidor. Con `modo_empleados = false` el JWT del dueño equivale
+>   a propietario con todos los permisos y el POS clásico no cambia.
 
 ### Permisos en la UI
 
@@ -130,9 +169,13 @@ tarjeta de "sin acceso al punto de venta".
 ### Flujo operativo (demo)
 
 1. **Activar modo empleados** en Personalización → Negocio (cualquier giro/plan).
+   Si ya hay empleados en la nómina, la tablet pide la sesión de un rol con
+   permiso `ajustes` (dueño o rol autorizado).
 2. **Abrir `/`**: aparece la pantalla de empleado.
-   - Sin empleados aún: "Entrar como dueño" (acceso inicial sin PIN).
-   - Crea el primer empleado con rol **Dueño** y su PIN.
+   - Sin empleados aún: "Entrar como dueño" (acceso inicial sin PIN, solo en
+     memoria).
+   - Crea el primer empleado con rol **Dueño** y su PIN de 6 dígitos. Al
+     crearlo se cierra la sesión de bootstrap y se pide el PIN recién creado.
    - Con empleados: cada persona toca su nombre y teclea su PIN.
 3. **Personalizar roles** en Empleados → Roles: permisos, orden de secciones e
    inicio. Crea roles nuevos si hace falta.
@@ -253,16 +296,41 @@ tenant) para sobrevivir reinicios y múltiples workers. Ventanas en **UTC**.
 - Columnas MCP por clave: `llamadas_minuto`, `minuto_uso`,
   `limite_llamadas_minuto` en `mcp_api_keys` (override opcional del burst).
 
+### Migración 094 — `094_sesiones_empleado.sql`
+
+- `tenants.empleado_sesion_horas SMALLINT NOT NULL DEFAULT 12` con `CHECK`
+  1–24.
+- `empleados.pin_intentos SMALLINT NOT NULL DEFAULT 0` y
+  `empleados.pin_bloqueado_hasta TIMESTAMPTZ NULL`.
+- Tabla `sesiones_empleado` (`id`, `tenant_id`, `empleado_id`, `token_hash`
+  único, `creado_en`, `expira_en`, `revocado_en`, `ultimo_uso_en`) con RLS
+  deny-all y sin grants a `anon`/`authenticated` (solo el backend la toca). El
+  token se guarda solo como SHA-256.
+
+### Migración 095 — `095_cerrar_postgrest_datos.sql`
+
+- Revoca `ALL` sobre tablas, secuencias y funciones de `public` a `anon` y
+  `authenticated`, y lo mismo para objetos futuros con `ALTER DEFAULT
+  PRIVILEGES`. Supabase Auth sigue funcionando (esquema `auth`); el backend
+  conecta como dueño de las tablas. El catálogo público se sirve por FastAPI.
+
 ### Endpoints
 
 - `GET/POST /empleados/`, `PATCH/DELETE /empleados/{id}`,
+  `GET /empleados/login` (nómina mínima para el login, solo JWT),
   `POST /empleados/verificar` (devuelve snapshot `permisos`, `interfaz`,
-  `inicio`).
+  `inicio`, `expira_en` y `sesion_token`), `POST /empleados/salir` (revoca la
+  sesión del header).
 - `GET/POST /roles/`, `PATCH/DELETE /roles/{id}`.
-- `GET /trafico/uso`.
+- `GET /trafico/uso`, `GET /almacenamiento/uso`.
+- `GET/PATCH /inventario/me` (perfil completo: identidad, contacto, horas de
+  sesión; PATCH exige `ajustes` salvo bootstrap).
 - `POST /mesas/{id}/enviar-cocina` → `{ ok, mesa_id, enviados: ItemMesa[] }`.
 - `POST /mesas/{id}/items` acepta `mesero_nombre` en la raíz del body.
 - `PATCH /mcp/conexion/claves/{id}` acepta `limite_llamadas_minuto`.
+- Todos los routers de negocio declaran su permiso en `Depends(...)`
+  (matriz arriba). `tests/test_autorizacion_endpoints.py` audita por AST que
+  cada endpoint tenga dependencia de autorización.
 
 Contratos: `backend/contracts/empleados.contract.json`,
 `backend/contracts/roles.contract.json`,
@@ -274,15 +342,19 @@ Contratos: `backend/contracts/empleados.contract.json`,
 **Backend**
 - `migrations/091_empleados_y_comanda.sql`,
   `migrations/092_modo_empleados_y_roles.sql`,
-  `migrations/093_limites_trafico.sql`
+  `migrations/093_limites_trafico.sql`,
+  `migrations/094_sesiones_empleado.sql`,
+  `migrations/095_cerrar_postgrest_datos.sql`
 - `schemas/empleados.py`, `database/empleados.py`, `routers/empleados.py`
 - `schemas/roles.py`, `database/roles.py`, `routers/roles.py`
+- `database/sesiones_empleado.py`, `dependencies.py`, `main.py`
 - `database/trafico.py`, `routers/trafico.py`
 - `schemas/mesas.py`, `database/mesas.py`, `routers/mesas.py`
 - `database/ventas.py` (limpia `mesero_nombre` al liberar la mesa)
-- `database/tenants.py`, `schemas/inventario.py` (`modo_empleados`)
-- `dependencies.py`, `main.py` (hook de tráfico API y handler 429),
-  `database/catalogo.py` (hook catálogo),
+- `database/tenants.py`, `schemas/inventario.py` (`modo_empleados`,
+  `empleado_sesion_horas`, identidad y contacto)
+- `tests/test_autorizacion_endpoints.py` (auditoría estática)
+- `database/catalogo.py` (hook catálogo),
   `muse/auth.py` (hook MCP agregado + 429),
   `database/mcp_claves.py`, `database/oauth_mcp.py` (burst por clave),
   `schemas/mcp.py`, `routers/mcp_conexion.py` (`limite_llamadas_minuto`)
@@ -290,6 +362,8 @@ Contratos: `backend/contracts/empleados.contract.json`,
 **Frontend**
 - `src/types/empleados.ts`, `src/types/trafico.ts`, `src/types/index.ts`
 - `src/lib/roles.ts` (catálogos de permisos, secciones e inicios)
+- `src/lib/sesion-empleado.ts` (cabecera `X-Empleado-Sesion`, claves de
+  token/snapshot, evento de sesión perdida)
 - `src/lib/api/empleados.ts`, `src/lib/api/roles.ts`,
   `src/lib/api/trafico.ts`, `src/lib/api/client.ts`, `src/lib/api/index.ts`
 - `src/lib/local/repos/empleados.ts`, `src/lib/local/repos/inventario.ts`,
@@ -309,7 +383,8 @@ Contratos: `backend/contracts/empleados.contract.json`,
   `src/components/personalizacion/CardMiNegocio.tsx`,
   `src/app/personalizacion/page.tsx`,
   `src/hooks/usePersonalizacionCuenta.ts`
-- `src/components/AppShell.tsx`, `src/components/Providers.tsx`
+- `src/components/AppShell.tsx`, `src/components/Providers.tsx`,
+  `src/app/oauth/consent/page.tsx`
 
 ## 7. Modo Local (offline)
 
@@ -333,11 +408,15 @@ Contratos: `backend/contracts/empleados.contract.json`,
   navegador (una vez por comanda/recibo). Para impresión directa en Android se
   requeriría un plugin nativo/Capacitor o una impresora con app propia.
 - Sin división de mesas/cuentas separadas ni unión de mesas.
-- **Fase 4 diferida**: el gating de roles es de cliente. Si se necesita
-  autorización real por rol en el servidor habría que emitir tokens de empleado
-  o validar rol por endpoint.
+- **Modo Local (offline) sin autorización de servidor:** el modo híbrido no
+  tiene backend ni sesión opaca; sus roles, permisos e interfaz viven en el
+  dispositivo (IndexedDB/SQLite) y no son filtrables por el servidor. Cuando
+  el aparato trabaja offline, el gating es local (comodidad/operación), no una
+  frontera de seguridad. En la nube (FastAPI + Postgres) la autorización real
+  es la descrita en la sección 2. El acceso directo a datos por PostgREST
+  quedó cerrado en la migración 095.
 - La cocina no tiene pantalla propia interactiva; `VistaCocina` sigue siendo la
   vista read-only para quien tenga el permiso `cocina`.
-- La migración 092 y 093 requieren aplicar las migraciones en el backend antes
-  de usar los endpoints/UI nuevos (el arranque del backend las ejecuta con
+- Las migraciones 092–095 deben aplicarse en el backend antes de usar los
+  endpoints/UI nuevos (el arranque del backend las ejecuta con
   `inicializar_db()`).

@@ -1,12 +1,14 @@
 "use client"
 // ==============================================================================
 // src/components/empleados/ModalEmpleado.tsx
-// Alta/edición de un empleado (migraciones 091/092): nombre, rol del catálogo
-// propio del tenant, PIN de 4-6 dígitos y, al editar, activo/inactivo.
+// Alta/edición de un empleado (migraciones 091/092/094): nombre, rol del
+// catálogo propio del tenant, PIN de exactamente 6 dígitos y, al editar,
+// activo/inactivo.
 // El PRIMER empleado del negocio queda forzado al rol propietario (dueño):
 // así siempre existe alguien que pueda recuperar el acceso.
 // En edición el PIN vacío conserva el actual (no se puede "leer" el viejo:
-// solo se reemplaza).
+// solo se reemplaza). Los PIN legacy de 4–5 dígitos siguen validando hasta
+// que se cambian por uno nuevo de 6.
 // ==============================================================================
 
 import { useEffect, useRef, useState } from "react"
@@ -78,11 +80,11 @@ export default function ModalEmpleado({
         }
         const pinLimpio = pin.trim()
         if (!esEdicion && !pinLimpio) {
-            setError("Define un PIN de 4 a 6 dígitos para entrar en la tablet")
+            setError("Define un PIN de 6 dígitos para entrar en la tablet")
             return
         }
-        if (pinLimpio && !/^\d{4,6}$/.test(pinLimpio)) {
-            setError("El PIN debe tener entre 4 y 6 dígitos (solo números)")
+        if (pinLimpio && !/^\d{6}$/.test(pinLimpio)) {
+            setError("El PIN debe tener exactamente 6 dígitos (solo números)")
             return
         }
         if (!rolElegido) {
@@ -121,8 +123,8 @@ export default function ModalEmpleado({
                 </h3>
                 <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
                     {esEdicion
-                        ? "Actualiza el nombre, rol, PIN o si puede entrar en la tablet."
-                        : "Con su PIN entra en la tablet del negocio y solo ve lo que su rol permite."}
+                        ? "Actualiza el nombre, rol, PIN o si puede entrar en la tablet. Cambiar PIN o rol cierra sus sesiones abiertas."
+                        : "Con su PIN de 6 dígitos entra en la tablet del negocio y solo puede hacer lo que su rol permite."}
                 </p>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -215,7 +217,7 @@ export default function ModalEmpleado({
 
                     <div>
                         <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
-                            {esEdicion ? "Nuevo PIN (opcional)" : "PIN (4 a 6 dígitos) *"}
+                            {esEdicion ? "Nuevo PIN (opcional)" : "PIN (6 dígitos) *"}
                         </label>
                         <input
                             type="password"
@@ -223,7 +225,7 @@ export default function ModalEmpleado({
                             value={pin}
                             onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                             onKeyDown={e => e.key === "Enter" && void guardar()}
-                            placeholder={esEdicion ? "Dejar vacío para conservar el PIN actual" : "Ej. 1234"}
+                            placeholder={esEdicion ? "Dejar vacío para conservar el PIN actual" : "Ej. 123456"}
                             className="input-primary"
                             style={{ width: "100%", fontSize: "0.95rem", letterSpacing: 3 }}
                             maxLength={6}
