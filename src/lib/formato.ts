@@ -31,6 +31,30 @@ export function fmtMoneda(n: number | null | undefined): string {
     return MONEDA.format(Number(n) || 0)
 }
 
+// KPI cards: sin centavos y compacto desde millones para que quepa en móvil.
+// El valor exacto con centavos se muestra al tocar la KPI (modal de detalle).
+const MONEDA_SIN_CENTAVOS = new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+})
+
+/** Dinero resumido para tarjetas KPI: $123,457 o $1.2M (sin centavos). */
+export function fmtMonedaKpi(n: number | null | undefined): string {
+    const valor = Number(n) || 0
+    const abs = Math.abs(valor)
+    if (abs >= 1_000_000_000) {
+        const signo = valor < 0 ? "-" : ""
+        return `${signo}$${(abs / 1_000_000_000).toFixed(abs >= 10_000_000_000 ? 0 : 1).replace(/\.0$/, "")}B`
+    }
+    if (abs >= 1_000_000) {
+        const signo = valor < 0 ? "-" : ""
+        return `${signo}$${(abs / 1_000_000).toFixed(abs >= 100_000_000 ? 0 : 1).replace(/\.0$/, "")}M`
+    }
+    return MONEDA_SIN_CENTAVOS.format(valor)
+}
+
 /** Número general con separador de miles: 1,234.5 */
 export function fmtNumero(n: number | null | undefined): string {
     return NUMERO.format(Number(n) || 0)

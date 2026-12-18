@@ -15,7 +15,8 @@ import ImageCropperModal from "@/components/ui/ImageCropperModal"
 import { compararProductos, filtrarProductos } from "@/lib/ordenamiento"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
-import { fmtMoneda } from "@/lib/formato"
+import { fmtMoneda, fmtPuntos } from "@/lib/formato"
+import KpiInventarioCard from "@/components/inventario/KpiInventarioCard"
 import { useInventarioData } from "@/hooks/useInventarioData"
 import { useInventarioForm } from "@/hooks/useInventarioForm"
 import { useInventarioUI } from "@/hooks/useInventarioUI"
@@ -189,37 +190,25 @@ export default function Inventario() {
             />
 
             <div style={{ padding: "0 24px", marginTop: -60, overflowX: "hidden" }}>
-                {/* Stat cards — clickeables para ver explicación */}
+                {/* Stat cards — count-up + tap para explicación y valor exacto */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginBottom: 16 }} className="md:grid-cols-4">
                     {([
-                        { label: "Productos activos", valor: totalActivos, icon: "PackagePlus", alerta: false },
-                        { label: "Valor del inventario", valor: fmtMoneda(valorInv), icon: "PiggyBank", alerta: false },
-                        { label: "Ganancia potencial", valor: fmtMoneda(ganPotencial), icon: "Banknote", alerta: false },
-                        { label: "Stock descuadrado", valor: stockDesc, icon: "TriangleAlert", alerta: false },
-                    ] as { label: string; valor: string | number; icon: string; alerta: boolean }[]).map(m => (
-                        <div
+                        { label: "Productos activos", valor: totalActivos, tipo: "entero" as const, icon: "PackagePlus", alerta: false, delay: 0 },
+                        { label: "Valor del inventario", valor: valorInv, tipo: "moneda" as const, icon: "PiggyBank", alerta: false, delay: 70 },
+                        { label: "Ganancia potencial", valor: ganPotencial, tipo: "moneda" as const, icon: "Banknote", alerta: false, delay: 140 },
+                        { label: "Stock descuadrado", valor: stockDesc, tipo: "entero" as const, icon: "TriangleAlert", alerta: false, delay: 210 },
+                    ]).map(m => (
+                        <KpiInventarioCard
                             key={m.label}
-                            className="card fade-up"
+                            label={m.label}
+                            valor={m.valor}
+                            tipo={m.tipo}
+                            icon={m.icon}
+                            alerta={m.alerta}
+                            delay={m.delay}
+                            activo={kpiExplicacion === m.label}
                             onClick={() => setKpiExplicacion(m.label)}
-                            style={{
-                                padding: "14px 16px",
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 12,
-                                cursor: "pointer",
-                                transition: "all 0.15s",
-                                border: kpiExplicacion === m.label ? "2px solid var(--primary-mid)" : "2px solid transparent"
-                            }}
-                            onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 4px 16px var(--primary-glow)" }}
-                            onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "" }}
-                        >
-                            <div style={{ background: "var(--gradient-1)", borderRadius: 12, width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: "1.1rem" }}>
-                                <Icon name={m.icon as any} size={24} color="var(--primary-soft)" />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.8 }}>{m.label}</p>
-                                <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: m.alerta ? "#b45309" : "var(--text-main)" }}>{m.valor}</p>
-                            </div>                        </div>
+                        />
                     ))}
                 </div>
 
@@ -519,7 +508,7 @@ export default function Inventario() {
                     </div>
                 )}
 
-                {/* ── Popup de explicación de KPI ── */}
+                {/* ── Popup de explicación de KPI (incluye el valor exacto con centavos) ── */}
                 {kpiExplicacion && (() => {
                     const info = explicacionesKPI[kpiExplicacion]
                     if (!info) return null
@@ -529,6 +518,12 @@ export default function Inventario() {
                         "Valor del inventario": "PiggyBank",
                         "Ganancia potencial": "Banknote",
                         "Stock descuadrado": "TriangleAlert",
+                    }
+                    const valoresExactosKPI: Record<string, string> = {
+                        "Productos activos": fmtPuntos(totalActivos),
+                        "Valor del inventario": fmtMoneda(valorInv),
+                        "Ganancia potencial": fmtMoneda(ganPotencial),
+                        "Stock descuadrado": fmtPuntos(stockDesc),
                     }
                     const iconoKPI = iconosKPI[kpiExplicacion] || "Info"
                     return (
@@ -575,6 +570,35 @@ export default function Inventario() {
                                             {kpiExplicacion}
                                         </p>
                                     </div>
+                                </div>
+
+                                {/* Valor exacto (con centavos): la card solo muestra el resumen */}
+                                <div style={{
+                                    padding: "14px 18px",
+                                    borderRadius: 12,
+                                    background: "var(--bg-card2)",
+                                    border: "1px solid var(--border-primary)",
+                                }}>
+                                    <p style={{
+                                        margin: "0 0 4px",
+                                        fontSize: "0.66rem",
+                                        fontWeight: 800,
+                                        color: "var(--text-muted)",
+                                        textTransform: "uppercase",
+                                        letterSpacing: 0.6,
+                                    }}>
+                                        Valor actual
+                                    </p>
+                                    <p style={{
+                                        margin: 0,
+                                        fontWeight: 800,
+                                        fontSize: "1.35rem",
+                                        color: "var(--text-main)",
+                                        fontVariantNumeric: "tabular-nums",
+                                        wordBreak: "break-word",
+                                    }}>
+                                        {valoresExactosKPI[kpiExplicacion]}
+                                    </p>
                                 </div>
 
                                 {/* Descripción */}
