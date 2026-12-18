@@ -1,22 +1,26 @@
 "use client"
 // ==============================================================================
 // src/components/MobileBottomNav.tsx
-// Barra de navegación inferior móvil con efecto "Liquid Bulge" real:
-//  - Contorno SVG continuo con curvas Bézier C1 tangentes que abultan el borde
-//    superior de la barra bajo el tab activo, más trazo especular superior.
-//  - Motor de resorte en requestAnimationFrame (60/120 fps sin re-renders):
-//    deforma el pico y los hombros según la velocidad horizontal (squash &
-//    stretch) y añade impulso vertical al tocar o arrastrar el dedo.
-//  - Orbe líquido con gradiente especular y sombra que eleva el icono activo
-//    por encima de la línea base mientras los labels permanecen nítidos abajo.
-//  - Soporta safe-area-inset-bottom, arrastre táctil (finger scrub), los 7
-//    temas de globals.css y prefers-reduced-motion.
+// Barra de navegación inferior móvil con efecto "Liquid Bulge" fluido:
+//  - Domo SVG estático (mismo relleno que la barra) que se desliza por el borde
+//    superior: el abultamiento ES la masa líquida, sin orbe ni círculo aparte.
+//  - Movimiento por transición CSS de `transform` (compositor thread): no se
+//    re-pinta geometría ni filtros por frame, así que no se laguea aunque la
+//    navegación de Next.js esté renderizando la página nueva.
+//  - Squash & stretch con `scale`/`skew` en una capa hija (también compositor).
+//  - El arrastre táctil (finger scrub) usa un resorte en requestAnimationFrame
+//    con paso fijo, que sigue el dedo y se asienta con física.
+//  - Íconos inactivos en tono bajo; el activo se ilumina con el acento del tema
+//    y un glow sutil, y se eleva dentro del domo.
+//  - Soporta safe-area-inset-bottom, los 7 temas de globals.css y
+//    prefers-reduced-motion.
 // ==============================================================================
 
 import {
     useCallback,
     useEffect,
     useLayoutEffect,
+    useMemo,
     useRef,
     useState,
     type PointerEvent as ReactPointerEvent,
@@ -58,17 +62,32 @@ interface DragState {
     active: boolean
     pointerId: number | null
     startX: number
+    navLeft: number
     scrubbing: boolean
 }
 
-// Geometría base de la barra y del espacio superior para la cresta líquida
+// Geometría de la barra y del domo líquido (en px)
 const BAR_HEIGHT = 64
-const TOP_PAD = 22
-const ORB_CENTER_Y = 11
-const BASE_AMP = 14
+const DOME_H = 26
+const DOME_SKIRT = 3
+const FIXED_DT = 1 / 120
+
+// Curvas de transición (compositor): desplazamiento con rebote y asentamiento
+const TRANSITION_X = "transform 520ms cubic-bezier(0.34, 1.35, 0.64, 1)"
 
 function clamp(val: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, val))
+}
+
+/** Lee el desplazamiento X actual de un elemento con transform CSS. */
+function readTranslateX(el: HTMLElement): number {
+    const t = getComputedStyle(el).transform
+    if (!t || t === "none") return 0
+    try {
+        return new DOMMatrixReadOnly(t).m41
+    } catch {
+        return 0
+    }
 }
 
 export default function MobileBottomNav({ items, pathname }: Props) {
@@ -77,13 +96,13 @@ export default function MobileBottomNav({ items, pathname }: Props) {
 
     const navRef = useRef<HTMLElement>(null)
     const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
-    const fillPathRef = useRef<SVGPathElement>(null)
-    const rimPathRef = useRef<SVGPathElement>(null)
-    const orbRef = useRef<HTMLDivElement>(null)
-    const auraRef = useRef<HTMLDivElement>(null)
+    const posRef = useRef<HTMLDivElement>(null)
+    const shapeRef = useRef<SVGSVGElement>(null)
 
     const [navSize, setNavSize] = useState<NavSize>({ w: 0, h: BAR_HEIGHT })
     const [tabCenters, setTabCenters] = useState<number[]>([])
+    // Índice tocado desde pointerdown (respuesta inmediata sin esperar la ruta)
+    const [pendingIndex, setPendingIndex] = useState<number | null>(null)
     const [scrubIndex, setScrubIndex] = useState<number | null>(null)
 
     const springRef = useRef<SpringState>({
@@ -99,136 +118,107 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         active: false,
         pointerId: null,
         startX: 0,
+        navLeft: 0,
         scrubbing: false,
     })
     const suppressClickRef = useRef(false)
     const rafRef = useRef<number | null>(null)
     const lastTsRef = useRef<number>(0)
-    const latestPaintRef = useRef<{ paintFrame: (x: number, vx: number, press: number, hasTarget: boolean) => void; activeIndex: number }>({
-        paintFrame: () => {},
-        activeIndex: -1,
-    })
+    const shapeTimerRef = useRef<number | null>(null)
 
     const esActivo = (href: string) => {
         if (href === "/") return pathname === "/"
         return pathname === href || pathname.startsWith(`${href}/`)
     }
     const activeIndex = items.findIndex(item => esActivo(item.href))
-    const displayIndex = scrubIndex !== null ? scrubIndex : activeIndex
+    const displayIndex = scrubIndex !== null ? scrubIndex : pendingIndex !== null ? pendingIndex : activeIndex
 
     const tabCount = Math.max(items.length, 1)
     const tabWidth = navSize.w > 0 ? navSize.w / tabCount : 72
-    const orbSize = Math.min(42, Math.max(32, Math.round(tabWidth - 14)))
+    // Domo ancho (~1.4 tabs) para que el ícono activo quepa dentro de la cresta
+    const domeW = Math.round(clamp(tabWidth * 0.7, 44, 60) * 2)
 
-    /** Pinta directamente el SVG y el orbe desde la física sin provocar re-renders. */
-    const paintFrame = useCallback(
-        (x: number, vx: number, press: number, hasTarget: boolean) => {
-            const fillPath = fillPathRef.current
-            const rimPath = rimPathRef.current
-            const orb = orbRef.current
-            const aura = auraRef.current
-            const { w, h } = navSize
+    // Path estático del domo: se construye una vez por ancho, nunca por frame
+    const domePaths = useMemo(() => {
+        const W = domeW
+        const D = DOME_H
+        const half = W / 2
+        const c1 = half * 0.5
+        const c2 = half - half * 0.34
+        const c3 = half + half * 0.34
+        const c4 = W - half * 0.5
+        const top =
+            `M 0,${D} ` +
+            `C ${c1.toFixed(2)},${D} ${c2.toFixed(2)},0 ${half.toFixed(2)},0 ` +
+            `C ${c3.toFixed(2)},0 ${c4.toFixed(2)},${D} ${W},${D}`
+        return {
+            top,
+            // El faldón (skirt) cubre el borde superior estático de la barra
+            // para que no se vea una costura entre el domo y el fondo.
+            fill: `${top} L ${W},${D + DOME_SKIRT} L 0,${D + DOME_SKIRT} Z`,
+        }
+    }, [domeW])
 
-            if (!fillPath || !rimPath || w <= 0 || h <= 0) return
+    const clearShapeTimer = useCallback(() => {
+        if (shapeTimerRef.current !== null) {
+            window.clearTimeout(shapeTimerRef.current)
+            shapeTimerRef.current = null
+        }
+    }, [])
 
-            const y0 = TOP_PAD
-            const svgH = TOP_PAD + h
+    /** Pinta el domo desde el resorte (solo durante/después del finger scrub). */
+    const paintScrub = useCallback(
+        (x: number, vx: number, press: number) => {
+            const pos = posRef.current
+            const shape = shapeRef.current
+            if (!pos || !shape || domeW <= 0) return
 
-            if (!hasTarget) {
-                const flatTop = `M 0,${y0} L ${w.toFixed(2)},${y0}`
-                rimPath.setAttribute("d", flatTop)
-                fillPath.setAttribute("d", `${flatTop} L ${w.toFixed(2)},${svgH.toFixed(2)} L 0,${svgH.toFixed(2)} Z`)
-                if (orb) orb.style.opacity = "0"
-                if (aura) aura.style.opacity = "0"
-                return
-            }
+            pos.style.transform = `translate3d(${(x - domeW / 2).toFixed(2)}px, 0, 0)`
 
             const speedNorm = Math.min(Math.abs(vx) / 850, 1)
-            const dir = vx === 0 ? 0 : Math.sign(vx)
-
-            // Conservación de volumen: al estirarse en velocidad se ensancha la base
-            // y la cresta se inclina suavemente en la dirección del movimiento.
-            const amp = BASE_AMP + press * 3.5 - speedNorm * 2.2
-            const lean = clamp(vx * 0.012, -11, 11)
-            const xPeak = clamp(x + lean, 12, Math.max(12, w - 12))
-            const yPeak = y0 - amp
-
-            const hwBase = clamp(tabWidth * 0.56, 30, 46)
-            const hwLeft = hwBase * (1 + speedNorm * (dir > 0 ? 0.36 : 0.12) + press * 0.08)
-            const hwRight = hwBase * (1 + speedNorm * (dir < 0 ? 0.36 : 0.12) + press * 0.08)
-
-            const xL = Math.max(0, xPeak - hwLeft)
-            const xR = Math.min(w, xPeak + hwRight)
-            const spanL = Math.max(1, xPeak - xL)
-            const spanR = Math.max(1, xR - xPeak)
-
-            // Puntos de control con tangente horizontal en hombros y cresta (curva C1)
-            const c1x = xL + spanL * 0.48
-            const c2x = xPeak - spanL * 0.38
-            const c3x = xPeak + spanR * 0.38
-            const c4x = xR - spanR * 0.48
-
-            const topCurve =
-                `M 0,${y0} L ${xL.toFixed(2)},${y0} ` +
-                `C ${c1x.toFixed(2)},${y0} ${c2x.toFixed(2)},${yPeak.toFixed(2)} ${xPeak.toFixed(2)},${yPeak.toFixed(2)} ` +
-                `C ${c3x.toFixed(2)},${yPeak.toFixed(2)} ${c4x.toFixed(2)},${y0} ${xR.toFixed(2)},${y0} ` +
-                `L ${w.toFixed(2)},${y0}`
-
-            rimPath.setAttribute("d", topCurve)
-            fillPath.setAttribute(
-                "d",
-                `${topCurve} L ${w.toFixed(2)},${svgH.toFixed(2)} L 0,${svgH.toFixed(2)} Z`
-            )
-
-            if (orb) {
-                const orbCenterY = ORB_CENTER_Y - press * 2 + speedNorm * 1.5
-                const orbX = x - orbSize / 2
-                const orbY = orbCenterY - orbSize / 2
-                const scaleX = 1 + speedNorm * 0.16 + press * 0.06
-                const scaleY = 1 - speedNorm * 0.1 + press * 0.06
-                orb.style.opacity = "1"
-                orb.style.transform = `translate3d(${orbX.toFixed(2)}px, ${orbY.toFixed(2)}px, 0) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`
-            }
-
-            if (aura) {
-                const auraW = orbSize + 24
-                const auraX = x - auraW / 2
-                aura.style.opacity = (0.14 + press * 0.08).toFixed(3)
-                aura.style.transform = `translate3d(${auraX.toFixed(2)}px, -2px, 0)`
-            }
+            const scaleX = 1 + speedNorm * 0.28 + press * 0.06
+            const scaleY = 1 + press * 0.09 - speedNorm * 0.12
+            const skew = clamp(-vx * 0.005, -5, 5)
+            shape.style.transform =
+                `skewX(${skew.toFixed(2)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`
         },
-        [navSize, orbSize, tabWidth]
+        [domeW]
     )
+    const paintRef = useRef(paintScrub)
+    paintRef.current = paintScrub
 
-    latestPaintRef.current = { paintFrame, activeIndex }
-
-    /** Inicia o reanuda el bucle de física spring hasta que converja al reposo. */
+    /** Inicia o reanuda el bucle de física del scrub hasta que converge. */
     const startLoop = useCallback(() => {
         if (rafRef.current !== null) return
         lastTsRef.current = performance.now()
 
         const step = (now: number) => {
-            const dt = Math.min((now - lastTsRef.current) / 1000, 0.032)
+            // Paso fijo con acumulador: tras un frame perdido el resorte
+            // "recupera" tiempo en vez de avanzar en cámara lenta.
+            const elapsed = Math.min(Math.max((now - lastTsRef.current) / 1000, 0), 0.1)
             lastTsRef.current = now
+            let acc = elapsed
 
             const s = springRef.current
             const isScrubbing = dragRef.current.scrubbing
             const stiffnessX = isScrubbing ? 520 : 290
             const dampingX = isScrubbing ? 34 : 22
-            const stiffnessP = 380
-            const dampingP = 20
 
-            const ax = (s.targetX - s.x) * stiffnessX - s.vx * dampingX
-            s.vx += ax * dt
-            s.x += s.vx * dt
+            let steps = 0
+            while (acc >= FIXED_DT && steps < 14) {
+                const ax = (s.targetX - s.x) * stiffnessX - s.vx * dampingX
+                s.vx += ax * FIXED_DT
+                s.x += s.vx * FIXED_DT
 
-            const ap = (s.pressTarget - s.press) * stiffnessP - s.vPress * dampingP
-            s.vPress += ap * dt
-            s.press += s.vPress * dt
+                const ap = (s.pressTarget - s.press) * 380 - s.vPress * 20
+                s.vPress += ap * FIXED_DT
+                s.press += s.vPress * FIXED_DT
 
-            const { paintFrame: paint, activeIndex: currActive } = latestPaintRef.current
-            const hasTarget = currActive >= 0 || isScrubbing
-            paint(s.x, s.vx, s.press, hasTarget)
+                acc -= FIXED_DT
+                steps++
+            }
+
+            paintRef.current(s.x, s.vx, s.press)
 
             const settled =
                 !isScrubbing &&
@@ -242,7 +232,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 s.vx = 0
                 s.press = s.pressTarget
                 s.vPress = 0
-                paint(s.x, 0, s.press, hasTarget)
+                paintRef.current(s.x, 0, s.press)
                 rafRef.current = null
                 return
             }
@@ -252,6 +242,51 @@ export default function MobileBottomNav({ items, pathname }: Props) {
 
         rafRef.current = window.requestAnimationFrame(step)
     }, [])
+
+    /** Desliza el domo con transición CSS (compositor) + squash & stretch. */
+    const moveTo = useCallback(
+        (targetX: number, dir: number) => {
+            const pos = posRef.current
+            const shape = shapeRef.current
+            if (!pos || !shape) return
+
+            pos.style.transition = TRANSITION_X
+            pos.style.transform = `translate3d(${(targetX - domeW / 2).toFixed(2)}px, 0, 0)`
+
+            clearShapeTimer()
+            if (dir !== 0) {
+                // Estirar en la dirección del viaje y luego asentarse con rebote
+                shape.style.transition = "transform 150ms cubic-bezier(0.2, 0.8, 0.3, 1)"
+                shape.style.transform = `skewX(${(-dir * 3).toFixed(2)}deg) scale(1.12, 0.92)`
+            } else {
+                shape.style.transition = "transform 110ms ease-out"
+                shape.style.transform = "scale(1.05, 1.08)"
+            }
+            shapeTimerRef.current = window.setTimeout(
+                () => {
+                    shape.style.transition = "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+                    shape.style.transform = "skewX(0deg) scale(1, 1)"
+                    shapeTimerRef.current = null
+                },
+                dir !== 0 ? 150 : 110
+            )
+        },
+        [clearShapeTimer, domeW]
+    )
+
+    /** Pulso de "presión" cuando se toca el tab que ya está activo. */
+    const pulsePress = useCallback(() => {
+        const shape = shapeRef.current
+        if (!shape) return
+        clearShapeTimer()
+        shape.style.transition = "transform 110ms ease-out"
+        shape.style.transform = "scale(1.05, 1.08)"
+        shapeTimerRef.current = window.setTimeout(() => {
+            shape.style.transition = "transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+            shape.style.transform = "skewX(0deg) scale(1, 1)"
+            shapeTimerRef.current = null
+        }, 110)
+    }, [clearShapeTimer])
 
     /** Mide ancho/alto de la barra y centros reales de cada tab. */
     const medir = useCallback(() => {
@@ -284,9 +319,10 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         })
     }, [items])
 
+    // Solo en montaje / cambio de items; los cambios de layout los cubre el RO
     useIsomorphicLayoutEffect(() => {
         medir()
-    })
+    }, [medir])
 
     useEffect(() => {
         const nav = navRef.current
@@ -309,13 +345,27 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         return () => window.removeEventListener("resize", medir)
     }, [medir])
 
-    // Sincroniza el resorte al cambiar de ruta o al medirse por primera vez
+    // Al cambiar de ruta se limpia el índice pendiente/scrub: manda la ruta real
+    useEffect(() => {
+        setPendingIndex(null)
+        setScrubIndex(null)
+    }, [pathname])
+
+    // Coloca o anima el domo hacia el tab visible (ruta, tap pendiente o scrub)
     useIsomorphicLayoutEffect(() => {
-        if (navSize.w <= 0) return
-        const center =
-            activeIndex >= 0
-                ? tabCenters[activeIndex] ?? (activeIndex + 0.5) * tabWidth
-                : navSize.w / 2
+        const pos = posRef.current
+        if (!pos || navSize.w <= 0 || domeW <= 0) return
+
+        const visible = displayIndex >= 0
+        pos.style.opacity = visible ? "1" : "0"
+        if (!visible) {
+            clearShapeTimer()
+            return
+        }
+        // Durante el scrub el rAF es quien manda sobre la posición
+        if (dragRef.current.scrubbing) return
+
+        const center = tabCenters[displayIndex] ?? (displayIndex + 0.5) * tabWidth
         const s = springRef.current
 
         if (!s.initialized || reducido) {
@@ -326,21 +376,34 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             s.vPress = 0
             s.pressTarget = 0
             s.initialized = activeIndex >= 0
-            paintFrame(s.x, 0, 0, activeIndex >= 0)
+            pos.style.transition = "none"
+            pos.style.transform = `translate3d(${(center - domeW / 2).toFixed(2)}px, 0, 0)`
+            if (shapeRef.current) {
+                shapeRef.current.style.transition = "none"
+                shapeRef.current.style.transform = "none"
+            }
             return
         }
 
-        if (!dragRef.current.scrubbing && activeIndex >= 0) {
+        // Solo anima si el objetivo cambió de verdad (p. ej. back/forward)
+        if (Math.abs(center - s.targetX) > 1) {
+            // Si un scrub seguía asentándose con rAF, se cede el control a CSS
+            if (rafRef.current !== null) {
+                window.cancelAnimationFrame(rafRef.current)
+                rafRef.current = null
+            }
+            const dir = Math.sign(center - s.targetX)
             s.targetX = center
-            startLoop()
-        } else if (activeIndex < 0) {
-            paintFrame(s.x, 0, 0, false)
+            s.x = center
+            s.vx = 0
+            moveTo(center, dir)
         }
-    }, [activeIndex, navSize.w, paintFrame, reducido, startLoop, tabCenters, tabWidth])
+    }, [activeIndex, clearShapeTimer, displayIndex, domeW, moveTo, navSize.w, reducido, tabCenters, tabWidth])
 
     useEffect(() => {
         return () => {
             if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current)
+            if (shapeTimerRef.current !== null) window.clearTimeout(shapeTimerRef.current)
         }
     }, [])
 
@@ -369,19 +432,42 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         if (reducido || items.length === 0) return
         const nav = navRef.current
         if (!nav) return
+        const nr = nav.getBoundingClientRect()
 
         dragRef.current = {
             active: true,
             pointerId: event.pointerId,
             startX: event.clientX,
+            navLeft: nr.left,
             scrubbing: false,
         }
         suppressClickRef.current = false
 
+        // Si venía asentándose un scrub anterior, el control vuelve a CSS:
+        // dos motores escribiendo el mismo transform se pelearían por frame.
+        if (rafRef.current !== null) {
+            window.cancelAnimationFrame(rafRef.current)
+            rafRef.current = null
+        }
         const s = springRef.current
-        s.pressTarget = 1
-        s.vPress += 6
-        startLoop()
+        s.pressTarget = 0
+
+        // Respuesta inmediata al tap: el ícono se eleva y el domo viaja ya,
+        // sin esperar a que Next.js termine de navegar.
+        const idx = nearestTabIndex(event.clientX - nr.left)
+        if (idx < 0) return
+        setPendingIndex(prev => (prev === idx ? prev : idx))
+
+        const targetX = tabCenters[idx] ?? (idx + 0.5) * tabWidth
+        const delta = targetX - s.targetX
+        if (Math.abs(delta) > 1) {
+            s.targetX = targetX
+            s.x = targetX
+            s.vx = 0
+            moveTo(targetX, Math.sign(delta))
+        } else {
+            pulsePress()
+        }
     }
 
     function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
@@ -398,15 +484,37 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             } catch {
                 // Algunos navegadores lanzan si el puntero ya no está activo
             }
+
+            // Pasa el control al resorte rAF tomando como punto de partida la
+            // posición visual actual (pudo quedar a media transición CSS).
+            clearShapeTimer()
+            const pos = posRef.current
+            const shape = shapeRef.current
+            if (pos && shape) {
+                const currentCenter = readTranslateX(pos) + domeW / 2
+                pos.style.transition = "none"
+                shape.style.transition = "none"
+                shape.style.transform = "none"
+                const s = springRef.current
+                s.x = currentCenter
+                s.vx = 0
+                s.targetX = currentCenter
+                s.pressTarget = 1
+                s.press = 0
+                s.vPress = 0
+                startLoop()
+            }
         }
 
         if (!drag.scrubbing) return
-        const nr = nav.getBoundingClientRect()
-        const localX = clamp(event.clientX - nr.left, tabWidth * 0.35, Math.max(tabWidth * 0.35, nr.width - tabWidth * 0.35))
+        const localX = clamp(
+            event.clientX - drag.navLeft,
+            tabWidth * 0.35,
+            Math.max(tabWidth * 0.35, navSize.w - tabWidth * 0.35)
+        )
         springRef.current.targetX = localX
         const idx = nearestTabIndex(localX)
         setScrubIndex(prev => (prev === idx ? prev : idx))
-        startLoop()
     }
 
     function finishPointer(event: ReactPointerEvent<HTMLElement>, cancelled: boolean) {
@@ -432,28 +540,38 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         const s = springRef.current
         s.pressTarget = 0
 
-        if (wasScrubbing && nav) {
-            const nr = nav.getBoundingClientRect()
-            const localX = clamp(event.clientX - nr.left, 0, nr.width)
+        if (wasScrubbing) {
+            const localX = clamp(event.clientX - drag.navLeft, 0, navSize.w)
             const idx = cancelled ? activeIndex : nearestTabIndex(localX)
             setScrubIndex(null)
 
             if (idx >= 0 && idx < items.length) {
                 s.targetX = tabCenters[idx] ?? (idx + 0.5) * tabWidth
+                setPendingIndex(idx !== activeIndex ? idx : null)
                 const targetItem = items[idx]
                 if (!cancelled && targetItem && !esActivo(targetItem.href)) {
                     router.push(targetItem.href)
                 }
+            } else if (activeIndex >= 0) {
+                s.targetX = tabCenters[activeIndex] ?? (activeIndex + 0.5) * tabWidth
+                setPendingIndex(null)
             }
+            startLoop()
             window.setTimeout(() => {
                 suppressClickRef.current = false
             }, 60)
+            return
         }
 
-        if (!reducido) startLoop()
+        // Tap sin arrastre: si fue sobre el tab activo (o cancelado) se limpia
+        // el pendiente; si fue otro tab, el efecto de pathname lo limpiará.
+        if (cancelled) {
+            setPendingIndex(null)
+            return
+        }
+        const idx = nearestTabIndex(event.clientX - drag.navLeft)
+        if (idx === activeIndex) setPendingIndex(null)
     }
-
-    const svgTotalH = TOP_PAD + navSize.h
 
     return (
         <nav
@@ -479,76 +597,62 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 WebkitTapHighlightColor: "transparent",
             }}
         >
-            {/* Contorno SVG continuo con cresta líquida superior y borde especular */}
-            <svg
+            {/* Fondo estático de la barra: la sombra vive aquí, no en la
+                geometría animada, para no recalcular filtros por frame */}
+            <div
                 aria-hidden="true"
-                width={navSize.w || undefined}
-                height={svgTotalH}
-                viewBox={navSize.w > 0 ? `0 0 ${navSize.w} ${svgTotalH}` : undefined}
-                preserveAspectRatio="none"
                 style={{
                     position: "absolute",
-                    left: 0,
-                    right: 0,
-                    top: -TOP_PAD,
-                    width: "100%",
-                    height: svgTotalH,
+                    inset: 0,
+                    background: "var(--bg-card)",
+                    borderTop: "1px solid var(--border-light)",
                     zIndex: 0,
                     pointerEvents: "none",
-                    overflow: "visible",
                     filter: "drop-shadow(0 -5px 16px rgba(15, 23, 42, 0.09))",
                 }}
+            />
+
+            {/* Domo líquido: capa externa = posición (transición CSS de
+                transform); capa interna = squash & stretch (scale/skew).
+                Ambas corren en el compositor sin tocar el path. */}
+            <div
+                ref={posRef}
+                aria-hidden="true"
+                style={{
+                    position: "absolute",
+                    left: 0,
+                    top: -DOME_H,
+                    width: domeW,
+                    height: DOME_H,
+                    opacity: 0,
+                    zIndex: 1,
+                    pointerEvents: "none",
+                    willChange: "transform",
+                    transformOrigin: "50% 100%",
+                }}
             >
-                <path ref={fillPathRef} fill="var(--bg-card)" />
-                <path
-                    ref={rimPathRef}
-                    fill="none"
-                    stroke="var(--border-light)"
-                    strokeWidth={1}
-                    strokeLinejoin="round"
-                />
-            </svg>
-
-            {/* Resplandor ambiental sutil bajo la cresta */}
-            <div
-                ref={auraRef}
-                aria-hidden="true"
-                style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    width: orbSize + 24,
-                    height: 22,
-                    borderRadius: "50%",
-                    background: "radial-gradient(ellipse at center, var(--primary-mid) 0%, transparent 72%)",
-                    opacity: 0,
-                    zIndex: 1,
-                    pointerEvents: "none",
-                    willChange: "transform, opacity",
-                }}
-            />
-
-            {/* Orbe líquido flotante con brillo especular 3D */}
-            <div
-                ref={orbRef}
-                aria-hidden="true"
-                style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    width: orbSize,
-                    height: orbSize,
-                    borderRadius: "50%",
-                    background:
-                        "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 56%), var(--primary-mid)",
-                    boxShadow:
-                        "var(--btn-shadow), inset 0 1.5px 1.5px rgba(255,255,255,0.42), inset 0 -2px 4px rgba(0,0,0,0.12)",
-                    opacity: 0,
-                    zIndex: 1,
-                    pointerEvents: "none",
-                    willChange: "transform, opacity",
-                }}
-            />
+                <svg
+                    ref={shapeRef}
+                    width={domeW}
+                    height={DOME_H}
+                    viewBox={`0 0 ${domeW} ${DOME_H}`}
+                    style={{
+                        display: "block",
+                        overflow: "visible",
+                        transformOrigin: "50% 100%",
+                        willChange: "transform",
+                    }}
+                >
+                    <path d={domePaths.fill} fill="var(--bg-card)" />
+                    <path
+                        d={domePaths.top}
+                        fill="none"
+                        stroke="var(--border-light)"
+                        strokeWidth={1}
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            </div>
 
             {items.map((item, index) => {
                 const activo = index === displayIndex
@@ -580,8 +684,6 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                             minWidth: 0,
                             height: BAR_HEIGHT,
                             padding: "0 2px 7px",
-                            color: activo ? "var(--primary-icons)" : "var(--text-muted)",
-                            transition: reducido ? "none" : "color 180ms ease",
                         }}
                     >
                         <span
@@ -591,18 +693,21 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                                 width: 24,
                                 height: 24,
                                 transform: activo
-                                    ? "translate3d(0, -20px, 0) scale(1.06)"
+                                    ? "translate3d(0, -22px, 0) scale(1.08)"
                                     : "translate3d(0, 0, 0) scale(1)",
                                 transition: reducido
                                     ? "none"
-                                    : "transform 380ms cubic-bezier(0.34, 1.48, 0.64, 1)",
+                                    : "transform 420ms cubic-bezier(0.34, 1.48, 0.64, 1)",
+                                // Glow estático del ícono activo: elemento pequeño
+                                // y sin transición de filtro, costo despreciable.
+                                filter: activo ? "drop-shadow(0 0 6px var(--primary-icons))" : "none",
                                 willChange: "transform",
                             }}
                         >
                             <Icon
                                 name={item.icon as never}
                                 size={21}
-                                color={activo ? "var(--on-primary)" : "var(--primary-icons)"}
+                                color={activo ? "var(--primary-icons)" : "var(--text-muted)"}
                             />
                         </span>
                         <span
