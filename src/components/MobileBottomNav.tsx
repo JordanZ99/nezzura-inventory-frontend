@@ -68,7 +68,7 @@ interface DragState {
 
 // Geometría de la barra y del domo líquido (en px)
 const BAR_HEIGHT = 64
-const DOME_H = 26
+const DOME_H = 18
 const DOME_SKIRT = 3
 const FIXED_DT = 1 / 120
 
@@ -143,10 +143,12 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         const W = domeW
         const D = DOME_H
         const half = W / 2
-        const c1 = half * 0.5
-        const c2 = half - half * 0.34
-        const c3 = half + half * 0.34
-        const c4 = W - half * 0.5
+        // Constante kappa (0.5523) de un arco circular aproximado con Bézier:
+        // da una cresta redonda tipo campana, sin vértice picudo.
+        const c1 = half * 0.55
+        const c2 = half - half * 0.55
+        const c3 = half + half * 0.55
+        const c4 = W - half * 0.55
         const top =
             `M 0,${D} ` +
             `C ${c1.toFixed(2)},${D} ${c2.toFixed(2)},0 ${half.toFixed(2)},0 ` +
@@ -693,7 +695,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                                 width: 24,
                                 height: 24,
                                 transform: activo
-                                    ? "translate3d(0, -22px, 0) scale(1.08)"
+                                    ? "translate3d(0, -11px, 0) scale(1.16)"
                                     : "translate3d(0, 0, 0) scale(1)",
                                 transition: reducido
                                     ? "none"
