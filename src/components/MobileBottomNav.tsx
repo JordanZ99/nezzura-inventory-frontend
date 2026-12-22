@@ -603,15 +603,12 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             }}
         >
             {/* Fondo estático de la barra: la sombra vive aquí, no en la
-                geometría animada, para no recalcular filtros por frame.
-                top: -0.5px alinea su border-top de 1px (de -0.5 a +0.5) con
-                el centro del trazo de 1px del domo (que va centrado en y=0):
-                así la curva enlaza con el borde sin escalón. */}
+                geometría animada, para no recalcular filtros por frame. */}
             <div
                 aria-hidden="true"
                 style={{
                     position: "absolute",
-                    inset: "-0.5px 0 0 0",
+                    inset: 0,
                     background: "var(--bg-card)",
                     borderTop: "1px solid var(--border-light)",
                     zIndex: 0,
@@ -652,13 +649,11 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                     }}
                 >
                     <path d={domePaths.fill} fill="var(--bg-card)" />
-                    <path
-                        d={domePaths.top}
-                        fill="none"
-                        stroke="var(--border-light)"
-                        strokeWidth={1}
-                        strokeLinejoin="round"
-                    />
+                    {/* Sin contorno en el domo (prueba visual): el relleno tapa
+                        el border-top de la barra en su ancho y la curva sube
+                        solo con el color de superficie. Si convence, se queda
+                        así; si no, el trazo vuelve con un grosor/alineación
+                        distinto. */}
                 </svg>
             </div>
 
