@@ -5,11 +5,11 @@
 // ¿cuánto gané?, ¿en qué se fue el dinero?—.
 //
 // Escritorio: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta), la
-// gráfica de evolución y "Más detalle del período" plegado (Top productos,
-// Ventas por categoría y Cobros). Móvil (≤767px): la Ganancia neta es la
-// única tarjeta KPI (con comparativa vs período anterior, tickets/promedio
-// y aviso de gastos pendientes) y las tarjetas operativas se promueven a la
-// par de la gráfica. El desglose del resultado se abre en un modal al
+// gráfica de evolución y las tres tarjetas operativas visibles directamente en
+// una rejilla de 3 columnas (sin acordeón). Móvil (≤767px): la Ganancia neta es
+// la única tarjeta KPI (con comparativa vs período anterior, tickets/promedio
+// y aviso de gastos pendientes) y las tarjetas operativas se apilan a la par
+// de la gráfica. El desglose del resultado se abre en un modal al
 // pulsar/tocar la Ganancia neta. Un número, un lugar.
 //
 // Cada tarjeta operativa usa una gráfica distinta para no apilar listas de
@@ -217,8 +217,8 @@ function KpiCard({
 
 /**
  * Tarjeta "Top productos": un solo ranking con dos métricas conmutables
- * (ventas o ganancia aportada). Se usa en el acordeón de escritorio y como
- * tarjeta promovida en móvil.
+ * (ventas o ganancia aportada). Se usa en la rejilla operativa de móvil y
+ * escritorio.
  */
 function TarjetaTopProductos({
     productos,
@@ -327,7 +327,8 @@ function TablaTerminales({ porTerminal }: { porTerminal: ResumenStats["por_termi
  * porcentaje y monto, propinas y terminales. Es la tarjeta menos prioritaria
  * del Resumen (el detalle operativo del cobro, no una pregunta de resultado),
  * así que se coloca al final. `compacta` (móvil) pliega los terminales tras
- * un desplegable para no alargar la tarjeta.
+ * un desplegable para no alargar la tarjeta; en escritorio la tabla se ve
+ * directamente.
  */
 function TarjetaCobros({
     cobros,
@@ -808,56 +809,37 @@ export default function ResumenReporte({
                 )}
             </div>
 
-            {/* ── Operativo: en móvil son tarjetas a la par de la gráfica; en
-                 escritorio siguen plegadas en "Más detalle del período".
-                 Orden por prioridad: Top productos → Categorías → Cobros
-                 (el mix de pago es el detalle menos prioritario, va al final).
-                 Cada tarjeta usa una gráfica distinta: barras de ranking,
-                 dona y barra apilada. ── */}
-            {movil ? (
-                <>
-                    <TarjetaTopProductos
-                        productos={topProductos}
-                        ranking={ranking}
-                        onRanking={setRanking}
-                        colorVenta={colorVenta}
-                        colorGanancia={colorGanancia}
-                    />
-                    <TarjetaCategorias categorias={topCategorias} colores={chartColors} animar={animar} />
-                    <TarjetaCobros
-                        cobros={cobros}
-                        propinas={propinas}
-                        porTerminal={porTerminal}
-                        compacta
-                        colores={chartColors}
-                    />
-                </>
-            ) : (
-                <details className="est-detalle">
-                    <summary>
-                        <span>Más detalle del período</span>
-                        <span className="est-detalle-sub">Top productos, categorías y cobros por método</span>
-                    </summary>
-                    <div>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
-                            <TarjetaTopProductos
-                                productos={topProductos}
-                                ranking={ranking}
-                                onRanking={setRanking}
-                                colorVenta={colorVenta}
-                                colorGanancia={colorGanancia}
-                            />
-                            <TarjetaCategorias categorias={topCategorias} colores={chartColors} animar={animar} />
-                            <TarjetaCobros
-                                cobros={cobros}
-                                propinas={propinas}
-                                porTerminal={porTerminal}
-                                colores={chartColors}
-                            />
-                        </div>
-                    </div>
-                </details>
-            )}
+            {/* ── Operativo: las tres tarjetas van siempre visibles, sin
+                 acordeón. En escritorio se acomodan en rejilla auto-fit de
+                 hasta 3 columnas; en móvil se apilan a ancho completo. Orden
+                 por prioridad: Top productos → Categorías → Cobros (el mix de
+                 pago es el detalle menos prioritario, va al final). Cada
+                 tarjeta usa una gráfica distinta: barras de ranking, dona y
+                 barra apilada. ── */}
+            <div
+                className="est-resumen-operativo"
+                style={{
+                    display: "grid",
+                    gridTemplateColumns: movil ? "minmax(0, 1fr)" : "repeat(auto-fit, minmax(290px, 1fr))",
+                    gap: 16,
+                }}
+            >
+                <TarjetaTopProductos
+                    productos={topProductos}
+                    ranking={ranking}
+                    onRanking={setRanking}
+                    colorVenta={colorVenta}
+                    colorGanancia={colorGanancia}
+                />
+                <TarjetaCategorias categorias={topCategorias} colores={chartColors} animar={animar} />
+                <TarjetaCobros
+                    cobros={cobros}
+                    propinas={propinas}
+                    porTerminal={porTerminal}
+                    compacta={movil}
+                    colores={chartColors}
+                />
+            </div>
 
             {/* ── Desglose de Ganancia neta: se abre al pulsar/tocar su KPI ── */}
             {desgloseAbierto && (
