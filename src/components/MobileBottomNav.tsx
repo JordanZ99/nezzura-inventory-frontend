@@ -67,16 +67,11 @@ interface DragState {
 }
 
 // Geometría de la barra y del domo líquido (en px)
-// El fondo de la barra bajó de 64 a 48 px: los íconos/etiquetas están
+// El fondo de la barra bajó de 64 a 52 px: los íconos/etiquetas están
 // alineados al fondo, así que su posición en pantalla no cambia; solo se
-// recorta el aire vacío superior y el domo líquido queda 16 px más abajo.
-const BAR_HEIGHT = 48
+// recorta el aire vacío superior y el domo líquido queda 12 px más abajo.
+const BAR_HEIGHT = 52
 const DOME_H = 18
-// El trazo del domo (1 px centrado en el path) se baja 0.5 px para que su
-// centro caiga en y = 0.5, igual que el border-top de 1 px del fondo de la
-// nav (0..1 px). Antes su centro estaba en y = 0 y el antialiasing hacía que
-// la curva se viera ~1 px más arriba que el resto de la barra.
-const DOME_Y_OFFSET = 0.5
 const DOME_SKIRT = 3
 const FIXED_DT = 1 / 120
 
@@ -608,12 +603,15 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             }}
         >
             {/* Fondo estático de la barra: la sombra vive aquí, no en la
-                geometría animada, para no recalcular filtros por frame */}
+                geometría animada, para no recalcular filtros por frame.
+                top: -0.5px alinea su border-top de 1px (de -0.5 a +0.5) con
+                el centro del trazo de 1px del domo (que va centrado en y=0):
+                así la curva enlaza con el borde sin escalón. */}
             <div
                 aria-hidden="true"
                 style={{
                     position: "absolute",
-                    inset: 0,
+                    inset: "-0.5px 0 0 0",
                     background: "var(--bg-card)",
                     borderTop: "1px solid var(--border-light)",
                     zIndex: 0,
@@ -631,7 +629,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 style={{
                     position: "absolute",
                     left: 0,
-                    top: -DOME_H + DOME_Y_OFFSET,
+                    top: -DOME_H,
                     width: domeW,
                     height: DOME_H,
                     opacity: 0,

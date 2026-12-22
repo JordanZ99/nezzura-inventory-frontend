@@ -1998,10 +1998,10 @@ input[type=number] {
   position: fixed;
   left: 12px;
   right: 12px;
-  /* 48px de nav (MobileBottomNav.BAR_HEIGHT) + 32px = 80px desde abajo (el
-     mismo punto que antes). El domo sube 18px sobre la barra: llega a 66px,
-     así que quedan 14px de aire entre el blob y la barra de ticket. */
-  bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 32px);
+  /* 52px de nav (MobileBottomNav.BAR_HEIGHT) + 28px = 80px desde abajo (el
+     mismo punto que antes). El domo sube 18px sobre la barra: llega a 70px,
+     así que quedan 10px de aire entre el blob y la barra de ticket. */
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 28px);
   z-index: 150;
   display: flex;
   align-items: center;
