@@ -513,7 +513,7 @@ function TarjetaCategorias({
                 Ventas por categoría
                 <InfoTip
                     etiqueta="Ventas por categoría"
-                    texto="Un producto puede pertenecer a varias categorías: su venta se cuenta en cada una, así que la suma de las categorías puede superar las ventas del período."
+                    texto="Los porcentajes se calculan sobre la suma de las categorías, no sobre las ventas del período. Un producto puede pertenecer a varias categorías y su venta se cuenta en cada una, así que esa suma puede superar las ventas."
                 />
             </h3>
             {datos.length === 0 ? (

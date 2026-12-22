@@ -3635,7 +3635,8 @@ select.pos-input {
   z-index: 30;
   top: calc(100% + 3px);
   left: 50%;
-  transform: translateX(-50%);
+  /* --tip-shift lo fija InfoTip al abrir si la burbuja se saldría del viewport. */
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   width: max-content;
   max-width: 260px;
   padding: 8px 10px;
@@ -3661,10 +3662,11 @@ select.pos-input {
 }
 
 @media (max-width: 767px) {
-  /* Ancla a la izquierda del icono para que la burbuja no se salga del viewport */
+  /* Ancla a la izquierda del icono; InfoTip después mide y corrige con
+     --tip-shift lo necesario para que la burbuja no se salga del viewport. */
   .info-tip-burbuja {
     left: -10px;
-    transform: none;
+    transform: translateX(var(--tip-shift, 0px));
     max-width: calc(100vw - 44px);
   }
 }

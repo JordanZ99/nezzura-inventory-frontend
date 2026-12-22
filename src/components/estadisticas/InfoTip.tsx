@@ -6,10 +6,20 @@
 // foco; en escritorio además se muestra al pasar el ratón. El área táctil se
 // amplía por CSS a ~44 px sin agrandar el icono. El aria-label lleva la
 // definición completa para lectores de pantalla.
+//
+// La burbuja se ancla al icono, así que en un título que queda hacia la mitad
+// de la tarjeta (p. ej. "Ventas por categoría") se salía por el borde derecho
+// en móvil y el texto se cortaba. Al abrirla medimos su rectángulo real y la
+// corremos lo justo (--tip-shift) para que quepa en el viewport.
 // ==============================================================================
 
-import { useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
+
+/** Margen mínimo entre la burbuja y los bordes del viewport (px). */
+const MARGEN_VIEWPORT = 8
 
 interface Props {
     texto: string
@@ -18,6 +28,25 @@ interface Props {
 
 export default function InfoTip({ texto, etiqueta = "Qué significa" }: Props) {
     const [abierto, setAbierto] = useState(false)
+    const burbujaRef = useRef<HTMLSpanElement>(null)
+
+    // Mantiene la burbuja dentro del viewport: si el icono está hacia la
+    // derecha la corre a la izquierda, y si queda pegado al borde izquierdo la
+    // corre a la derecha. Se recalcula en cada apertura para no arrastrar el
+    // desfase de una apertura anterior tras un cambio de layout.
+    useIsomorphicLayoutEffect(() => {
+        if (!abierto) return
+        const burbuja = burbujaRef.current
+        if (!burbuja) return
+        burbuja.style.setProperty("--tip-shift", "0px")
+        const rect = burbuja.getBoundingClientRect()
+        const limiteIzquierdo = MARGEN_VIEWPORT
+        const limiteDerecho = window.innerWidth - MARGEN_VIEWPORT
+        let dx = 0
+        if (rect.right > limiteDerecho) dx = limiteDerecho - rect.right
+        else if (rect.left < limiteIzquierdo) dx = limiteIzquierdo - rect.left
+        if (dx !== 0) burbuja.style.setProperty("--tip-shift", `${dx}px`)
+    }, [abierto])
 
     return (
         <span className="info-tip-wrap">
@@ -42,6 +71,7 @@ export default function InfoTip({ texto, etiqueta = "Qué significa" }: Props) {
                 <Icon name="Info" size={14} />
             </button>
             <span
+                ref={burbujaRef}
                 className="info-tip-burbuja"
                 role="tooltip"
                 aria-hidden={!abierto}
