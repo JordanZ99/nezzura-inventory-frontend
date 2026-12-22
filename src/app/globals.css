@@ -1998,7 +1998,10 @@ input[type=number] {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px);
+  /* 56px de nav (MobileBottomNav.BAR_HEIGHT) + 24px: 6px más arriba que antes
+     (74px → 80px) para dejar 6px de aire sobre el domo líquido (que sube 18px
+     por encima de la barra). */
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 24px);
   z-index: 150;
   display: flex;
   align-items: center;

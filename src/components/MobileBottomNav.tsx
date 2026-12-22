@@ -67,7 +67,10 @@ interface DragState {
 }
 
 // Geometría de la barra y del domo líquido (en px)
-const BAR_HEIGHT = 64
+// El fondo de la barra bajó de 64 a 56 px: los íconos/etiquetas están
+// alineados al fondo, así que su posición en pantalla no cambia; solo se
+// recorta el aire vacío superior y el domo líquido queda 8 px más abajo.
+const BAR_HEIGHT = 56
 const DOME_H = 18
 const DOME_SKIRT = 3
 const FIXED_DT = 1 / 120
