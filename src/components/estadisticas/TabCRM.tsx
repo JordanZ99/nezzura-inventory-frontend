@@ -1,10 +1,13 @@
 // ==============================================================================
 // src/components/estadisticas/TabCRM.tsx
-// Tab CRM del panel estadístico — orquestador tras el rediseño:
-//  - Sub-pestañas: Clientes (cartera) | Fidelización (puntos) | Valor (LTV).
+// Tab CRM del panel estadístico — una sola vista:
+//  - Cartera de clientes (3 KPIs, buscador, segmentos y tabla/tarjetas).
+//  - "Fidelización y valor del cliente" (puntos, canjes, LTV y mejores
+//    clientes) vive como tarjeta desplegable debajo, con enlace propio
+//    ?tab=crm&sub=fidelizacion. Se eliminaron las sub-pestañas y la vista
+//    "Valor LTV" casi vacía: el LTV por cliente ya está en la cartera y en la ficha.
 //  - Mantiene queries, mutaciones y estado; la UI vive en componentes de crm/.
-//  - La cartera es la vista por defecto; la ficha del cliente abre en un
-//    panel lateral con navegación anterior/siguiente y pestañas Resumen/Actividad.
+//  - La ficha del cliente abre en un panel lateral con navegación anterior/siguiente.
 // El saldo de puntos SIEMPRE viene del ledger (puntos_movimientos).
 // ==============================================================================
 
@@ -18,19 +21,13 @@ import type {
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import { useEsMovil } from "@/hooks/useEsMovil"
-import { useSubTabUrl } from "@/hooks/useSubTabUrl"
 import type { RangoFechas } from "@/lib/api"
 import CarteraView from "./crm/CarteraView"
 import FidelizacionView from "./crm/FidelizacionView"
-import LtvView from "./crm/LtvView"
 import FichaClientePanel from "./crm/FichaClientePanel"
 import ModalCliente from "./crm/ModalCliente"
 import ModalPuntos from "./crm/ModalPuntos"
-import TabsCRM from "./crm/TabsCRM"
-import { FORM_VACIO, type FormCliente, type SubTabCRM } from "./crm/tipos"
-
-// Sub-pestañas del CRM (sincronizadas con ?sub=).
-const SUBS_CRM = ["clientes", "fidelizacion", "valor"] as const
+import { FORM_VACIO, type FormCliente } from "./crm/tipos"
 
 interface Props {
     rango: RangoFechas
@@ -52,8 +49,21 @@ export default function TabCRM({ rango, todo }: Props) {
     }
     const valorPunto = tenant?.puntos_valor_punto ?? 1
 
-    // ── Sub-pestaña activa (sobrevive al refresco: ?tab=crm&sub=…) ──
-    const [subTab, setSubTab] = useSubTabUrl<SubTabCRM>(SUBS_CRM, "clientes")
+    // ── Fidelización plegable: enlace propio ?tab=crm&sub=fidelizacion ──
+    // (se acepta también el antiguo ?sub=valor, que era la vista LTV).
+    const [fidelidadAbierta, setFidelidadAbierta] = useState(false)
+    useEffect(() => {
+        const s = new URLSearchParams(window.location.search).get("sub")
+        if (s === "fidelizacion" || s === "valor") setFidelidadAbierta(true)
+    }, [])
+
+    function alternarFidelidad(abierta: boolean) {
+        setFidelidadAbierta(abierta)
+        const url = new URL(window.location.href)
+        if (abierta) url.searchParams.set("sub", "fidelizacion")
+        else url.searchParams.delete("sub")
+        window.history.replaceState(null, "", url.toString())
+    }
 
     // ── Búsqueda (debounce) + filtros de la cartera ──
     const [busqueda, setBusqueda] = useState("")
@@ -377,39 +387,49 @@ export default function TabCRM({ rango, todo }: Props) {
 
     return (
         <div style={{ marginTop: 0 }}>
-            {/* Sub-navegación interna del CRM como barra de tabs (patrón Inventario) */}
-            <TabsCRM tab={subTab} setTab={setSubTab} />
+            <CarteraView
+                clientes={clientes}
+                clientesFiltrados={clientesFiltrados}
+                cargando={clientesQuery.isPending}
+                error={clientesQuery.isError}
+                onReintentar={() => clientesQuery.refetch()}
+                stats={stats}
+                segmentos={segmentos}
+                segmentoSel={segmentoSel}
+                setSegmentoSel={setSegmentoSel}
+                segmentoActual={segmentoActual}
+                busqueda={busqueda}
+                setBusqueda={setBusqueda}
+                incluirInactivos={incluirInactivos}
+                setIncluirInactivos={setIncluirInactivos}
+                copiarContactos={copiarContactos}
+                abrirNuevo={abrirNuevo}
+                onAbrirFicha={setFichaId}
+                onAbrirPuntos={(c) => abrirAjustePuntos(c.id, c.nombre)}
+                ltvMap={ltvMap}
+                valorPunto={valorPunto}
+                zona={zona}
+                esMovil={esMovil}
+            />
 
-            {subTab === "clientes" && (
-                <CarteraView
-                    clientes={clientes}
-                    clientesFiltrados={clientesFiltrados}
-                    cargando={clientesQuery.isPending}
-                    error={clientesQuery.isError}
-                    onReintentar={() => clientesQuery.refetch()}
-                    stats={stats}
-                    segmentos={segmentos}
-                    segmentoSel={segmentoSel}
-                    setSegmentoSel={setSegmentoSel}
-                    segmentoActual={segmentoActual}
-                    busqueda={busqueda}
-                    setBusqueda={setBusqueda}
-                    incluirInactivos={incluirInactivos}
-                    setIncluirInactivos={setIncluirInactivos}
-                    copiarContactos={copiarContactos}
-                    abrirNuevo={abrirNuevo}
-                    onAbrirFicha={setFichaId}
-                    onAbrirPuntos={(c) => abrirAjustePuntos(c.id, c.nombre)}
-                    ltvMap={ltvMap}
-                    valorPunto={valorPunto}
-                    zona={zona}
-                    esMovil={esMovil}
-                />
-            )}
-
-            {subTab === "fidelizacion" && <FidelizacionView stats={stats} zona={zona} />}
-
-            {subTab === "valor" && <LtvView ltv={ltv} />}
+            {/* Fidelización y valor del cliente: plegable para no enterrar la cartera */}
+            <details
+                className="est-detalle"
+                open={fidelidadAbierta}
+                onToggle={e => {
+                    const abierta = e.currentTarget.open
+                    if (abierta !== fidelidadAbierta) alternarFidelidad(abierta)
+                }}
+                style={{ marginTop: 16 }}
+            >
+                <summary>
+                    <span>Fidelización y valor del cliente</span>
+                    <span className="est-detalle-sub">Puntos, canjes, LTV y mejores clientes</span>
+                </summary>
+                <div>
+                    {fidelidadAbierta && <FidelizacionView stats={stats} ltv={ltv} zona={zona} />}
+                </div>
+            </details>
 
             {/* Ficha lateral del cliente */}
             {fichaId && (

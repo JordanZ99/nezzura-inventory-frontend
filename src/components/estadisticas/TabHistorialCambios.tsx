@@ -1,17 +1,18 @@
 // ==============================================================================
 // src/components/estadisticas/TabHistorialCambios.tsx
-// Tab "Historial" del panel estadístico. Dos fuentes (ambas append-only):
+// Tab "Registro" (historial) del panel estadístico. Dos vistas con Tabs:
 //
 //   ACTIVIDAD (migración 062) — todo lo que NO es stock: ediciones de producto
 //   (foto, precio, nombre...), CRM (clientes, etiquetas, interacciones,
-//   puntos) y cobros del giro 'servicios'. Fila expandible con el diff.
+//   puntos) y cobros. Filtro "Mostrar": Todo / Clientes / Cobros.
 //
 //   INVENTARIO (migración 040) — cada entrada/salida/ajuste de stock, con su
-//   origen y el stock resultante del lote. El detalle fiscal vive aquí:
-//   la fila expandida muestra producto_id, id_lote y referencia_id.
+//   origen y el stock resultante del lote.
 //
-// Ventana por defecto: los últimos 90 días (el selector mira más atrás cuando
-// haga falta). Lectura pura: nada admite edición ni borrado (append-only).
+// Los IDs técnicos (producto_id, id_lote, referencia_id…) quedan plegados bajo
+// "Ver detalle técnico" en la fila expandida.
+// Ventana propia por defecto: los últimos 90 días. Lectura pura: nada admite
+// edición ni borrado (append-only).
 // ==============================================================================
 
 import { Fragment, useEffect, useState, type KeyboardEvent } from "react"
@@ -27,6 +28,8 @@ import { useActividad, fechaHace90Dias } from "@/hooks/useActividad"
 import { useSubTabUrl } from "@/hooks/useSubTabUrl"
 import { fmtNumero, fmtFechaHora } from "@/lib/formato"
 import { useTenant } from "@/contexts/TenantContext"
+import Tabs from "@/components/ui/Tabs"
+import SlidingPills from "@/components/ui/SlidingPills"
 import EstadoError from "./EstadoError"
 
 const ELEMENTOS_POR_PAGINA = 50
@@ -271,56 +274,80 @@ export default function TabHistorialCambios() {
         fontWeight: 600, outline: "none",
     } as const
 
-    const estiloChip = (activa: boolean) => ({
-        padding: "7px 14px",
-        borderRadius: 999,
-        border: `1px solid ${activa ? "var(--primary-alter)" : "var(--border-primary)"}`,
-        background: activa ? "var(--primary-alter)" : "transparent",
-        color: activa ? "#fff" : "var(--text-muted)",
-        cursor: "pointer",
-        fontWeight: 800,
-        fontSize: "0.78rem",
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-    })
-
     return (
         <div>
-            {/* ── Encabezado + chips + ventana ── */}
+            {/* ── Vistas: Actividad / Inventario (Tabs); el dominio es un filtro ── */}
+            <Tabs
+                small
+                items={[
+                    { id: "actividad", label: "Actividad", icon: "Activity" },
+                    { id: "inventario", label: "Inventario", icon: "Package" },
+                ]}
+                value={esInventario ? "inventario" : "actividad"}
+                onChange={v => setVista(v)}
+                ariaLabel="Vistas del registro"
+                style={{ marginBottom: 12 }}
+            />
+
+            {/* ── Encabezado + filtros + ventana propia del registro ── */}
             <div className="card" style={{ padding: "16px 20px", marginBottom: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <Icon name="History" size={16} color="var(--primary-alter)" />
                         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>Registro de cambios</h3>
                     </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="group" aria-label="Vistas del registro">
-                        <button type="button" onClick={() => setVista("actividad")} aria-pressed={vista === "actividad"} style={estiloChip(vista === "actividad")}>
-                            <Icon name="Activity" size={14} /> Actividad
-                        </button>
-                        <button type="button" onClick={() => setVista("inventario")} aria-pressed={vista === "inventario"} style={estiloChip(vista === "inventario")}>
-                            <Icon name="Package" size={14} /> Inventario
-                        </button>
-                        <button type="button" onClick={() => setVista("clientes")} aria-pressed={vista === "clientes"} style={estiloChip(vista === "clientes")}>
-                            <Icon name="Users" size={14} /> Clientes
-                        </button>
-                        <button type="button" onClick={() => setVista("cobros")} aria-pressed={vista === "cobros"} style={estiloChip(vista === "cobros")}>
-                            <Icon name="Wallet" size={14} /> Cobros
-                        </button>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                            Desde
+                            <input
+                                type="date"
+                                value={desde}
+                                onChange={e => setDesde(e.target.value)}
+                                style={estilosInput}
+                                aria-label="Desde (ventana del registro)"
+                            />
+                        </label>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                            Hasta
+                            <input
+                                type="date"
+                                value={hasta}
+                                onChange={e => setHasta(e.target.value)}
+                                style={estilosInput}
+                                aria-label="Hasta (ventana del registro)"
+                            />
+                        </label>
                     </div>
                 </div>
 
-                {/* Ventana de fechas + filtros de la vista */}
+                {/* Filtros de la vista activa */}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
-                    <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>Ventana</span>
-                    <input type="date" value={desde} onChange={e => setDesde(e.target.value)} style={estilosInput} />
-                    <span style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: 600 }}>a</span>
-                    <input type="date" value={hasta} onChange={e => setHasta(e.target.value)} style={estilosInput} />
+                    {!esInventario && (
+                        <>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>Mostrar</span>
+                            <SlidingPills
+                                items={[
+                                    { value: "actividad", label: "Todo" },
+                                    { value: "clientes", label: "Clientes" },
+                                    { value: "cobros", label: "Cobros" },
+                                ]}
+                                value={vista}
+                                onChange={v => setVista(v as Vista)}
+                                ariaLabel="Filtrar actividad por dominio"
+                                activeBackground="var(--primary-mid)"
+                                radius={10}
+                                padding="6px 12px"
+                                gap={4}
+                                fontSize="0.76rem"
+                            />
+                        </>
+                    )}
                     {esInventario && (
                         <>
                             <select
                                 value={tipoFiltro}
                                 onChange={e => setTipoFiltro(e.target.value as "" | TipoMovimiento)}
+                                aria-label="Filtrar movimientos por tipo"
                                 style={{ ...estilosInput, cursor: "pointer" }}
                             >
                                 <option value="">Todos los tipos</option>
@@ -331,6 +358,7 @@ export default function TabHistorialCambios() {
                             <select
                                 value={origenFiltro}
                                 onChange={e => setOrigenFiltro(e.target.value as "" | OrigenMovimiento)}
+                                aria-label="Filtrar movimientos por origen"
                                 style={{ ...estilosInput, cursor: "pointer" }}
                             >
                                 <option value="">Todos los orígenes</option>
@@ -342,10 +370,11 @@ export default function TabHistorialCambios() {
                     )}
                 </div>
 
-                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
                     {esInventario
-                        ? "Registro inmutable de cada cambio de stock: qué entró, qué salió y por qué. Expande una fila para ver los IDs (producto_id, id_lote, referencia_id)."
-                        : "Registro inmutable de ediciones (foto, precios, clientes, etiquetas, abonos y cuotas). Expande una fila para ver qué cambió. Ventana por defecto: los últimos 90 días."}
+                        ? "Cada entrada, salida o ajuste de stock, con su origen y el stock que queda en el lote. Abre una fila para ver el detalle."
+                        : "Lo que se creó, editó o eliminó en el negocio: productos, clientes, cobros y puntos. Abre una fila para ver qué cambió."}
+                    {" "}Ventana por defecto: últimos 90 días.
                 </p>
             </div>
 
@@ -424,11 +453,18 @@ export default function TabHistorialCambios() {
                                             </tr>
                                             {abierto && (
                                                 <tr style={{ background: "var(--bg-card2)" }}>
-                                                    <td colSpan={7} style={{ padding: "8px 18px", fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
-                                                        producto_id: {String(m.producto_id ?? "—")}
-                                                        {m.id_lote ? ` · id_lote: ${m.id_lote}` : ""}
-                                                        {m.referencia_id ? ` · referencia_id: ${m.referencia_id}` : ""}
-                                                        {m.variacion ? ` · variación: ${m.variacion}` : ""}
+                                                    <td colSpan={7} style={{ padding: "8px 18px" }}>
+                                                        <details>
+                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                                                Ver detalle técnico
+                                                            </summary>
+                                                            <p style={{ margin: "6px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                                                                producto_id: {String(m.producto_id ?? "—")}
+                                                                {m.id_lote ? ` · id_lote: ${m.id_lote}` : ""}
+                                                                {m.referencia_id ? ` · referencia_id: ${m.referencia_id}` : ""}
+                                                                {m.variacion ? ` · variación: ${m.variacion}` : ""}
+                                                            </p>
+                                                        </details>
                                                     </td>
                                                 </tr>
                                             )}
@@ -526,10 +562,6 @@ export default function TabHistorialCambios() {
                                             {abierto && (
                                                 <tr style={{ background: "var(--bg-card2)" }}>
                                                     <td colSpan={4} style={{ padding: "10px 18px" }}>
-                                                        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, marginBottom: 6, fontFamily: "monospace" }}>
-                                                            {ev.entidad && ev.entidad.length > 4 ? `${ev.dominio}/${ev.entidad}` : ev.dominio}
-                                                            {ev.entidad_id ? ` · id: ${ev.entidad_id}` : ""}
-                                                        </div>
                                                         {campos.length > 0 ? (
                                                             <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                                                                 {campos.map(([campo, valor]) => (
@@ -550,6 +582,15 @@ export default function TabHistorialCambios() {
                                                         ) : (
                                                             <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Sin detalle adicional.</span>
                                                         )}
+                                                        <details style={{ marginTop: 8 }}>
+                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                                                Ver detalle técnico
+                                                            </summary>
+                                                            <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                                                                {ev.entidad && ev.entidad.length > 4 ? `${ev.dominio}/${ev.entidad}` : ev.dominio}
+                                                                {ev.entidad_id ? ` · id: ${ev.entidad_id}` : ""}
+                                                            </p>
+                                                        </details>
                                                     </td>
                                                 </tr>
                                             )}

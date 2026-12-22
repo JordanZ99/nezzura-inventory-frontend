@@ -2,30 +2,25 @@
 // ==============================================================================
 // src/app/estadisticas/page.tsx — Centro financiero del negocio
 // Orquestador de la sección: barra superior fina (patrón POS), selector de
-// período compartido, pestañas sincronizadas con la URL (?tab=) y permisos por
-// rol. Pestañas:
-//   - Resumen: KPIs, flujo financiero, evolución ventas/gastos/ganancia.
-//   - Ventas: historial de tickets editable/anulable + catálogo con métricas.
-//   - Gastos: análisis y gestión completa (vivía en /gastos, ahora redirige).
-//   - CRM: cartera, fidelización y LTV.
-//   - Historial: ledger de actividad e inventario (ventana propia de 90 días).
+// período compartido, pestañas con un único componente accesible (Tabs) y
+// permisos por rol. Pestañas:
+//   - Resumen: 4 KPIs, ecuación del resultado, evolución y análisis bajo demanda.
+//   - Ventas: sub-vistas Productos (analítica) y Tickets (historial editable).
+//   - Gastos: análisis + gestión (vivía en /gastos, ahora redirige).
+//   - CRM: cartera + fidelización plegable (Clientes / puntos / LTV).
+//   - Registro: actividad e inventario (ventana propia de 90 días).
 // Los cálculos pesados los hace la BDD (/stats/*); aquí solo se dibuja.
 // ==============================================================================
 
 import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
-import Icon from "@/components/ui/Icon"
-import SlidingPills from "@/components/ui/SlidingPills"
+import Tabs from "@/components/ui/Tabs"
 import { ToastBanner } from "@/components/ui/Toast"
 import { CargandoBloque } from "@/components/ui/Loader"
+import PeriodoBar from "@/components/estadisticas/PeriodoBar"
+import VentasTab from "@/components/estadisticas/VentasTab"
 import TabCRM from "@/components/estadisticas/TabCRM"
 import TabHistorialCambios from "@/components/estadisticas/TabHistorialCambios"
-import PeriodoBar from "@/components/estadisticas/PeriodoBar"
-import TablaHistorialVentas from "@/components/estadisticas/TablaHistorialVentas"
-import CatalogoProductosEstadisticas from "@/components/estadisticas/CatalogoProductosEstadisticas"
-import ModalDetalleProducto from "@/components/estadisticas/ModalDetalleProducto"
-import ModalConfirmarAnular from "@/components/estadisticas/ModalConfirmarAnular"
-import ModalConfirmarAnularOrden from "@/components/estadisticas/ModalConfirmarAnularOrden"
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
@@ -43,7 +38,7 @@ const GastosTab = dynamic(() => import("@/components/estadisticas/GastosTab"), {
     loading: () => <CargandoBloque mensaje="Cargando gastos…" compacto style={{ padding: 40 }} />,
 })
 
-// Tabs del panel. "historial" queda fusionado aquí (ledger append-only).
+// Tabs del panel. "historial" (Registro) queda fusionado aquí (ledger append-only).
 type TabPanel = "resumen" | "ventas" | "gastos" | "crm" | "historial"
 const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
     { id: "resumen", label: "Resumen", icon: "ChartPie" },
@@ -117,14 +112,10 @@ export default function Estadisticas() {
     } = useEstadisticasDatos(puedeEstadisticas)
     const ui = useEstadisticasUI(recargar)
     const {
-        dates, setDates, preset, setPreset, paginaActual, setPaginaActual,
-        busquedaVentas, setBusquedaVentas, busquedaVentasDebounced, ordenVentas, setOrdenVentas,
-        busquedaProd, setBusquedaProd, busquedaProdDebounced, catSelecProd, setCatSelecProd,
-        ordenProd, setOrdenProd, prodSeleccionado, setProdSeleccionado, fotosModal, indiceFoto,
-        setIndiceFoto, editando, setEditando, editVal, setEditVal, guardando,
-        confirmAnularVentaId, setConfirmAnularVentaId, confirmAnularOrdenId, setConfirmAnularOrdenId,
-        ordenEditando, setOrdenEditando, ordenFecha, setOrdenFecha, ordenMetodo, setOrdenMetodo,
-        guardarEdicion, anularVenta, iniciarEdicionOrden, guardarEdicionOrden, anularOrden, descargarImagen,
+        dates, setDates, preset, setPreset,
+        paginaActual, busquedaVentasDebounced, ordenVentas,
+        busquedaProdDebounced, catSelecProd, ordenProd,
+        prodSeleccionado,
     } = ui
 
     // Rango contable elegido en el picker → métricas "respuestas de la BDD".
@@ -143,8 +134,7 @@ export default function Estadisticas() {
     const {
         ITEMS_POR_PAGINA, ordenesPaginadas, totalTickets, totalPaginas, categoriasCatalogo,
         productosFiltrados, getVentasProducto, totalVendido, gananciaBruta, totalGastos,
-        gastosPendientes, gananciaNeta, ticketPromedio, cobrosPorMetodo, propinasPeriodo,
-        conMetodo, porTerminal, getPaginationRange,
+        gastosPendientes, gananciaNeta, ticketPromedio, getPaginationRange,
     } = useEstadisticasCalculos({
         resumen, statsProductos, historial, productos,
         busquedaProdDebounced, catSelecProd, ordenProd,
@@ -188,26 +178,13 @@ export default function Estadisticas() {
                     />
                 )}
 
-                {/* ── Pestañas ── */}
+                {/* ── Navegación principal: un único componente de pestañas ── */}
                 {tabsDisponibles.length > 1 && (
-                    <SlidingPills
-                        items={tabsDisponibles.map(t => ({
-                            value: t.id,
-                            label: (
-                                <>
-                                    <Icon name={t.icon as never} size={16} />
-                                    {t.label}
-                                </>
-                            ),
-                        }))}
+                    <Tabs
+                        items={tabsDisponibles.map(t => ({ id: t.id, label: t.label, icon: t.icon }))}
                         value={tabPanel}
                         onChange={cambiarTab}
                         ariaLabel="Secciones de Estadísticas"
-                        activeBackground="var(--primary-mid)"
-                        radius={12}
-                        padding="9px 14px"
-                        gap={6}
-                        fontSize="0.84rem"
                         style={{ marginBottom: 16 }}
                     />
                 )}
@@ -230,78 +207,23 @@ export default function Estadisticas() {
                     />
                 )}
 
-                {/* ── Ventas: historial de tickets + catálogo con métricas ── */}
+                {/* ── Ventas: Productos (analítica) y Tickets (historial) ── */}
                 {tabPanel === "ventas" && puedeEstadisticas && (
-                    <>
-                        <div>
-                            <TablaHistorialVentas
-                                totalTickets={totalTickets}
-                                ordenesPaginadas={ordenesPaginadas}
-                                busquedaVentas={busquedaVentas}
-                                setBusquedaVentas={setBusquedaVentas}
-                                ordenVentas={ordenVentas}
-                                setOrdenVentas={setOrdenVentas}
-                                paginaActual={paginaActual}
-                                setPaginaActual={setPaginaActual}
-                                totalPaginas={totalPaginas}
-                                isMobile={isMobile}
-                                ITEMS_POR_PAGINA={ITEMS_POR_PAGINA}
-                                getPaginationRange={getPaginationRange}
-                                editando={editando}
-                                setEditando={setEditando}
-                                editVal={editVal}
-                                setEditVal={setEditVal}
-                                guardando={guardando}
-                                guardarEdicion={guardarEdicion}
-                                setConfirmAnularVentaId={setConfirmAnularVentaId}
-                                ordenEditando={ordenEditando}
-                                setOrdenEditando={setOrdenEditando}
-                                ordenFecha={ordenFecha}
-                                setOrdenFecha={setOrdenFecha}
-                                ordenMetodo={ordenMetodo}
-                                setOrdenMetodo={setOrdenMetodo}
-                                iniciarEdicionOrden={iniciarEdicionOrden}
-                                guardarEdicionOrden={guardarEdicionOrden}
-                                setConfirmAnularOrdenId={setConfirmAnularOrdenId}
-                            />
-                        </div>
-
-                        <CatalogoProductosEstadisticas
-                            categoriasCatalogo={categoriasCatalogo}
-                            catSelecProd={catSelecProd}
-                            setCatSelecProd={setCatSelecProd}
-                            busquedaProd={busquedaProd}
-                            setBusquedaProd={setBusquedaProd}
-                            ordenProd={ordenProd}
-                            setOrdenProd={setOrdenProd}
-                            productosFiltrados={productosFiltrados}
-                            cargando={cargando}
-                            relacionImagen={relacionImagen}
-                            onSeleccionar={setProdSeleccionado}
-                        />
-
-                        <ModalDetalleProducto
-                            prod={prodSeleccionado}
-                            fotosModal={fotosModal}
-                            indiceFoto={indiceFoto}
-                            setIndiceFoto={setIndiceFoto}
-                            ventas={ventasProducto}
-                            getVentasProducto={getVentasProducto}
-                            descargarImagen={descargarImagen}
-                            onClose={() => setProdSeleccionado(null)}
-                        />
-                        <ModalConfirmarAnular
-                            confirmAnularVentaId={confirmAnularVentaId}
-                            onCancel={() => setConfirmAnularVentaId(null)}
-                            onConfirm={anularVenta}
-                        />
-                        <ModalConfirmarAnularOrden
-                            confirmAnularOrdenId={confirmAnularOrdenId}
-                            nTicket={ordenesPaginadas.find(o => o.id === confirmAnularOrdenId)?.n_ticket ?? null}
-                            onCancel={() => setConfirmAnularOrdenId(null)}
-                            onConfirm={anularOrden}
-                        />
-                    </>
+                    <VentasTab
+                        ui={ui}
+                        totalTickets={totalTickets}
+                        ordenesPaginadas={ordenesPaginadas}
+                        totalPaginas={totalPaginas}
+                        isMobile={isMobile}
+                        ITEMS_POR_PAGINA={ITEMS_POR_PAGINA}
+                        getPaginationRange={getPaginationRange}
+                        categoriasCatalogo={categoriasCatalogo}
+                        productosFiltrados={productosFiltrados}
+                        cargando={cargando}
+                        relacionImagen={relacionImagen}
+                        ventasProducto={ventasProducto}
+                        getVentasProducto={getVentasProducto}
+                    />
                 )}
 
                 {/* ── Gastos: análisis + gestión completa ── */}
@@ -316,7 +238,7 @@ export default function Estadisticas() {
                 {/* ── CRM ── */}
                 {tabPanel === "crm" && puedeEstadisticas && <TabCRM rango={rango} todo={todo} />}
 
-                {/* ── Historial (actividad + inventario, ventana propia) ── */}
+                {/* ── Registro (actividad + inventario, ventana propia) ── */}
                 {tabPanel === "historial" && puedeEstadisticas && <TabHistorialCambios />}
 
                 <div style={{ height: 32 }} />

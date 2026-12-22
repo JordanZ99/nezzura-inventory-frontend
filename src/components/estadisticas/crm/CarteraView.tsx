@@ -83,18 +83,21 @@ export default function CarteraView({
                     valor={`${stats?.clientes_activos ?? 0}`}
                     detalle={`${stats?.clientes_total ?? 0} registrados en total`}
                     borde="rgb(var(--chart-1))"
+                    ayuda="Clientes que pueden comprar hoy. Los dados de baja no cuentan aquí."
                 />
                 <CardKpi
                     label="Nuevos en el período"
                     valor={`${stats?.clientes_nuevos_periodo ?? 0}`}
                     detalle={`${(stats?.pct_recurrentes ?? 0).toFixed(0)}% ya volvió a comprar`}
                     borde="rgb(var(--chart-2))"
+                    ayuda="Clientes creados dentro del período elegido. El porcentaje indica cuántos de la cartera ya repitieron compra."
                 />
                 <CardKpi
                     label="Ventas identificadas"
                     valor={`${(stats?.pct_identificadas ?? 0).toFixed(0)}%`}
                     detalle={`${stats?.tickets_identificadas ?? 0} de ${stats?.tickets_total ?? 0} tickets`}
                     borde="rgb(var(--chart-3))"
+                    ayuda="Porcentaje de tickets del período cobrados con un cliente registrado. El resto son ventas sin cliente asociado."
                 />
             </div>
 

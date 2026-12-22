@@ -7,8 +7,9 @@
 import type { ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
 import type { Etiqueta } from "@/types"
+import InfoTip from "../InfoTip"
 
-export function CardKpi({ label, valor, detalle, borde }: { label: string; valor: string; detalle: string; borde: string }) {
+export function CardKpi({ label, valor, detalle, borde, ayuda }: { label: string; valor: string; detalle: string; borde: string; ayuda?: string }) {
     // Tinte de fondo + borde completo en vez de barra lateral de acento: el
     // color sigue identificando la métrica sin el patrón "side-tab" repetido.
     return (
@@ -17,7 +18,10 @@ export function CardKpi({ label, valor, detalle, borde }: { label: string; valor
             background: `color-mix(in srgb, ${borde} 7%, var(--bg-card2))`,
             border: `1px solid color-mix(in srgb, ${borde} 28%, var(--border-primary))`,
         }}>
-            <p style={{ margin: "0 0 3px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</p>
+            <p style={{ margin: "0 0 3px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 4 }}>
+                {label}
+                {ayuda && <InfoTip texto={ayuda} etiqueta={label} />}
+            </p>
             <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{valor}</p>
             <p style={{ margin: "3px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>{detalle}</p>
         </div>

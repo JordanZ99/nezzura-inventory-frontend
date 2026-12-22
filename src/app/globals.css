@@ -2771,15 +2771,7 @@ select.pos-input {
   padding: 0 16px 16px;
 }
 
-/* ── Gastos: KPIs, buscador, filas responsivas ── */
-.gasto-kpi-click {
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.gasto-kpi-click:hover {
-  border-color: var(--primary-mid) !important;
-}
-
+/* ── Gastos: buscador, filas responsivas ── */
 .gasto-buscador {
   flex: 1 1 220px;
   display: flex;

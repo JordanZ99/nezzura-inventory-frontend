@@ -15,6 +15,8 @@ import type { AccionesFilaGasto } from "./tipos"
 
 interface Props extends AccionesFilaGasto {
     g: Gasto
+    /** Modo análisis: oculta las acciones por fila (editar, confirmar, eliminar). */
+    soloLectura?: boolean
 }
 
 function estadoBadge(estado?: string) {
@@ -37,6 +39,7 @@ function fechaCorta(fecha?: string): string {
 
 export default function MovimientoGasto({
     g,
+    soloLectura = false,
     editandoId,
     editMonto,
     setEditMonto,
@@ -113,7 +116,7 @@ export default function MovimientoGasto({
             </div>
 
             <div className="gasto-mov-acciones">
-                {editando ? (
+                {soloLectura ? null : editando ? (
                     <>
                         <button type="button" className="gasto-mov-btn is-ok" onClick={() => onGuardarEdicion(g.id)} title="Guardar cambios" aria-label="Guardar cambios">
                             <Icon name="Check" size={16} />

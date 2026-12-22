@@ -1,15 +1,17 @@
 "use client"
 // ==============================================================================
 // src/components/estadisticas/GastosTab.tsx
-// Pestaña "Gastos" de Estadísticas: análisis + gestión completa de gastos.
-//  - KPIs del período (pagado, pendiente clicable como filtro, movimientos y
-//    % sobre ventas) calculados en SQL por GET /stats/gastos.
+// Pestaña "Gastos" de Estadísticas: análisis + gestión de gastos.
+//  - KPIs del período (pagado, pendiente, movimientos y % sobre ventas)
+//    calculados en SQL por GET /stats/gastos. El KPI "Pendiente" es solo
+//    informativo: el filtro de estado vive en la fila de filtros de la lista.
 //  - Gastos por categoría y evolución de gastos (misma ventana que el resto
 //    de pestañas).
-//  - Movimientos paginados en servidor (GET /gastos/paginado) con búsqueda,
-//    filtro de estado y edición inline; alta en diálogo nativo.
-//  - Sub-pestaña Programados (reutiliza GestionGastosProgramados) y gestión de
-//    categorías en diálogo (reutiliza GestionCategorias).
+//  - Movimientos paginados en servidor (GET /gastos/paginado) con búsqueda y
+//    filtro de estado. La vista nace en modo lectura; "Gestionar movimientos"
+//    habilita edición inline, confirmar/descartar y eliminar.
+//  - "Programados" es un botón de cabecera que abre GestionGastosProgramados
+//    (vive en ?sub=programados) y "Categorías" abre GestionCategorias.
 // Reemplaza la antigua página /gastos, que ahora redirige aquí.
 // ==============================================================================
 
@@ -125,6 +127,9 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
     const [modalRegistrar, setModalRegistrar] = useState(false)
     const [modalCategorias, setModalCategorias] = useState(false)
     const [guardandoGasto, setGuardandoGasto] = useState(false)
+    // Modo gestión de la lista: por defecto solo lectura (análisis). Se activa
+    // a propósito para editar, confirmar, descartar o eliminar movimientos.
+    const [gestionando, setGestionando] = useState(false)
 
     // Al cambiar filtros o período, volver a la primera página.
     useEffect(() => { setPagina(1) }, [rangoKey, busquedaDebounced, estadoFiltro])
@@ -185,6 +190,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
         }
     }
 
+    /** Entra o sale del modo gestión; al salir cancela cualquier edición abierta. */
+    function alternarGestion() {
+        if (gestionando) form.cancelarEdicion()
+        setGestionando(v => !v)
+    }
+
     const categorias = useMemo(() => resumen?.por_categoria ?? [], [resumen])
     const maxCategoria = Math.max(...categorias.map(c => c.pagado + c.pendiente), 1)
     const datosSerie = useMemo(
@@ -203,32 +214,36 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* ── Cabecera de la pestaña: sub-pestañas + acciones ── */}
+            {/* ── Cabecera: título + acciones. Programados es una vista, no una sub-pestaña ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-                <SlidingPills
-                    items={[
-                        { value: "movimientos", label: (<><Icon name="ListChecks" size={15} /> Movimientos</>) },
-                        { value: "programados", label: (<><Icon name="CalendarClock" size={15} /> Programados</>) },
-                    ]}
-                    value={sub}
-                    onChange={setSub}
-                    ariaLabel="Sub-pestañas de Gastos"
-                    activeBackground="var(--primary-mid)"
-                    radius={11}
-                    padding="8px 14px"
-                    gap={6}
-                    fontSize="0.82rem"
-                />
-                {sub === "movimientos" && (
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <button type="button" className="btn-ghost" onClick={() => setModalCategorias(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px" }}>
-                            <Icon name="Tags" size={15} /> Categorías
-                        </button>
-                        <button type="button" className="btn-primary" onClick={() => setModalRegistrar(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px" }}>
-                            <Icon name="Plus" size={16} /> Registrar gasto
-                        </button>
-                    </div>
-                )}
+                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
+                    <Icon name={sub === "programados" ? "CalendarClock" : "Receipt"} size={18} color="var(--primary-mid)" />
+                    {sub === "programados" ? "Gastos programados" : "Gastos del período"}
+                </h2>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => setSub(sub === "programados" ? "movimientos" : "programados")}
+                        style={{
+                            display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px",
+                            ...(sub === "programados" ? { background: "var(--primary-soft)", borderColor: "var(--primary-mid)" } : {}),
+                        }}
+                    >
+                        <Icon name={sub === "programados" ? "ArrowLeft" : "CalendarClock"} size={15} />
+                        {sub === "programados" ? "Volver a movimientos" : "Programados"}
+                    </button>
+                    {sub === "movimientos" && (
+                        <>
+                            <button type="button" className="btn-ghost" onClick={() => setModalCategorias(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px" }}>
+                                <Icon name="Tags" size={15} /> Categorías
+                            </button>
+                            <button type="button" className="btn-primary" onClick={() => setModalRegistrar(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px" }}>
+                                <Icon name="Plus" size={16} /> Registrar gasto
+                            </button>
+                        </>
+                    )}
+                </div>
             </div>
 
             {sub === "programados" ? (
@@ -243,23 +258,11 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPagados} movimiento(s)</p>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => cambiarEstadoFiltro(estadoFiltro === "pendiente" ? "todos" : "pendiente")}
-                            aria-pressed={estadoFiltro === "pendiente"}
-                            className="gasto-kpi-click"
-                            style={{
-                                ...CARD, textAlign: "left", cursor: "pointer", font: "inherit",
-                                border: estadoFiltro === "pendiente" ? "1.5px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                background: estadoFiltro === "pendiente" ? "var(--warning-bg)" : "var(--bg-card)",
-                            }}
-                        >
-                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
-                                Pendiente {estadoFiltro === "pendiente" && "· filtrando"}
-                            </p>
+                        <div style={CARD}>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Pendiente de confirmar</p>
                             <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--warning-text)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPendiente)}</p>
                             <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPendientes} por confirmar</p>
-                        </button>
+                        </div>
 
                         <div style={CARD}>
                             <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Movimientos</p>
@@ -393,6 +396,21 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     {totalMovimientos} en total
                                 </span>
                             </h3>
+                            <button
+                                type="button"
+                                onClick={alternarGestion}
+                                aria-pressed={gestionando}
+                                style={{
+                                    display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10,
+                                    fontSize: "0.78rem", fontWeight: 700, cursor: "pointer",
+                                    border: `1px solid ${gestionando ? "var(--primary-mid)" : "var(--border-primary)"}`,
+                                    background: gestionando ? "var(--primary-soft)" : "var(--bg-card2)",
+                                    color: gestionando ? "var(--primary-mid)" : "var(--text-main)",
+                                }}
+                            >
+                                <Icon name={gestionando ? "Check" : "Pencil"} size={14} />
+                                {gestionando ? "Listo: solo lectura" : "Gestionar movimientos"}
+                            </button>
                         </div>
 
                         {/* Filtros */}
@@ -407,6 +425,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     aria-label="Buscar gastos"
                                 />
                             </label>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>Estado</span>
                             <SlidingPills
                                 items={[
                                     { value: "todos", label: "Todos" },
@@ -423,6 +442,16 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 gap={4}
                                 fontSize="0.76rem"
                             />
+                            {(busqueda || estadoFiltro !== "todos") && (
+                                <button
+                                    type="button"
+                                    className="btn-ghost"
+                                    onClick={() => { setBusqueda(""); cambiarEstadoFiltro("todos") }}
+                                    style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.76rem", padding: "7px 11px" }}
+                                >
+                                    <Icon name="X" size={13} /> Limpiar filtros
+                                </button>
+                            )}
                         </div>
 
                         {listaQuery.isError ? (
@@ -455,6 +484,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                         <MovimientoGasto
                                             key={g.id}
                                             g={g}
+                                            soloLectura={!gestionando}
                                             editandoId={form.editandoId}
                                             editMonto={form.editMonto}
                                             setEditMonto={form.setEditMonto}

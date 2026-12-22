@@ -29,9 +29,7 @@ export const FORM_VACIO: FormCliente = {
 
 export const META_INTERACCION: Record<TipoInteraccion, { label: string; icon: string; color: string }> = {
     nota: { label: "Nota", icon: "FileText", color: "var(--primary-alter)" },
-    llamada: { label: "Llamada", icon: "Phone", color: "var(--chart-2, #22c55e)" },
+    llamada: { label: "Llamada", icon: "Phone", color: "rgb(var(--chart-2))" },
     visita: { label: "Visita", icon: "MapPin", color: "var(--primary-dark)" },
-    promo: { label: "Promo", icon: "Megaphone", color: "var(--chart-4, #f59e0b)" },
+    promo: { label: "Promo", icon: "Megaphone", color: "rgb(var(--chart-4))" },
 }
-
-export type SubTabCRM = "clientes" | "fidelizacion" | "valor"

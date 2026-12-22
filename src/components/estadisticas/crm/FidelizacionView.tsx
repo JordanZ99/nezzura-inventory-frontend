@@ -18,7 +18,7 @@ import {
     YAxis,
 } from "recharts"
 import Icon from "@/components/ui/Icon"
-import type { ResumenClientes } from "@/types"
+import type { LtvResumen, ResumenClientes } from "@/types"
 import { fmtMoneda, fmtPuntos, fmtFecha as fmtFechaNegocio } from "@/lib/formato"
 import { useChartColors } from "@/hooks/useChartColors"
 import { LeyendaSeries, TooltipTema, useMovimientoReducido } from "../GraficaTema"
@@ -29,10 +29,11 @@ const fmtEntero = (n: number) => fmtPuntos(n)
 
 interface Props {
     stats: ResumenClientes | null
+    ltv: LtvResumen | null
     zona?: string
 }
 
-export default function FidelizacionView({ stats, zona }: Props) {
+export default function FidelizacionView({ stats, ltv, zona }: Props) {
     const chartColors = useChartColors()
     const reducido = useMovimientoReducido()
     const animar = !reducido
@@ -49,22 +50,34 @@ export default function FidelizacionView({ stats, zona }: Props) {
         <div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
                 <CardKpi
-                    label="Ticket con vs sin cliente"
+                    label="Ticket promedio con cliente"
                     valor={fmtDinero(stats?.ticket_con_cliente ?? 0)}
                     detalle={`Sin cliente: ${fmtDinero(stats?.ticket_sin_cliente ?? 0)}`}
                     borde={(stats?.diferencia_ticket ?? 0) >= 0 ? "var(--success-main)" : "var(--error-main)"}
+                    ayuda="Ticket promedio de los cobros asociados a un cliente, comparado con los cobros sin cliente en el período."
                 />
                 <CardKpi
                     label="Puntos otorgados"
                     valor={fmtPuntos(stats?.puntos_otorgados ?? 0)}
-                    detalle={`${(stats?.pct_canjeados ?? 0).toFixed(0)}% se ha canjeado`}
+                    detalle={`${(stats?.pct_canjeados ?? 0).toFixed(0)}% ya se canjeó`}
                     borde="rgb(var(--chart-4))"
+                    ayuda="Puntos entregados a tus clientes por compras en el período, y qué parte ya se canjeó."
                 />
                 <CardKpi
                     label="Puntos en circulación"
                     valor={`${fmtPuntos(stats?.saldo_puntos ?? 0)} pts`}
-                    detalle={`Pasivo: ${fmtDinero(stats?.pasivo_monetario ?? 0)} (1 pt = ${fmtDinero(stats?.valor_punto ?? 1)})`}
+                    detalle={`Equivalen a ${fmtDinero(stats?.pasivo_monetario ?? 0)} si se canjean`}
                     borde="var(--primary-alter)"
+                    ayuda="Saldo de puntos que tus clientes todavía no canjearon. Es un compromiso del negocio: si todos lo canjearan, equivaldría a ese monto en compras."
+                />
+                <CardKpi
+                    label="LTV promedio a 12 meses"
+                    valor={ltv ? fmtDinero(ltv.global.ltv_promedio_proyectado) : "…"}
+                    detalle={ltv
+                        ? `Retención ${(ltv.global.tasa_retencion * 100).toFixed(0)}% · ${ltv.global.clientes_recurrentes} de ${ltv.global.clientes_con_compras} recompran`
+                        : "Calculando valor de clientes…"}
+                    borde="rgb(var(--chart-2))"
+                    ayuda="LTV (valor de vida del cliente): cuánto esperas que te compre un cliente en los próximos 12 meses, proyectado con tu ticket, frecuencia, retención y recencia reales."
                 />
             </div>
 
@@ -74,8 +87,8 @@ export default function FidelizacionView({ stats, zona }: Props) {
                     <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>El programa de puntos en el tiempo</h3>
                     <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                         {stats && stats.tickets_total > 0
-                            ? `${stats.tickets_identificadas} de ${stats.tickets_total} tickets del período están ligados a un cliente`
-                            : "Sin ventas identificadas en el período"}
+                            ? `${stats.tickets_identificadas} de ${stats.tickets_total} tickets del período se cobraron con un cliente`
+                            : "Sin ventas con cliente en el período"}
                     </span>
                 </div>
                 {serie.length === 0 ? (
@@ -141,8 +154,8 @@ export default function FidelizacionView({ stats, zona }: Props) {
                         </div>
                         <div>
                             <LeyendaSeries items={[
-                                { nombre: "Identificadas", color: colorIdentificadas },
-                                { nombre: "Tickets", color: colorTickets },
+                                { nombre: "Con cliente", color: colorIdentificadas },
+                                { nombre: "Todos los tickets", color: colorTickets },
                             ]} />
                             <ResponsiveContainer width="100%" height={196}>
                                 <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -167,7 +180,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                                     />
                                     <Bar
                                         dataKey="identificadas"
-                                        name="Identificadas"
+                                        name="Con cliente"
                                         fill={colorIdentificadas}
                                         radius={[3, 3, 0, 0]}
                                         isAnimationActive={animar}
@@ -177,7 +190,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                                     />
                                     <Bar
                                         dataKey="tickets"
-                                        name="Tickets"
+                                        name="Todos los tickets"
                                         fill={colorTickets}
                                         radius={[3, 3, 0, 0]}
                                         isAnimationActive={animar}
@@ -200,7 +213,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                 </h3>
                 {(stats?.top_clientes?.length ?? 0) === 0 ? (
                     <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                        Sin ventas identificadas en el período — cuando alguien cobre con cliente aparecerá aquí.
+                        Sin ventas con cliente en el período — aparecerán aquí cuando cobres con un cliente identificado.
                     </p>
                 ) : (
                     <div style={{ overflowX: "auto" }}>
@@ -225,6 +238,43 @@ export default function FidelizacionView({ stats, zona }: Props) {
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                )}
+            </div>
+
+            {/* LTV por segmento (absorbido de la antigua sub-pestaña Valor LTV) */}
+            <div className="card" style={{ padding: "16px 20px", marginTop: 12 }}>
+                <h3 style={{ margin: "0 0 8px", fontSize: "0.95rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 6 }}>
+                    <Icon name="TrendingUp" size={16} color="var(--primary-alter)" />
+                    Valor de vida (LTV) por segmento
+                </h3>
+                <p style={{ margin: "0 0 10px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    Gasto histórico acumulado de la cartera: <strong style={{ color: "var(--text-main)" }}>{fmtDinero(ltv?.global.gasto_total_historico ?? 0)}</strong>.
+                    El LTV estimado de cada cliente también aparece en la columna «Gasto / LTV» y en su ficha.
+                </p>
+                {!ltv || ltv.segmentos.filter(s => s.conteo > 0).length === 0 ? (
+                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                        Aún no hay segmentos con clientes para proyectar.
+                    </p>
+                ) : (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {ltv.segmentos.filter(s => s.conteo > 0).map(s => (
+                            <div
+                                key={s.id}
+                                title={`${s.nombre}: ${s.conteo} clientes · gasto histórico ${fmtDinero(s.gasto_historico)}`}
+                                style={{
+                                    padding: "8px 12px", borderRadius: 10, fontSize: "0.78rem", fontWeight: 700,
+                                    background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
+                                    display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap",
+                                }}
+                            >
+                                <span>{s.nombre}</span>
+                                <span style={{ color: "var(--primary-dark)" }}>LTV {fmtDinero(s.ltv_promedio)}</span>
+                                <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem" }}>
+                                    · {s.conteo} cliente{s.conteo === 1 ? "" : "s"}
+                                </span>
+                            </div>
+                        ))}
                     </div>
                 )}
             </div>

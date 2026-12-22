@@ -252,3 +252,6 @@ export function useEstadisticasUI(recargar: () => Promise<void>) {
         descargarImagen,
     }
 }
+
+/** Estado + acciones que useEstadisticasUI entrega a la página y sus sub-vistas. */
+export type UIEstadisticas = ReturnType<typeof useEstadisticasUI>

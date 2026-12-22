@@ -5,7 +5,7 @@
 // Antes esta lógica estaba duplicada en usePosUI, inventario/page.tsx,
 // useEstadisticasCalculos y en los selects de GridProductos/GridRestock/
 // GridEditar/CatalogoProductosEstadisticas. Aquí vive en un solo lugar:
-//   - OPCIONES_ORDEN_PRODUCTO / OPCIONES_ORDEN_ESTADISTICAS → selects
+//   - OPCIONES_ORDEN_PRODUCTO → selects (Estadísticas arma su propio campo + dirección)
 //   - compararProductos        → los 6 ordenamientos comunes
 //   - invertirOrden            → toggle asc/desc del botón de invertir
 //   - filtrarProductos         → búsqueda + filtro por categoría
@@ -22,20 +22,6 @@ export const OPCIONES_ORDEN_PRODUCTO: { valor: string; etiqueta: string }[] = [
     { valor: "precio-asc", etiqueta: "Menor precio" },
     { valor: "alfabetico", etiqueta: "Alfabético A-Z" },
     { valor: "alfabetico-desc", etiqueta: "Alfabético Z-A" },
-]
-
-/**
- * Las 10 opciones de Estadísticas por Producto: los 6 comunes + ventas/ganancia.
- * Se compone a partir de OPCIONES_ORDEN_PRODUCTO para no repetir etiquetas,
- * respetando el orden visual original del select.
- */
-export const OPCIONES_ORDEN_ESTADISTICAS: { valor: string; etiqueta: string }[] = [
-    ...OPCIONES_ORDEN_PRODUCTO.filter(o => o.valor.startsWith("stock") || o.valor.startsWith("precio")),
-    { valor: "ventas-desc", etiqueta: "Más ventas" },
-    { valor: "ventas-asc", etiqueta: "Menos ventas" },
-    { valor: "ganancia-desc", etiqueta: "Más ganancia" },
-    { valor: "ganancia-asc", etiqueta: "Menos ganancia" },
-    ...OPCIONES_ORDEN_PRODUCTO.filter(o => o.valor.startsWith("alfabetico")),
 ]
 
 /**
