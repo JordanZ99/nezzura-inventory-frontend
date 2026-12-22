@@ -9,12 +9,15 @@
 //                     desplaza las fechas los días transcurridos desde el ancla.
 //   reiniciarDemo() → borra la DB demo y vuelve a sembrar desde cero (hoy).
 //
-// Nada de esto llama al backend ni a Supabase: cada navegador tiene su propia
-// copia en IndexedDB (`nezzura_local_demo`).
+// Nada de esto llama al backend: cada navegador tiene su propia copia en
+// IndexedDB (`nezzura_local_demo`). Al entrar se limpia en este dispositivo
+// cualquier sesión Supabase real para que su JWT no quede disponible para la
+// demo (que nunca debe hablar con la nube).
 // ==============================================================================
 
 import { abrirDB, borrarDBLocal } from "../db"
 import { DEMO_TENANT_ID, obtenerModo, ponerModo } from "../modo"
+import { supabase } from "@/lib/supabase"
 import {
     asegurarFechasDemo, borrarAnclaDemo, guardarAnclaDemo, hoyLocal,
 } from "./fechas"
@@ -23,13 +26,17 @@ import { sembrarDemo } from "./seed"
 export { DEMO_TENANT_ID }
 
 let enCurso: Promise<void> | null = null
+let reinicioEnCurso: Promise<void> | null = null
 
 async function asegurarDemoInterno(): Promise<void> {
     if (obtenerModo() !== "demo") return
     const hoy = hoyLocal()
     const db = abrirDB()
-    const productos = await db.productos.count()
-    if (productos === 0) {
+    // El perfil es la marca de "demo ya sembrada": si el visitante borra a
+    // propósito todos los productos, no debemos re-sembrar y perder el resto
+    // de sus cambios locales.
+    const perfil = await db.perfil.get(1)
+    if (!perfil) {
         // Primera visita (o DB borrada a mano): sembrar el negocio ficticio.
         await sembrarDemo(db, hoy)
         guardarAnclaDemo(hoy)
@@ -42,8 +49,14 @@ async function asegurarDemoInterno(): Promise<void> {
 
 /** Deja la demo lista para usarse (siembra o reancla fechas). Idempotente. */
 export function asegurarDemo(): Promise<void> {
+    if (reinicioEnCurso) return reinicioEnCurso
     if (!enCurso) {
-        enCurso = asegurarDemoInterno().finally(() => { enCurso = null })
+        // La comparación `enCurso === p` evita que el finally de una promesa
+        // vieja limpie la promesa nueva si hubo un reinicio en medio.
+        const p = asegurarDemoInterno().finally(() => {
+            if (enCurso === p) enCurso = null
+        })
+        enCurso = p
     }
     return enCurso
 }
@@ -54,9 +67,15 @@ export function asegurarDemo(): Promise<void> {
  * modo demo, igual que hace el modo offline al activarse.
  */
 export async function entrarDemo(destino = "/"): Promise<void> {
-    ponerModo("demo")
+    if (!ponerModo("demo")) {
+        throw new Error("Este navegador bloquea el almacenamiento local o las cookies; la demo necesita guardar sus datos en este dispositivo.")
+    }
     try {
         await asegurarDemo()
+        // Aislamiento: si en este navegador había una sesión real de Supabase,
+        // se limpia solo en este dispositivo para que ningún código o request
+        // accidental use su JWT mientras opera la demo local.
+        try { await supabase.auth.signOut({ scope: "local" }) } catch { /* noop */ }
     } catch (e) {
         // Si el navegador no permite IndexedDB (p. ej. privacidad estricta),
         // no dejamos la cookie de modo puesta apuntando a una DB inexistente.
@@ -74,8 +93,17 @@ export function salirDemo(): void {
 /** Borra los datos demo de este navegador y los vuelve a sembrar desde hoy. */
 export async function reiniciarDemo(): Promise<void> {
     if (obtenerModo() !== "demo") return
-    await borrarDBLocal()
-    borrarAnclaDemo()
-    enCurso = null
-    await asegurarDemo()
+    if (reinicioEnCurso) return reinicioEnCurso
+    reinicioEnCurso = (async () => {
+        const anterior = enCurso
+        enCurso = null
+        // Esperar cualquier siembra/anclaje en vuelo antes de borrar la DB.
+        if (anterior) await anterior.catch(() => {})
+        await borrarDBLocal()
+        borrarAnclaDemo()
+        await asegurarDemoInterno()
+    })().finally(() => {
+        reinicioEnCurso = null
+    })
+    return reinicioEnCurso
 }

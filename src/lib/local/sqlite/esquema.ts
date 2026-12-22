@@ -30,7 +30,7 @@ export interface DefTabla {
     idx: string[]
 }
 
-export const VERSION_ESQUEMA = 3
+export const VERSION_ESQUEMA = 4
 
 /** Campos numéricos: se guardan con afinidad REAL para que ORDER BY ordene
  * por magnitud y no lexicográficamente ("9" vs "10"). */
@@ -44,7 +44,9 @@ export const DEFS: Record<string, DefTabla> = {
     lotes: { nombre: "lotes", camposClave: ["id_lote"], autoinc: false, idx: ["producto", "estado", "variacion_id", "fecha_entrada"] },
     variaciones: { nombre: "variaciones", camposClave: ["id"], autoinc: true, idx: ["producto"] },
     recetas: { nombre: "recetas", camposClave: ["id"], autoinc: true, idx: ["producto", "material"] },
-    movimientos: { nombre: "movimientos", camposClave: ["id"], autoinc: true, idx: ["fecha", "tipo", "producto"] },
+    // movimientos: ids string explícitos (UUID de registrarMovimiento o
+    // demo-mov-* del seed). NO autoinc: el shim SQLite hacía Number(id)=NaN.
+    movimientos: { nombre: "movimientos", camposClave: ["id"], autoinc: false, idx: ["fecha", "tipo", "producto"] },
     ventas: { nombre: "ventas", camposClave: ["id"], autoinc: true, idx: ["orden_id", "fecha", "n_ticket", "estado", "producto"] },
     ordenes: { nombre: "ordenes", camposClave: ["id"], autoinc: false, idx: ["fecha", "n_ticket", "estado", "turno_id"] },
     // ── Fase 2 (v2) ──

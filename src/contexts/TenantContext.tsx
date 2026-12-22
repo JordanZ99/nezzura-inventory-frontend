@@ -208,10 +208,13 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             dias_cerrados: p.dias_cerrados || [],
             giro: p.giro || "tienda",
             modulos: p.modulos ?? null,
-            modo_empleados: p.modo_empleados ?? false,
+            // La demo no tiene backend de empleados/PIN: el modo empleados no
+            // aplica y sería una trampa activarlo (dejaría el home sin forma
+            // de volver a apagarlo desde la UI).
+            modo_empleados: tenantId === DEMO_TENANT_ID ? false : (p.modo_empleados ?? false),
             empleado_sesion_horas: p.empleado_sesion_horas ?? HORAS_SESION_DEFAULT,
             clientes_activos: p.clientes_activos ?? false,
-            cliente_campos: CAMPOS_DEFAULT,
+            cliente_campos: p.cliente_campos ?? CAMPOS_DEFAULT,
             puntos_activos: p.puntos_activos ?? false,
             puntos_valor_punto: p.puntos_valor_punto ?? 1,
             puntos_modo: p.puntos_modo ?? "por_gasto",
@@ -311,6 +314,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
         // ── MODO LOCAL / DEMO: escribir perfil en IndexedDB ──
         if (obtenerModo() !== "nube") {
+            // Defensa extra aunque la UI oculte el interruptor en demo: nunca
+            // dejar activar el modo empleados sin backend que valide PIN/roles.
+            if (obtenerModo() === "demo") data = { ...data, modo_empleados: false }
             const d = abrirDB()
             await d.perfil.update(1, data as Partial<PerfilLocal>)
             setTenant(prev => prev ? { ...prev, ...data } as TenantInfo : null)

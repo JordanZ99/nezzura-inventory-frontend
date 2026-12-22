@@ -359,6 +359,10 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
 
     /** Activa/desactiva el modo empleados (PIN/empleado al abrir la tablet). */
     async function toggleModoEmpleados(v: boolean) {
+        if (obtenerModo() === "demo") {
+            mostrarMsg(false, "El modo empleados no está disponible en la cuenta demo.")
+            return
+        }
         const previo = modoEmpleados
         setModoEmpleados(v)
         setGuardandoModoEmpleados(true)
@@ -380,6 +384,10 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
 
     /** Guarda la duración (1–24 h) de las sesiones nuevas de empleado. */
     async function guardarHorasSesion() {
+        if (obtenerModo() === "demo") {
+            mostrarMsg(false, "El modo empleados no está disponible en la cuenta demo.")
+            return
+        }
         const horas = Number(horasSesion)
         if (!Number.isInteger(horas) || horas < 1 || horas > 24) {
             mostrarMsg(false, "La duración de la sesión debe ser un número entero entre 1 y 24 horas")

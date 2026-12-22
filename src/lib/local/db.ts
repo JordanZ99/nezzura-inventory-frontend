@@ -55,6 +55,8 @@ export interface PerfilLocal {
      *  los campos que el dueño cambió; el resto toma defaults. La relación
      *  de imagen del POS/inventario vive aquí (relacion_imagen). */
     catalogo_config?: Record<string, unknown>
+    /** Campos editables de clientes (migración 038), espejo de tenants. */
+    cliente_campos?: import("@/types").ClienteCampos
 }
 
 export interface CategoriaLocal {
@@ -384,7 +386,7 @@ export class DBLocal extends Dexie {
     lotes!: Table<LoteLocal, string>
     variaciones!: Table<VariacionLocal, number>
     recetas!: Table<RecetaLocal, number>
-    movimientos!: Table<MovimientoLocal, number>
+    movimientos!: Table<MovimientoLocal, string>
     ventas!: Table<VentaLocal, number>
     ordenes!: Table<OrdenLocal, string>
     // ── Fase 2 ──

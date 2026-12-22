@@ -866,7 +866,7 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
         gasto_comision_automatico: p.gasto_comision_automatico ?? false,
         dias_cerrados: p.dias_cerrados || [],
         clientes_activos: p.clientes_activos ?? false,
-        cliente_campos: {
+        cliente_campos: p.cliente_campos ?? {
             email: { activo: true, requerido: true },
             telefono: { activo: true, requerido: true },
             pin: { activo: false, requerido: false },
@@ -895,7 +895,9 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
 
 const CLAVES_PERFIL: string[] = [
     "empresa", "logo", "zona_horaria", "metodo_pago_default",
-    "gasto_comision_automatico", "dias_cerrados", "clientes_activos",
+    "gasto_comision_automatico", "dias_cerrados", "clientes_activos", "cliente_campos",
+    "puntos_activos", "puntos_valor_punto", "puntos_modo",
+    "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
     "modo_precio_sugerido", "modo_empleados", "empleado_sesion_horas",
     // Contacto (migración 043)
     "telefono", "correo", "instagram", "facebook", "tiktok", "sitio_web", "maps",

@@ -45,19 +45,32 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
 - **Entrada/salida**: `src/lib/local/demo/index.ts` (`entrarDemo`, `salirDemo`,
   `asegurarDemo`, `reiniciarDemo`). La cookie `nezzura_modo=demo` (no HttpOnly,
   como `local`) es la que `middleware.ts` deja pasar sin sesión. Los cambios
-  de la demo viven solo en ese navegador; «Reiniciar demo» la borra y resiembra.
+  de la demo viven solo en ese navegador; «Reiniciar demo» la borra y siembra
+  de nuevo. Si el navegador bloquea localStorage/cookies la entrada falla con
+  aviso en vez de navegar a una ruta que redirigiría a `/login`.
+- **Aislamiento**: `entrarDemo` limpia la sesión Supabase **local** del
+  dispositivo (sin red) y `getAuthHeaders()`/`request()` rechazan llamadas al
+  backend mientras el modo sea `demo`; las rutas solo-nube (Cobros, Órdenes,
+  Almacenamiento y consentimiento MCP) muestran un aviso en lugar de montar
+  sus hooks. La demo es solo web: `scripts/build-mobile.mjs` aparta `/demo` y
+  el login nativo oculta el botón.
 - **Datos**: `demo/seed.ts` genera la tienda ficticia «Tienda Aurora · Demo»
   (30 productos, ~1,500 tickets de 6 meses, gastos, clientes/puntos, turno
   abierto y terminales) de forma determinista. Es todo inventado: sin datos,
-  logos, fotos ni cifras de negocios reales.
+  logos, fotos ni cifras de negocios reales. Cada renglón de stock referencia
+  el lote más antiguo de su producto/variación para que anular o editar una
+  venta devuelva el stock al lote correcto. En nativo, el ledger
+  (`movimientos`) usa clave TEXT desde la versión 4 del esquema SQLite porque
+  los IDs son UUID/string.
 - **Fechas siempre frescas**: `demo/fechas.ts` guarda un ancla en localStorage
   y, al abrir la demo otro día, desplaza en bloque todas las fechas del negocio
   demo los días transcurridos (también lo que haya registrado el visitante):
   «hoy» y «este mes» nunca quedan vacíos. El seed no se regenera al cambiar
   de día, así que los cambios locales sobreviven.
 - **Alcance**: funcionan POS, inventario, estadísticas (sin pestaña Registro:
-  la actividad es del backend), gastos, CRM, empleados/roles y ajustes en su
-  versión local. Se ocultan en modo demo el modo offline híbrido (sync),
+  la actividad es del backend), gastos, CRM y ajustes en su versión local. El
+  modo empleados no está disponible en demo (los PIN/roles se validan en el
+  servidor). Se ocultan en modo demo el modo offline híbrido (sync),
   Conector IA/MCP, medidor de tráfico, almacenamiento y publicar catálogo.
 - **Imágenes**: SVG `data:` locales (logos y placeholders); no se sube nada a
   Cloudinary. Los componentes resuelven `data:`/`blob:` como URL directa.

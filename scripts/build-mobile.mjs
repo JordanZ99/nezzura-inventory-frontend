@@ -11,6 +11,9 @@
 //       (fetch no-store) + opengraph-image; el catálogo público sigue
 //       servido por Vercel, y en el móvil "ver catálogo" abre la URL web.
 //       (catalogo/impresion SÍ es estática y se queda.)
+//   3. src/app/demo/              — Cuenta demo web-only: no se expone en la
+//       app nativa (su seed masivo y aislado no pertenece al dispositivo de
+//       un negocio real). El botón demo de /login se oculta en Capacitor.
 //
 // Este script APARTA esas rutas a un stash temporal, lanza `next build` con
 // CAPACITOR_BUILD=1 (activa output:export en next.config.mjs) y las RESTAURA
@@ -31,6 +34,7 @@ const stash = path.join(raiz, ".native-stash")
 const A_APARTAR = [
     ["src/middleware.ts", "middleware.ts"],
     ["src/app/catalogo/[slug]", "catalogo-slug"],
+    ["src/app/demo", "app-demo"],
 ]
 
 function mover(srcRel, destinoNombre) {

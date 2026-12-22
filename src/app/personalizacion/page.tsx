@@ -251,6 +251,7 @@ export default function Personalizacion() {
                             modoEmpleados={cuenta.modoEmpleados}
                             toggleModoEmpleados={cuenta.toggleModoEmpleados}
                             guardandoModoEmpleados={cuenta.guardandoModoEmpleados}
+                            esDemo={esDemo}
                             horasSesion={cuenta.horasSesion}
                             setHorasSesion={cuenta.setHorasSesion}
                             guardarHorasSesion={cuenta.guardarHorasSesion}

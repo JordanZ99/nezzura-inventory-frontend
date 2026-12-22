@@ -16,7 +16,7 @@
 //   es atómico contra crash.
 // ==============================================================================
 
-import { DEFS, VERSION_ESQUEMA, ddlTabla } from "./esquema"
+import { DEFS, VERSION_ESQUEMA, codificarValor, ddlTabla } from "./esquema"
 import type { SQLiteDBConnection } from "@capacitor-community/sqlite"
 
 export interface FilaSQLite {
@@ -64,11 +64,62 @@ export async function crearDriverSQLite(nombreDB: string): Promise<DriverSQLite>
     }
     const db = conexion
 
+    /**
+     * Migración v4: `movimientos` deja de ser INTEGER PRIMARY KEY y pasa a
+     * clave TEXT porque tanto el ledger real (`registrarMovimiento` usa UUID)
+     * como el seed demo escriben ids string. Antes el shim hacía `Number(id)`
+     * → NaN y la fila quedaba inservible. Se conserva el kardex existente
+     * reescribiendo cada fila con el id real del JSON (o la clave anterior).
+     */
+    async function migrarMovimientosATexto(): Promise<void> {
+        const tabla = await db.query(
+            `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'movimientos'`
+        )
+        if (!tabla.values?.length) return
+        const filas = await db.query(`SELECT clave, valor FROM "movimientos"`)
+        const copias: Record<string, unknown>[] = (filas.values ?? []).map(fila => {
+            const crudo = fila as FilaSQLite
+            let obj: Record<string, unknown> = {}
+            try {
+                obj = JSON.parse(String(crudo.valor ?? "{}")) as Record<string, unknown>
+            } catch {
+                // Fila corrupta: conservamos al menos la clave anterior.
+            }
+            const idCrudo = obj.id
+            const id = (typeof idCrudo === "string" || typeof idCrudo === "number")
+                ? String(idCrudo)
+                : String(crudo.clave ?? "")
+            return { ...obj, id }
+        })
+        await db.beginTransaction()
+        try {
+            await db.execute(`DROP TABLE "movimientos"`)
+            for (const ddl of ddlTabla(DEFS.movimientos)) await db.execute(ddl)
+            const colsIdx = DEFS.movimientos.idx
+            const columnas = ["clave", "valor", ...colsIdx.map(c => `"${c}"`)].join(", ")
+            const marcadores = ["?", "?", ...colsIdx.map(() => "?")].join(", ")
+            const sql = `INSERT OR REPLACE INTO "movimientos" (${columnas}) VALUES (${marcadores})`
+            for (const obj of copias) {
+                const valores: (string | number | null)[] = [
+                    JSON.stringify(obj.id),
+                    JSON.stringify(obj),
+                    ...colsIdx.map(c => codificarValor(obj[c])),
+                ]
+                await db.run(sql, valores as ParametrosPlugin)
+            }
+            await db.commitTransaction()
+        } catch (e) {
+            try { await db.rollbackTransaction() } catch { /* la transacción ya murió */ }
+            throw e
+        }
+    }
+
     let listo: Promise<void> | null = null
     async function preparar(): Promise<void> {
         const filas = await db.query("PRAGMA user_version")
         const version = Number((filas.values?.[0] as FilaSQLite | undefined)?.user_version ?? 0)
         if (version >= VERSION_ESQUEMA) return
+        if (version < 4) await migrarMovimientosATexto()
         for (const def of Object.values(DEFS)) {
             for (const ddl of ddlTabla(def)) await db.execute(ddl)
         }

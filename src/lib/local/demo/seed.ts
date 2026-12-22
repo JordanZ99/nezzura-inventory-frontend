@@ -8,8 +8,11 @@
 //     si alguien hace scraping de la demo solo obtiene ficción.
 //   * Determinista: el mismo día produce los mismos datos (PRNG con semilla).
 //   * Consistente con los repos locales: los lotes son el stock actual, las
-//     órdenes traen cabecera + renglones + pagos, los puntos salen del ledger
-//     y los gastos usan los estados que entienden los filtros locales.
+//     órdenes traen cabecera + renglones + pagos, cada renglón de stock
+//     referencia el lote más antiguo de su producto/variación (para que
+//     anular o ajustar una venta devuelva el stock al lote correcto), los
+//     puntos salen del ledger y los gastos usan los estados que entienden
+//     los filtros locales.
 //   * Los importes están en MXN y no salen de ningún negocio real.
 // ==============================================================================
 
@@ -508,6 +511,20 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         }
     }
 
+    // ── Lote PEPS por producto/variación para los renglones de venta ──
+    // El seed guarda el stock ACTUAL en los lotes; el consumo sintético de
+    // cada venta apunta al lote activo más antiguo de su producto/variación.
+    // Así restituirStock (anular/aumentar cantidad) devuelve stock a un lote
+    // real en lugar de no hacer nada, sin inflar el ledger con 3,000 salidas
+    // históricas artificiales.
+    const loteVentaPorClave = new Map<string, LoteLocal>()
+    for (const l of lotes) {
+        if (l.estado !== "Activo") continue
+        const clave = `${l.producto}||${l.variacion ?? ""}`
+        const previo = loteVentaPorClave.get(clave)
+        if (!previo || l.fecha_entrada < previo.fecha_entrada) loteVentaPorClave.set(clave, l)
+    }
+
     // ── Terminales y turno abierto de hoy ──
     // El turno abierto evita el aviso «Sin turno» al primer cobro de la demo:
     // el visitante puede vender de inmediato y las ventas de hoy entran a la caja.
@@ -706,6 +723,9 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
 
         for (const l of cruda.lineas) {
             const totalLinea = redondear(l.item.precio * l.cantidad)
+            const loteVenta = l.item.tipo === "stock"
+                ? loteVentaPorClave.get(`${l.item.producto}||${l.item.variacion ?? ""}`)
+                : undefined
             ventas.push({
                 orden_id: id,
                 n_ticket,
@@ -722,8 +742,15 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
                 variacion: l.item.variacion,
                 descripcion: null,
                 categoria: null,
-                id_lote: null,
-                consumo: null,
+                id_lote: loteVenta?.id_lote ?? null,
+                consumo: loteVenta
+                    ? [{
+                        material: l.item.producto,
+                        id_lote: loteVenta.id_lote,
+                        cantidad: l.cantidad,
+                        costo: loteVenta.costo,
+                    }]
+                    : null,
             })
         }
 

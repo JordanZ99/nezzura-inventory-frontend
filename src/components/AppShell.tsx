@@ -85,6 +85,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // romper la hidratación (en el servidor siempre no hay demo).
     const [esDemo, setEsDemo] = useState(false)
     const [reiniciandoDemo, setReiniciandoDemo] = useState(false)
+    const [errorDemo, setErrorDemo] = useState<string | null>(null)
     useEffect(() => {
         setEsDemo(!isLoginPage && !isCatalogo && !isDemoPage && obtenerModo() === "demo")
     }, [pathname, isLoginPage, isCatalogo, isDemoPage])
@@ -92,10 +93,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     async function handleReiniciarDemo() {
         if (reiniciandoDemo) return
         setReiniciandoDemo(true)
+        setErrorDemo(null)
         try {
             await reiniciarDemo()
             window.location.reload()
-        } catch {
+        } catch (e) {
+            setErrorDemo(e instanceof Error ? e.message : "No se pudo reiniciar la demo. Intenta de nuevo.")
             setReiniciandoDemo(false)
         }
     }
@@ -485,6 +488,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         <span className="demo-banner-texto">
                             <Icon name="Sparkles" size={14} />
                             Modo demo · datos ficticios guardados solo en este navegador
+                            {errorDemo && (
+                                <span role="alert" style={{ display: "block", marginTop: 2, fontWeight: 700 }}>
+                                    {errorDemo}
+                                </span>
+                            )}
                         </span>
                         <div className="demo-banner-acciones">
                             <button type="button" onClick={handleReiniciarDemo} disabled={reiniciandoDemo}>

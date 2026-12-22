@@ -26,6 +26,9 @@ interface Props {
     modoEmpleados: boolean
     toggleModoEmpleados: (v: boolean) => void
     guardandoModoEmpleados: boolean
+    // En la cuenta demo no hay backend que valide empleados/roles/PIN: el
+    // interruptor se oculta para no dejar el home atrapado en un login sin salida.
+    esDemo?: boolean
     // Sesión de empleado en servidor (migración 094): duración en horas 1–24.
     horasSesion: string
     setHorasSesion: (v: string) => void
@@ -124,6 +127,7 @@ export function CardMiNegocio({
     modoEmpleados,
     toggleModoEmpleados,
     guardandoModoEmpleados,
+    esDemo = false,
     horasSesion,
     setHorasSesion,
     guardarHorasSesion,
@@ -277,7 +281,18 @@ export function CardMiNegocio({
                 </div>
 
                 {/* Modo empleados (migración 092): disponible en cualquier giro y plan.
-                    Apagado = POS clásico; encendido = la tablet pide empleado/PIN. */}
+                    Apagado = POS clásico; encendido = la tablet pide empleado/PIN.
+                    En la demo no aplica: sin backend no hay PIN ni roles que validar. */}
+                {esDemo ? (
+                    <div style={{ marginTop: 20 }}>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 2 }}>
+                            Modo empleados
+                        </span>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0", fontWeight: 500, lineHeight: 1.45 }}>
+                            No disponible en la cuenta demo: los empleados, roles y PIN se validan en el servidor.
+                        </p>
+                    </div>
+                ) : (
                 <div style={{ marginTop: 20 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                         <div>
@@ -346,6 +361,7 @@ export function CardMiNegocio({
                         </div>
                     </div>
                 </div>
+                )}
             </div>
         </div>
     )
