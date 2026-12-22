@@ -1,9 +1,9 @@
 "use client"
 // ==============================================================================
 // src/app/estadisticas/page.tsx — Centro financiero del negocio
-// Orquestador de la sección: barra superior fina (patrón POS), selector de
-// período compartido, pestañas con un único componente accesible (Tabs) y
-// permisos por rol. Pestañas:
+// Orquestador de la sección: hero compacto con Antigravity (los controles de
+// período y pestañas se superponen a su borde), selector de período compartido,
+// pestañas con un único componente accesible (Tabs) y permisos por rol. Pestañas:
 //   - Resumen: 4 KPIs, ecuación del resultado, evolución y análisis bajo demanda.
 //   - Ventas: sub-vistas Productos (analítica) y Tickets (historial editable).
 //   - Gastos: análisis + gestión (vivía en /gastos, ahora redirige).
@@ -15,6 +15,7 @@
 import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import Tabs from "@/components/ui/Tabs"
+import PageHeader from "@/components/ui/PageHeader"
 import { ToastBanner } from "@/components/ui/Toast"
 import { CargandoBloque } from "@/components/ui/Loader"
 import PeriodoBar from "@/components/estadisticas/PeriodoBar"
@@ -53,7 +54,6 @@ export default function Estadisticas() {
     const { puede } = useEmpleado()
     const puedeEstadisticas = puede("estadisticas")
     const puedeGastos = puede("gastos")
-    const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "..."
 
     // Solo se muestran las pestañas permitidas por el rol. Un empleado que
@@ -153,16 +153,42 @@ export default function Estadisticas() {
 
     return (
         <div className="est-shell">
-            {/* ── Barra superior fina (patrón POS, sin hero decorativo) ── */}
-            <header className="pos-topbar">
-                <div className="pos-topbar-brand">
-                    <img src={logoSrc} alt="" className="pos-topbar-logo" />
-                    <div style={{ minWidth: 0 }}>
-                        <h1 className="pos-topbar-title">Estadísticas</h1>
-                        <p className="pos-topbar-sub">{empresa}</p>
-                    </div>
-                </div>
-            </header>
+            {/* ── Hero compacto: banda Antigravity detrás de los controles ──
+                Mismo lenguaje que Ajustes (gradiente-5 + partículas) pero más
+                bajo; .est-content lo remonta para que período y pestañas
+                floten sobre su borde sin robar espacio a los datos. */}
+            <PageHeader
+                compacto
+                gradiente="var(--gradient-5)"
+                agColor="var(--ag-color-5)"
+                subtitulo={empresa}
+                subtituloClase="md:hidden"
+                subtituloStyle={{
+                    color: "var(--on-primary)",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    letterSpacing: 1.1,
+                    margin: 0,
+                    textTransform: "uppercase",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                }}
+                titulo="Estadísticas"
+                icono="ChartPie"
+                iconoColor="var(--on-primary)"
+                tituloClase=""
+                tituloStyle={{
+                    color: "var(--on-primary)",
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    lineHeight: 1.2,
+                    margin: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                }}
+            />
 
             <div className="est-content">
                 <ToastBanner />

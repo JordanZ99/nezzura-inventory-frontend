@@ -38,6 +38,12 @@ interface PageHeaderProps {
     agOpciones?: AntigravityOpciones
     /** Padding inferior del hero (por defecto "90px"; el POS usa "80px") */
     paddingBottom?: string
+    /**
+     * Versión baja: recorta el alto a una banda (~100 px) y aligera las
+     * partículas para que los controles funcionales se superpongan al borde
+     * inferior sin que el hero ocupe media pantalla. Ignora paddingBottom.
+     */
+    compacto?: boolean
     subtitulo?: string
     subtituloClase?: string
     subtituloStyle?: CSSProperties
@@ -78,11 +84,21 @@ const ANTIGRAVITY_DEFAULT: AntigravityOpciones = {
     fieldStrength: 8,
 }
 
+const ANTIGRAVITY_COMPACTO: AntigravityOpciones = {
+    ...ANTIGRAVITY_DEFAULT,
+    // Misma densidad visual en menos área: ~55 % de las partículas del hero
+    // estándar. El tope móvil de abajo se aplica igual sobre estas opciones.
+    count: 220,
+    particleSize: 1.3,
+    waveAmplitude: 1,
+}
+
 export default function PageHeader({
     gradiente,
     agColor,
     agOpciones,
     paddingBottom = "90px",
+    compacto = false,
     subtitulo,
     subtituloClase,
     subtituloStyle,
@@ -111,13 +127,21 @@ export default function PageHeader({
 
     // El tope aplica DESPUÉS de las opciones por página para que también
     // proteja los overrides (p. ej. Estadísticas pide 800 partículas).
-    const ag = { ...ANTIGRAVITY_DEFAULT, color: agColor, ...agOpciones }
+    const ag = { ...(compacto ? ANTIGRAVITY_COMPACTO : ANTIGRAVITY_DEFAULT), color: agColor, ...agOpciones }
     if (esMovil) {
         ag.count = Math.min(ag.count ?? ANTIGRAVITY_DEFAULT.count ?? PARTICULAS_MAX_MOVIL, PARTICULAS_MAX_MOVIL)
         ag.particleSize = Math.max(ag.particleSize ?? ANTIGRAVITY_DEFAULT.particleSize ?? 1.5, PARTICULA_TAMANO_MIN_MOVIL)
     }
     return (
-        <div style={{ position: "relative", overflow: "hidden", background: gradiente, padding: `32px 24px ${paddingBottom}` }}>
+        <div
+            className={compacto ? "ui-pagehero--compacto" : undefined}
+            style={{
+                position: "relative",
+                overflow: "hidden",
+                background: gradiente,
+                ...(compacto ? {} : { padding: `32px 24px ${paddingBottom}` }),
+            }}
+        >
             <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "auto" }}>
                 <Antigravity {...ag} />
             </div>
