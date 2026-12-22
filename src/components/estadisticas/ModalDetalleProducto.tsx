@@ -67,7 +67,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                     {fotosModal.length > 0 ? (
                         <>
                             <img
-                                src={fotosModal[indiceFoto].url.startsWith("http") ? fotosModal[indiceFoto].url : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${fotosModal[indiceFoto].url}`}
+                                src={/^(https?:|data:|blob:)/.test(fotosModal[indiceFoto].url) ? fotosModal[indiceFoto].url : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${fotosModal[indiceFoto].url}`}
                                 alt={prod.producto}
                                 style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", padding: 16 }}
                             />

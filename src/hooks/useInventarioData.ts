@@ -78,10 +78,12 @@ export function useInventarioData() {
     }, [queryClient, tenantId])
 
     // ── Derivados: KPIs de la cabecera ──
-    const totalActivos = inv.filter(p => p.stock_total > 0).length
+    // En inventario, servicios y compuestos tienen stock 0 por diseño: no son
+    // un descuadre. Solo los productos de stock pueden alertar.
+    const totalActivos = inv.length
     const valorInv = inv.reduce((a, p) => a + p.stock_total * p.precio_venta, 0)
     const ganPotencial = inv.reduce((a, p) => a + p.stock_total * (p.precio_venta - p.costo_promedio), 0)
-    const stockDesc = inv.filter(p => p.stock_total <= 0).length
+    const stockDesc = inv.filter(p => (p.tipo_producto ?? "stock") === "stock" && p.stock_total <= 0).length
     // Categorías disponibles: combina las que están en uso por productos + las de la tabla 'categorias'
     // Al unir ambas fuentes, las categorías recién creadas aparecen como chips cliqueables inmediatamente
     const categoriasExistentes = Array.from(new Set([

@@ -15,7 +15,8 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react"
 import { supabase } from "@/lib/supabase"
 import { api } from "@/lib/api"
-import { obtenerModo, ponerModo } from "@/lib/local/modo"
+import { obtenerModo, ponerModo, DEMO_TENANT_ID } from "@/lib/local/modo"
+import { asegurarDemo } from "@/lib/local/demo"
 import {
     obtenerTenantIdHibrido, obtenerEmpresaHibrida, obtenerPlanHibrido,
 } from "@/lib/local/hibrido"
@@ -157,6 +158,23 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         }
     }
 
+    // ── Carga de la cuenta DEMO (100 % local, sin Supabase) ──
+    async function cargarDemo() {
+        try {
+            // Siembra en la primera visita o desplaza las fechas al día actual.
+            await asegurarDemo()
+            await cargarHibrido(DEMO_TENANT_ID)
+        } catch (e) {
+            console.error("Error cargando la demo:", e)
+            setCargando(false)
+        }
+        // Mantenimiento local (programados vencidos): en la demo no hay vencidos
+        // al sembrar, pero si el visitante avanza el reloj se comporta igual.
+        try {
+            await sincronizarProgramados()
+        } catch { /* noop */ }
+    }
+
     async function cargarHibrido(tenantId: string) {
         const d = abrirDB()
         let p = (await d.perfil.get(1)) as PerfilLocal | undefined
@@ -194,12 +212,12 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             empleado_sesion_horas: p.empleado_sesion_horas ?? HORAS_SESION_DEFAULT,
             clientes_activos: p.clientes_activos ?? false,
             cliente_campos: CAMPOS_DEFAULT,
-            puntos_activos: false,
-            puntos_valor_punto: 1,
-            puntos_modo: "por_gasto",
-            puntos_gasto_monto: 10,
-            puntos_gasto_pts: 1,
-            puntos_fijos: null,
+            puntos_activos: p.puntos_activos ?? false,
+            puntos_valor_punto: p.puntos_valor_punto ?? 1,
+            puntos_modo: p.puntos_modo ?? "por_gasto",
+            puntos_gasto_monto: p.puntos_gasto_monto ?? 10,
+            puntos_gasto_pts: p.puntos_gasto_pts ?? 1,
+            puntos_fijos: p.puntos_fijos ?? null,
             telefono: p.telefono || "",
             correo: p.correo || "",
             instagram: p.instagram || "",
@@ -266,8 +284,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        // Local → perfil desde IndexedDB; nube → backend con el JWT de Supabase
-        if (obtenerModo() === "local") {
+        // Demo → perfil ficticio en IndexedDB; local → perfil del negocio en
+        // IndexedDB; nube → backend con el JWT de Supabase.
+        const modo = obtenerModo()
+        if (modo === "demo") {
+            void cargarDemo()
+            return
+        }
+        if (modo === "local") {
             void cargarLocal()
             return
         }
@@ -285,8 +309,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         if (!tenant?.tenant_id) throw new Error("No hay tenant activo")
         data = { ...data }
 
-        // ── MODO LOCAL: escribir perfil en IndexedDB ──
-        if (obtenerModo() === "local") {
+        // ── MODO LOCAL / DEMO: escribir perfil en IndexedDB ──
+        if (obtenerModo() !== "nube") {
             const d = abrirDB()
             await d.perfil.update(1, data as Partial<PerfilLocal>)
             setTenant(prev => prev ? { ...prev, ...data } as TenantInfo : null)

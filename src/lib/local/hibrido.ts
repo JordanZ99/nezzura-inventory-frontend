@@ -11,7 +11,7 @@
 // los datos de una sesión anterior sobreviven y la primera sync los sube.
 // ==============================================================================
 
-import { ponerModo, obtenerModo } from "./modo"
+import { ponerModo, obtenerModo, DEMO_TENANT_ID } from "./modo"
 
 const CLAVE_TENANT = "nezzura_tenant_hibrido"
 const CLAVE_EMPRESA = "nezzura_empresa_hibrido"
@@ -32,9 +32,13 @@ export function activarModoOffline(tenantId: string, empresa: string, plan: stri
     }
 }
 
-/** tenant_id del modo híbrido (null si no está activado / modo nube). */
+/** tenant_id del modo híbrido (null si no está activado / modo nube).
+ *  En modo demo devuelve el tenant reservado "demo": su DB es
+ *  nezzura_local_demo, aislada de cualquier negocio real. */
 export function obtenerTenantIdHibrido(): string | null {
-    if (obtenerModo() !== "local") return null
+    const modo = obtenerModo()
+    if (modo === "demo") return DEMO_TENANT_ID
+    if (modo !== "local") return null
     try {
         return localStorage.getItem(CLAVE_TENANT)
     } catch {
@@ -51,8 +55,10 @@ export function obtenerEmpresaHibrida(): string {
     }
 }
 
-/** Plan guardado al activar (la UI lo usa mientras está offline). */
+/** Plan guardado al activar (la UI lo usa mientras está offline). La demo
+ *  enseña el plan Plus: es una cuenta de ejemplo, no un límite real. */
 export function obtenerPlanHibrido(): string {
+    if (obtenerModo() === "demo") return "plus"
     try {
         return localStorage.getItem(CLAVE_PLAN) || "basico"
     } catch {

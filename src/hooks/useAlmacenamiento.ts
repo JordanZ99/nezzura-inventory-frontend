@@ -11,11 +11,17 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { almacenamientoApi, type UsoAlmacenamiento } from "@/lib/api/almacenamiento"
+import { obtenerModo } from "@/lib/local/modo"
 
 export function useAlmacenamiento() {
+    // El uso de almacenamiento es un dato del servidor (cuota por plan): en
+    // Modo Local y en la demo no existe. Sin esto, CardInfoCuenta y el medidor
+    // disparaban un request condenado a fallar al montar en local/demo.
+    const enNube = obtenerModo() === "nube"
     return useQuery<UsoAlmacenamiento>({
         queryKey: ["uso-almacenamiento"],
         queryFn: () => almacenamientoApi.getUso(),
+        enabled: enNube,
         staleTime: 60_000,
         retry: 0,
         refetchInterval: 60_000,

@@ -15,7 +15,7 @@ import { obtenerModo } from "@/lib/local/modo"
 import type { UsoTrafico } from "@/types"
 
 export function useTrafico() {
-    const esLocal = obtenerModo() === "local"
+    const esLocal = obtenerModo() !== "nube"
     return useQuery<UsoTrafico>({
         queryKey: ["trafico-uso"],
         queryFn: () => api.getUso(),

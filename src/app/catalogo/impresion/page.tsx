@@ -95,7 +95,7 @@ export default function CatalogoImpresion() {
     const [ocultarAgotados, setOcultarAgotados] = useState(false)
 
     useEffect(() => {
-        if (obtenerModo() !== "local" || !obtenerTenantIdHibrido()) {
+        if (obtenerModo() === "nube" || !obtenerTenantIdHibrido()) {
             setEstado("no-local")
             return
         }

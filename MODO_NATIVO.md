@@ -35,6 +35,35 @@ dispositivo; al reconectar sincroniza:
   variaciones offline, sync de turnos/clientes/mesas/contajes, baja de
   productos por la sync (tombstones).
 
+## Cuenta demo (modo `demo`, 100 % local)
+
+La demo pública (`/demo` y el botón «Probar la demo» de `/login`) es un modo
+aparte de `local`: no hay sesión Supabase, no se llama al backend y **no
+comparte la DB** `nezzura_local_<tenant>` de usuarios reales. Usa los mismos
+repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
+
+- **Entrada/salida**: `src/lib/local/demo/index.ts` (`entrarDemo`, `salirDemo`,
+  `asegurarDemo`, `reiniciarDemo`). La cookie `nezzura_modo=demo` (no HttpOnly,
+  como `local`) es la que `middleware.ts` deja pasar sin sesión. Los cambios
+  de la demo viven solo en ese navegador; «Reiniciar demo» la borra y resiembra.
+- **Datos**: `demo/seed.ts` genera la tienda ficticia «Tienda Aurora · Demo»
+  (30 productos, ~1,500 tickets de 6 meses, gastos, clientes/puntos, turno
+  abierto y terminales) de forma determinista. Es todo inventado: sin datos,
+  logos, fotos ni cifras de negocios reales.
+- **Fechas siempre frescas**: `demo/fechas.ts` guarda un ancla en localStorage
+  y, al abrir la demo otro día, desplaza en bloque todas las fechas del negocio
+  demo los días transcurridos (también lo que haya registrado el visitante):
+  «hoy» y «este mes» nunca quedan vacíos. El seed no se regenera al cambiar
+  de día, así que los cambios locales sobreviven.
+- **Alcance**: funcionan POS, inventario, estadísticas (sin pestaña Registro:
+  la actividad es del backend), gastos, CRM, empleados/roles y ajustes en su
+  versión local. Se ocultan en modo demo el modo offline híbrido (sync),
+  Conector IA/MCP, medidor de tráfico, almacenamiento y publicar catálogo.
+- **Imágenes**: SVG `data:` locales (logos y placeholders); no se sube nada a
+  Cloudinary. Los componentes resuelven `data:`/`blob:` como URL directa.
+- La demo exige un navegador con IndexedDB (modo normal; no en privacidad
+  estricta si el navegador lo bloquea).
+
 ## Historia: el plan local retirado
 
 El **plan `local` puro** (offline-first con licencia de dispositivo) se vendió

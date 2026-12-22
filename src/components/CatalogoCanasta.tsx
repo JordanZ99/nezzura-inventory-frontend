@@ -43,7 +43,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
  *  igual que en el modal de producto (y se pide la miniatura w_100). */
 function resolverImagen(url: string): string {
     if (!url) return ""
-    return url.startsWith("http") ? url : `${API_URL}/${url}`
+    return /^(https?:|data:|blob:)/.test(url) ? url : `${API_URL}/${url}`
 }
 
 const fmt = (n: number) => fmtMoneda(n)

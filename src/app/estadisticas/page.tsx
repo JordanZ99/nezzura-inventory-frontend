@@ -28,6 +28,7 @@ import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
 import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
 import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
 import { useEstadisticasUI } from "@/hooks/useEstadisticasUI"
+import { obtenerModo } from "@/lib/local/modo"
 
 // Recharts pesa: el Resumen y la pestaña Gastos se cargan bajo demanda.
 const ResumenReporte = dynamic(() => import("@/components/estadisticas/ResumenReporte"), {
@@ -56,20 +57,34 @@ export default function Estadisticas() {
     const puedeGastos = puede("gastos")
     const empresa = tenant?.empresa || "..."
 
+    // En la cuenta demo no hay backend de actividad: la pestaña Registro se
+    // oculta (se lee tras montar para no romper la hidratación).
+    const [esDemo, setEsDemo] = useState(false)
+    useEffect(() => { setEsDemo(obtenerModo() === "demo") }, [])
+
     // Solo se muestran las pestañas permitidas por el rol. Un empleado que
     // únicamente registra gastos entra directo a la pestaña Gastos.
     const tabsDisponibles = useMemo(
         () => TABS_PANEL.filter(t => {
+            if (t.id === "historial") return !esDemo
             if (t.id === "gastos") return puedeGastos
             return puedeEstadisticas
         }),
-        [puedeEstadisticas, puedeGastos]
+        [puedeEstadisticas, puedeGastos, esDemo]
     )
 
     const [tabPanel, setTabPanel] = useState<TabPanel>("resumen")
     const [urlLista, setUrlLista] = useState(false)
     const tabsRef = useRef(tabsDisponibles)
     tabsRef.current = tabsDisponibles
+
+    // Si la pestaña activa deja de estar disponible (p. ej. Registro al
+    // detectarse el modo demo), caer a la primera permitida.
+    useEffect(() => {
+        if (tabsDisponibles.length > 0 && !tabsDisponibles.some(t => t.id === tabPanel)) {
+            setTabPanel(tabsDisponibles[0].id)
+        }
+    }, [tabsDisponibles, tabPanel])
 
     // Lee ?tab= al montar y en navegación atrás/adelante; si no es válida o el
     // rol no la permite, cae a la primera pestaña disponible.
@@ -85,7 +100,7 @@ export default function Estadisticas() {
         setUrlLista(true)
         window.addEventListener("popstate", leer)
         return () => window.removeEventListener("popstate", leer)
-    }, [puedeEstadisticas, puedeGastos])
+    }, [puedeEstadisticas, puedeGastos, esDemo])
 
     // Refleja la pestaña activa en la URL sin recargar (replaceState). El
     // parámetro ?sub= lo conserva la pestaña activa: cada hija lo lee/escribe

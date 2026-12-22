@@ -268,7 +268,7 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                                         <img
                                             /* Thumbnail pequeño: Cloudinary entrega w_200 optimizado */
                                             src={optimizarImagenCloudinary(
-                                                fila.imagen.startsWith("http") ? fila.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${fila.imagen}`,
+                                                /^(https?:|data:|blob:)/.test(fila.imagen) ? fila.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${fila.imagen}`,
                                                 200
                                             )}
                                             alt={fila.producto}

@@ -38,7 +38,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
         // Servicios y compuestos no tienen inventario propio: nunca se "agotan"
         const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
         const agotado = !esSinStock && p.stock_total <= 0
-        const url = p.imagen.startsWith("http") ? p.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${p.imagen}`
+        const url = /^(https?:|data:|blob:)/.test(p.imagen) ? p.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${p.imagen}`
         const min = minPrecioDisponible(p)
         return (
             <article

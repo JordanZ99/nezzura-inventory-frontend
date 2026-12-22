@@ -85,7 +85,9 @@ function conModoDoble<T extends Record<string, unknown>>(
         get(target, prop) {
             const enHttp = Reflect.get(target, prop)
             if (typeof enHttp !== "function") return enHttp
-            if (obtenerModo() !== "local") return (enHttp as (...a: unknown[]) => unknown).bind(target)
+            // Nube = backend real. Tanto "local" (offline híbrido) como "demo"
+            // operan contra los repos locales de su propia DB en el navegador.
+            if (obtenerModo() === "nube") return (enHttp as (...a: unknown[]) => unknown).bind(target)
             const enLocal = local?.[prop as string]
             if (!enLocal) return pendienteEnLocal(String(prop))
             return enLocal
@@ -278,7 +280,7 @@ const clientesLocalAdapt = {
     eliminarCliente: clientesLocal.eliminarCliente,
 
     ajustarPuntos: clientesLocal.ajustarPuntos,
-    getStatsClientes: () => clientesLocal.getStatsClientes(),
+    getStatsClientes: (params?: RangoFechas & { todo?: boolean }) => clientesLocal.getStatsClientes(params),
 
     // CRM
     getEtiquetas: clientesLocal.getEtiquetas,

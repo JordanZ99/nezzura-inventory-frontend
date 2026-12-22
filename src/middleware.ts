@@ -22,7 +22,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_ROUTES = ["/login", "/catalogo", "/restablecer", "/oauth"]
+const PUBLIC_ROUTES = ["/login", "/demo", "/catalogo", "/restablecer", "/oauth"]
 
 // Cookie de sesión de @supabase/ssr: 'sb-<ref>-auth-token'; cuando el valor
 // excede el límite de tamaño se particiona como 'sb-<ref>-auth-token.0', '.1'…
@@ -40,9 +40,10 @@ export function middleware(request: NextRequest) {
         .getAll()
         .filter(c => RE_COOKIE_SESION.test(c.name))
 
-    // ── MODO OFFLINE (híbrido): sin sesión Supabase ──
+    // ── MODO OFFLINE / DEMO: sin sesión Supabase ──
     // (la AppShell/TenantContext del cliente validan el modo real)
-    if (request.cookies.get("nezzura_modo")?.value === "local") {
+    const modoCookie = request.cookies.get("nezzura_modo")?.value
+    if (modoCookie === "local" || modoCookie === "demo") {
         return NextResponse.next()
     }
 

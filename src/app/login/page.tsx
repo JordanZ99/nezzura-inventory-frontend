@@ -7,6 +7,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
+import { entrarDemo } from "@/lib/local/demo"
 import Icon from "@/components/ui/Icon"
 import { LoaderInline } from "@/components/ui/Loader"
 import BorderGlow from "@/components/ui/BorderGlow"
@@ -19,11 +20,26 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [showPass, setShowPass] = useState(false)
+    const [entrandoDemo, setEntrandoDemo] = useState(false)
     const [resetOpen, setResetOpen] = useState(false)
     const [resetEmail, setResetEmail] = useState("")
     const [resetLoading, setResetLoading] = useState(false)
     const [resetSent, setResetSent] = useState(false)
     const [resetError, setResetError] = useState<string | null>(null)
+
+    // Cuenta de ejemplo: no usa Supabase; la demo se siembra en IndexedDB y
+    // se navega a "/" con recarga completa para montar todo en modo demo.
+    async function handleDemo() {
+        if (entrandoDemo) return
+        setEntrandoDemo(true)
+        setError(null)
+        try {
+            await entrarDemo("/")
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "No se pudo abrir la demo.")
+            setEntrandoDemo(false)
+        }
+    }
 
     async function handleReset(e: React.FormEvent) {
         e.preventDefault()
@@ -359,6 +375,50 @@ export default function LoginPage() {
                             )}
                         </button>
                     </form>
+
+                    {/* Acceso a la cuenta de ejemplo (100 % local, sin sesión) */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 18 }}>
+                        <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.25)" }} />
+                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: 1 }}>o</span>
+                        <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.25)" }} />
+                    </div>
+                    <button
+                        id="btn-demo"
+                        type="button"
+                        onClick={handleDemo}
+                        disabled={entrandoDemo}
+                        style={{
+                            marginTop: 12,
+                            width: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: 8,
+                            background: "rgba(255,255,255,0.12)",
+                            color: "#fff",
+                            border: "1.5px solid rgba(255,255,255,0.45)",
+                            borderRadius: 12,
+                            padding: "12px 18px",
+                            fontWeight: 800,
+                            fontSize: "0.88rem",
+                            cursor: entrandoDemo ? "wait" : "pointer",
+                            transition: "background 0.2s, border-color 0.2s",
+                        }}
+                        onMouseEnter={e => { if (!entrandoDemo) e.currentTarget.style.background = "rgba(255,255,255,0.2)" }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.12)" }}
+                    >
+                        {entrandoDemo ? (
+                            <LoaderInline mensaje="Preparando la demo…" size={18} />
+                        ) : (
+                            <>
+                                <Icon name="Sparkles" size={17} color="#fff" />
+                                Probar la demo con datos de ejemplo
+                            </>
+                        )}
+                    </button>
+                    <p style={{ textAlign: "center", margin: "8px 0 0", fontSize: "0.7rem", color: "rgba(255,255,255,0.55)", fontWeight: 500 }}>
+                        No necesita cuenta · los cambios se guardan solo en este navegador
+                    </p>
 
                     {/* Footer */}
                     <p style={{

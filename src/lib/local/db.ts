@@ -29,6 +29,12 @@ export interface PerfilLocal {
     dias_cerrados: string[]
     clientes_activos: boolean
     puntos_activos?: boolean
+    /** Config del sistema de puntos (migración 039), espejo de tenants. */
+    puntos_valor_punto?: number
+    puntos_modo?: "por_gasto" | "fijo"
+    puntos_gasto_monto?: number
+    puntos_gasto_pts?: number
+    puntos_fijos?: number | null
     // Cómo el POS sugiere el precio: 'antiguo' (PEPS) | 'reciente' | 'maximo'
     modo_precio_sugerido?: string
     giro: string

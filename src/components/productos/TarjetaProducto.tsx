@@ -74,7 +74,7 @@ export function TarjetaProducto({
                          * de Cloudinary (~100-300 KB): el grid solo muestra la foto a
                          * ~200 px. Rutas relativas y data URLs pasan intactas. */
                         src={optimizarImagenCloudinary(
-                            prod.imagen.startsWith("http") ? prod.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${prod.imagen}`,
+                            /^(https?:|data:|blob:)/.test(prod.imagen) ? prod.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${prod.imagen}`,
                             600
                         )}
                         alt={prod.producto}

@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
 import { api, descargarDatosJson, descargarDatosXlsx } from "@/lib/api"
 import { obtenerModo } from "@/lib/local/modo"
+import { salirDemo } from "@/lib/local/demo"
 import { exportarJson, exportarCsv } from "@/lib/local/repos/copia"
 import { useToast } from "@/components/ui/Toast"
 import { useQueryClient } from "@tanstack/react-query"
@@ -86,6 +87,13 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     const inputFileRef = useRef<HTMLInputElement>(null)
 
     async function handleLogout() {
+        // En la demo no hay sesión Supabase: se sale del modo demo y se
+        // recarga /login para montar los proveedores en modo nube.
+        if (obtenerModo() === "demo") {
+            salirDemo()
+            window.location.assign("/login")
+            return
+        }
         // Revocar primero la sesión opaca del empleado en el servidor (usa la
         // cabecera X-Empleado-Sesion) y limpiar su snapshot local; después se
         // cierra la sesión de Supabase del negocio.
@@ -136,6 +144,11 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
 
     // Cargar el email del usuario autenticado al montar
     useEffect(() => {
+        if (obtenerModo() === "demo") {
+            setUserEmail("Cuenta de ejemplo (demo)")
+            setCargando(false)
+            return
+        }
         async function loadData() {
             try {
                 const { data: { user } } = await supabase.auth.getUser()
@@ -180,7 +193,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         if (descargando) return
         setDescargando("json")
         try {
-            if (obtenerModo() === "local") {
+            if (obtenerModo() !== "nube") {
                 await exportarJson()
                 mostrarMsg(true, "Respaldo Local descargado — guárdalo en un lugar seguro")
             } else {
@@ -200,7 +213,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
         if (descargando) return
         setDescargando("xlsx")
         try {
-            if (obtenerModo() === "local") {
+            if (obtenerModo() !== "nube") {
                 await exportarCsv()
                 mostrarMsg(true, "Archivo CSV descargado — se abre en Excel")
             } else {

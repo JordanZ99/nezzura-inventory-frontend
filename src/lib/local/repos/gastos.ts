@@ -59,7 +59,7 @@ export async function getGastosPaginado(params: RangoFechas & {
         filas = filas.filter(f => {
             const dia = f.fecha.slice(0, 10)
             // Mismo criterio que el resto de estadísticas locales: 'hasta' es exclusivo.
-            return dia >= desde && (!hasta || dia < hasta)
+            return dia >= desde && (!hasta || dia <= hasta)
         })
     }
 

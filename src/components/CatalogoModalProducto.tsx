@@ -33,7 +33,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
 function resolverImagen(url: string): string {
     if (!url) return ""
-    return url.startsWith("http") ? url : `${API_URL}/${url}`
+    return /^(https?:|data:|blob:)/.test(url) ? url : `${API_URL}/${url}`
 }
 
 /** "3" para enteros, "2.5" para fracciones (sin ceros de más). */

@@ -17,7 +17,7 @@
 // Se oculta completamente en /login y en el catálogo público.
 // ==============================================================================
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
@@ -28,6 +28,7 @@ import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
+import { reiniciarDemo, salirDemo } from "@/lib/local/demo"
 import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
@@ -75,9 +76,29 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
     const isLoginPage = pathname === "/login"
     const isCatalogo = pathname.startsWith("/catalogo")
+    const isDemoPage = pathname === "/demo"
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
     const { empleado, cargando: cargandoEmpleado, modoEmpleados, salir } = useEmpleado()
+
+    // El modo demo vive en localStorage/cookie: se lee tras montar para no
+    // romper la hidratación (en el servidor siempre no hay demo).
+    const [esDemo, setEsDemo] = useState(false)
+    const [reiniciandoDemo, setReiniciandoDemo] = useState(false)
+    useEffect(() => {
+        setEsDemo(!isLoginPage && !isCatalogo && !isDemoPage && obtenerModo() === "demo")
+    }, [pathname, isLoginPage, isCatalogo, isDemoPage])
+
+    async function handleReiniciarDemo() {
+        if (reiniciandoDemo) return
+        setReiniciandoDemo(true)
+        try {
+            await reiniciarDemo()
+            window.location.reload()
+        } catch {
+            setReiniciandoDemo(false)
+        }
+    }
 
     // Sin empleado con el modo encendido: el home muestra LoginEmpleado a
     // pantalla completa y cualquier otra ruta se regresa a "/".
@@ -159,6 +180,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         // revoca la sesión en el servidor y limpia token/snapshot. Sin esto, la
         // siguiente persona entraría directo con el rol anterior.
         await salir()
+        // ── DEMO: sin sesión que cerrar; se sale del modo demo (los datos
+        // ficticios de este navegador se conservan para la próxima visita). ──
+        if (obtenerModo() === "demo") {
+            salirDemo()
+            window.location.assign("/login")
+            return
+        }
         // ── OFFLINE HÍBRIDO: no hay sesión Supabase que cerrar mientras se
         // opera offline; se SALE del modo limpiando el flag (los datos del
         // negocio quedan en el aparato) y se vuelve al login normal. ──
@@ -176,8 +204,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         if (pathname !== "/") router.replace("/")
     }
 
-    // En login y catálogo público: solo children (sin sidebar)
-    if (isLoginPage || isCatalogo) {
+    // En login, demo y catálogo público: solo children (sin sidebar)
+    if (isLoginPage || isCatalogo || isDemoPage) {
         return <>{children}</>
     }
     // Mientras se lee la sesión con el modo encendido no se pinta el shell.
@@ -348,8 +376,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {/* Medidores (tráfico 093 + almacenamiento 071): anclados al fondo
                     junto al footer, con aire respecto al menú */}
                 <div style={{ marginTop: "auto", paddingTop: 20 }}>
-                    <TrafficMeter modo="completo" />
-                    <StorageMeter />
+                    {!esDemo && (
+                        <>
+                            <TrafficMeter modo="completo" />
+                            <StorageMeter />
+                        </>
+                    )}
                 </div>
 
                 {/* Footer con logout */}
@@ -448,15 +480,35 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 minHeight: "100vh",
                 background: "var(--bg-app)",
             }}>
+                {esDemo && (
+                    <div className="demo-banner" role="status">
+                        <span className="demo-banner-texto">
+                            <Icon name="Sparkles" size={14} />
+                            Modo demo · datos ficticios guardados solo en este navegador
+                        </span>
+                        <div className="demo-banner-acciones">
+                            <button type="button" onClick={handleReiniciarDemo} disabled={reiniciandoDemo}>
+                                <Icon name="RefreshCw" size={12} />
+                                {reiniciandoDemo ? "Reiniciando…" : "Reiniciar demo"}
+                            </button>
+                            <button type="button" onClick={handleLogout}>
+                                <Icon name="LogOut" size={12} />
+                                Salir
+                            </button>
+                        </div>
+                    </div>
+                )}
                 {children}
             </main>
 
             {/* Alertas móviles: tráfico (arriba) y almacenamiento (abajo), solo
                 aparecen al cruzar los umbrales; nunca estorban al POS */}
-            <div className="md:hidden">
-                <TrafficMeter modo="alerta" />
-                <StorageMeter modo="alerta" />
-            </div>
+            {!esDemo && (
+                <div className="md:hidden">
+                    <TrafficMeter modo="alerta" />
+                    <StorageMeter modo="alerta" />
+                </div>
+            )}
 
             {/* ── Bottom Navigation móvil con efecto Liquid Bulge ── */}
             <MobileBottomNav items={nav} pathname={pathname} />

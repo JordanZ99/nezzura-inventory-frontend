@@ -68,7 +68,12 @@ const ESTILO_CIRCULO: React.CSSProperties = { width: 34, height: 34, borderRadiu
 
 export default function Personalizacion() {
     const { tenant, cargando: cargandoTenant, actualizar } = useTenant()
-    const modoLocal = obtenerModo() === "local"
+    // El modo vive en localStorage/cookie: se lee tras montar para no romper
+    // la hidratación (en el servidor siempre es "nube").
+    const [modo, setModo] = useState<string>("nube")
+    useEffect(() => { setModo(obtenerModo()) }, [])
+    const modoLocal = modo !== "nube"
+    const esDemo = modo === "demo"
 
     // Tab activa + nombre del tema actual (estado de UI del contenedor)
     const [tab, setTab] = useState<Tab>("cuenta")
@@ -255,10 +260,8 @@ export default function Personalizacion() {
                         <CardClientesConfig cargandoTenant={cargandoTenant} />
                         <CardPuntosConfig cargandoTenant={cargandoTenant} />
                         <CardTerminales />
-                        {/* Modo Offline (híbrido): básico/plus trabajan sin internet
-                            y sincronizan al reconectar. También muestra su estado
-                            cuando la app YA corre en modo híbrido. */}
-                        <CardModoOffline />
+                        {/* En la demo no aplica el modo offline híbrido (ya es local). */}
+                        {!esDemo && <CardModoOffline />}
                         {/* Conector IA (servidor MCP): claves de solo lectura del catálogo.
                             Solo en la nube: el servidor MCP vive en el backend. */}
                         {!modoLocal && <CardConectarMuse />}
@@ -275,7 +278,9 @@ export default function Personalizacion() {
                             // publicar el catálogo online (delta) con la sesión Supabase.
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
                                 <CardCatalogoImpreso />
-                                <CardPublicarCatalogo />
+                                {/* Publicar catálogo escribe en la nube (Supabase +
+                                    Cloudinary): no aplica a la cuenta demo. */}
+                                {!esDemo && <CardPublicarCatalogo />}
                             </div>
                         ) : config.cargandoCatalogo ? (
                             <div className="card fade-up" style={{ padding: "40px 24px" }}>

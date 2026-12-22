@@ -12,10 +12,11 @@
 import { abrirDB, ahoraISO } from "../db"
 import type {
     Cliente, ClienteDetalle, Etiqueta, Interaccion, LtvResumen,
-    MovimientoPuntos, Segmento, TipoInteraccion, TopCliente,
+    MovimientoPuntos, RangoFechas, ResumenClientes, Segmento, TipoInteraccion, TopCliente,
 } from "@/types"
 import type { ClienteLocal, EtiquetaLocal, InteraccionLocal, MovimientoPuntosLocal } from "../db"
 import { redondear } from "./utilidades"
+import { resolverRango } from "./stats"
 
 async function hashPin(pin: string): Promise<string> {
     const bytes = new TextEncoder().encode(pin)
@@ -44,10 +45,31 @@ async function aCliente(c: ClienteLocal): Promise<Cliente> {
         origen: c.origen,
         etiquetas,
         saldo_puntos: c.saldo_puntos,
-        compras: 0,
-        total_gastado: 0,
-        ticket_promedio: 0,
-        ultima_compra: null,
+        ...await resumenComprasCliente(c.id),
+    }
+}
+
+/** Compras reales del cliente (órdenes activas): la cartera local ya no las
+ *  deja en 0. Se calcula desde las órdenes, que son la fuente de verdad. */
+async function resumenComprasCliente(clienteId: string): Promise<{
+    compras: number
+    total_gastado: number
+    ticket_promedio: number
+    ultima_compra: string | null
+}> {
+    const d = abrirDB()
+    const ordenes = (await d.ordenes.toArray())
+        .filter(o => o.cliente_id === clienteId && o.estado !== "Anulada")
+    const compras = ordenes.length
+    const total = redondear(ordenes.reduce((s, o) => s + o.total, 0))
+    const ultima = compras
+        ? ordenes.map(o => o.fecha).sort()[compras - 1].slice(0, 10)
+        : null
+    return {
+        compras,
+        total_gastado: total,
+        ticket_promedio: compras ? redondear(total / compras) : 0,
+        ultima_compra: ultima,
     }
 }
 
@@ -152,7 +174,18 @@ export async function getCliente(id: string): Promise<ClienteDetalle> {
             id: i.id, tipo: i.tipo, texto: i.texto,
             creado_por: i.creado_por, fecha: i.fecha,
         }))
-    return { ...base, movimientos, ultimas_compras: [], interacciones }
+    const ultimasCompras = (await d.ordenes.toArray())
+        .filter(o => o.cliente_id === id && o.estado !== "Anulada")
+        .sort((a, b) => b.fecha.localeCompare(a.fecha))
+        .slice(0, 10)
+        .map(o => ({
+            id: o.id,
+            n_ticket: o.n_ticket,
+            fecha_ts: o.fecha,
+            total: o.total,
+            cantidad_items: o.cantidad_items,
+        }))
+    return { ...base, movimientos, ultimas_compras: ultimasCompras, interacciones }
 }
 
 export async function actualizarCliente(
@@ -362,78 +395,196 @@ export async function getSegmentos(): Promise<Segmento[]> {
 }
 
 // ============================================================================
-// LTV (en local igual que en la nube porque ya portamos las tablas)
+// LTV: se calcula en vivo con las órdenes activas con cliente (como la nube)
 // ============================================================================
-export async function getLtv(_horizonteMeses = 12): Promise<LtvResumen> {
+export async function getLtv(horizonteMeses = 12): Promise<LtvResumen> {
     const d = abrirDB()
     const clientes = (await d.clientes.toArray()).filter(c => c.activo)
-    const totales = clientes.reduce((s, c) => s + c.total_gastado, 0)
-    return {
-        global: {
-            horizonte_meses: 12,
-            tasa_retencion: 0,
-            clientes_con_compras: clientes.length,
-            clientes_recurrentes: 0,
-            ltv_promedio_proyectado: 0,
-            gasto_total_historico: redondear(totales),
-        },
-        segmentos: [],
-        clientes: clientes.map(c => ({
+    const ordenes = (await d.ordenes.toArray()).filter(o => o.estado !== "Anulada" && o.cliente_id)
+
+    const agg = new Map<string, { compras: number; gasto: number; primera: string; ultima: string }>()
+    for (const o of ordenes) {
+        const id = o.cliente_id as string
+        const e = agg.get(id) || { compras: 0, gasto: 0, primera: o.fecha, ultima: o.fecha }
+        e.compras += 1
+        e.gasto = redondear(e.gasto + o.total)
+        if (o.fecha < e.primera) e.primera = o.fecha
+        if (o.fecha > e.ultima) e.ultima = o.fecha
+        agg.set(id, e)
+    }
+
+    const hoy = new Date()
+    const filas: LtvResumen["clientes"] = clientes.map(c => {
+        const e = agg.get(c.id)
+        const compras = e?.compras ?? 0
+        const gasto = redondear(e?.gasto ?? 0)
+        const ticket = compras ? redondear(gasto / compras) : 0
+        const diasSin = e?.ultima
+            ? Math.max(0, Math.round((hoy.getTime() - new Date(`${e.ultima.slice(0, 10)}T12:00:00`).getTime()) / 86400000))
+            : 0
+        let frecuencia = 0
+        if (compras && e) {
+            const [y, m] = e.primera.slice(0, 7).split("-").map(Number)
+            const meses = Math.max(1, (hoy.getFullYear() - y) * 12 + (hoy.getMonth() + 1 - m) + 1)
+            frecuencia = redondear(compras / meses)
+        }
+        const ltvProyectado = compras
+            ? redondear(ticket * Math.min(Math.max(frecuencia, 0.5), 4) * Math.min(horizonteMeses, 12))
+            : 0
+        return {
             cliente_id: c.id,
             nombre: c.nombre,
             activo: c.activo,
-            compras: 0,
-            gasto: redondear(c.total_gastado),
-            ticket_promedio: 0,
-            frecuencia_mensual: 0,
-            dias_sin_comprar: 0,
-            ltv_historico: redondear(c.total_gastado),
-            ltv_proyectado: redondear(c.total_gastado),
-        })),
+            compras,
+            gasto,
+            ticket_promedio: ticket,
+            frecuencia_mensual: frecuencia,
+            dias_sin_comprar: diasSin,
+            ltv_historico: gasto,
+            ltv_proyectado: ltvProyectado,
+        }
+    })
+    const conCompras = filas.filter(f => f.compras > 0)
+    const recurrentes = filas.filter(f => f.compras > 1).length
+    return {
+        global: {
+            horizonte_meses: horizonteMeses,
+            tasa_retencion: conCompras.length ? recurrentes / conCompras.length : 0,
+            clientes_con_compras: conCompras.length,
+            clientes_recurrentes: recurrentes,
+            ltv_promedio_proyectado: conCompras.length
+                ? redondear(conCompras.reduce((s, f) => s + f.ltv_proyectado, 0) / conCompras.length)
+                : 0,
+            gasto_total_historico: redondear(filas.reduce((s, f) => s + f.gasto, 0)),
+        },
+        segmentos: [],
+        clientes: filas,
     }
 }
 
-export async function getStatsClientes(): Promise<
-    import("@/types").ResumenClientes & { top_clientes: TopCliente[] }
-> {
+export async function getStatsClientes(
+    params?: RangoFechas & { todo?: boolean }
+): Promise<ResumenClientes & { top_clientes: TopCliente[] }> {
     const d = abrirDB()
+    const { desde, hasta } = resolverRango(params)
+    const enVentana = (fecha: string): boolean => {
+        const dia = fecha.slice(0, 10)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
+    }
     const clientes = await d.clientes.toArray()
     const activos = clientes.filter(c => c.activo)
+    const porId = new Map(clientes.map(c => [c.id, c]))
+
+    const ordenes = await d.ordenes.toArray()
+    const activas = ordenes.filter(o => o.estado !== "Anulada")
+    const delPeriodo = activas.filter(o => enVentana(o.fecha))
+    const ident = delPeriodo.filter(o => o.cliente_id)
+    const ticketsTotal = delPeriodo.length
+    const ticketsIdent = ident.length
+    const promedio = (arr: typeof delPeriodo): number =>
+        arr.length ? redondear(arr.reduce((s, o) => s + o.total, 0) / arr.length) : 0
+    const ticketCon = promedio(ident)
+    const ticketSin = promedio(delPeriodo.filter(o => !o.cliente_id))
+
+    // Recurrentes: clientes con más de una compra en TODO el histórico (igual
+    // que el backend), no solo en el período mostrado.
+    const comprasPorCliente = new Map<string, number>()
+    for (const o of activas) {
+        if (o.cliente_id) comprasPorCliente.set(o.cliente_id, (comprasPorCliente.get(o.cliente_id) || 0) + 1)
+    }
+    const recurrentes = [...comprasPorCliente.values()].filter(n => n > 1).length
+    const nuevosPeriodo = clientes.filter(c => enVentana(c.fecha_registro)).length
+
+    // Ledger de puntos dentro del período
     const movs = await d.clientes_puntos.toArray()
-    const puntosAnulados = movs.filter(m => m.tipo === "canjeados")
-    const ganados = movs.filter(m => m.tipo === "ganados").reduce((s, m) => s + m.puntos, 0)
-    const canjeados = puntosAnulados.reduce((s, m) => s + Math.abs(m.puntos), 0)
-    const ajustados = movs.filter(m => m.tipo === "ajuste").reduce((s, m) => s + Math.abs(m.puntos), 0)
-    const saldo = activos.reduce((s, c) => s + c.saldo_puntos, 0)
+    const movsPeriodo = movs.filter(m => enVentana(m.fecha))
+    const ganados = redondear(movsPeriodo.filter(m => m.tipo === "ganados").reduce((s, m) => s + m.puntos, 0))
+    const canjeados = redondear(movsPeriodo.filter(m => m.tipo === "canjeados").reduce((s, m) => s + Math.abs(m.puntos), 0))
+    const ajustados = redondear(movsPeriodo.filter(m => m.tipo === "ajuste").reduce((s, m) => s + Math.abs(m.puntos), 0))
+    const saldo = redondear(activos.reduce((s, c) => s + c.saldo_puntos, 0))
     const valorPunto = 1
-    const top: TopCliente[] = activos
-        .sort((a, b) => b.saldo_puntos - a.saldo_puntos)
-        .slice(0, 5)
-        .map(c => ({
-            id: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email,
-            compras: 0, total_gastado: redondear(c.total_gastado),
-            saldo_puntos: c.saldo_puntos, ultima_compra: null,
-        }))
+
+    // Sala de honor: clientes por gasto del período
+    const porCliente = new Map<string, { compras: number; total: number; ultima: string }>()
+    for (const o of ident) {
+        const id = o.cliente_id as string
+        const e = porCliente.get(id) || { compras: 0, total: 0, ultima: "" }
+        e.compras += 1
+        e.total = redondear(e.total + o.total)
+        if (o.fecha > e.ultima) e.ultima = o.fecha
+        porCliente.set(id, e)
+    }
+    const top: TopCliente[] = [...porCliente.entries()]
+        .map(([id, e]) => {
+            const c = porId.get(id)
+            return {
+                id,
+                nombre: c?.nombre || "Cliente",
+                telefono: c?.telefono ?? null,
+                email: c?.email ?? null,
+                compras: e.compras,
+                total_gastado: e.total,
+                saldo_puntos: c?.saldo_puntos ?? 0,
+                ultima_compra: e.ultima || null,
+            }
+        })
+        .sort((a, b) => b.total_gastado - a.total_gastado)
+        .slice(0, 10)
+
+    // Serie temporal: por día si el rango es corto, por mes si es amplio.
+    const hoyISO = new Date().toISOString().slice(0, 10)
+    const inicio = desde || (delPeriodo.length ? delPeriodo.map(o => o.fecha.slice(0, 10)).sort()[0] : hoyISO)
+    const fin = hasta || hoyISO
+    const spanDias = Math.max(1, Math.round(
+        (new Date(`${fin}T12:00:00`).getTime() - new Date(`${inicio}T12:00:00`).getTime()) / 86400000
+    ) + 1)
+    const porMes = Boolean(params?.todo) || spanDias > 62
+    const claveCubo = (fecha: string): string => {
+        const dia = fecha.slice(0, 10)
+        return porMes ? `${dia.slice(0, 7)}-01` : dia
+    }
+    const cubos = new Map<string, ResumenClientes["serie"][number]>()
+    const cubo = (periodo: string) => {
+        let e = cubos.get(periodo)
+        if (!e) {
+            e = { periodo, otorgados: 0, canjeados: 0, tickets: 0, identificadas: 0, total_venta: 0 }
+            cubos.set(periodo, e)
+        }
+        return e
+    }
+    for (const o of delPeriodo) {
+        const e = cubo(claveCubo(o.fecha))
+        e.tickets += 1
+        if (o.cliente_id) e.identificadas += 1
+        e.total_venta = redondear(e.total_venta + o.total)
+    }
+    for (const m of movsPeriodo) {
+        const e = cubo(claveCubo(m.fecha))
+        if (m.tipo === "ganados") e.otorgados = redondear(e.otorgados + m.puntos)
+        else if (m.tipo === "canjeados") e.canjeados = redondear(e.canjeados + Math.abs(m.puntos))
+    }
+    const serie = [...cubos.values()].sort((a, b) => a.periodo.localeCompare(b.periodo))
+
     return {
         clientes_total: clientes.length,
         clientes_activos: activos.length,
-        clientes_nuevos_periodo: 0,
-        clientes_recurrentes: 0,
-        pct_recurrentes: 0,
+        clientes_nuevos_periodo: nuevosPeriodo,
+        clientes_recurrentes: recurrentes,
+        pct_recurrentes: clientes.length ? redondear((recurrentes / clientes.length) * 100) : 0,
         puntos_otorgados: ganados,
         puntos_canjeados: canjeados,
         puntos_ajustados: ajustados,
         pct_canjeados: ganados > 0 ? redondear((canjeados / ganados) * 100) : 0,
-        saldo_puntos: redondear(saldo),
+        saldo_puntos: saldo,
         valor_punto: valorPunto,
         pasivo_monetario: redondear(saldo * valorPunto),
-        tickets_total: 0,
-        tickets_identificadas: 0,
-        pct_identificadas: 0,
-        ticket_con_cliente: 0,
-        ticket_sin_cliente: 0,
-        diferencia_ticket: 0,
+        tickets_total: ticketsTotal,
+        tickets_identificadas: ticketsIdent,
+        pct_identificadas: ticketsTotal ? redondear((ticketsIdent / ticketsTotal) * 100) : 0,
+        ticket_con_cliente: ticketCon,
+        ticket_sin_cliente: ticketSin,
+        diferencia_ticket: redondear(ticketCon - ticketSin),
         top_clientes: top,
-        serie: [],
+        serie,
     }
 }

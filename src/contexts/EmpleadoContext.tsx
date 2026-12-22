@@ -158,7 +158,7 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
             return
         }
         try {
-            const modoLocal = obtenerModo() === "local"
+            const modoLocal = obtenerModo() !== "nube"
             const clave = claveSnapshotEmpleado(tenantId)
             const raw = localStorage.getItem(clave)
             const token = leerTokenEmpleado(tenantId)
@@ -222,7 +222,7 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
                 : null
             // En la nube el servidor SIEMPRE emite token; si faltara, la sesión
             // no podría autorizar ninguna petición.
-            if (obtenerModo() !== "local" && !token) {
+            if (obtenerModo() === "nube" && !token) {
                 return { ok: false, mensaje: "El servidor no emitió una sesión válida. Intenta de nuevo." }
             }
             const e = res.empleado

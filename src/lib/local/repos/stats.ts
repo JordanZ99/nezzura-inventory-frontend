@@ -32,7 +32,7 @@ export async function getStatsResumen(
 
     const enVentana = (fecha: string): boolean => {
         const dia = fecha.slice(0, 10)
-        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
     }
 
     const compras = await d.ventas.toArray()
@@ -129,22 +129,23 @@ export async function getStatsResumen(
 
     // Comparativa: ventana previa de igual duración, con las mismas reglas que
     // el período mostrado. Sin inicio o con ?todo=true no hay con qué comparar.
-    // Sin rango explícito el mes contable local corre hasta el fin de mes.
+    // El rango local usa `hasta` INCLUSIVO (igual que el backend); aquí se
+    // trabaja con un fin exclusivo para medir la duración y encadenar ventanas.
     let anterior: AnteriorStats | null = null
     if (!rango?.todo && desde) {
         const hoy = new Date()
         const rangoExplicito = Boolean(rango?.desde || rango?.hasta)
-        const fin = hasta ?? (rangoExplicito
-            ? new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1).toISOString().slice(0, 10)
-            : new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1).toISOString().slice(0, 10))
+        const inicio = new Date(`${desde}T12:00:00`)
+        const finExclusivo = hasta
+            ? new Date(`${hasta}T12:00:00`)
+            : (rangoExplicito
+                ? new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1)
+                : new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1))
+        if (hasta) finExclusivo.setDate(finExclusivo.getDate() + 1)
         const MS_DIA = 86400000
-        const dias = Math.round(
-            (new Date(`${fin}T12:00:00`).getTime() - new Date(`${desde}T12:00:00`).getTime()) / MS_DIA
-        )
+        const dias = Math.round((finExclusivo.getTime() - inicio.getTime()) / MS_DIA)
         if (dias > 0) {
-            const prevDesde = new Date(
-                new Date(`${desde}T12:00:00`).getTime() - dias * MS_DIA
-            ).toISOString().slice(0, 10)
+            const prevDesde = new Date(inicio.getTime() - dias * MS_DIA).toISOString().slice(0, 10)
             const enAnterior = (fecha: string): boolean => {
                 const dia = fecha.slice(0, 10)
                 return dia >= prevDesde && dia < desde
@@ -226,7 +227,7 @@ export async function getStatsSerie(
 
     const enVentana = (fecha: string): boolean => {
         const dia = fecha.slice(0, 10)
-        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
     }
 
     const cubos = new Map<string, { ventas: number; ganancia: number; gastos: number }>()
@@ -268,7 +269,7 @@ export async function getStatsGastos(
 
     const enVentana = (fecha: string): boolean => {
         const dia = fecha.slice(0, 10)
-        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
     }
     const esPendiente = (gasto: GastoLocal): boolean =>
         ["pendiente", "Pendiente"].includes(gasto.estado || "")
@@ -333,7 +334,7 @@ export async function getStatsProductos(
     const { desde, hasta } = resolverRango(rango)
     const enVentana = (fecha: string): boolean => {
         const dia = fecha.slice(0, 10)
-        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
     }
 
     const compras = await d.ventas.toArray()
@@ -365,7 +366,7 @@ export async function getVentasProductoStats(
     let filas = await d.ventas.where("producto").equals(producto).toArray()
     filas = filas.filter(v => {
         const dia = v.fecha.slice(0, 10)
-        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+        return (!desde || dia >= desde) && (!hasta || dia <= hasta)
     })
     filas.sort((a, b) => b.fecha.localeCompare(a.fecha))
     return filas.map((v, i) => filaVenta(v, v.id ?? i + 1))
