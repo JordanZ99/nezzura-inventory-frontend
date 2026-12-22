@@ -2697,6 +2697,27 @@ select.pos-input {
   min-width: 0;
 }
 
+/* Tarjeta accionable (Ganancia neta): es un <button> en el DOM. */
+.est-kpi--accion {
+  display: block;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.est-kpi--accion:hover {
+  border-color: var(--primary-mid);
+}
+
+.est-kpi--accion:focus-visible {
+  outline: 2px solid var(--primary-mid);
+  outline-offset: 2px;
+}
+
 .est-kpi-cab {
   display: flex;
   align-items: center;
@@ -2721,6 +2742,7 @@ select.pos-input {
 }
 
 .est-kpi-valor {
+  display: block;
   margin: 0;
   font-size: 1.4rem;
   font-weight: 800;
@@ -2738,14 +2760,29 @@ select.pos-input {
 }
 
 .est-kpi-nota {
+  display: block;
   margin: 6px 0 0;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
-.est-ecuacion--movil {
-  display: none;
+/* Affordance «Ver desglose ›» de la tarjeta de Ganancia neta. */
+.est-kpi-pista {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-decoration: underline;
+  text-decoration-color: var(--primary-mid);
+  text-underline-offset: 3px;
+}
+
+.est-kpi--accion:hover .est-kpi-pista {
+  text-decoration-thickness: 2px;
 }
 
 /* Disparador de período (móvil): solo aparece bajo 768px */
@@ -2924,15 +2961,6 @@ select.pos-input {
   .est-resumen > .est-analisis-bloque { order: 3; }
   .est-resumen > .est-detalle { order: 4; }
 
-  .est-ecuacion--escritorio {
-    display: none;
-  }
-
-  .est-ecuacion--movil {
-    display: flex;
-    margin: 0 0 16px;
-  }
-
   /* Más aire al final para que la barra flotante no tape controles */
   .est-shell {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
@@ -2998,21 +3026,130 @@ select.pos-input {
   .est-kpi--hero .est-kpi-nota {
     margin-top: 4px;
   }
+
+  .est-kpi--hero .est-kpi-pista {
+    margin-top: 6px;
+  }
 }
 
-/* Ecuación del resultado en una línea. */
-.est-ecuacion {
+/* Desglose de Ganancia neta (modal): filas legibles en vez de una frase corrida. */
+.est-desglose {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.est-desglose-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
   border-radius: 12px;
-  background: var(--bg-card);
+  background: var(--bg-card2);
   border: 1px solid var(--border-light);
 }
 
-.est-ecuacion .info-tip-wrap {
-  margin-top: 2px;
+.est-desglose-total-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.est-desglose-total-valor {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.est-desglose-total-nota {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.est-desglose-lista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.est-desglose-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.est-desglose-fila dt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.est-desglose-fila dt small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.est-desglose-fila dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.est-desglose-fila--resta dd {
+  color: var(--text-muted);
+}
+
+.est-desglose-fila--subtotal {
+  border-bottom-color: var(--border-primary);
+}
+
+.est-desglose-fila--final {
+  border-bottom: none;
+  padding-top: 12px;
+}
+
+.est-desglose-fila--final dt,
+.est-desglose-fila--final dd {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.est-desglose-nota {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.est-desglose-nota .est-link-btn {
+  color: var(--warning-text);
+  text-decoration-color: currentColor;
+}
+
+.est-desglose-explicacion {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--text-muted);
 }
 
 .est-link-btn {

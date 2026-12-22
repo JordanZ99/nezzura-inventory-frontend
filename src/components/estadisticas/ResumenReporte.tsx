@@ -28,6 +28,7 @@ import type { FilaSerie, ResumenStats } from "@/types"
 import type { RangoFechas } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
+import { Modal } from "@/components/ui/Modal"
 import { fmtMoneda } from "@/lib/formato"
 import { useCountUp } from "@/hooks/useCountUp"
 import { useChartColors } from "@/hooks/useChartColors"
@@ -111,6 +112,8 @@ function KpiCard({
     tono = "normal",
     ayuda,
     hero = false,
+    onClick,
+    pista,
 }: {
     label: string
     value: number
@@ -121,14 +124,22 @@ function KpiCard({
     ayuda?: string
     /** Métrica protagonista en móvil (va primero y a ancho completo). */
     hero?: boolean
+    /** Si se pasa, la tarjeta entera es un botón que abre un diálogo. */
+    onClick?: () => void
+    /** Texto de affordance al pie (p. ej. «Ver desglose»). */
+    pista?: string
 }) {
     const animado = useCountUp(value, { delay })
     // Tarjetas neutrales: el color solo indica el signo de la cifra (Ganancia
     // neta en verde/rojo), no decora fondo, borde ni nota.
     const claseValor = tono === "positivo" ? " est-kpi-valor--positivo" : tono === "negativo" ? " est-kpi-valor--negativo" : ""
-    return (
-        <div className={`est-kpi${hero ? " est-kpi--hero" : ""}`}>
-            <div className="est-kpi-cab">
+    const clases = `est-kpi${hero ? " est-kpi--hero" : ""}${onClick ? " est-kpi--accion" : ""}`
+
+    // Todo con spans: el mismo contenido sirve dentro de <div> o de <button>
+    // (un <button> no puede contener <div>/<p> válidamente).
+    const contenido = (
+        <>
+            <span className="est-kpi-cab">
                 <span className="est-kpi-label">
                     {label}
                     {ayuda && <InfoTip texto={ayuda} etiqueta={label} />}
@@ -136,17 +147,38 @@ function KpiCard({
                 <span className="est-kpi-icono">
                     <Icon name={icon as never} size={16} />
                 </span>
-            </div>
-            <p className={`est-kpi-valor${claseValor}`}>
+            </span>
+            <span className={`est-kpi-valor${claseValor}`}>
                 {fmtMoneda(animado)}
-            </p>
+            </span>
             {nota && (
-                <p className="est-kpi-nota">
+                <span className="est-kpi-nota">
                     {nota}
-                </p>
+                </span>
             )}
-        </div>
+            {pista && (
+                <span className="est-kpi-pista">
+                    {pista} <Icon name="ChevronRight" size={13} />
+                </span>
+            )}
+        </>
     )
+
+    if (onClick) {
+        return (
+            <button
+                type="button"
+                className={clases}
+                onClick={onClick}
+                aria-haspopup="dialog"
+                aria-label={`${label}: ${fmtMoneda(value)}. ${pista ?? "Ver detalle"}`}
+            >
+                {contenido}
+            </button>
+        )
+    }
+
+    return <div className={clases}>{contenido}</div>
 }
 
 /** Icono y color para la cinta del hallazgo clave según su severidad. */
@@ -177,6 +209,7 @@ export default function ResumenReporte({
     const colorGanancia = chartColors[1] ?? "rgb(32, 178, 170)"
     const colorGastos = "rgb(var(--chart-gastos))"
     const [ranking, setRanking] = useState<"ventas" | "ganancia">("ventas")
+    const [desgloseAbierto, setDesgloseAbierto] = useState(false)
 
     const costoTotal = Math.max(totalVendido - gananciaBruta, 0)
     const margenBruto = totalVendido > 0 ? (gananciaBruta / totalVendido) * 100 : 0
@@ -213,24 +246,6 @@ export default function ResumenReporte({
     const totalCobrado = rubrosActivos.reduce((s, r) => s + cobros[r.key], 0)
     const propinas = resumen?.propinas ?? 0
     const porTerminal = resumen?.por_terminal ?? []
-
-    // La ecuación se muestra arriba en escritorio; en móvil vive plegada en
-    // "Más detalle" para no repetir los mismos números en el primer vistazo.
-    const contenidoEcuacion = (
-        <>
-            <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.6, color: "var(--text-muted)", fontWeight: 600 }}>
-                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalVendido)}</strong> en ventas −{" "}
-                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(costoTotal)}</strong> de costo de lotes ={" "}
-                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(gananciaBruta)}</strong> de ganancia bruta −{" "}
-                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalGastos)}</strong> de gastos ={" "}
-                <strong style={{ color: gananciaNeta >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(gananciaNeta)}</strong> de ganancia neta.
-            </p>
-            <InfoTip
-                etiqueta="Cómo leer la ecuación"
-                texto="Costo de lotes es lo que pagaste por los productos vendidos (PEPS), no incluye gastos del negocio. Ganancia neta es lo que queda después de los gastos pagados."
-            />
-        </>
-    )
 
     return (
         <div
@@ -283,14 +298,10 @@ export default function ResumenReporte({
                     delay={210}
                     nota={`${margenNeto.toFixed(1)}% de margen neto`}
                     tono={gananciaNeta >= 0 ? "positivo" : "negativo"}
-                    ayuda="Ganancia bruta menos los gastos pagados. Es lo que realmente te queda del período."
                     hero
+                    onClick={() => setDesgloseAbierto(true)}
+                    pista="Ver desglose"
                 />
-            </div>
-
-            {/* ── La cadena financiera en una línea (en móvil, dentro de "Más detalle") ── */}
-            <div className="est-ecuacion est-ecuacion--escritorio">
-                {contenidoEcuacion}
             </div>
 
             {/* ── Análisis Inteligente: cinta de 1 hallazgo o panel bajo demanda ── */}
@@ -442,13 +453,9 @@ export default function ResumenReporte({
             <details className="est-detalle">
                 <summary>
                     <span>Más detalle del período</span>
-                    <span className="est-detalle-sub">Top productos, cobros y cómo se arma el resultado</span>
+                    <span className="est-detalle-sub">Top productos y cobros por método</span>
                 </summary>
                 <div>
-                    {/* Solo visible en móvil: la ecuación no repite cifras en el primer vistazo */}
-                    <div className="est-ecuacion est-ecuacion--movil">
-                        {contenidoEcuacion}
-                    </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
                     {/* Top productos: absorbe "Contribución marginal" como ranking alterno */}
                     <div style={CARD}>
@@ -590,6 +597,90 @@ export default function ResumenReporte({
                     </div>
                 </div>
             </details>
+
+            {/* ── Desglose de Ganancia neta: se abre al pulsar/tocar su KPI ── */}
+            {desgloseAbierto && (
+                <Modal
+                    open
+                    onClose={() => setDesgloseAbierto(false)}
+                    labelledBy="desglose-ganancia-titulo"
+                    sheet
+                    maxWidth={460}
+                >
+                    <div className="ui-modal-head">
+                        <h2 id="desglose-ganancia-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
+                            <Icon name="Wallet" size={18} color="var(--primary-mid)" /> Ganancia neta
+                        </h2>
+                        <button type="button" className="ui-modal-close" onClick={() => setDesgloseAbierto(false)} aria-label="Cerrar desglose de ganancia neta">
+                            <Icon name="X" size={18} />
+                        </button>
+                    </div>
+                    <div className="ui-modal-body est-desglose">
+                        <div className="est-desglose-total">
+                            <span className="est-desglose-total-label">Ganancia neta del período</span>
+                            <strong className={`est-desglose-total-valor${gananciaNeta >= 0 ? " est-kpi-valor--positivo" : " est-kpi-valor--negativo"}`}>
+                                {fmtMoneda(gananciaNeta)}
+                            </strong>
+                            <span className="est-desglose-total-nota">{margenNeto.toFixed(1)}% de margen neto</span>
+                        </div>
+
+                        <dl className="est-desglose-lista">
+                            <div className="est-desglose-fila">
+                                <dt>Ventas</dt>
+                                <dd>{fmtMoneda(totalVendido)}</dd>
+                            </div>
+                            <div className="est-desglose-fila est-desglose-fila--resta">
+                                <dt>
+                                    − Costo de lotes
+                                    <small>Lo que pagaste por los productos vendidos (PEPS).</small>
+                                </dt>
+                                <dd>{fmtMoneda(costoTotal)}</dd>
+                            </div>
+                            <div className="est-desglose-fila est-desglose-fila--subtotal">
+                                <dt>
+                                    = Ganancia bruta
+                                    <small>{margenBruto.toFixed(1)}% de margen bruto</small>
+                                </dt>
+                                <dd>{fmtMoneda(gananciaBruta)}</dd>
+                            </div>
+                            <div className="est-desglose-fila est-desglose-fila--resta">
+                                <dt>
+                                    − Gastos pagados
+                                    <small>Gastos ya confirmados del período.</small>
+                                </dt>
+                                <dd>{fmtMoneda(totalGastos)}</dd>
+                            </div>
+                            <div className="est-desglose-fila est-desglose-fila--final">
+                                <dt>= Ganancia neta</dt>
+                                <dd>{fmtMoneda(gananciaNeta)}</dd>
+                            </div>
+                        </dl>
+
+                        {gastosPendientes > 0 && (
+                            <p className="est-desglose-nota">
+                                Además hay <strong>{fmtMoneda(gastosPendientes)}</strong> en gastos pendientes que no se descuentan hasta confirmarse.
+                                {onVerGastosPendientes && (
+                                    <>
+                                        {" "}
+                                        <button
+                                            type="button"
+                                            className="est-link-btn"
+                                            onClick={() => { setDesgloseAbierto(false); onVerGastosPendientes() }}
+                                        >
+                                            Ver pendientes
+                                        </button>
+                                    </>
+                                )}
+                            </p>
+                        )}
+
+                        <p className="est-desglose-explicacion">
+                            La ganancia neta es lo que te queda del período después de descontar el costo de los productos vendidos y los gastos pagados.
+                            Los gastos pendientes no se descuentan hasta confirmarse.
+                        </p>
+                    </div>
+                </Modal>
+            )}
         </div>
     )
 }
