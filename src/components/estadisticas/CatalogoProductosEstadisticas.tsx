@@ -67,14 +67,17 @@ export default function CatalogoProductosEstadisticas({
                         className="input-primary"
                         style={{ border: "none", padding: 0, boxShadow: "none", fontSize: "0.9rem" }}
                         placeholder="Buscar por nombre, código o categoría..."
+                        aria-label="Buscar productos por nombre, código o categoría"
                         value={busquedaProd}
                         onChange={e => setBusquedaProd(e.target.value)}
                     />
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
                     <button
+                        type="button"
                         onClick={() => setOrdenProd(prev => invertirOrden(prev))}
                         title="Invertir orden"
+                        aria-label="Invertir dirección del orden"
                         style={{
                             background: "none", border: "none",
                             cursor: "pointer", padding: 4,
@@ -88,6 +91,7 @@ export default function CatalogoProductosEstadisticas({
                     </button>
                     <select
                         className="input-primary"
+                        aria-label="Ordenar productos"
                         style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--primary-dark)" }}
                         value={ordenProd}
                         onChange={e => setOrdenProd(e.target.value)}

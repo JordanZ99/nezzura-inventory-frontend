@@ -11,6 +11,7 @@ import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import type { Cliente, LtvCliente, ResumenClientes, Segmento } from "@/types"
 import { fmtMoneda, fmtPuntos, fmtFecha as fmtFechaNegocio } from "@/lib/formato"
+import EstadoError from "../EstadoError"
 import { CardKpi, ChipEtiqueta } from "./crmUi"
 
 const SEGMENTO_TODOS = "__todos__"
@@ -21,6 +22,9 @@ interface Props {
     clientes: Cliente[]
     clientesFiltrados: Cliente[]
     cargando: boolean
+    /** La carga de la cartera falló: mostrar error + reintentar, no "no hay clientes". */
+    error?: boolean
+    onReintentar?: () => void
     stats: ResumenClientes | null
     segmentos: Segmento[]
     segmentoSel: string | null
@@ -44,6 +48,8 @@ export default function CarteraView({
     clientes,
     clientesFiltrados,
     cargando,
+    error,
+    onReintentar,
     stats,
     segmentos,
     segmentoSel,
@@ -135,7 +141,7 @@ export default function CarteraView({
                     display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
                     marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--border-primary)",
                 }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0 }}>
                         <Icon name="Tags" size={14} color="var(--primary-alter)" /> Segmentos
                     </span>
                     <SlidingPills
@@ -146,7 +152,7 @@ export default function CarteraView({
                                 label: (
                                     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                                         Todos
-                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.62rem" }}>
+                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.75rem" }}>
                                             {clientes.length}
                                         </span>
                                     </span>
@@ -158,7 +164,7 @@ export default function CarteraView({
                                 label: (
                                     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                                         {s.nombre}
-                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.62rem" }}>
+                                        <span style={{ background: "color-mix(in srgb, currentColor 16%, transparent)", borderRadius: 999, padding: "1px 7px", fontSize: "0.75rem" }}>
                                             {s.conteo}
                                         </span>
                                     </span>
@@ -182,12 +188,17 @@ export default function CarteraView({
             {esMovil ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {cargando && <CargandoBloque mensaje="Cargando clientes…" compacto style={{ padding: 24 }} />}
-                    {!cargando && clientesFiltrados.length === 0 && (
+                    {!cargando && error && (
+                        <div className="card" style={{ padding: 8 }}>
+                            <EstadoError mensaje="No pudimos cargar la cartera de clientes." onReintentar={onReintentar} />
+                        </div>
+                    )}
+                    {!cargando && !error && clientesFiltrados.length === 0 && (
                         <div className="card" style={{ padding: 24, textAlign: "center", color: "var(--text-muted)", fontSize: "0.82rem" }}>
                             {mensajeVacio}
                         </div>
                     )}
-                    {!cargando && clientesFiltrados.map(c => {
+                    {!cargando && !error && clientesFiltrados.map(c => {
                         const ltvCliente = ltvMap.get(c.id)
                         return (
                             <div key={c.id} className="card" style={{ padding: 14, opacity: c.activo ? 1 : 0.62 }}>
@@ -195,9 +206,9 @@ export default function CarteraView({
                                     <div style={{ minWidth: 0 }}>
                                         <p style={{ margin: 0, fontWeight: 800, fontSize: "0.9rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                             {c.nombre}
-                                            {!c.activo && <span style={{ fontSize: "0.64rem", color: "var(--text-muted)", fontWeight: 700, marginLeft: 6 }}>· baja</span>}
+                                            {!c.activo && <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, marginLeft: 6 }}>· baja</span>}
                                         </p>
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                             {c.telefono || "—"}{c.email ? ` · ${c.email}` : ""}
                                         </p>
                                     </div>
@@ -214,12 +225,12 @@ export default function CarteraView({
 
                                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 8, marginTop: 10 }}>
                                     <div>
-                                        <span style={{ fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Gasto / LTV</span>
+                                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Gasto / LTV</span>
                                         <span style={{ fontSize: "0.78rem", fontWeight: 800 }}>{fmtDinero(c.total_gastado)}</span>
-                                        <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}> · LTV {fmtDinero(ltvCliente?.ltv_proyectado ?? 0)}</span>
+                                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}> · LTV {fmtDinero(ltvCliente?.ltv_proyectado ?? 0)}</span>
                                     </div>
                                     <div>
-                                        <span style={{ fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Última compra</span>
+                                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Última compra</span>
                                         <span style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
                                             {c.ultima_compra ? fmtFechaNegocio(c.ultima_compra, zona) : "—"}
                                         </span>
@@ -227,10 +238,10 @@ export default function CarteraView({
                                 </div>
 
                                 <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                                    <button type="button" className="btn-primary" style={{ fontSize: "0.72rem", padding: "6px 12px", flex: 1, justifyContent: "center" }} onClick={() => onAbrirFicha(c.id)}>
+                                    <button type="button" className="btn-primary" style={{ fontSize: "0.75rem", padding: "6px 12px", flex: 1, justifyContent: "center" }} onClick={() => onAbrirFicha(c.id)}>
                                         <Icon name="Contact" size={13} /> Ficha
                                     </button>
-                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.72rem", padding: "6px 12px", flex: 1, justifyContent: "center" }} onClick={() => onAbrirPuntos(c)}>
+                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.75rem", padding: "6px 12px", flex: 1, justifyContent: "center" }} onClick={() => onAbrirPuntos(c)}>
                                         <Icon name="Coins" size={13} /> Puntos
                                     </button>
                                 </div>
@@ -245,7 +256,7 @@ export default function CarteraView({
                             <thead>
                                 <tr style={{ background: "var(--bg-card2)" }}>
                                     {["Cliente", "Etiquetas", "Puntos", "Gasto / LTV", "Última compra", "Acciones"].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.66rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                                             {h}
                                         </th>
                                     ))}
@@ -255,14 +266,21 @@ export default function CarteraView({
                                 {cargando && (
                                     <tr><td colSpan={6} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando clientes…" compacto style={{ padding: 28 }} /></td></tr>
                                 )}
-                                {!cargando && clientesFiltrados.length === 0 && (
+                                {!cargando && error && (
+                                    <tr>
+                                        <td colSpan={6} style={{ padding: 8 }}>
+                                            <EstadoError mensaje="No pudimos cargar la cartera de clientes." onReintentar={onReintentar} />
+                                        </td>
+                                    </tr>
+                                )}
+                                {!cargando && !error && clientesFiltrados.length === 0 && (
                                     <tr>
                                         <td colSpan={6} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>
                                             {mensajeVacio}
                                         </td>
                                     </tr>
                                 )}
-                                {!cargando && clientesFiltrados.map(c => {
+                                {!cargando && !error && clientesFiltrados.map(c => {
                                     const ltvCliente = ltvMap.get(c.id)
                                     return (
                                         <tr key={c.id} style={{ borderTop: "1px solid var(--border-primary)", opacity: c.activo ? 1 : 0.58 }}>
@@ -275,24 +293,24 @@ export default function CarteraView({
                                                 >
                                                     {c.nombre}
                                                 </button>
-                                                {!c.activo && <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)" }}>dado de baja</span>}
-                                                <span style={{ display: "block", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                {!c.activo && <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>dado de baja</span>}
+                                                <span style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                     {c.telefono || "—"}{c.email ? (c.telefono ? ` · ${c.email}` : c.email) : ""}
                                                 </span>
                                             </td>
                                             <td style={{ padding: "10px 14px" }}>
                                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                                                     {(c.etiquetas ?? []).map(e => <ChipEtiqueta key={e.id} etiqueta={e} />)}
-                                                    {(c.etiquetas ?? []).length === 0 && <span style={{ color: "var(--text-muted)", fontSize: "0.68rem" }}>—</span>}
+                                                    {(c.etiquetas ?? []).length === 0 && <span style={{ color: "var(--text-muted)", fontSize: "0.75rem" }}>—</span>}
                                                 </div>
                                             </td>
                                             <td style={{ padding: "10px 14px", fontWeight: 800, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                                                 {fmtPuntos(c.saldo_puntos)} pts
-                                                {valorPunto !== 1 && <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.68rem", display: "block" }}>≈{fmtDinero(c.saldo_puntos * valorPunto)}</span>}
+                                                {valorPunto !== 1 && <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem", display: "block" }}>≈{fmtDinero(c.saldo_puntos * valorPunto)}</span>}
                                             </td>
                                             <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
                                                 <strong style={{ fontVariantNumeric: "tabular-nums" }}>{fmtDinero(c.total_gastado)}</strong>
-                                                <span style={{ display: "block", color: "var(--text-muted)", fontSize: "0.68rem", fontWeight: 600 }}>
+                                                <span style={{ display: "block", color: "var(--text-muted)", fontSize: "0.75rem", fontWeight: 600 }}>
                                                     LTV {fmtDinero(ltvCliente?.ltv_proyectado ?? 0)}
                                                 </span>
                                             </td>
@@ -301,10 +319,10 @@ export default function CarteraView({
                                             </td>
                                             <td style={{ padding: "10px 14px", whiteSpace: "nowrap", textAlign: "right" }}>
                                                 <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
-                                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.68rem", padding: "5px 9px" }} onClick={() => onAbrirFicha(c.id)} title="Ficha 360°: etiquetas + seguimiento">
+                                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.75rem", padding: "5px 9px" }} onClick={() => onAbrirFicha(c.id)} title="Ficha 360°: etiquetas + seguimiento">
                                                         <Icon name="Contact" size={13} /> Ficha
                                                     </button>
-                                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.68rem", padding: "5px 9px" }} onClick={() => onAbrirPuntos(c)} title="Dar o quitar puntos">
+                                                    <button type="button" className="btn-ghost" style={{ fontSize: "0.75rem", padding: "5px 9px" }} onClick={() => onAbrirPuntos(c)} title="Dar o quitar puntos">
                                                         <Icon name="Coins" size={13} /> Puntos
                                                     </button>
                                                 </div>

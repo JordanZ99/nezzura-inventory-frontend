@@ -130,7 +130,7 @@ function KpiCard({
     return (
         <div style={{ background: fondo, border: `1px solid ${borde}`, borderRadius: 14, padding: "13px 15px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                <span style={{ fontSize: "0.66rem", fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: "var(--text-muted)" }}>
                     {label}
                 </span>
                 <span style={{ display: "inline-flex", color: color ?? "var(--primary-mid)" }}>
@@ -141,7 +141,7 @@ function KpiCard({
                 {fmtMoneda(animado)}
             </p>
             {nota && (
-                <p style={{ margin: "5px 0 0", fontSize: "0.68rem", fontWeight: 700, color: tono === "negativo" ? "var(--error-text)" : tono === "positivo" ? "var(--success-text)" : "var(--text-muted)" }}>
+                <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: tono === "negativo" ? "var(--error-text)" : tono === "positivo" ? "var(--success-text)" : "var(--text-muted)" }}>
                     {nota}
                 </p>
             )}
@@ -166,7 +166,7 @@ export default function ResumenReporte({
     const animar = !reducido
     const colorVenta = chartColors[0] ?? "rgb(58, 125, 191)"
     const colorGanancia = chartColors[1] ?? "rgb(32, 178, 170)"
-    const colorGastos = "#e08a3c"
+    const colorGastos = "rgb(var(--chart-gastos))"
 
     const costoTotal = Math.max(totalVendido - gananciaBruta, 0)
     const margenBruto = totalVendido > 0 ? (gananciaBruta / totalVendido) * 100 : 0
@@ -220,7 +220,7 @@ export default function ResumenReporte({
 
             {/* ── Flujo financiero ── */}
             <div className="card" style={{ padding: "14px 16px" }}>
-                <p style={{ margin: "0 0 10px", fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 10px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)" }}>
                     Del ingreso a la utilidad
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "stretch", gap: 8 }}>
@@ -231,8 +231,8 @@ export default function ResumenReporte({
                                     {paso.op}
                                 </span>
                             )}
-                            <div style={{ flex: 1, minWidth: 0, borderRadius: 12, background: "var(--bg-card2)", padding: "9px 12px", borderLeft: `3px solid ${paso.color}` }}>
-                                <p style={{ margin: 0, fontSize: "0.64rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3, color: "var(--text-muted)" }}>
+                            <div style={{ flex: 1, minWidth: 0, borderRadius: 12, background: `color-mix(in srgb, ${paso.color} 8%, var(--bg-card2))`, padding: "9px 12px", border: `1px solid color-mix(in srgb, ${paso.color} 24%, var(--border-light))` }}>
+                                <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3, color: "var(--text-muted)" }}>
                                     {paso.label}
                                 </p>
                                 <p style={{ margin: "3px 0 0", fontSize: "0.98rem", fontWeight: 800, color: paso.label === "Ganancia neta" ? paso.color : "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
@@ -243,7 +243,7 @@ export default function ResumenReporte({
                     ))}
                 </div>
                 {gastosPendientes > 0 && (
-                    <p style={{ margin: "10px 0 0", fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                    <p style={{ margin: "10px 0 0", fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
                         <Icon name="Clock" size={13} /> Hay {fmtMoneda(gastosPendientes)} en gastos pendientes que no se descuentan de la ganancia neta hasta confirmarse.
                     </p>
                 )}
@@ -262,7 +262,7 @@ export default function ResumenReporte({
                             { nombre: "Ganancia bruta", color: colorGanancia },
                             { nombre: "Gastos", color: colorGastos },
                         ].map(item => (
-                            <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                            <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                 <span style={{ width: 8, height: 8, borderRadius: 99, background: item.color }} />
                                 {item.nombre}
                             </span>
@@ -344,7 +344,7 @@ export default function ResumenReporte({
                                 <div key={p.producto} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
                                     <span style={{
                                         width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                        fontSize: "0.68rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
+                                        fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
                                     }}>
                                         {i + 1}
                                     </span>
@@ -353,7 +353,7 @@ export default function ResumenReporte({
                                             <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                                 {p.producto}
                                             </span>
-                                            <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
                                                 {p.unidades} u. · {p.num_ventas} venta(s)
                                             </span>
                                         </div>
@@ -398,7 +398,7 @@ export default function ResumenReporte({
                                 </div>
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border-light)" }}>
-                                <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)" }}>Margen bruto</span>
+                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>Margen bruto</span>
                                 <span style={{ fontSize: "0.95rem", fontWeight: 800, color: gananciaBruta >= 0 ? "var(--success-text)" : "var(--error-text)" }}>
                                     {margenBruto.toFixed(1)}%
                                 </span>
@@ -420,10 +420,10 @@ export default function ResumenReporte({
                     ) : (
                         <>
                             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginBottom: 10 }}>
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                     <span style={{ width: 8, height: 8, borderRadius: 99, background: colorVenta }} /> Costo de lotes
                                 </span>
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                     <span style={{ width: 8, height: 8, borderRadius: 99, background: colorGanancia }} /> Ganancia
                                 </span>
                             </div>
@@ -452,7 +452,7 @@ export default function ResumenReporte({
                                 })}
                             </div>
                             {chartDataBar.length > marginal.length && (
-                                <p style={{ margin: "10px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: "10px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                                     Mostrando los {marginal.length} productos con más ventas de {chartDataBar.length}.
                                 </p>
                             )}
@@ -482,7 +482,7 @@ export default function ResumenReporte({
                                                             <Icon name={r.icon as never} size={13} color="var(--primary-alter)" />
                                                             {r.label}
                                                         </span>
-                                                        <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(0)}%</span>
+                                                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(0)}%</span>
                                                     </div>
                                                     <div style={{ height: 6, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
                                                         <div style={{ height: "100%", width: `${Math.max(3, pct)}%`, background: colorVenta, borderRadius: 99 }} />
@@ -506,11 +506,11 @@ export default function ResumenReporte({
                             )}
                             {porTerminal.length > 0 && (
                                 <div style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)", display: "flex", flexDirection: "column", gap: 6 }}>
-                                    <span style={{ fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
+                                    <span style={{ fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
                                         Terminales
                                     </span>
                                     {porTerminal.map(t => (
-                                        <div key={t.nombre} style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: "0.74rem" }}>
+                                        <div key={t.nombre} style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: "0.75rem" }}>
                                             <span style={{ fontWeight: 700, color: "var(--text-main)" }}>{t.nombre}</span>
                                             <span style={{ color: "var(--text-muted)", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                                                 {fmtMoneda(t.cobrado)} · comisión {fmtMoneda(t.comision)} · depósito <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(t.cobrado - t.comision)}</strong>

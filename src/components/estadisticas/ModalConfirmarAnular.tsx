@@ -29,10 +29,10 @@ export default function ModalConfirmarAnular({ confirmAnularVentaId, onCancel, o
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={{
                         width: 44, height: 44, borderRadius: 12,
-                        background: "#ffeef0", display: "flex",
+                        background: "var(--error-bg)", display: "flex",
                         alignItems: "center", justifyContent: "center", flexShrink: 0
                     }}>
-                        <Icon name="TriangleAlert" size={24} color="#ad4955ff" />
+                        <Icon name="TriangleAlert" size={24} color="var(--error-main)" />
                     </div>
                     <div>
                         <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
@@ -47,24 +47,24 @@ export default function ModalConfirmarAnular({ confirmAnularVentaId, onCancel, o
 
                 <div style={{
                     padding: "12px 16px", borderRadius: 10,
-                    background: "#fff4e5", border: "1px solid #ffd699",
+                    background: "var(--warning-bg)", border: "1px solid color-mix(in srgb, var(--warning-main) 35%, transparent)",
                     display: "flex", gap: 10, alignItems: "flex-start"
                 }}>
                     <div style={{ flexShrink: 0, marginTop: 2 }}>
-                        <Icon name="TriangleAlert" size={20} color="#cc7a00" />
+                        <Icon name="TriangleAlert" size={20} color="var(--warning-main)" />
                     </div>
                     <div>
-                        <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "#8a5e00" }}>
+                        <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "var(--warning-text)" }}>
                             Esta acción no se puede deshacer
                         </p>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#8a5e00", fontWeight: 500 }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "var(--warning-text)", fontWeight: 500 }}>
                             La venta se eliminará del historial. Si quieres mantener el registro, puedes editar la venta en lugar de anularla.
                         </p>
                     </div>
                 </div>
 
                 <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
-                    <button onClick={onCancel}
+                    <button type="button" onClick={onCancel}
                         style={{
                             padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)",
                             background: "var(--bg-card2)", color: "var(--text-main)",
@@ -74,10 +74,10 @@ export default function ModalConfirmarAnular({ confirmAnularVentaId, onCancel, o
                     >
                         Cancelar
                     </button>
-                    <button onClick={() => onConfirm(confirmAnularVentaId)}
+                    <button type="button" onClick={() => onConfirm(confirmAnularVentaId)}
                         style={{
                             padding: "10px 20px", borderRadius: 10, border: "none",
-                            background: "#ad4955ff",
+                            background: "var(--error-main)",
                             color: "#fff",
                             fontWeight: 700, fontSize: "0.82rem",
                             cursor: "pointer",

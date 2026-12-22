@@ -64,7 +64,8 @@ function TarjetaHallazgo({ h }: { h: Hallazgo }) {
     return (
         <div style={{
             display: "flex", gap: 12, padding: "14px 16px", borderRadius: 12,
-            background: e.fondo, borderLeft: `4px solid ${e.barra}`,
+            background: e.fondo,
+            border: `1px solid color-mix(in srgb, ${e.barra} 28%, transparent)`,
         }}>
             <Icon name={e.icono} size={20} color={e.barra} />
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -74,7 +75,7 @@ function TarjetaHallazgo({ h }: { h: Hallazgo }) {
                     </p>
                     {h.ventana && (
                         <span style={{
-                            fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)",
+                            fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)",
                             background: "var(--bg-card)", padding: "2px 7px", borderRadius: 999,
                             whiteSpace: "nowrap",
                         }}>
@@ -125,7 +126,7 @@ function Bloque({
                 <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 800, color: "var(--text-main)", textTransform: "uppercase", letterSpacing: 0.6 }}>
                     {e.titulo}
                 </p>
-                <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                     {e.subtitulo}
                 </span>
             </div>
@@ -133,7 +134,7 @@ function Bloque({
                 {visibles.map(h => <TarjetaHallazgo key={h.tipo + h.titulo} h={h} />)}
             </div>
             {ocultos > 0 && (
-                <p style={{ margin: "8px 0 0", fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                     + {ocultos} más en este grupo
                 </p>
             )}
@@ -146,9 +147,10 @@ interface Props {
     cargando: boolean
     error: string | null
     onCerrar: () => void
+    onReintentar?: () => void
 }
 
-export default function PanelAnalisisInteligente({ datos, cargando, error, onCerrar }: Props) {
+export default function PanelAnalisisInteligente({ datos, cargando, error, onCerrar, onReintentar }: Props) {
     const [verTodos, setVerTodos] = useState(false)
 
     if (cargando) {
@@ -166,10 +168,26 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
 
     if (error) {
         return (
-            <div className="card fade-up" style={{ padding: "16px 20px", marginBottom: 20, borderLeft: "4px solid var(--error-main)" }}>
-                <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700, color: "var(--error-text)" }}>
-                    No se pudo generar el análisis: {error}
-                </p>
+            <div className="card fade-up" role="alert" style={{ padding: "16px 20px", marginBottom: 20, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                <Icon name="TriangleAlert" size={20} color="var(--error-main)" />
+                <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: "0.88rem", fontWeight: 700, color: "var(--text-main)" }}>
+                        No pudimos generar el análisis de este período.
+                    </p>
+                    <p style={{ margin: "3px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                        Revisa tu conexión e inténtalo de nuevo; tus datos no se modificaron.
+                    </p>
+                </div>
+                {onReintentar && (
+                    <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={onReintentar}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", padding: "7px 12px" }}
+                    >
+                        <Icon name="RefreshCw" size={14} /> Reintentar
+                    </button>
+                )}
             </div>
         )
     }
@@ -195,7 +213,7 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
                         </p>
                         {datos.cold_start ? (
                             <span style={{
-                                fontSize: "0.68rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
+                                fontSize: "0.75rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
                                 background: "var(--bg-card2)", color: "var(--text-muted)",
                                 textTransform: "uppercase", letterSpacing: 0.4,
                             }}>
@@ -203,7 +221,7 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
                             </span>
                         ) : datos.hallazgos.length === 0 ? (
                             <span style={{
-                                fontSize: "0.68rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
+                                fontSize: "0.75rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
                                 background: "var(--success-bg)", color: "var(--success-text)",
                                 textTransform: "uppercase", letterSpacing: 0.4,
                             }}>
@@ -211,7 +229,7 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
                             </span>
                         ) : porGrupo.rojo.length > 0 ? (
                             <span style={{
-                                fontSize: "0.68rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
+                                fontSize: "0.75rem", fontWeight: 800, padding: "3px 8px", borderRadius: 999,
                                 background: "var(--error-bg)", color: "var(--error-text)",
                                 textTransform: "uppercase", letterSpacing: 0.4,
                             }}>
@@ -242,8 +260,8 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
                     { etiqueta: "Dinero parado (90 d)", valor: dinero(m.valor_stock_muerto_costo), color: "rgb(var(--chart-4))" },
                     { etiqueta: "Cierre estimado del mes", valor: dinero(m.proyeccion_mes_actual), color: "rgb(var(--chart-1))" },
                 ].map(k => (
-                    <div key={k.etiqueta} style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-card2)", borderLeft: `3px solid ${k.color}` }}>
-                        <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>{k.etiqueta}</p>
+                    <div key={k.etiqueta} style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-card2)", border: `1px solid color-mix(in srgb, ${k.color} 28%, var(--border-primary))` }}>
+                        <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>{k.etiqueta}</p>
                         <p style={{ margin: "3px 0 0", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>{k.valor}</p>
                     </div>
                 ))}
@@ -284,7 +302,7 @@ export default function PanelAnalisisInteligente({ datos, cargando, error, onCer
                 </>
             )}
 
-            <p style={{ margin: "14px 0 0", fontSize: "0.68rem", color: "var(--text-muted)" }}>
+            <p style={{ margin: "14px 0 0", fontSize: "0.75rem", color: "var(--text-muted)" }}>
                 Análisis generado localmente con las reglas del sistema · tus datos no salen del servidor
             </p>
         </div>

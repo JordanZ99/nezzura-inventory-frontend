@@ -74,7 +74,10 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                             {/* Flecha izquierda */}
                             {indiceFoto > 0 && (
                                 <button
+                                    type="button"
                                     onClick={(e) => { e.stopPropagation(); setIndiceFoto(i => i - 1) }}
+                                    aria-label="Foto anterior"
+                                    title="Foto anterior"
                                     style={{
                                         position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)",
                                         width: 32, height: 32, borderRadius: "50%",
@@ -92,7 +95,10 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                             {/* Flecha derecha */}
                             {indiceFoto < fotosModal.length - 1 && (
                                 <button
+                                    type="button"
                                     onClick={(e) => { e.stopPropagation(); setIndiceFoto(i => i + 1) }}
+                                    aria-label="Foto siguiente"
+                                    title="Foto siguiente"
                                     style={{
                                         position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)",
                                         width: 32, height: 32, borderRadius: "50%",
@@ -112,7 +118,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                 <div style={{
                                     position: "absolute", bottom: 8, left: "50%", transform: "translateX(-50%)",
                                     background: "rgba(0,0,0,0.5)", borderRadius: 10,
-                                    padding: "2px 10px", fontSize: "0.7rem", fontWeight: 700,
+                                    padding: "2px 10px", fontSize: "0.75rem", fontWeight: 700,
                                     color: "#fff", backdropFilter: "blur(4px)"
                                 }}>
                                     {indiceFoto + 1} / {fotosModal.length}
@@ -123,6 +129,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         <Icon name="Package" size={64} color="var(--text-muted)" />
                     )}
                     <button
+                        type="button"
                         onClick={(e) => {
                             e.stopPropagation()
                             if (fotosModal.length > 0) {
@@ -132,6 +139,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                             }
                         }}
                         title="Descargar imagen"
+                        aria-label="Descargar imagen del producto"
                         style={{
                             position: "absolute", top: 12, left: 12,
                             width: 32, height: 32,
@@ -150,7 +158,10 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         <Icon name="Download" size={15} color="#fff" />
                     </button>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Cerrar detalle del producto"
+                        title="Cerrar"
                         style={{
                             position: "absolute", top: 12, right: 12,
                             width: 32, height: 32,
@@ -179,7 +190,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                             {(prod.categoria || ["General"]).map(c => (
                                 <span key={c} style={{
-                                    fontSize: "0.65rem", fontWeight: 700,
+                                    fontSize: "0.75rem", fontWeight: 700,
                                     background: "var(--primary-bg)",
                                     color: "var(--primary-main)",
                                     borderRadius: 8, padding: "2px 8px"
@@ -197,20 +208,20 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                     {/* Métricas principales */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
                             <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(costoProm)}</p>
                         </div>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
                             <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(precioVenta)}</p>
                         </div>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "#b71c1c" : "var(--text-main)" }}>{prod.stock_total}</p>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "var(--error-text)" : "var(--text-main)" }}>{prod.stock_total}</p>
                         </div>
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: margen > 0 ? "#2e7d32" : "#b71c1c" }}>{margen.toFixed(1)}%</p>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: margen > 0 ? "var(--success-text)" : "var(--error-text)" }}>{margen.toFixed(1)}%</p>
                         </div>
                     </div>
 
@@ -219,19 +230,19 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
                             {prod.codigo_interno && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código interno</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código interno</p>
                                     <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.codigo_interno}</p>
                                 </div>
                             )}
                             {prod.codigo_barras && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código barras</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código barras</p>
                                     <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.codigo_barras}</p>
                                 </div>
                             )}
                             {prod.ubicacion && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ubicación</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ubicación</p>
                                     <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.ubicacion}</p>
                                 </div>
                             )}
@@ -250,16 +261,16 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         {stats.totalVentas > 0 ? (
                             <>
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
-                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, borderLeft: "3px solid var(--primary-mid)" }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Unidades vendidas</p>
+                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, border: "1px solid var(--border-light)" }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Unidades vendidas</p>
                                         <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>{stats.totalUnidades}</p>
                                     </div>
-                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, borderLeft: "3px solid rgb(var(--chart-1))" }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Total vendido</p>
+                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, border: "1px solid var(--border-light)" }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Total vendido</p>
                                         <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>{fmtMoneda(stats.totalVendido)}</p>
                                     </div>
-                                    <div style={{ padding: "12px 16px", background: stats.totalGanancia >= 0 ? "var(--success-bg)" : "var(--error-bg)", borderRadius: 12, borderLeft: `3px solid ${stats.totalGanancia >= 0 ? "var(--success-main)" : "var(--error-main)"}` }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ganancia total</p>
+                                    <div style={{ padding: "12px 16px", background: stats.totalGanancia >= 0 ? "var(--success-bg)" : "var(--error-bg)", borderRadius: 12, border: `1px solid ${stats.totalGanancia >= 0 ? "var(--success-main)" : "var(--error-main)"}` }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ganancia total</p>
                                         <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: stats.totalGanancia >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(stats.totalGanancia)}</p>
                                     </div>
                                 </div>
@@ -269,7 +280,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                         <thead>
                                             <tr style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border-primary)" }}>
                                                 {["Ticket", "Fecha", "Cant.", "Costo", "Total", "Ganancia"].map(h => (
-                                                    <th key={h} style={{ padding: "8px 10px", textAlign: "left", fontWeight: 700, fontSize: "0.62rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                                                    <th key={h} style={{ padding: "8px 10px", textAlign: "left", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                                                 ))}
                                             </tr>
                                         </thead>

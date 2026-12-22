@@ -35,6 +35,14 @@
   --error-text: hsl(0, 60%, 38%);
   --error-bg: hsl(0, 40%, 96%);
 
+  /* --- ESTADÍSTICAS / GASTOS ---
+     Tokens semánticos para "pendiente" y para el color de gasto en gráficas.
+     Antes eran hex sueltos (#b45309, #e08a3c) que no contrastaban en oscuro. */
+  --warning-main: hsl(32, 80%, 44%);
+  --warning-text: hsl(28, 80%, 33%);
+  --warning-bg: hsl(36, 80%, 94%);
+  --chart-gastos: 224 138 60;
+
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
@@ -140,6 +148,11 @@
   --error-main: hsl(0, 62%, 60%);
   --error-text: hsl(0, 70%, 72%);
   --error-bg: hsl(0, 35%, 18%);
+
+  /* Avisos en oscuro: ámbar más claro para mantener contraste AA */
+  --warning-main: hsl(36, 85%, 58%);
+  --warning-text: hsl(38, 90%, 72%);
+  --warning-bg: hsl(32, 40%, 18%);
 
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(212, 14%, 18%);
@@ -707,6 +720,11 @@
   --error-main: hsl(0, 62%, 60%);
   --error-text: hsl(0, 70%, 72%);
   --error-bg: hsl(0, 35%, 18%);
+
+  /* Avisos en oscuro: ámbar más claro para mantener contraste AA */
+  --warning-main: hsl(36, 85%, 58%);
+  --warning-text: hsl(38, 90%, 72%);
+  --warning-bg: hsl(32, 40%, 18%);
 
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(32, 81%, 94%);
@@ -2523,10 +2541,8 @@ select.pos-input {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
   color: var(--text-muted);
 }
 
@@ -2632,10 +2648,9 @@ select.pos-input {
   grid-template-columns: 78px minmax(0, 1fr) 110px 100px 84px;
   gap: 10px;
   padding: 0 12px 8px;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.2px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border-light);
 }
@@ -2657,7 +2672,6 @@ select.pos-input {
   align-items: center;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border-light);
-  border-left: 3px solid transparent;
   transition: background 0.15s;
 }
 
@@ -2665,9 +2679,9 @@ select.pos-input {
   background: var(--bg-card2);
 }
 
+/* Pendiente: tinte de fondo, sin barra lateral de acento (antes #f59e0b fijo). */
 .gasto-mov.is-pendiente {
-  border-left-color: #f59e0b;
-  background: var(--bg-warning);
+  background: var(--warning-bg);
 }
 
 .gasto-mov.is-descartado {
@@ -2698,7 +2712,7 @@ select.pos-input {
 
 .gasto-mov-cat {
   align-self: flex-start;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: var(--bg-card2);
   color: var(--text-muted);
@@ -2738,7 +2752,7 @@ select.pos-input {
 }
 
 .gasto-mov-monto .monto-pendiente {
-  color: #b45309;
+  color: var(--warning-text);
 }
 
 .gasto-mov-monto input {
@@ -2752,7 +2766,7 @@ select.pos-input {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
@@ -2797,6 +2811,141 @@ select.pos-input {
   color: var(--error-text);
 }
 
+/* ── Estadísticas: estados de error, filas accesibles, pestañas y ayudas ── */
+.est-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 16px;
+  text-align: center;
+}
+
+.est-error p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Fila de tabla expandible: foco visible al navegar con teclado. */
+.fila-expandible {
+  cursor: pointer;
+}
+
+.fila-expandible:hover {
+  background: var(--bg-card2);
+}
+
+.fila-expandible:focus-visible {
+  outline: 2px solid var(--primary-mid);
+  outline-offset: -2px;
+}
+
+/* Barra de pestañas accesible (un solo patrón para toda la sección). */
+.ui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+}
+
+.ui-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ui-tab:hover {
+  background: var(--bg-card2);
+  color: var(--text-main);
+}
+
+.ui-tab[aria-selected="true"] {
+  background: var(--primary-mid);
+  color: var(--on-primary);
+}
+
+.ui-tab:focus-visible {
+  outline: 2px solid var(--primary-mid);
+  outline-offset: 2px;
+}
+
+.ui-tab--sm {
+  padding: 6px 11px;
+  font-size: 0.78rem;
+}
+
+/* Ayuda contextual de una métrica (ⓘ): burbuja en hover y al enfocar. */
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  cursor: help;
+  flex-shrink: 0;
+}
+
+.info-tip:hover,
+.info-tip:focus-visible {
+  color: var(--primary-mid);
+}
+
+.info-tip:focus-visible {
+  outline: 2px solid var(--primary-mid);
+  outline-offset: 2px;
+}
+
+.info-tip-burbuja {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--card-shadow);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: left;
+}
+
+.info-tip:hover .info-tip-burbuja,
+.info-tip:focus-visible .info-tip-burbuja {
+  display: block;
+}
+
 @media (max-width: 720px) {
   .est-content {
     padding: 10px 12px 0;
@@ -2825,7 +2974,6 @@ select.pos-input {
     gap: 6px 10px;
     padding: 12px;
     border: 1px solid var(--border-light);
-    border-left-width: 3px;
     border-radius: 12px;
     margin-bottom: 8px;
   }

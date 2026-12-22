@@ -53,7 +53,7 @@ const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
     { id: "ventas", label: "Ventas", icon: "ShoppingCart" },
     { id: "gastos", label: "Gastos", icon: "Receipt" },
     { id: "crm", label: "CRM", icon: "Users" },
-    { id: "historial", label: "Historial", icon: "History" },
+    { id: "historial", label: "Registro", icon: "History" },
 ]
 
 const OPCIONES_PERIODO: { value: PresetPeriodo; label: string }[] = [
@@ -130,14 +130,25 @@ export default function Estadisticas() {
         return () => window.removeEventListener("popstate", leer)
     }, [puedeEstadisticas, puedeGastos])
 
-    // Refleja la pestaña activa en la URL sin recargar (replaceState).
+    // Refleja la pestaña activa en la URL sin recargar (replaceState). El
+    // parámetro ?sub= lo conserva la pestaña activa: cada hija lo lee/escribe
+    // con useSubTabUrl y el cambio de pestaña lo limpia en cambiarTab.
     useEffect(() => {
         if (!urlLista) return
         const url = new URL(window.location.href)
         url.searchParams.set("tab", tabPanel)
-        if (tabPanel !== "gastos") url.searchParams.delete("sub")
         window.history.replaceState(null, "", url.toString())
     }, [tabPanel, urlLista])
+
+    /** Cambio de pestaña hecho por el usuario: la sub-vista anterior no aplica. */
+    function cambiarTab(nuevo: string) {
+        if (nuevo === tabPanel) return
+        setTabPanel(nuevo as TabPanel)
+        const url = new URL(window.location.href)
+        url.searchParams.delete("sub")
+        url.searchParams.delete("filtro")
+        window.history.replaceState(null, "", url.toString())
+    }
 
     const {
         productos, cargando: cargandoBase, recargar, relacionImagen, isMobile,
@@ -266,6 +277,7 @@ export default function Estadisticas() {
                             cargando={analisis.cargando}
                             error={analisis.error}
                             onCerrar={analisis.cerrar}
+                            onReintentar={analisis.generar}
                         />
                     </div>
                 )}
@@ -283,7 +295,7 @@ export default function Estadisticas() {
                             ),
                         }))}
                         value={tabPanel}
-                        onChange={v => setTabPanel(v as TabPanel)}
+                        onChange={cambiarTab}
                         ariaLabel="Secciones de Estadísticas"
                         activeBackground="var(--primary-mid)"
                         radius={12}

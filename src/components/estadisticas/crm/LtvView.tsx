@@ -24,7 +24,7 @@ export default function LtvView({ ltv }: Props) {
                     <Icon name="TrendingUp" size={16} color="var(--primary-alter)" />
                     Valor de vida del cliente (LTV) · 12 meses
                 </h3>
-                <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                     Proyección con tus datos reales: ticket × frecuencia × retención × recencia
                 </span>
             </div>
@@ -54,7 +54,7 @@ export default function LtvView({ ltv }: Props) {
                         />
                     </div>
 
-                    <p style={{ margin: "0 0 8px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                    <p style={{ margin: "0 0 8px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>
                         LTV por segmento
                     </p>
                     {ltv.segmentos.filter(s => s.conteo > 0).length === 0 ? (
@@ -68,21 +68,21 @@ export default function LtvView({ ltv }: Props) {
                                     key={s.id}
                                     title={`${s.nombre}: ${s.conteo} clientes · gasto histórico ${fmtDinero(s.gasto_historico)}`}
                                     style={{
-                                        padding: "8px 12px", borderRadius: 10, fontSize: "0.74rem", fontWeight: 700,
+                                        padding: "8px 12px", borderRadius: 10, fontSize: "0.75rem", fontWeight: 700,
                                         background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
                                         display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap",
                                     }}
                                 >
                                     <span>{s.nombre}</span>
                                     <span style={{ color: "var(--primary-dark)" }}>LTV {fmtDinero(s.ltv_promedio)}</span>
-                                    <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.68rem" }}>
+                                    <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem" }}>
                                         · {s.conteo} cliente{s.conteo === 1 ? "" : "s"}
                                     </span>
                                 </div>
                             ))}
                         </div>
                     )}
-                    <p style={{ margin: "14px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "14px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                         El LTV por cliente también aparece en la columna «Gasto / LTV» de la cartera y en el resumen de cada ficha.
                     </p>
                 </>

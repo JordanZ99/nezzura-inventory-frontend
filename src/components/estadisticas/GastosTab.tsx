@@ -35,6 +35,8 @@ import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { useGastosForm } from "@/hooks/useGastosForm"
+import { useSubTabUrl } from "@/hooks/useSubTabUrl"
+import EstadoError from "./EstadoError"
 import GestionCategorias from "@/components/gastos/GestionCategorias"
 import GestionGastosProgramados from "@/components/GestionGastosProgramados"
 import MovimientoGasto from "@/components/gastos/MovimientoGasto"
@@ -44,12 +46,14 @@ import {
     useMovimientoReducido,
 } from "./GraficaTema"
 
-type SubGastos = "movimientos" | "programados"
+const SUBS_GASTOS = ["movimientos", "programados"] as const
+type SubGastos = typeof SUBS_GASTOS[number]
 type EstadoFiltro = "todos" | "pagado" | "pendiente" | "descartado"
 
 const POR_PAGINA = 20
-const COLOR_GASTO = "#e08a3c"
-const COLOR_PENDIENTE = "rgba(224, 138, 60, 0.42)"
+// Color de gasto: token semántico (--chart-gastos) para que siga el tema.
+const COLOR_GASTO = "rgb(var(--chart-gastos))"
+const COLOR_PENDIENTE = "rgb(var(--chart-gastos) / 0.42)"
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 function etiquetaPeriodo(iso: string): string {
@@ -58,11 +62,6 @@ function etiquetaPeriodo(iso: string): string {
     if (!anio || !mes || !dia) return iso
     if (dia === 1) return `${MESES_CORTOS[mes - 1]} ${String(anio).slice(2)}`
     return `${dia} ${MESES_CORTOS[mes - 1]}`
-}
-
-function leerSubUrl(): SubGastos {
-    if (typeof window === "undefined") return "movimientos"
-    return new URLSearchParams(window.location.search).get("sub") === "programados" ? "programados" : "movimientos"
 }
 
 interface Props {
@@ -97,8 +96,8 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
     const rangoKey = `${rango.desde ?? ""}|${rango.hasta ?? ""}|${todo ? "todo" : ""}`
     const reducido = useMovimientoReducido()
 
-    const [sub, setSub] = useState<SubGastos>("movimientos")
-    useEffect(() => { setSub(leerSubUrl()) }, [])
+    // Sub-vista (Movimientos / Programados) sincronizada con ?sub=.
+    const [sub, setSub] = useSubTabUrl<SubGastos>(SUBS_GASTOS, "movimientos")
 
     const [pagina, setPagina] = useState(1)
     const [busqueda, setBusqueda] = useState("")
@@ -160,15 +159,6 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
         if (lista && pagina > lista.total_paginas) setPagina(lista.total_paginas)
     }, [lista, pagina])
 
-    function cambiarSub(valor: SubGastos) {
-        setSub(valor)
-        const url = new URL(window.location.href)
-        url.searchParams.set("tab", "gastos")
-        if (valor === "programados") url.searchParams.set("sub", "programados")
-        else url.searchParams.delete("sub")
-        window.history.replaceState(null, "", url.toString())
-    }
-
     async function manejarRegistrar() {
         if (guardandoGasto) return
         setGuardandoGasto(true)
@@ -206,7 +196,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                         { value: "programados", label: (<><Icon name="CalendarClock" size={15} /> Programados</>) },
                     ]}
                     value={sub}
-                    onChange={cambiarSub}
+                    onChange={setSub}
                     ariaLabel="Sub-pestañas de Gastos"
                     activeBackground="var(--primary-mid)"
                     radius={11}
@@ -233,9 +223,9 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                     {/* ── KPIs ── */}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
                         <div style={CARD}>
-                            <p style={{ margin: "0 0 5px", fontSize: "0.66rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Pagado en el período</p>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Pagado en el período</p>
                             <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPagado)}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPagados} movimiento(s)</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPagados} movimiento(s)</p>
                         </div>
 
                         <button
@@ -246,27 +236,27 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             style={{
                                 ...CARD, textAlign: "left", cursor: "pointer", font: "inherit",
                                 border: estadoFiltro === "pendiente" ? "1.5px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                background: estadoFiltro === "pendiente" ? "var(--bg-warning)" : "var(--bg-card)",
+                                background: estadoFiltro === "pendiente" ? "var(--warning-bg)" : "var(--bg-card)",
                             }}
                         >
-                            <p style={{ margin: "0 0 5px", fontSize: "0.66rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
                                 Pendiente {estadoFiltro === "pendiente" && "· filtrando"}
                             </p>
-                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "#b45309", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPendiente)}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPendientes} por confirmar</p>
+                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--warning-text)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPendiente)}</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPendientes} por confirmar</p>
                         </button>
 
                         <div style={CARD}>
-                            <p style={{ margin: "0 0 5px", fontSize: "0.66rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Movimientos</p>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Movimientos</p>
                             <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{numPagados + numPendientes + numDescartados}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>{numDescartados} descartado(s)</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numDescartados} descartado(s)</p>
                         </div>
 
                         {pctVentas !== null && (
                             <div style={CARD}>
-                                <p style={{ margin: "0 0 5px", fontSize: "0.66rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Gastos sobre ventas</p>
+                                <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Gastos sobre ventas</p>
                                 <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{pctVentas.toFixed(1)}%</p>
-                                <p style={{ margin: "5px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>{fmtMoneda(totalVendido ?? 0)} vendidos</p>
+                                <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{fmtMoneda(totalVendido ?? 0)} vendidos</p>
                             </div>
                         )}
                     </div>
@@ -278,7 +268,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 <Icon name="Tags" size={17} color="var(--primary-mid)" />
                                 Gastos por categoría
                             </h3>
-                            {resumenQuery.isPending ? (
+                            {resumenQuery.isError ? (
+                                <EstadoError
+                                    mensaje="No pudimos cargar el resumen de gastos."
+                                    onReintentar={() => resumenQuery.refetch()}
+                                />
+                            ) : resumenQuery.isPending ? (
                                 <CargandoBloque mensaje="Cargando gastos…" tamano="sm" compacto style={{ padding: 12 }} />
                             ) : categorias.length === 0 ? (
                                 <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
@@ -297,7 +292,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                                         <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                                             {c.categoria}
                                                         </span>
-                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                                        <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                                                             {c.num} mov.
                                                         </span>
                                                     </div>
@@ -311,7 +306,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                                         {fmtMoneda(total)}
                                                     </span>
                                                     {c.pendiente > 0 && (
-                                                        <span style={{ fontSize: "0.64rem", fontWeight: 700, color: "#b45309" }}>
+                                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--warning-text)" }}>
                                                             {fmtMoneda(c.pendiente)} pend.
                                                         </span>
                                                     )}
@@ -320,10 +315,10 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                         )
                                     })}
                                     <div style={{ display: "flex", gap: 12, marginTop: 2 }}>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                             <span style={{ width: 8, height: 8, borderRadius: 99, background: COLOR_GASTO }} /> Pagado
                                         </span>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                             <span style={{ width: 8, height: 8, borderRadius: 99, background: COLOR_PENDIENTE }} /> Pendiente
                                         </span>
                                     </div>
@@ -336,7 +331,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 <Icon name="ChartBar" size={17} color="var(--primary-mid)" />
                                 Evolución de gastos pagados
                             </h3>
-                            {resumenQuery.isPending ? (
+                            {resumenQuery.isError ? (
+                                <EstadoError
+                                    mensaje="No pudimos cargar la evolución de gastos."
+                                    onReintentar={() => resumenQuery.refetch()}
+                                />
+                            ) : resumenQuery.isPending ? (
                                 <CargandoBloque mensaje="Cargando serie…" tamano="sm" compacto style={{ padding: 12 }} />
                             ) : datosSerie.length === 0 ? (
                                 <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
@@ -374,7 +374,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             <h3 style={{ ...TITULO, marginBottom: 0 }}>
                                 <Icon name="ListChecks" size={17} color="var(--primary-mid)" />
                                 Movimientos
-                                <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                     {totalMovimientos} en total
                                 </span>
                             </h3>
@@ -410,7 +410,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             />
                         </div>
 
-                        {listaQuery.isPending ? (
+                        {listaQuery.isError ? (
+                            <EstadoError
+                                mensaje="No pudimos cargar los movimientos. Revisa tu conexión e inténtalo de nuevo."
+                                onReintentar={() => listaQuery.refetch()}
+                            />
+                        ) : listaQuery.isPending ? (
                             <CargandoBloque mensaje="Cargando movimientos…" tamano="sm" compacto style={{ padding: 16 }} />
                         ) : gastosPagina.length === 0 ? (
                             <div style={{ textAlign: "center", padding: "34px 12px", color: "var(--text-muted)" }}>
@@ -531,7 +536,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     </button>
                                 ))}
                             </div>
-                            <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                                 {form.form.estado === "pagado"
                                     ? "Sale de caja ahora y cuenta en la ganancia neta."
                                     : "Queda por confirmar; no descuenta hasta marcarlo como pagado."}
@@ -589,12 +594,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmEliminarGastoId !== null && (
                 <ModalConfirmacion
                     icon="Trash2"
-                    iconBg="#ffeef0"
-                    iconColor="#ad4955ff"
+                    iconBg="var(--error-bg)"
+                    iconColor="var(--error-text)"
                     titulo="Eliminar gasto"
                     mensaje="¿Estás seguro de eliminar este gasto? Esta acción no se puede deshacer."
                     btnConfirmar="Sí, eliminar"
-                    btnColor="#ad4955ff"
+                    btnColor="var(--error-main)"
                     onCancelar={() => form.setConfirmEliminarGastoId(null)}
                     onConfirmar={() => form.eliminar(form.confirmEliminarGastoId as number)}
                 />
@@ -602,12 +607,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmDescartarGastoId !== null && (
                 <ModalConfirmacion
                     icon="X"
-                    iconBg="#f3f4f6"
-                    iconColor="#6b7280"
+                    iconBg="var(--bg-card2)"
+                    iconColor="var(--text-muted)"
                     titulo="Descartar gasto pendiente"
                     mensaje="¿Estás seguro de descartar este gasto pendiente? El gasto se marcará como descartado y no contará en las estadísticas."
                     btnConfirmar="Sí, descartar"
-                    btnColor="#6b7280"
+                    btnColor="var(--text-muted)"
                     onCancelar={() => form.setConfirmDescartarGastoId(null)}
                     onConfirmar={() => form.descartar(form.confirmDescartarGastoId as number)}
                 />
@@ -615,12 +620,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmEliminarCatGasto !== null && (
                 <ModalConfirmacion
                     icon="Trash2"
-                    iconBg="#ffeef0"
-                    iconColor="#ad4955ff"
+                    iconBg="var(--error-bg)"
+                    iconColor="var(--error-text)"
                     titulo="Eliminar categoría"
                     mensaje={`¿Eliminar la categoría "${form.confirmEliminarCatGasto}"? Los gastos existentes se reasignarán a "Otros".`}
                     btnConfirmar="Sí, eliminar"
-                    btnColor="#ad4955ff"
+                    btnColor="var(--error-main)"
                     onCancelar={() => form.setConfirmEliminarCatGasto(null)}
                     onConfirmar={form.confirmarEliminarCategoriaGasto}
                 />

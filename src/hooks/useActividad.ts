@@ -46,5 +46,6 @@ export function useActividad(params: ActividadFiltros & { pagina: number }) {
         limit: q.data?.limit ?? POR_PAGINA,
         cargando: q.isPending,
         error: q.error,
+        refetch: q.refetch,
     }
 }

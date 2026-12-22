@@ -37,7 +37,7 @@ export function TooltipTema({ active, payload, label, formatter }: TooltipTemaPr
             borderRadius: 10,
             padding: "8px 10px",
             boxShadow: "var(--card-shadow)",
-            fontSize: "0.72rem",
+            fontSize: "0.75rem",
             color: "var(--text-main)",
             maxWidth: 260,
         }}>
@@ -68,7 +68,7 @@ export function LeyendaSeries({ items }: { items: { nombre: string; color: strin
     return (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginBottom: 8 }}>
             {items.map(item => (
-                <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 99, background: item.color, flexShrink: 0 }} />
                     {item.nombre}
                 </span>

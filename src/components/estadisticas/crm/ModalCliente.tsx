@@ -90,7 +90,7 @@ export default function ModalCliente({
                 type="button"
                 className="btn-ghost"
                 onClick={() => setMostrarMas(v => !v)}
-                style={{ fontSize: "0.74rem", padding: "6px 10px", marginBottom: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+                style={{ fontSize: "0.75rem", padding: "6px 10px", marginBottom: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
                 aria-expanded={mostrarMas}
             >
                 <Icon name={mostrarMas ? "ChevronUp" : "ChevronDown"} size={14} />

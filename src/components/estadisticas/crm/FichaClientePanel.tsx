@@ -127,13 +127,14 @@ export default function FichaClientePanel({
                                 </p>
                             )}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                             <button
                                 type="button"
                                 className="btn-ghost"
                                 onClick={() => anterior && onNavegar(anterior.id)}
                                 disabled={!anterior}
                                 title={anterior ? `Anterior: ${anterior.nombre}` : "Sin cliente anterior"}
+                                aria-label={anterior ? `Cliente anterior: ${anterior.nombre}` : "Sin cliente anterior"}
                                 style={{ padding: "5px 7px", opacity: anterior ? 1 : 0.35 }}
                             >
                                 <Icon name="ChevronLeft" size={16} />
@@ -144,6 +145,7 @@ export default function FichaClientePanel({
                                 onClick={() => siguiente && onNavegar(siguiente.id)}
                                 disabled={!siguiente}
                                 title={siguiente ? `Siguiente: ${siguiente.nombre}` : "Sin siguiente cliente"}
+                                aria-label={siguiente ? `Cliente siguiente: ${siguiente.nombre}` : "Sin siguiente cliente"}
                                 style={{ padding: "5px 7px", opacity: siguiente ? 1 : 0.35 }}
                             >
                                 <Icon name="ChevronRight" size={16} />
@@ -153,6 +155,7 @@ export default function FichaClientePanel({
                                 className="btn-ghost"
                                 onClick={onCerrar}
                                 title="Cerrar ficha"
+                                aria-label="Cerrar ficha del cliente"
                                 style={{ padding: "5px 7px", marginLeft: 4 }}
                             >
                                 <Icon name="X" size={16} />
@@ -164,35 +167,35 @@ export default function FichaClientePanel({
                         <>
                             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 12 }}>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.6rem", textTransform: "uppercase", fontWeight: 700 }}>Compras</span>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Compras</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{ficha.compras}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.6rem", textTransform: "uppercase", fontWeight: 700 }}>Gasto</span>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Gasto</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtDinero(ficha.total_gastado)}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.6rem", textTransform: "uppercase", fontWeight: 700 }}>Puntos</span>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Puntos</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtPuntos(ficha.saldo_puntos)}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.6rem", textTransform: "uppercase", fontWeight: 700 }}>LTV proy.</span>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>LTV proy.</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtDinero(ltvProyectado ?? 0)}</strong>
                                 </div>
                             </div>
                             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-                                <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.72rem", padding: "6px 10px" }} onClick={onEditar}>
+                                <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px" }} onClick={onEditar}>
                                     <Icon name="Pencil" size={13} /> Editar
                                 </button>
-                                <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.72rem", padding: "6px 10px" }} onClick={onPuntos}>
+                                <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px" }} onClick={onPuntos}>
                                     <Icon name="Coins" size={13} /> Puntos
                                 </button>
                                 {ficha.activo ? (
-                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.72rem", padding: "6px 10px", color: "var(--error-text)" }} onClick={onDarDeBaja}>
+                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px", color: "var(--error-text)" }} onClick={onDarDeBaja}>
                                         <Icon name="UserX" size={13} color="var(--error-text)" /> Dar de baja
                                     </button>
                                 ) : (
-                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.72rem", padding: "6px 10px" }} onClick={onReactivar}>
+                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px" }} onClick={onReactivar}>
                                         <Icon name="UserCheck" size={13} /> Reactivar
                                     </button>
                                 )}
@@ -203,7 +206,7 @@ export default function FichaClientePanel({
 
                 {/* Pestañas con subrayado (no pills: las pills quedan para filtros/etiquetas) */}
                 {ficha && (
-                    <div style={{ display: "flex", gap: 0, padding: "0 20px", borderBottom: "1px solid var(--border-primary)", flexShrink: 0 }}>
+                    <div role="tablist" aria-label="Secciones de la ficha" style={{ display: "flex", gap: 0, padding: "0 20px", borderBottom: "1px solid var(--border-primary)", flexShrink: 0 }}>
                         {([
                             { id: "resumen" as TabFicha, label: "Resumen" },
                             { id: "actividad" as TabFicha, label: `Actividad${(ficha.interacciones?.length ?? 0) > 0 ? ` (${ficha.interacciones.length})` : ""}` },
@@ -251,13 +254,13 @@ export default function FichaClientePanel({
 
                             {ficha.notas && (
                                 <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-card2)", marginBottom: 14 }}>
-                                    <p style={{ margin: "0 0 3px", fontSize: "0.64rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Notas</p>
+                                    <p style={{ margin: "0 0 3px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Notas</p>
                                     <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-main)" }}>{ficha.notas}</p>
                                 </div>
                             )}
 
                             <div>
-                                <p style={{ margin: "0 0 6px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Etiquetas</p>
+                                <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Etiquetas</p>
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                                     {etiquetasCargando && <LoaderInline mensaje="Cargando…" size={12} />}
                                     {etiquetas.map(e => {
@@ -275,7 +278,7 @@ export default function FichaClientePanel({
                                                 title={asignada ? "Quitar del cliente" : "Asignar al cliente"}
                                                 style={{
                                                     display: "inline-flex", alignItems: "center", gap: 5,
-                                                    padding: "4px 10px", borderRadius: 999, fontSize: "0.7rem", fontWeight: 700,
+                                                    padding: "4px 10px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700,
                                                     cursor: "pointer", border: "1px solid var(--border-primary)",
                                                     background: asignada ? "var(--primary-mid)" : "var(--bg-card2)",
                                                     color: asignada ? "#fff" : "var(--text-main)",
@@ -310,7 +313,7 @@ export default function FichaClientePanel({
                                     <button
                                         type="button"
                                         className="btn-ghost"
-                                        style={{ fontSize: "0.7rem", padding: "6px 10px" }}
+                                        style={{ fontSize: "0.75rem", padding: "6px 10px" }}
                                         onClick={onCrearEtiqueta}
                                         disabled={guardandoEtiqueta || !nuevaEtiquetaNombre.trim()}
                                     >
@@ -341,7 +344,7 @@ export default function FichaClientePanel({
                                 <button
                                     type="button"
                                     className="btn-primary"
-                                    style={{ fontSize: "0.72rem", padding: "7px 12px", border: "none" }}
+                                    style={{ fontSize: "0.75rem", padding: "7px 12px", border: "none" }}
                                     onClick={onRegistrarInteraccion}
                                     disabled={guardandoInteraccion || !textoInteraccion.trim()}
                                 >
@@ -372,7 +375,7 @@ export default function FichaClientePanel({
                                                 </p>
                                                 <p style={{ margin: "1px 0 0", color: "var(--text-main)", wordBreak: "break-word" }}>{i.texto}</p>
                                             </div>
-                                            <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap", fontSize: "0.7rem" }}>{fmtFechaNegocio(i.fecha, zona)}</span>
+                                            <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap", fontSize: "0.75rem" }}>{fmtFechaNegocio(i.fecha, zona)}</span>
                                         </div>
                                     )
                                 })}

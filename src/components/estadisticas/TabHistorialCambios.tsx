@@ -14,7 +14,7 @@
 // haga falta). Lectura pura: nada admite edición ni borrado (append-only).
 // ==============================================================================
 
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useState, type KeyboardEvent } from "react"
 import { useQuery } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
@@ -24,12 +24,17 @@ import type {
     EventoActividad, AccionActividad, DominioActividad,
 } from "@/types"
 import { useActividad, fechaHace90Dias } from "@/hooks/useActividad"
+import { useSubTabUrl } from "@/hooks/useSubTabUrl"
 import { fmtNumero, fmtFechaHora } from "@/lib/formato"
 import { useTenant } from "@/contexts/TenantContext"
+import EstadoError from "./EstadoError"
 
 const ELEMENTOS_POR_PAGINA = 50
 
-type Vista = "actividad" | "inventario" | "clientes" | "cobros"
+// Las 4 vistas actuales: Actividad (todo o filtrada por dominio) e Inventario.
+// "clientes" y "cobros" son Actividad con dominio fijo (compatibilidad de URL).
+const VISTAS = ["actividad", "inventario", "clientes", "cobros"] as const
+type Vista = typeof VISTAS[number]
 
 // ── Etiquetas / colores compartidos ─────────────────────────────────────────
 
@@ -43,14 +48,16 @@ const ETIQUETAS_DOMINIO: Record<DominioActividad, string> = {
     orden: "Orden",
 }
 
+// Colores por dominio/acción: tokens del tema (antes hex fijos que se leían mal
+// en los temas oscuros). El fondo tintado se deriva con color-mix.
 const COLOR_DOMINIO: Record<DominioActividad, string> = {
-    producto: "#7c3aed",
-    cliente: "#0369a1",
-    cobro: "#047857",
-    venta: "#b45309",
-    gasto: "#be123c",
-    plan: "#0e7490",
-    orden: "#9333ea",
+    producto: "var(--primary-alter)",
+    cliente: "rgb(var(--chart-1))",
+    cobro: "var(--success-text)",
+    venta: "var(--warning-text)",
+    gasto: "var(--error-text)",
+    plan: "rgb(var(--chart-4))",
+    orden: "var(--primary-mid)",
 }
 
 const ETIQUETAS_ACCION: Record<AccionActividad, string> = {
@@ -64,13 +71,13 @@ const ETIQUETAS_ACCION: Record<AccionActividad, string> = {
 }
 
 const COLOR_ACCION: Record<AccionActividad, string> = {
-    crear: "#047857",
-    editar: "#7c3aed",
-    eliminar: "#b71c1c",
-    abonar: "#047857",
-    quitar_abono: "#b45309",
-    generar: "#0369a1",
-    ajustar_puntos: "#b45309",
+    crear: "var(--success-text)",
+    editar: "var(--primary-alter)",
+    eliminar: "var(--error-text)",
+    abonar: "var(--success-text)",
+    quitar_abono: "var(--warning-text)",
+    generar: "rgb(var(--chart-1))",
+    ajustar_puntos: "var(--warning-text)",
 }
 
 const ETIQUETAS_ORIGEN: Record<OrigenMovimiento, string> = {
@@ -85,8 +92,8 @@ const ETIQUETAS_ORIGEN: Record<OrigenMovimiento, string> = {
 
 const COLOR_TIPO: Record<TipoMovimiento, string> = {
     entrada: "var(--success-text)",
-    salida: "#b71c1c",
-    ajuste: "#b45309",
+    salida: "var(--error-text)",
+    ajuste: "var(--warning-text)",
 }
 
 // Etiquetas legibles para las llaves del JSONB `detalle` (062).
@@ -200,8 +207,8 @@ export default function TabHistorialCambios() {
     const zona = tenant?.zona_horaria
     const tenantId = tenant?.tenant_id
 
-    // ── Vista (chips) ──
-    const [vista, setVista] = useState<Vista>("actividad")
+    // ── Vista sincronizada con ?sub= ──
+    const [vista, setVista] = useSubTabUrl<Vista>(VISTAS, "actividad")
 
     // ── Ventana de fechas compartida (default: 90 días atrás; vacío = hoy) ──
     const [desde, setDesde] = useState(fechaHace90Dias)
@@ -222,7 +229,7 @@ export default function TabHistorialCambios() {
     const dominioActivo =
         vista === "clientes" ? "cliente" :
         vista === "cobros" ? "cobro" : undefined
-    const { eventos, total: totalActividad, cargando } = useActividad({
+    const { eventos, total: totalActividad, cargando, error: errorActividad, refetch: reintentarActividad } = useActividad({
         pagina,
         limit: ELEMENTOS_POR_PAGINA,
         dominio: dominioActivo,
@@ -249,6 +256,14 @@ export default function TabHistorialCambios() {
     const esInventario = vista === "inventario"
     const total = esInventario ? totalInventario : totalActividad
     const totalPaginas = Math.max(1, Math.ceil(total / ELEMENTOS_POR_PAGINA))
+
+    /** Enter/Espacio sobre una fila expandible (evita depender del ratón). */
+    function alternarConTeclado(e: KeyboardEvent<HTMLTableRowElement>, id: string) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            setExpandido(prev => (prev === id ? null : id))
+        }
+    }
 
     const estilosInput = {
         padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border-primary)",
@@ -277,19 +292,19 @@ export default function TabHistorialCambios() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <Icon name="History" size={16} color="var(--primary-alter)" />
-                        <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>Historial completo</h3>
+                        <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>Registro de cambios</h3>
                     </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        <button onClick={() => setVista("actividad")} style={estiloChip(vista === "actividad")}>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="group" aria-label="Vistas del registro">
+                        <button type="button" onClick={() => setVista("actividad")} aria-pressed={vista === "actividad"} style={estiloChip(vista === "actividad")}>
                             <Icon name="Activity" size={14} /> Actividad
                         </button>
-                        <button onClick={() => setVista("inventario")} style={estiloChip(vista === "inventario")}>
+                        <button type="button" onClick={() => setVista("inventario")} aria-pressed={vista === "inventario"} style={estiloChip(vista === "inventario")}>
                             <Icon name="Package" size={14} /> Inventario
                         </button>
-                        <button onClick={() => setVista("clientes")} style={estiloChip(vista === "clientes")}>
+                        <button type="button" onClick={() => setVista("clientes")} aria-pressed={vista === "clientes"} style={estiloChip(vista === "clientes")}>
                             <Icon name="Users" size={14} /> Clientes
                         </button>
-                        <button onClick={() => setVista("cobros")} style={estiloChip(vista === "cobros")}>
+                        <button type="button" onClick={() => setVista("cobros")} aria-pressed={vista === "cobros"} style={estiloChip(vista === "cobros")}>
                             <Icon name="Wallet" size={14} /> Cobros
                         </button>
                     </div>
@@ -297,7 +312,7 @@ export default function TabHistorialCambios() {
 
                 {/* Ventana de fechas + filtros de la vista */}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
-                    <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--text-muted)" }}>Ventana</span>
+                    <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>Ventana</span>
                     <input type="date" value={desde} onChange={e => setDesde(e.target.value)} style={estilosInput} />
                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: 600 }}>a</span>
                     <input type="date" value={hasta} onChange={e => setHasta(e.target.value)} style={estilosInput} />
@@ -327,7 +342,7 @@ export default function TabHistorialCambios() {
                     )}
                 </div>
 
-                <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                     {esInventario
                         ? "Registro inmutable de cada cambio de stock: qué entró, qué salió y por qué. Expande una fila para ver los IDs (producto_id, id_lote, referencia_id)."
                         : "Registro inmutable de ediciones (foto, precios, clientes, etiquetas, abonos y cuotas). Expande una fila para ver qué cambió. Ventana por defecto: los últimos 90 días."}
@@ -342,17 +357,27 @@ export default function TabHistorialCambios() {
                             <thead>
                                 <tr style={{ background: "var(--bg-card2)" }}>
                                     {["Fecha", "Producto", "Movimiento", "Cantidad", "Stock en lote", "Concepto", ""].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                                             {h}
                                         </th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
+                                {movimientosQuery.isError && (
+                                    <tr>
+                                        <td colSpan={7} style={{ padding: 8 }}>
+                                            <EstadoError
+                                                mensaje="No pudimos cargar los movimientos de inventario."
+                                                onReintentar={() => movimientosQuery.refetch()}
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
                                 {movimientosQuery.isPending && (
                                     <tr><td colSpan={7} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando historial…" compacto style={{ padding: 28 }} /></td></tr>
                                 )}
-                                {!movimientosQuery.isPending && movimientos.length === 0 && (
+                                {!movimientosQuery.isPending && !movimientosQuery.isError && movimientos.length === 0 && (
                                     <tr>
                                         <td colSpan={7} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>
                                             {tipoFiltro || origenFiltro
@@ -365,8 +390,14 @@ export default function TabHistorialCambios() {
                                     const abierto = expandido === m.id
                                     return (
                                         <Fragment key={m.id}>
-                                            <tr style={{ borderTop: "1px solid var(--border-primary)", cursor: "pointer" }}
-                                                onClick={() => setExpandido(abierto ? null : m.id)}>
+                                            <tr
+                                                tabIndex={0}
+                                                aria-expanded={abierto}
+                                                className="fila-expandible"
+                                                style={{ borderTop: "1px solid var(--border-primary)" }}
+                                                onClick={() => setExpandido(abierto ? null : m.id)}
+                                                onKeyDown={e => alternarConTeclado(e, m.id)}
+                                            >
                                                 <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFechaHora(m.fecha, zona)}</td>
                                                 <td style={{ padding: "10px 14px", fontWeight: 800 }}>
                                                     {m.producto}
@@ -422,17 +453,27 @@ export default function TabHistorialCambios() {
                             <thead>
                                 <tr style={{ background: "var(--bg-card2)" }}>
                                     {["Fecha", "Dominio", "Acción", "Detalle"].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                                             {h}
                                         </th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
+                                {errorActividad && (
+                                    <tr>
+                                        <td colSpan={4} style={{ padding: 8 }}>
+                                            <EstadoError
+                                                mensaje="No pudimos cargar la actividad del negocio."
+                                                onReintentar={() => reintentarActividad()}
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
                                 {cargando && (
                                     <tr><td colSpan={4} style={{ padding: 0 }}><CargandoBloque mensaje="Cargando actividad…" compacto style={{ padding: 28 }} /></td></tr>
                                 )}
-                                {!cargando && eventos.length === 0 && (
+                                {!cargando && !errorActividad && eventos.length === 0 && (
                                     <tr>
                                         <td colSpan={4} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>
                                             Sin actividad en la ventana elegida: aparecerá al editar productos, clientes y cobros.
@@ -444,15 +485,21 @@ export default function TabHistorialCambios() {
                                     const campos = ev.detalle ? Object.entries(ev.detalle as Record<string, unknown>) : []
                                     return (
                                         <Fragment key={ev.id}>
-                                            <tr style={{ borderTop: "1px solid var(--border-primary)", cursor: "pointer" }}
-                                                onClick={() => setExpandido(abierto ? null : ev.id)}>
+                                            <tr
+                                                tabIndex={0}
+                                                aria-expanded={abierto}
+                                                className="fila-expandible"
+                                                style={{ borderTop: "1px solid var(--border-primary)" }}
+                                                onClick={() => setExpandido(abierto ? null : ev.id)}
+                                                onKeyDown={e => alternarConTeclado(e, ev.id)}
+                                            >
                                                 <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                                                     {fmtFechaHora(ev.fecha, zona)}
                                                 </td>
                                                 <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
                                                     <span style={{
-                                                        padding: "3px 10px", borderRadius: 999, fontWeight: 800, fontSize: "0.7rem",
-                                                        background: `${COLOR_DOMINIO[ev.dominio]}1a`, color: COLOR_DOMINIO[ev.dominio],
+                                                        padding: "3px 10px", borderRadius: 999, fontWeight: 800, fontSize: "0.75rem",
+                                                        background: `color-mix(in srgb, ${COLOR_DOMINIO[ev.dominio]} 14%, transparent)`, color: COLOR_DOMINIO[ev.dominio],
                                                     }}>
                                                         {ETIQUETAS_DOMINIO[ev.dominio]}
                                                     </span>
@@ -479,7 +526,7 @@ export default function TabHistorialCambios() {
                                             {abierto && (
                                                 <tr style={{ background: "var(--bg-card2)" }}>
                                                     <td colSpan={4} style={{ padding: "10px 18px" }}>
-                                                        <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 700, marginBottom: 6, fontFamily: "monospace" }}>
+                                                        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, marginBottom: 6, fontFamily: "monospace" }}>
                                                             {ev.entidad && ev.entidad.length > 4 ? `${ev.dominio}/${ev.entidad}` : ev.dominio}
                                                             {ev.entidad_id ? ` · id: ${ev.entidad_id}` : ""}
                                                         </div>
@@ -490,9 +537,9 @@ export default function TabHistorialCambios() {
                                                                         <span style={{ color: "var(--text-muted)", fontWeight: 800 }}>{ETIQUETAS_CAMPO[campo] ?? campo}:</span>{" "}
                                                                         {Array.isArray(valor) && valor.length === 2 ? (
                                                                             <>
-                                                                                <span style={{ color: "#b71c1c", textDecoration: "line-through" }}>{fmtValor(valor[0])}</span>
+                                                                                <span style={{ color: "var(--error-text)", textDecoration: "line-through" }}>{fmtValor(valor[0])}</span>
                                                                                 <Icon name="ArrowRight" size={12} color="var(--text-muted)" />
-                                                                                <span style={{ color: "#047857", fontWeight: 700 }}>{fmtValor(valor[1])}</span>
+                                                                                <span style={{ color: "var(--success-text)", fontWeight: 700 }}>{fmtValor(valor[1])}</span>
                                                                             </>
                                                                         ) : (
                                                                             <span style={{ fontWeight: 700 }}>{fmtValor(valor)}</span>

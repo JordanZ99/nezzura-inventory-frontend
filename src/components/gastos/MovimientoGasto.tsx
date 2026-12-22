@@ -20,7 +20,7 @@ interface Props extends AccionesFilaGasto {
 function estadoBadge(estado?: string) {
     switch ((estado || "").toLowerCase()) {
         case "pendiente":
-            return { label: "Pendiente", bg: "var(--bg-warning)", color: "#b45309" }
+            return { label: "Pendiente", bg: "var(--warning-bg)", color: "var(--warning-text)" }
         case "descartado":
             return { label: "Descartado", bg: "var(--bg-card2)", color: "var(--text-muted)" }
         default:

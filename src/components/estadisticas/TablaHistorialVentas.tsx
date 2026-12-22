@@ -6,7 +6,7 @@
 // orden y paginación.
 // ==============================================================================
 
-import { useState } from "react"
+import { Fragment, useState, type KeyboardEvent } from "react"
 import type { Dispatch, SetStateAction } from "react"
 import type { Orden } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
@@ -107,11 +107,19 @@ export default function TablaHistorialVentas({
     const zona = tenant?.zona_horaria
     const [ordenAbierta, setOrdenAbierta] = useState<string | null>(null)
 
+    /** Enter/Espacio sobre la fila del ticket la expande o colapsa. */
+    function alternarConTeclado(e: KeyboardEvent<HTMLTableRowElement>, id: string, abierta: boolean) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            setOrdenAbierta(abierta ? null : id)
+        }
+    }
+
     return (
         <div className="card fade-up" style={{ overflow: "hidden" }}>
             <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border-primary)", display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                    <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>Historial de Tickets</h2>
+                    <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>Tickets del período</h2>
                     <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>{totalTickets} ticket(s)</span>
                 </div>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -120,6 +128,7 @@ export default function TablaHistorialVentas({
                         <input
                             type="text"
                             placeholder="Buscar por producto o folio..."
+                            aria-label="Buscar tickets por producto o folio"
                             value={busquedaVentas}
                             onChange={e => setBusquedaVentas(e.target.value)}
                             style={{
@@ -133,7 +142,7 @@ export default function TablaHistorialVentas({
                             }}
                         />
                         {busquedaVentas && (
-                            <button onClick={() => setBusquedaVentas("")} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: "var(--text-muted)" }}>
+                            <button type="button" onClick={() => setBusquedaVentas("")} aria-label="Limpiar búsqueda de tickets" title="Limpiar búsqueda" style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: "var(--text-muted)", display: "inline-flex", alignItems: "center" }}>
                                 <Icon name="X" size={14} />
                             </button>
                         )}
@@ -143,6 +152,7 @@ export default function TablaHistorialVentas({
                         <select
                             value={ordenVentas}
                             onChange={e => setOrdenVentas(e.target.value)}
+                            aria-label="Ordenar tickets"
                             style={{
                                 padding: "8px 12px",
                                 borderRadius: 10,
@@ -169,7 +179,7 @@ export default function TablaHistorialVentas({
                     <thead>
                         <tr style={{ background: "var(--bg-card2)", color: "var(--text-muted)", borderBottom: "1px solid var(--border-primary)" }}>
                             {["Ticket", "Fecha", "Productos", "Total", "Ganancia", "Estado", ""].map(h => (
-                                <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 700, fontSize: "0.7rem", textTransform: "uppercase" }}>{h}</th>
+                                <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase" }}>{h}</th>
                             ))}
                         </tr>
                     </thead>
@@ -179,17 +189,19 @@ export default function TablaHistorialVentas({
                             const abierta = ordenAbierta === o.id
                             const { visibles, ocultos } = resumenProductos(o)
                             return (
-                                <>
+                                <Fragment key={o.id}>
                                     <tr
-                                        key={o.id}
+                                        tabIndex={0}
+                                        aria-expanded={abierta}
+                                        className="fila-expandible"
                                         onClick={() => setOrdenAbierta(abierta ? null : o.id)}
-                                        style={{ borderBottom: "1px solid var(--border-light)", cursor: "pointer", opacity: anulada ? 0.6 : 1, background: abierta ? "var(--bg-card2)" : "transparent" }}
-                                        className="hover:bg-primary-50/30"
+                                        onKeyDown={e => alternarConTeclado(e, o.id, abierta)}
+                                        style={{ borderBottom: "1px solid var(--border-light)", opacity: anulada ? 0.6 : 1, background: abierta ? "var(--bg-card2)" : "transparent" }}
                                     >
                                         <td style={{ padding: "12px 16px", fontWeight: 700 }}>
                                             #{o.n_ticket}
                                             {o.mesa_nombre && (
-                                                <span style={{ marginLeft: 6, fontSize: "0.62rem", fontWeight: 800, color: "#6d28d9", background: "#ede9fe", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
+                                                <span style={{ marginLeft: 6, fontSize: "0.75rem", fontWeight: 800, color: "var(--primary-alter)", background: "color-mix(in srgb, var(--primary-alter) 14%, transparent)", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
                                                     {o.mesa_nombre}
                                                 </span>
                                             )}
@@ -214,7 +226,7 @@ export default function TablaHistorialVentas({
                                         </td>
                                     </tr>
                                     {abierta && (
-                                        <tr key={`${o.id}-detalle`}>
+                                        <tr>
                                             <td colSpan={7} style={{ padding: "0 16px 16px", background: "var(--bg-card2)" }}>
                                                 {/* Barra de acciones del ticket: editar fecha + anular */}
                                                 <div style={{
@@ -247,12 +259,12 @@ export default function TablaHistorialVentas({
                                                                 <option value="tarjeta_debito">Tarjeta débito</option>
                                                                 <option value="tarjeta_credito">Tarjeta crédito</option>
                                                             </select>
-                                                            <button onClick={guardarEdicionOrden} disabled={guardando} title="Guardar ticket" style={{ background: "none", border: "none", cursor: guardando ? "not-allowed" : "pointer" }}>
-                                                                <Icon name="Save" size={16} color="var(--primary-dark)" />
-                                                            </button>
-                                                            <button onClick={() => setOrdenEditando(null)} disabled={guardando} title="Cancelar" style={{ background: "none", border: "none", cursor: "pointer" }}>
-                                                                <Icon name="X" size={16} color="#b71c1c" />
-                                                            </button>
+                                                                    <button type="button" onClick={guardarEdicionOrden} disabled={guardando} title="Guardar ticket" aria-label="Guardar cambios del ticket" style={{ background: "none", border: "none", cursor: guardando ? "not-allowed" : "pointer", minWidth: 36, minHeight: 36, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                                                                        <Icon name="Save" size={16} color="var(--primary-dark)" />
+                                                                    </button>
+                                                                    <button type="button" onClick={() => setOrdenEditando(null)} disabled={guardando} title="Cancelar" aria-label="Cancelar edición del ticket" style={{ background: "none", border: "none", cursor: "pointer", minWidth: 36, minHeight: 36, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                                                                        <Icon name="X" size={16} color="var(--error-text)" />
+                                                                    </button>
                                                         </div>
                                                     ) : (
                                                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -263,7 +275,7 @@ export default function TablaHistorialVentas({
                                                                 <Pill color="gray">{ETIQUETA_METODO[o.metodo_pago] || o.metodo_pago}</Pill>
                                                             )}
                                                             {!anulada && (
-                                                                <button onClick={() => iniciarEdicionOrden(o)} title="Editar fecha y pago del ticket" style={{ background: "none", border: "none", cursor: "pointer" }}>
+                                                                <button type="button" onClick={() => iniciarEdicionOrden(o)} title="Editar fecha y pago del ticket" aria-label="Editar fecha y método de pago del ticket" style={{ background: "none", border: "none", cursor: "pointer", minWidth: 36, minHeight: 36, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                                                                     <Icon name="Pencil" size={15} color="var(--text-muted)" />
                                                                 </button>
                                                             )}
@@ -274,12 +286,13 @@ export default function TablaHistorialVentas({
                                                     </span>
                                                     {!anulada && (
                                                         <button
+                                                            type="button"
                                                             onClick={(e) => { e.stopPropagation(); setConfirmAnularOrdenId(o.id) }}
                                                             disabled={guardando}
                                                             style={{
                                                                 display: "flex", alignItems: "center", gap: 6,
-                                                                padding: "6px 12px", borderRadius: 8, border: "1px solid #f2b8b5",
-                                                                background: "#fdecea", color: "#b71c1c",
+                                                                padding: "6px 12px", borderRadius: 8, border: "1px solid var(--error-main)",
+                                                                background: "var(--error-bg)", color: "var(--error-text)",
                                                                 fontWeight: 700, fontSize: "0.75rem", cursor: guardando ? "not-allowed" : "pointer",
                                                             }}
                                                         >
@@ -293,7 +306,7 @@ export default function TablaHistorialVentas({
                                                         <thead>
                                                             <tr style={{ color: "var(--text-muted)" }}>
                                                                 {["Renglón", "Fecha", "Producto", "Costo", "Precio", "Ganancia", "Acciones"].map(h => (
-                                                                    <th key={h} style={{ padding: "8px 12px", textAlign: "left", fontWeight: 700, fontSize: "0.62rem", textTransform: "uppercase", borderBottom: "1px solid var(--border-primary)" }}>{h}</th>
+                                                                    <th key={h} style={{ padding: "8px 12px", textAlign: "left", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", borderBottom: "1px solid var(--border-primary)" }}>{h}</th>
                                                                 ))}
                                                             </tr>
                                                         </thead>
@@ -317,7 +330,7 @@ export default function TablaHistorialVentas({
                                             </td>
                                         </tr>
                                     )}
-                                </>
+                                </Fragment>
                             )
                         })}
                         {totalTickets === 0 && (

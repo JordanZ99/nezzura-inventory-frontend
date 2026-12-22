@@ -49,12 +49,6 @@ export default function FidelizacionView({ stats, zona }: Props) {
         <div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
                 <CardKpi
-                    label="Ventas identificadas"
-                    valor={`${(stats?.pct_identificadas ?? 0).toFixed(0)}%`}
-                    detalle={`${stats?.tickets_identificadas ?? 0} de ${stats?.tickets_total ?? 0} tickets`}
-                    borde="rgb(var(--chart-3))"
-                />
-                <CardKpi
                     label="Ticket con vs sin cliente"
                     valor={fmtDinero(stats?.ticket_con_cliente ?? 0)}
                     detalle={`Sin cliente: ${fmtDinero(stats?.ticket_sin_cliente ?? 0)}`}
@@ -78,7 +72,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
             <div className="card" style={{ padding: "16px 20px", marginBottom: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
                     <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>El programa de puntos en el tiempo</h3>
-                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                         {stats && stats.tickets_total > 0
                             ? `${stats.tickets_identificadas} de ${stats.tickets_total} tickets del período están ligados a un cliente`
                             : "Sin ventas identificadas en el período"}
@@ -214,7 +208,7 @@ export default function FidelizacionView({ stats, zona }: Props) {
                             <thead>
                                 <tr style={{ background: "var(--bg-card2)" }}>
                                     {["#", "Cliente", "Compras", "Total gastado", "Saldo", "Última compra"].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "8px 12px", fontSize: "0.66rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                                        <th key={h} style={{ textAlign: "left", padding: "8px 12px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>

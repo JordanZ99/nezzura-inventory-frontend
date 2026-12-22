@@ -18,6 +18,7 @@ import type {
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import { useEsMovil } from "@/hooks/useEsMovil"
+import { useSubTabUrl } from "@/hooks/useSubTabUrl"
 import type { RangoFechas } from "@/lib/api"
 import CarteraView from "./crm/CarteraView"
 import FidelizacionView from "./crm/FidelizacionView"
@@ -27,6 +28,9 @@ import ModalCliente from "./crm/ModalCliente"
 import ModalPuntos from "./crm/ModalPuntos"
 import TabsCRM from "./crm/TabsCRM"
 import { FORM_VACIO, type FormCliente, type SubTabCRM } from "./crm/tipos"
+
+// Sub-pestañas del CRM (sincronizadas con ?sub=).
+const SUBS_CRM = ["clientes", "fidelizacion", "valor"] as const
 
 interface Props {
     rango: RangoFechas
@@ -48,8 +52,8 @@ export default function TabCRM({ rango, todo }: Props) {
     }
     const valorPunto = tenant?.puntos_valor_punto ?? 1
 
-    // ── Sub-pestaña activa ──
-    const [subTab, setSubTab] = useState<SubTabCRM>("clientes")
+    // ── Sub-pestaña activa (sobrevive al refresco: ?tab=crm&sub=…) ──
+    const [subTab, setSubTab] = useSubTabUrl<SubTabCRM>(SUBS_CRM, "clientes")
 
     // ── Búsqueda (debounce) + filtros de la cartera ──
     const [busqueda, setBusqueda] = useState("")
@@ -381,6 +385,8 @@ export default function TabCRM({ rango, todo }: Props) {
                     clientes={clientes}
                     clientesFiltrados={clientesFiltrados}
                     cargando={clientesQuery.isPending}
+                    error={clientesQuery.isError}
+                    onReintentar={() => clientesQuery.refetch()}
                     stats={stats}
                     segmentos={segmentos}
                     segmentoSel={segmentoSel}

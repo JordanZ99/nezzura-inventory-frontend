@@ -88,7 +88,7 @@ export default function ModalPuntos({
             )}
 
             <div style={{ marginTop: 16 }}>
-                <p style={{ margin: "0 0 8px", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Historial de movimientos</p>
+                <p style={{ margin: "0 0 8px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Historial de movimientos</p>
                 <div style={{ maxHeight: 200, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
                     {movimientos.length === 0 && <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>Sin movimientos todavía.</p>}
                     {movimientos.map(m => (
