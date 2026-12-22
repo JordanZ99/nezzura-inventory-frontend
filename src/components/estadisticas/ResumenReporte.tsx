@@ -5,12 +5,17 @@
 // ¿cuánto gané?, ¿en qué se fue el dinero?—.
 //
 // Escritorio: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta), la
-// gráfica de evolución y "Más detalle del período" plegado (Top productos y
-// Cobros). Móvil (≤767px): la Ganancia neta es la única tarjeta KPI (con
-// comparativa vs período anterior, tickets/promedio y aviso de gastos
-// pendientes) y las tarjetas operativas se promueven a la par de la gráfica
-// (Top productos, Cobros y Ventas por categoría). El desglose del resultado
-// se abre en un modal al pulsar/tocar la Ganancia neta. Un número, un lugar.
+// gráfica de evolución y "Más detalle del período" plegado (Top productos,
+// Ventas por categoría y Cobros). Móvil (≤767px): la Ganancia neta es la
+// única tarjeta KPI (con comparativa vs período anterior, tickets/promedio
+// y aviso de gastos pendientes) y las tarjetas operativas se promueven a la
+// par de la gráfica. El desglose del resultado se abre en un modal al
+// pulsar/tocar la Ganancia neta. Un número, un lugar.
+//
+// Cada tarjeta operativa usa una gráfica distinta para no apilar listas de
+// barras horizontales idénticas: ranking con barras (Top productos), dona
+// (Ventas por categoría) y barra apilada del mix de pago (Cobros). Cobros es
+// la menos prioritaria del Resumen, así que va siempre al final.
 // ==============================================================================
 
 import { useEffect, useMemo, useState, type ReactNode } from "react"
@@ -18,8 +23,11 @@ import {
     Area,
     Bar,
     CartesianGrid,
+    Cell,
     ComposedChart,
     Line,
+    Pie,
+    PieChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
@@ -68,12 +76,12 @@ function etiquetaPeriodo(iso: string): string {
 const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, puntos: 0, no_registrado: 0 }
 type RubroCobro = keyof typeof CERO_COBROS
 
-const RUBROS_COBRO: { key: RubroCobro; label: string; icon: string }[] = [
-    { key: "efectivo", label: "Efectivo", icon: "Banknote" },
-    { key: "tarjeta_debito", label: "Débito", icon: "CreditCard" },
-    { key: "tarjeta_credito", label: "Crédito", icon: "CreditCard" },
-    { key: "puntos", label: "Puntos", icon: "Gift" },
-    { key: "no_registrado", label: "No registrado", icon: "CircleQuestionMark" },
+const RUBROS_COBRO: { key: RubroCobro; label: string }[] = [
+    { key: "efectivo", label: "Efectivo" },
+    { key: "tarjeta_debito", label: "Débito" },
+    { key: "tarjeta_credito", label: "Crédito" },
+    { key: "puntos", label: "Puntos" },
+    { key: "no_registrado", label: "No registrado" },
 ]
 
 const EJE_X = {
@@ -315,10 +323,11 @@ function TablaTerminales({ porTerminal }: { porTerminal: ResumenStats["por_termi
 }
 
 /**
- * Tarjeta "Cobros del período": mezcla por método de pago, propinas y
- * terminales. `compacta` (móvil) cambia las filas con barra por una barra
- * apilada única + leyenda, y pliega los terminales tras un desplegable para
- * no alargar la tarjeta.
+ * Tarjeta "Cobros del período": barra apilada del mix de pago + leyenda con
+ * porcentaje y monto, propinas y terminales. Es la tarjeta menos prioritaria
+ * del Resumen (el detalle operativo del cobro, no una pregunta de resultado),
+ * así que se coloca al final. `compacta` (móvil) pliega los terminales tras
+ * un desplegable para no alargar la tarjeta.
  */
 function TarjetaCobros({
     cobros,
@@ -326,16 +335,13 @@ function TarjetaCobros({
     porTerminal,
     compacta,
     colores,
-    colorVenta,
 }: {
     cobros: ResumenStats["cobros_por_metodo"]
     propinas: number
     porTerminal: ResumenStats["por_terminal"]
     compacta?: boolean
-    /** Paleta para los segmentos de la barra apilada (móvil). */
+    /** Paleta para los segmentos de la barra apilada. */
     colores: string[]
-    /** Color de las barras del layout de escritorio (sin cambios vs. antes). */
-    colorVenta: string
 }) {
     const rubrosActivos = RUBROS_COBRO.filter(r => cobros[r.key] > 0)
     const totalCobrado = rubrosActivos.reduce((s, r) => s + cobros[r.key], 0)
@@ -357,7 +363,7 @@ function TarjetaCobros({
                 </p>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                    {rubrosActivos.length > 0 && (compacta ? (
+                    {rubrosActivos.length > 0 && (
                         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                             <div
                                 className="est-cobro-stack"
@@ -387,33 +393,7 @@ function TarjetaCobros({
                                 ))}
                             </div>
                         </div>
-                    ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                            {rubrosActivos.map(r => {
-                                const monto = cobros[r.key]
-                                const pct = pctDe(r.key)
-                                return (
-                                    <div key={r.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8 }}>
-                                        <div style={{ minWidth: 0 }}>
-                                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)" }}>
-                                                    <Icon name={r.icon as never} size={13} color="var(--primary-alter)" />
-                                                    {r.label}
-                                                </span>
-                                                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(0)}%</span>
-                                            </div>
-                                            <div style={{ height: 6, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
-                                                <div style={{ height: "100%", width: `${Math.max(3, pct)}%`, background: colorVenta, borderRadius: 99 }} />
-                                            </div>
-                                        </div>
-                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
-                                            {fmtMoneda(monto)}
-                                        </span>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    ))}
+                    )}
                     {propinas > 0 && (
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--text-muted)" }}>
@@ -445,14 +425,86 @@ function TarjetaCobros({
     )
 }
 
+/** Tooltip de la dona de categorías: monto, participación y detalle de ventas. */
+function TooltipDona({ active, payload, total }: { active?: boolean; payload?: any[]; total: number }) {
+    if (!active || !payload || payload.length === 0) return null
+    const d = payload[0]?.payload
+    if (!d) return null
+    const pct = total > 0 ? (d.total / total) * 100 : 0
+    return (
+        <div style={{
+            background: "var(--bg-card2)",
+            border: "1px solid var(--border-primary)",
+            borderRadius: 10,
+            padding: "8px 10px",
+            boxShadow: "var(--card-shadow)",
+            fontSize: "0.75rem",
+            color: "var(--text-main)",
+            maxWidth: 240,
+        }}>
+            <p style={{ margin: "0 0 4px", fontWeight: 800, wordBreak: "break-word" }}>{d.categoria}</p>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 8, height: 8, borderRadius: 99, background: d.fill, flexShrink: 0 }} />
+                <strong style={{ fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(d.total)}</strong>
+                <span style={{ color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(1)}%</span>
+            </div>
+            {/* "Otras" agrupa varias categorías: sumar sus tickets duplicaría
+                ventas, así que solo se muestra el detalle de las categorías reales. */}
+            {!d.esOtras && (
+                <p style={{ margin: "3px 0 0", color: "var(--text-muted)", fontWeight: 600 }}>
+                    {d.unidades} u. · {d.num_ventas} venta(s)
+                </p>
+            )}
+        </div>
+    )
+}
+
 /**
- * Tarjeta "Ventas por categoría": participación por categoría del período.
- * La suma puede superar las ventas totales porque un producto con varias
- * categorías cuenta en cada una (se aclara en el InfoTip).
+ * Tarjeta "Ventas por categoría": dona con el peso relativo de cada categoría
+ * (top 5 + "Otras") y leyenda con monto y participación. El centro destaca la
+ * categoría líder. Usar una dona aquí evita sumar otra lista de barras
+ * horizontales al Resumen. La suma puede superar las ventas totales porque un
+ * producto con varias categorías cuenta en cada una (se aclara en el InfoTip):
+ * los porcentajes son sobre la suma de categorías, no sobre las ventas.
  */
-function TarjetaCategorias({ categorias, color }: { categorias: StatsCategoria[]; color: string }) {
-    const top = categorias.slice(0, 8)
-    const max = Math.max(...top.map(c => c.total), 1)
+function TarjetaCategorias({
+    categorias,
+    colores,
+    animar,
+}: {
+    categorias: StatsCategoria[]
+    colores: string[]
+    animar: boolean
+}) {
+    // Top 5 + "Otras": con más porciones la dona se vuelve ilegible. El
+    // backend ya entrega las categorías ordenadas por venta descendente.
+    const datos = useMemo(() => {
+        const filas = categorias.slice(0, 5).map((c, i) => ({
+            categoria: c.categoria,
+            total: c.total,
+            unidades: c.unidades,
+            num_ventas: c.num_ventas,
+            esOtras: false,
+            fill: colores[i % colores.length] ?? "var(--primary-mid)",
+        }))
+        const resto = categorias.slice(5)
+        if (resto.length > 0) {
+            filas.push({
+                categoria: `Otras (${resto.length})`,
+                total: resto.reduce((s, c) => s + c.total, 0),
+                unidades: resto.reduce((s, c) => s + c.unidades, 0),
+                num_ventas: 0,
+                esOtras: true,
+                // El último color de la paleta es el neutro del tema: "Otras"
+                // no debe competir visualmente con las categorías líderes.
+                fill: colores[5] ?? "var(--text-muted)",
+            })
+        }
+        return filas
+    }, [categorias, colores])
+
+    const total = datos.reduce((s, d) => s + d.total, 0)
+    const lider = datos[0]
 
     return (
         <div style={CARD}>
@@ -464,38 +516,66 @@ function TarjetaCategorias({ categorias, color }: { categorias: StatsCategoria[]
                     texto="Un producto puede pertenecer a varias categorías: su venta se cuenta en cada una, así que la suma de las categorías puede superar las ventas del período."
                 />
             </h3>
-            {top.length === 0 ? (
+            {datos.length === 0 ? (
                 <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
                     Sin ventas por categoría en el período.
                 </p>
             ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
-                    {top.map((c, i) => (
-                        <div key={c.categoria} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
-                            <span style={{
-                                width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
-                            }}>
-                                {i + 1}
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+                    <div style={{ position: "relative", width: 170, height: 170, flexShrink: 0 }}>
+                        <PieChart width={170} height={170} accessibilityLayer>
+                            <Pie
+                                data={datos}
+                                dataKey="total"
+                                nameKey="categoria"
+                                cx={85}
+                                cy={85}
+                                innerRadius={56}
+                                outerRadius={82}
+                                paddingAngle={datos.length > 1 ? 2 : 0}
+                                cornerRadius={3}
+                                stroke="var(--bg-card)"
+                                strokeWidth={1}
+                                isAnimationActive={animar}
+                                animationBegin={0}
+                                animationDuration={800}
+                                animationEasing="ease-out"
+                            >
+                                {datos.map(d => <Cell key={d.categoria} fill={d.fill} />)}
+                            </Pie>
+                            <Tooltip content={(props: any) => <TooltipDona {...props} total={total} />} />
+                        </PieChart>
+                        {/* Centro de la dona: participación y nombre de la categoría
+                            líder. El dato también está en la leyenda, así que se
+                            oculta a lectores de pantalla para no duplicarlo. */}
+                        <div aria-hidden style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", textAlign: "center" }}>
+                            <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>
+                                {total > 0 ? `${((lider.total / total) * 100).toFixed(0)}%` : "—"}
                             </span>
-                            <div style={{ minWidth: 0 }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                        {c.categoria}
-                                    </span>
-                                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
-                                        {c.unidades} u. · {c.num_ventas} venta(s)
-                                    </span>
-                                </div>
-                                <div style={{ height: 7, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
-                                    <div style={{ height: "100%", width: `${Math.max(4, (c.total / max) * 100)}%`, borderRadius: 99, background: color }} />
-                                </div>
-                            </div>
-                            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
-                                {fmtMoneda(c.total)}
+                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", maxWidth: 96, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {lider.categoria}
                             </span>
                         </div>
-                    ))}
+                    </div>
+                    {/* Leyenda a ancho completo bajo la dona: los nombres de
+                        categoría no se recortan en tarjetas angostas. */}
+                    <div style={{ width: "100%", minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+                        {datos.map(d => {
+                            const pct = total > 0 ? (d.total / total) * 100 : 0
+                            return (
+                                <div key={d.categoria} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", gap: 10, alignItems: "center" }}>
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", minWidth: 0 }}>
+                                        <span style={{ width: 8, height: 8, borderRadius: 99, background: d.fill, flexShrink: 0 }} />
+                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.categoria}</span>
+                                    </span>
+                                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{pct.toFixed(0)}%</span>
+                                    <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
+                                        {fmtMoneda(d.total)}
+                                    </span>
+                                </div>
+                            )
+                        })}
+                    </div>
                 </div>
             )}
         </div>
@@ -729,7 +809,11 @@ export default function ResumenReporte({
             </div>
 
             {/* ── Operativo: en móvil son tarjetas a la par de la gráfica; en
-                 escritorio sigue plegado en "Más detalle del período" ── */}
+                 escritorio siguen plegadas en "Más detalle del período".
+                 Orden por prioridad: Top productos → Categorías → Cobros
+                 (el mix de pago es el detalle menos prioritario, va al final).
+                 Cada tarjeta usa una gráfica distinta: barras de ranking,
+                 dona y barra apilada. ── */}
             {movil ? (
                 <>
                     <TarjetaTopProductos
@@ -739,21 +823,20 @@ export default function ResumenReporte({
                         colorVenta={colorVenta}
                         colorGanancia={colorGanancia}
                     />
+                    <TarjetaCategorias categorias={topCategorias} colores={chartColors} animar={animar} />
                     <TarjetaCobros
                         cobros={cobros}
                         propinas={propinas}
                         porTerminal={porTerminal}
                         compacta
                         colores={chartColors}
-                        colorVenta={colorVenta}
                     />
-                    <TarjetaCategorias categorias={topCategorias} color={colorVenta} />
                 </>
             ) : (
                 <details className="est-detalle">
                     <summary>
                         <span>Más detalle del período</span>
-                        <span className="est-detalle-sub">Top productos y cobros por método</span>
+                        <span className="est-detalle-sub">Top productos, categorías y cobros por método</span>
                     </summary>
                     <div>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
@@ -764,12 +847,12 @@ export default function ResumenReporte({
                                 colorVenta={colorVenta}
                                 colorGanancia={colorGanancia}
                             />
+                            <TarjetaCategorias categorias={topCategorias} colores={chartColors} animar={animar} />
                             <TarjetaCobros
                                 cobros={cobros}
                                 propinas={propinas}
                                 porTerminal={porTerminal}
                                 colores={chartColors}
-                                colorVenta={colorVenta}
                             />
                         </div>
                     </div>

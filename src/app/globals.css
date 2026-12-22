@@ -3036,7 +3036,7 @@ select.pos-input {
   color: var(--warning-text);
 }
 
-/* Cobros en móvil: una barra apilada del mix de pago + leyenda compacta. */
+/* Cobros: barra apilada del mix de pago + leyenda compacta (móvil y escritorio). */
 .est-cobro-stack {
   display: flex;
   height: 12px;
