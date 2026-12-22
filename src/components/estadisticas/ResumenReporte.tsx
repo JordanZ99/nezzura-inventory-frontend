@@ -1,15 +1,14 @@
 "use client"
 // ==============================================================================
 // src/components/estadisticas/ResumenReporte.tsx
-// Pestaña "Resumen": un vistazo para responder 4 preguntas —¿cuánto vendí?,
-// ¿cuánto gané?, ¿en qué se fue el dinero?, ¿qué hago ahora?—.
+// Pestaña "Resumen": un vistazo para responder 3 preguntas —¿cuánto vendí?,
+// ¿cuánto gané?, ¿en qué se fue el dinero?—.
 //
-// Arriba del pliegue: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta),
-// la ecuación del resultado en una línea y la gráfica de evolución. El
-// Análisis Inteligente se asoma como una cinta de un hallazgo clave.
-// Lo operativo (Top productos y Cobros) vive en "Más detalle del período" y
-// se eliminó "Costo vs ganancia" (repetía KPI + flujo y su barra siempre
-// sumaba 100 %). Un número, un lugar.
+// Arriba del pliegue: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta)
+// y la gráfica de evolución. El desglose del resultado se abre en un modal al
+// pulsar/tocar la tarjeta de Ganancia neta. Lo operativo (Top productos y
+// Cobros) vive en "Más detalle del período". Se eliminó "Costo vs ganancia"
+// (repetía KPI + flujo y su barra siempre sumaba 100 %). Un número, un lugar.
 // ==============================================================================
 
 import { useMemo, useState, type ReactNode } from "react"
@@ -25,22 +24,18 @@ import {
     YAxis,
 } from "recharts"
 import type { FilaSerie, ResumenStats } from "@/types"
-import type { RangoFechas } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { Modal } from "@/components/ui/Modal"
 import { fmtMoneda } from "@/lib/formato"
 import { useCountUp } from "@/hooks/useCountUp"
 import { useChartColors } from "@/hooks/useChartColors"
-import { useAnalisisInteligente } from "@/hooks/useAnalisisInteligente"
-import { obtenerModo } from "@/lib/local/modo"
 import {
     TooltipTema,
     formatoEjeMoneda,
     useMovimientoReducido,
 } from "./GraficaTema"
 import InfoTip from "./InfoTip"
-import PanelAnalisisInteligente from "./PanelAnalisisInteligente"
 
 interface Props {
     cargando: boolean
@@ -52,9 +47,6 @@ interface Props {
     ticketPromedio: number
     serie: FilaSerie[]
     resumen: ResumenStats | null
-    /** Período elegido: el análisis inteligente se calcula sobre el mismo. */
-    rango: RangoFechas
-    todo: boolean
     /** Enlace real para revisar los gastos pendientes en su pestaña. */
     onVerGastosPendientes?: () => void
 }
@@ -181,13 +173,6 @@ function KpiCard({
     return <div className={clases}>{contenido}</div>
 }
 
-/** Icono y color para la cinta del hallazgo clave según su severidad. */
-const TONO_CINTA: Record<string, { icono: string; color: string }> = {
-    rojo: { icono: "TriangleAlert", color: "var(--error-main)" },
-    amarillo: { icono: "CircleAlert", color: "var(--warning-main)" },
-    verde: { icono: "CircleCheck", color: "var(--success-main)" },
-}
-
 export default function ResumenReporte({
     cargando,
     totalVendido,
@@ -198,8 +183,6 @@ export default function ResumenReporte({
     ticketPromedio,
     serie,
     resumen,
-    rango,
-    todo,
     onVerGastosPendientes,
 }: Props) {
     const reducido = useMovimientoReducido()
@@ -215,16 +198,6 @@ export default function ResumenReporte({
     const margenBruto = totalVendido > 0 ? (gananciaBruta / totalVendido) * 100 : 0
     const margenNeto = totalVendido > 0 ? (gananciaNeta / totalVendido) * 100 : 0
     const tickets = resumen?.tickets ?? 0
-
-    // Análisis Inteligente: bajo demanda y dentro del Resumen (no empuja las
-    // pestañas). En modo local se oculta: exige la serie histórica de la nube.
-    const esLocal = obtenerModo() === "local"
-    const analisis = useAnalisisInteligente({ desde: rango.desde, hasta: rango.hasta, todo })
-    const clave = useMemo(() => {
-        if (!analisis.datos || analisis.datos.hallazgos.length === 0) return null
-        const orden: Record<string, number> = { rojo: 0, amarillo: 1, verde: 2 }
-        return [...analisis.datos.hallazgos].sort((a, b) => (orden[a.severidad] ?? 3) - (orden[b.severidad] ?? 3))[0]
-    }, [analisis.datos])
 
     const datosSerie = useMemo(
         () => serie.map(f => ({ ...f, etiqueta: etiquetaPeriodo(f.periodo) })),
@@ -303,67 +276,6 @@ export default function ResumenReporte({
                     pista="Ver desglose"
                 />
             </div>
-
-            {/* ── Análisis Inteligente: cinta de 1 hallazgo o panel bajo demanda ── */}
-            {!esLocal && (
-                <div className="est-analisis-bloque">
-                    {!analisis.abierto && (
-                        <div className="est-analisis-cinta">
-                            {analisis.error ? (
-                                <>
-                                    <Icon name="TriangleAlert" size={16} color="var(--error-main)" />
-                                    <p>No pudimos generar el análisis de este período.</p>
-                                    <button type="button" className="est-link-btn" onClick={analisis.generar}>
-                                        Reintentar
-                                    </button>
-                                </>
-                            ) : analisis.datos ? (
-                                <>
-                                    {clave ? (
-                                        <>
-                                            <Icon
-                                                name={(TONO_CINTA[clave.severidad]?.icono ?? "CircleAlert") as never}
-                                                size={16}
-                                                color={TONO_CINTA[clave.severidad]?.color ?? "var(--warning-main)"}
-                                            />
-                                            <p><strong>{clave.titulo}</strong> — {clave.detalle}</p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Icon name="CircleCheck" size={16} color="var(--success-main)" />
-                                            <p>
-                                                {analisis.datos.cold_start
-                                                    ? "Aún hay pocos datos para analizar este período."
-                                                    : "Todo en orden: no hay alertas para este período."}
-                                            </p>
-                                        </>
-                                    )}
-                                    <button type="button" className="est-link-btn" onClick={analisis.mostrar}>
-                                        Ver análisis completo
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <Icon name="Sparkles" size={16} color="var(--primary-mid)" />
-                                    <p>¿Qué conviene revisar? Analiza ventas, stock y gastos de este período.</p>
-                                    <button type="button" className="est-link-btn" onClick={analisis.generar}>
-                                        Analizar período
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    )}
-                    {analisis.abierto && (
-                        <PanelAnalisisInteligente
-                            datos={analisis.datos}
-                            cargando={analisis.cargando}
-                            error={analisis.error}
-                            onCerrar={analisis.ocultar}
-                            onReintentar={analisis.generar}
-                        />
-                    )}
-                </div>
-            )}
 
             {/* ── Evolución: gráfica protagonista ── */}
             <div className="est-resumen-evolucion" style={CARD}>

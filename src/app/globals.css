@@ -2955,11 +2955,10 @@ select.pos-input {
     align-items: center;
   }
 
-  /* Resumen móvil: KPIs → gráfica → análisis → detalle (ecuación plegada) */
+  /* Resumen móvil: KPIs → gráfica → detalle (el desglose vive en el modal de Ganancia neta) */
   .est-resumen > .est-kpis { order: 1; }
   .est-resumen > .est-resumen-evolucion { order: 2; }
-  .est-resumen > .est-analisis-bloque { order: 3; }
-  .est-resumen > .est-detalle { order: 4; }
+  .est-resumen > .est-detalle { order: 3; }
 
   /* Más aire al final para que la barra flotante no tape controles */
   .est-shell {
@@ -3176,34 +3175,6 @@ select.pos-input {
   outline: 2px solid var(--primary-mid);
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-/* Cinta de un hallazgo clave del Análisis Inteligente. */
-.est-analisis-cinta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 9px 14px;
-  border-radius: 12px;
-  background: var(--bg-card);
-  border: 1px dashed var(--border-primary);
-}
-
-.est-analisis-cinta p {
-  flex: 1 1 240px;
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
-.est-analisis-cinta p strong {
-  color: var(--text-main);
-}
-
-.est-analisis-cinta .est-link-btn {
-  margin-left: auto;
 }
 
 /* Divulgación: "Más detalle del período". */

@@ -27,7 +27,6 @@ import { rolesApi } from "./roles"
 import { traficoApi } from "./trafico"
 import { clientesApi } from "./clientes"
 import { conteosApi } from "./conteos"
-import { analiticaApi } from "./analitica"
 import { museApi } from "./muse"
 import { ApiError } from "./client"
 
@@ -61,7 +60,6 @@ export * from "./roles"
 export * from "./trafico"
 export * from "./clientes"
 export * from "./conteos"
-export * from "./analitica"
 export * from "./muse"
 
 /** Llamado en modo local a una función aún no portada → error explicado. */
@@ -335,9 +333,6 @@ export const api = {
     ...conModoDoble(traficoApi),
     ...conModoDoble(clientesApi, clientesLocalAdapt),
     ...conModoDoble(conteosApi, conteosLocalAdapt),
-    // Analítica Inteligente: sin puerto local (exige serie histórica de toda
-    // la vida del negocio); la UI oculta su entrada en modo local.
-    ...conModoDoble(analiticaApi),
     // Conector IA (MCP): solo existe en la nube — en Modo Local responde con
     // el error explicado de pendienteEnLocal.
     ...conModoDoble(museApi),

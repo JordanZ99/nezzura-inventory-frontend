@@ -201,8 +201,6 @@ export default function Estadisticas() {
                         ticketPromedio={ticketPromedio}
                         serie={serie}
                         resumen={resumen}
-                        rango={rango}
-                        todo={todo}
                         onVerGastosPendientes={puedeGastos ? verGastosPendientes : undefined}
                     />
                 )}
