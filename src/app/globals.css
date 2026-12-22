@@ -2589,7 +2589,14 @@ select.pos-input {
   border-top: 1px dashed var(--border-primary);
 }
 
-.est-periodo-custom label {
+.est-hoja-fechas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: flex-end;
+}
+
+.est-hoja-fechas label {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -2598,10 +2605,10 @@ select.pos-input {
   color: var(--text-muted);
 }
 
-.est-periodo-custom input {
+.est-hoja-fechas input {
   padding: 8px 10px;
   font-size: 0.8rem;
-  min-height: 38px;
+  min-height: 40px;
 }
 
 .est-periodo-meta {
@@ -2646,6 +2653,351 @@ select.pos-input {
 
 @keyframes estSpin {
   to { transform: rotate(360deg); }
+}
+
+.est-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border-primary);
+  border-top-color: var(--primary-mid);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .est-spinner {
+    animation: estSpin 0.8s linear infinite;
+  }
+}
+
+/* ── KPIs del Resumen: base escritorio; en móvil se define un layout explícito ── */
+.est-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .est-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.est-kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 13px 15px;
+  min-width: 0;
+}
+
+.est-kpi--positivo {
+  background: var(--success-bg);
+  border-color: var(--success-main);
+}
+
+.est-kpi--negativo {
+  background: var(--error-bg);
+  border-color: var(--error-main);
+}
+
+.est-kpi-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.est-kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: var(--text-muted);
+}
+
+.est-kpi-icono {
+  display: inline-flex;
+}
+
+.est-kpi-valor {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-kpi-valor--positivo {
+  color: var(--success-text);
+}
+
+.est-kpi-valor--negativo {
+  color: var(--error-text);
+}
+
+.est-kpi-nota {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.est-kpi-nota--positivo {
+  color: var(--success-text);
+}
+
+.est-kpi-nota--negativo {
+  color: var(--error-text);
+}
+
+.est-ecuacion--movil {
+  display: none;
+}
+
+/* Disparador de período (móvil): solo aparece bajo 768px */
+.est-periodo-trigger {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* El período se convierte en un disparador compacto → hoja inferior */
+  .est-periodo.est-periodo--escritorio {
+    display: none;
+  }
+
+  .est-periodo-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    margin-bottom: 10px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    box-shadow: var(--card-shadow);
+    color: var(--text-main);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .est-periodo-trigger:focus-visible {
+    outline: 2px solid var(--primary-mid);
+    outline-offset: 2px;
+  }
+
+  .est-periodo-trigger-icono {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--bg-card2);
+    flex-shrink: 0;
+  }
+
+  .est-periodo-trigger-texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .est-periodo-trigger-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .est-periodo-trigger-valor {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hoja inferior para elegir período */
+  .est-hoja-periodo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .est-hoja-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .est-hoja-preset {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-primary);
+    background: var(--bg-card2);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .est-hoja-preset[aria-pressed="true"] {
+    background: var(--primary-mid);
+    border-color: var(--primary-mid);
+    color: var(--on-primary);
+  }
+
+  .est-hoja-preset:focus-visible {
+    outline: 2px solid var(--primary-mid);
+    outline-offset: 2px;
+  }
+
+  .est-hoja-preset--ancho {
+    grid-column: 1 / -1;
+  }
+
+  .est-hoja-custom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border-primary);
+  }
+
+  .est-hoja-sub {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .est-hoja-fechas label {
+    flex: 1 1 130px;
+  }
+
+  .est-hoja-fechas input {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .est-hoja-aplicar {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  /* Pestañas en una sola fila desplazable horizontalmente */
+  .ui-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ui-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ui-tab,
+  .ui-tab--sm {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 13px;
+  }
+
+  /* Resumen móvil: KPIs → gráfica → análisis → detalle (ecuación plegada) */
+  .est-resumen > .est-kpis { order: 1; }
+  .est-resumen > .est-resumen-evolucion { order: 2; }
+  .est-resumen > .est-analisis-bloque { order: 3; }
+  .est-resumen > .est-detalle { order: 4; }
+
+  .est-ecuacion--escritorio {
+    display: none;
+  }
+
+  .est-ecuacion--movil {
+    display: flex;
+    margin: 0 0 16px;
+  }
+
+  /* Más aire al final para que la barra flotante no tape controles */
+  .est-shell {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* KPIs: Ganancia neta protagonista + 3 filas compactas (sin rejilla automática) */
+  .est-kpis {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .est-kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cab valor"
+      "nota valor";
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+
+  .est-kpi-cab {
+    grid-area: cab;
+    margin: 0;
+    justify-content: flex-start;
+  }
+
+  .est-kpi-icono {
+    display: none;
+  }
+
+  .est-kpi-valor {
+    grid-area: valor;
+    font-size: 1.08rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .est-kpi-nota {
+    grid-area: nota;
+    margin: 2px 0 0;
+  }
+
+  .est-kpi--hero {
+    order: -1;
+    display: block;
+    padding: 14px 16px;
+  }
+
+  .est-kpi--hero .est-kpi-cab {
+    display: flex;
+    margin-bottom: 4px;
+  }
+
+  .est-kpi--hero .est-kpi-valor {
+    font-size: 1.9rem;
+    text-align: left;
+  }
+
+  .est-kpi--hero .est-kpi-nota {
+    margin-top: 4px;
+  }
 }
 
 /* Ecuación del resultado en una línea. */

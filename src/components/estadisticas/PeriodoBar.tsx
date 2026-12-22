@@ -2,16 +2,20 @@
 // ==============================================================================
 // src/components/estadisticas/PeriodoBar.tsx
 // Selector de período contable compartido por Resumen, Ventas, Gastos y CRM.
-//  - 4 presets visibles (Este mes · Mes anterior · 30 días · Este año).
-//  - "Personalizado" es un toggle que despliega fechas Desde/Hasta con
-//    validación (Desde ≤ Hasta) y un acceso a "Todo el histórico" (?todo=true).
-//  - La etiqueta muestra el rango concreto ("1 – 22 dic 2026"), no una promesa
-//    vaga como "Mes actual", y avisa "Actualizando…" mientras recargan datos.
+//  - Escritorio: 4 presets visibles + toggle "Personalizado" que despliega
+//    fechas Desde/Hasta con validación (Desde ≤ Hasta) y "Todo el histórico".
+//  - Móvil: el período es un disparador compacto que muestra el rango activo
+//    y abre una hoja inferior (Modal sheet) con los presets, el rango
+//    personalizado y "Todo el histórico". Así no compite con las pestañas ni
+//    gasta 150 px antes del primer dato.
+//  - La etiqueta muestra el rango concreto ("1 – 22 dic 2026") y avisa
+//    "Actualizando…" mientras recargan datos.
 // ==============================================================================
 
 import { useState, type Dispatch, type SetStateAction } from "react"
 import type { DateRangePickerValue } from "@tremor/react"
 import Icon from "@/components/ui/Icon"
+import { Modal } from "@/components/ui/Modal"
 import type { PresetPeriodo } from "@/hooks/useEstadisticasUI"
 
 interface Props {
@@ -83,7 +87,10 @@ function etiquetaRango(preset: PresetPeriodo, dates: DateRangePickerValue): stri
 }
 
 export default function PeriodoBar({ preset, setPreset, dates, setDates, cargando }: Props) {
+    // Panel desplegable de escritorio y hoja inferior de móvil comparten
+    // los borradores de fechas para validar igual en ambos.
     const [abierto, setAbierto] = useState(false)
+    const [hojaAbierta, setHojaAbierta] = useState(false)
     const [desdeDraft, setDesdeDraft] = useState("")
     const [hastaDraft, setHastaDraft] = useState("")
 
@@ -91,13 +98,20 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
     const faltaFecha = !desdeDraft || !hastaDraft
     const esPersonalizado = preset === "custom" || preset === "todo"
 
+    function precargarBorradores() {
+        const r = rangoDePreset(preset, dates)
+        setDesdeDraft(fechaInput(r.desde))
+        setHastaDraft(fechaInput(r.hasta))
+    }
+
     function alternarPersonalizado() {
-        if (!abierto) {
-            const r = rangoDePreset(preset, dates)
-            setDesdeDraft(fechaInput(r.desde))
-            setHastaDraft(fechaInput(r.hasta))
-        }
+        if (!abierto) precargarBorradores()
         setAbierto(v => !v)
+    }
+
+    function abrirHoja() {
+        precargarBorradores()
+        setHojaAbierta(true)
     }
 
     function elegirPreset(p: PresetPeriodo) {
@@ -119,92 +133,190 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
         setAbierto(false)
     }
 
-    return (
-        <div className="est-periodo">
-            <div className="est-periodo-presets" role="group" aria-label="Período contable">
-                {PRESETS.map(p => (
-                    <button
-                        key={p.value}
-                        type="button"
-                        className="est-preset"
-                        aria-pressed={preset === p.value}
-                        onClick={() => elegirPreset(p.value)}
-                    >
-                        {p.label}
-                    </button>
-                ))}
+    function cerrarHoja() {
+        setHojaAbierta(false)
+    }
+
+    /** Presets + toggle "Personalizado" (versión escritorio). */
+    const presetsEscritorio = (
+        <div className="est-periodo-presets" role="group" aria-label="Período contable">
+            {PRESETS.map(p => (
                 <button
+                    key={p.value}
                     type="button"
-                    className="est-preset est-preset-custom"
-                    aria-pressed={esPersonalizado}
-                    aria-expanded={abierto}
-                    aria-controls="est-periodo-personalizado"
-                    onClick={alternarPersonalizado}
+                    className="est-preset"
+                    aria-pressed={preset === p.value}
+                    onClick={() => elegirPreset(p.value)}
                 >
-                    <Icon name="Calendar" size={14} />
-                    Personalizado
+                    {p.label}
                 </button>
-            </div>
+            ))}
+            <button
+                type="button"
+                className="est-preset est-preset-custom"
+                aria-pressed={esPersonalizado}
+                aria-expanded={abierto}
+                aria-controls="est-periodo-personalizado"
+                onClick={alternarPersonalizado}
+            >
+                <Icon name="Calendar" size={14} />
+                Personalizado
+            </button>
+        </div>
+    )
 
-            <div className="est-periodo-meta">
-                {cargando && (
-                    <span className="est-refrescando" role="status">Actualizando…</span>
+    const camposPersonalizados = (
+        <>
+            <div className="est-hoja-fechas">
+                <label>
+                    <span>Desde</span>
+                    <input
+                        type="date"
+                        className="input-primary"
+                        value={desdeDraft}
+                        max={hastaDraft || undefined}
+                        onChange={e => setDesdeDraft(e.target.value)}
+                    />
+                </label>
+                <label>
+                    <span>Hasta</span>
+                    <input
+                        type="date"
+                        className="input-primary"
+                        value={hastaDraft}
+                        min={desdeDraft || undefined}
+                        onChange={e => setHastaDraft(e.target.value)}
+                    />
+                </label>
+            </div>
+            {rangoInvertido && (
+                <p role="alert" style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--error-text)" }}>
+                    La fecha «Desde» no puede ser posterior a «Hasta».
+                </p>
+            )}
+        </>
+    )
+
+    return (
+        <>
+            {/* ── Escritorio (≥768 px): barra de presets ── */}
+            <div className="est-periodo est-periodo--escritorio">
+                {presetsEscritorio}
+
+                <div className="est-periodo-meta">
+                    {cargando && (
+                        <span className="est-refrescando" role="status">Actualizando…</span>
+                    )}
+                    <span className="est-periodo-label">
+                        <Icon name="Calendar" size={14} color="var(--text-muted)" />
+                        {etiquetaRango(preset, dates)}
+                    </span>
+                </div>
+
+                {abierto && (
+                    <div id="est-periodo-personalizado" className="est-periodo-custom">
+                        {camposPersonalizados}
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={aplicarRango}
+                                disabled={faltaFecha || rangoInvertido}
+                                style={{ fontSize: "0.8rem", padding: "8px 14px" }}
+                            >
+                                Aplicar rango
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-ghost"
+                                onClick={aplicarTodo}
+                                aria-pressed={preset === "todo"}
+                                style={{ fontSize: "0.8rem", padding: "8px 14px" }}
+                            >
+                                Todo el histórico
+                            </button>
+                        </div>
+                    </div>
                 )}
-                <span className="est-periodo-label">
-                    <Icon name="Calendar" size={14} color="var(--text-muted)" />
-                    {etiquetaRango(preset, dates)}
-                </span>
             </div>
 
-            {abierto && (
-                <div id="est-periodo-personalizado" className="est-periodo-custom">
-                    <label>
-                        <span>Desde</span>
-                        <input
-                            type="date"
-                            className="input-primary"
-                            value={desdeDraft}
-                            max={hastaDraft || undefined}
-                            onChange={e => setDesdeDraft(e.target.value)}
-                        />
-                    </label>
-                    <label>
-                        <span>Hasta</span>
-                        <input
-                            type="date"
-                            className="input-primary"
-                            value={hastaDraft}
-                            min={desdeDraft || undefined}
-                            onChange={e => setHastaDraft(e.target.value)}
-                        />
-                    </label>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={aplicarRango}
-                            disabled={faltaFecha || rangoInvertido}
-                            style={{ fontSize: "0.8rem", padding: "8px 14px" }}
-                        >
-                            Aplicar rango
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-ghost"
-                            onClick={aplicarTodo}
-                            aria-pressed={preset === "todo"}
-                            style={{ fontSize: "0.8rem", padding: "8px 14px" }}
-                        >
-                            Todo el histórico
+            {/* ── Móvil (<768 px): disparador compacto → hoja inferior ── */}
+            <button
+                type="button"
+                className="est-periodo-trigger"
+                onClick={abrirHoja}
+                aria-haspopup="dialog"
+                aria-expanded={hojaAbierta}
+            >
+                <span className="est-periodo-trigger-icono">
+                    <Icon name="Calendar" size={18} color="var(--primary-mid)" />
+                </span>
+                <span className="est-periodo-trigger-texto">
+                    <span className="est-periodo-trigger-label">Período</span>
+                    <strong className="est-periodo-trigger-valor">{etiquetaRango(preset, dates)}</strong>
+                </span>
+                {cargando && (
+                    <>
+                        <span className="est-spinner" aria-hidden="true" />
+                        <span className="sr-only">Actualizando…</span>
+                    </>
+                )}
+                <Icon name="ChevronDown" size={18} color="var(--text-muted)" />
+            </button>
+
+            {hojaAbierta && (
+                <Modal
+                    open
+                    onClose={cerrarHoja}
+                    labelledBy="est-periodo-hoja-titulo"
+                    sheet
+                    maxWidth={460}
+                >
+                    <div className="ui-modal-head">
+                        <h2 id="est-periodo-hoja-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
+                            <Icon name="Calendar" size={18} color="var(--primary-mid)" /> Elegir período
+                        </h2>
+                        <button type="button" className="ui-modal-close" onClick={cerrarHoja} aria-label="Cerrar">
+                            <Icon name="X" size={18} />
                         </button>
                     </div>
-                    {rangoInvertido && (
-                        <p role="alert" style={{ flex: "1 1 100%", margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--error-text)" }}>
-                            La fecha «Desde» no puede ser posterior a «Hasta».
-                        </p>
-                    )}
-                </div>
+                    <div className="ui-modal-body est-hoja-periodo">
+                        <div className="est-hoja-presets" role="group" aria-label="Períodos rápidos">
+                            {PRESETS.map(p => (
+                                <button
+                                    key={p.value}
+                                    type="button"
+                                    className="est-hoja-preset"
+                                    aria-pressed={preset === p.value}
+                                    onClick={() => { setPreset(p.value); setAbierto(false); cerrarHoja() }}
+                                >
+                                    {p.label}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                className="est-hoja-preset est-hoja-preset--ancho"
+                                aria-pressed={preset === "todo"}
+                                onClick={() => { setPreset("todo"); setAbierto(false); cerrarHoja() }}
+                            >
+                                Todo el histórico
+                            </button>
+                        </div>
+                        <div className="est-hoja-custom">
+                            <p className="est-hoja-sub">Rango personalizado</p>
+                            {camposPersonalizados}
+                            <button
+                                type="button"
+                                className="btn-primary est-hoja-aplicar"
+                                disabled={faltaFecha || rangoInvertido}
+                                onClick={() => { aplicarRango(); cerrarHoja() }}
+                            >
+                                Aplicar rango
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
             )}
-        </div>
+        </>
     )
 }

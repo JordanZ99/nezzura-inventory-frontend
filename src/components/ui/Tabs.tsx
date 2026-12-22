@@ -7,7 +7,7 @@
 // CRM y chips del historial). Las pills de colores se reservan para filtros.
 // ==============================================================================
 
-import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react"
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
 
 export interface TabItem<T extends string> {
@@ -29,6 +29,14 @@ interface Props<T extends string> {
 
 export default function Tabs<T extends string>({ items, value, onChange, ariaLabel, small, style, className }: Props<T>) {
     const botones = useRef(new Map<T, HTMLButtonElement>())
+
+    // En móvil la barra es una fila con scroll horizontal: al cambiar de
+    // pestaña (o enlazar una sub-vista) la activa se centra sola en el track
+    // sin mover el scroll vertical de la página.
+    useEffect(() => {
+        const el = botones.current.get(value)
+        el?.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+    }, [value, items.length])
 
     /** Mueve el foco y activa la pestaña en la posición `idx` (cíclico). */
     function enfocar(idx: number) {

@@ -111,6 +111,7 @@ function KpiCard({
     nota,
     tono = "normal",
     ayuda,
+    hero = false,
 }: {
     label: string
     value: number
@@ -120,27 +121,28 @@ function KpiCard({
     nota?: ReactNode
     tono?: "normal" | "positivo" | "negativo"
     ayuda?: string
+    /** Métrica protagonista en móvil (va primero y a ancho completo). */
+    hero?: boolean
 }) {
     const animado = useCountUp(value, { delay })
-    const fondo = tono === "positivo" ? "var(--success-bg)" : tono === "negativo" ? "var(--error-bg)" : "var(--bg-card)"
-    const borde = tono === "positivo" ? "var(--success-main)" : tono === "negativo" ? "var(--error-main)" : "var(--border-light)"
-    const colorValor = tono === "positivo" ? "var(--success-text)" : tono === "negativo" ? "var(--error-text)" : "var(--text-main)"
+    const claseTono = tono === "positivo" ? " est-kpi--positivo" : tono === "negativo" ? " est-kpi--negativo" : ""
+    const claseValor = tono === "positivo" ? " est-kpi-valor--positivo" : tono === "negativo" ? " est-kpi-valor--negativo" : ""
     return (
-        <div style={{ background: fondo, border: `1px solid ${borde}`, borderRadius: 14, padding: "13px 15px", minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.75rem", fontWeight: 800, letterSpacing: 0.2, color: "var(--text-muted)" }}>
+        <div className={`est-kpi${claseTono}${hero ? " est-kpi--hero" : ""}`}>
+            <div className="est-kpi-cab">
+                <span className="est-kpi-label">
                     {label}
                     {ayuda && <InfoTip texto={ayuda} etiqueta={label} />}
                 </span>
-                <span style={{ display: "inline-flex", color: color ?? "var(--primary-mid)" }}>
+                <span className="est-kpi-icono" style={{ color: color ?? "var(--primary-mid)" }}>
                     <Icon name={icon as never} size={16} />
                 </span>
             </div>
-            <p style={{ margin: 0, fontSize: "1.4rem", fontWeight: 800, lineHeight: 1.1, color: colorValor, fontVariantNumeric: "tabular-nums" }}>
+            <p className={`est-kpi-valor${claseValor}`}>
                 {fmtMoneda(animado)}
             </p>
             {nota && (
-                <p style={{ margin: "6px 0 0", fontSize: "0.75rem", fontWeight: 700, color: tono === "negativo" ? "var(--error-text)" : tono === "positivo" ? "var(--success-text)" : "var(--text-muted)" }}>
+                <p className={`est-kpi-nota${tono !== "normal" ? " est-kpi-nota--" + tono : ""}`}>
                     {nota}
                 </p>
             )}
@@ -213,13 +215,32 @@ export default function ResumenReporte({
     const propinas = resumen?.propinas ?? 0
     const porTerminal = resumen?.por_terminal ?? []
 
+    // La ecuación se muestra arriba en escritorio; en móvil vive plegada en
+    // "Más detalle" para no repetir los mismos números en el primer vistazo.
+    const contenidoEcuacion = (
+        <>
+            <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.6, color: "var(--text-muted)", fontWeight: 600 }}>
+                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalVendido)}</strong> en ventas −{" "}
+                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(costoTotal)}</strong> de costo de lotes ={" "}
+                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(gananciaBruta)}</strong> de ganancia bruta −{" "}
+                <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalGastos)}</strong> de gastos ={" "}
+                <strong style={{ color: gananciaNeta >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(gananciaNeta)}</strong> de ganancia neta.
+            </p>
+            <InfoTip
+                etiqueta="Cómo leer la ecuación"
+                texto="Costo de lotes es lo que pagaste por los productos vendidos (PEPS), no incluye gastos del negocio. Ganancia neta es lo que queda después de los gastos pagados."
+            />
+        </>
+    )
+
     return (
         <div
+            className="est-resumen"
             aria-busy={cargando}
             style={{ display: "flex", flexDirection: "column", gap: 16, opacity: cargando ? 0.6 : 1, transition: "opacity 0.15s" }}
         >
             {/* ── 4 KPIs: las preguntas del dueño ── */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+            <div className="est-kpis">
                 <KpiCard
                     label="Ventas"
                     value={totalVendido}
@@ -267,83 +288,78 @@ export default function ResumenReporte({
                     nota={`${margenNeto.toFixed(1)}% de margen neto`}
                     tono={gananciaNeta >= 0 ? "positivo" : "negativo"}
                     ayuda="Ganancia bruta menos los gastos pagados. Es lo que realmente te queda del período."
+                    hero
                 />
             </div>
 
-            {/* ── La cadena financiera en una línea (reemplaza 5 tarjetas) ── */}
-            <div className="est-ecuacion">
-                <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.6, color: "var(--text-muted)", fontWeight: 600 }}>
-                    <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalVendido)}</strong> en ventas −{" "}
-                    <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(costoTotal)}</strong> de costo de lotes ={" "}
-                    <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(gananciaBruta)}</strong> de ganancia bruta −{" "}
-                    <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(totalGastos)}</strong> de gastos ={" "}
-                    <strong style={{ color: gananciaNeta >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(gananciaNeta)}</strong> de ganancia neta.
-                </p>
-                <InfoTip
-                    etiqueta="Cómo leer la ecuación"
-                    texto="Costo de lotes es lo que pagaste por los productos vendidos (PEPS), no incluye gastos del negocio. Ganancia neta es lo que queda después de los gastos pagados."
-                />
+            {/* ── La cadena financiera en una línea (en móvil, dentro de "Más detalle") ── */}
+            <div className="est-ecuacion est-ecuacion--escritorio">
+                {contenidoEcuacion}
             </div>
 
             {/* ── Análisis Inteligente: cinta de 1 hallazgo o panel bajo demanda ── */}
-            {!esLocal && !analisis.abierto && (
-                <div className="est-analisis-cinta">
-                    {analisis.error ? (
-                        <>
-                            <Icon name="TriangleAlert" size={16} color="var(--error-main)" />
-                            <p>No pudimos generar el análisis de este período.</p>
-                            <button type="button" className="est-link-btn" onClick={analisis.generar}>
-                                Reintentar
-                            </button>
-                        </>
-                    ) : analisis.datos ? (
-                        <>
-                            {clave ? (
+            {!esLocal && (
+                <div className="est-analisis-bloque">
+                    {!analisis.abierto && (
+                        <div className="est-analisis-cinta">
+                            {analisis.error ? (
                                 <>
-                                    <Icon
-                                        name={(TONO_CINTA[clave.severidad]?.icono ?? "CircleAlert") as never}
-                                        size={16}
-                                        color={TONO_CINTA[clave.severidad]?.color ?? "var(--warning-main)"}
-                                    />
-                                    <p><strong>{clave.titulo}</strong> — {clave.detalle}</p>
+                                    <Icon name="TriangleAlert" size={16} color="var(--error-main)" />
+                                    <p>No pudimos generar el análisis de este período.</p>
+                                    <button type="button" className="est-link-btn" onClick={analisis.generar}>
+                                        Reintentar
+                                    </button>
+                                </>
+                            ) : analisis.datos ? (
+                                <>
+                                    {clave ? (
+                                        <>
+                                            <Icon
+                                                name={(TONO_CINTA[clave.severidad]?.icono ?? "CircleAlert") as never}
+                                                size={16}
+                                                color={TONO_CINTA[clave.severidad]?.color ?? "var(--warning-main)"}
+                                            />
+                                            <p><strong>{clave.titulo}</strong> — {clave.detalle}</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Icon name="CircleCheck" size={16} color="var(--success-main)" />
+                                            <p>
+                                                {analisis.datos.cold_start
+                                                    ? "Aún hay pocos datos para analizar este período."
+                                                    : "Todo en orden: no hay alertas para este período."}
+                                            </p>
+                                        </>
+                                    )}
+                                    <button type="button" className="est-link-btn" onClick={analisis.mostrar}>
+                                        Ver análisis completo
+                                    </button>
                                 </>
                             ) : (
                                 <>
-                                    <Icon name="CircleCheck" size={16} color="var(--success-main)" />
-                                    <p>
-                                        {analisis.datos.cold_start
-                                            ? "Aún hay pocos datos para analizar este período."
-                                            : "Todo en orden: no hay alertas para este período."}
-                                    </p>
+                                    <Icon name="Sparkles" size={16} color="var(--primary-mid)" />
+                                    <p>¿Qué conviene revisar? Analiza ventas, stock y gastos de este período.</p>
+                                    <button type="button" className="est-link-btn" onClick={analisis.generar}>
+                                        Analizar período
+                                    </button>
                                 </>
                             )}
-                            <button type="button" className="est-link-btn" onClick={analisis.mostrar}>
-                                Ver análisis completo
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <Icon name="Sparkles" size={16} color="var(--primary-mid)" />
-                            <p>¿Qué conviene revisar? Analiza ventas, stock y gastos de este período.</p>
-                            <button type="button" className="est-link-btn" onClick={analisis.generar}>
-                                Analizar período
-                            </button>
-                        </>
+                        </div>
+                    )}
+                    {analisis.abierto && (
+                        <PanelAnalisisInteligente
+                            datos={analisis.datos}
+                            cargando={analisis.cargando}
+                            error={analisis.error}
+                            onCerrar={analisis.ocultar}
+                            onReintentar={analisis.generar}
+                        />
                     )}
                 </div>
             )}
-            {!esLocal && analisis.abierto && (
-                <PanelAnalisisInteligente
-                    datos={analisis.datos}
-                    cargando={analisis.cargando}
-                    error={analisis.error}
-                    onCerrar={analisis.ocultar}
-                    onReintentar={analisis.generar}
-                />
-            )}
 
             {/* ── Evolución: gráfica protagonista ── */}
-            <div style={CARD}>
+            <div className="est-resumen-evolucion" style={CARD}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
                     <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
                         <Icon name="ChartLine" size={17} color="var(--primary-mid)" />
@@ -430,9 +446,14 @@ export default function ResumenReporte({
             <details className="est-detalle">
                 <summary>
                     <span>Más detalle del período</span>
-                    <span className="est-detalle-sub">Top productos y cobros por método</span>
+                    <span className="est-detalle-sub">Top productos, cobros y cómo se arma el resultado</span>
                 </summary>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16, marginTop: 14 }}>
+                <div>
+                    {/* Solo visible en móvil: la ecuación no repite cifras en el primer vistazo */}
+                    <div className="est-ecuacion est-ecuacion--movil">
+                        {contenidoEcuacion}
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
                     {/* Top productos: absorbe "Contribución marginal" como ranking alterno */}
                     <div style={CARD}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -568,6 +589,7 @@ export default function ResumenReporte({
                                 )}
                             </div>
                         )}
+                    </div>
                     </div>
                 </div>
             </details>
