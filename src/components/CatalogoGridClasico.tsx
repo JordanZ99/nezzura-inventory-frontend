@@ -14,73 +14,12 @@ import { useState, useRef, useCallback, useEffect } from "react"
 import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
-import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
+import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
+import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
-interface ProductoPublico {
-    producto: string
-    descripcion: string
-    imagen: string
-    precio_venta: number
-    // Rango de precios de los lotes con stock (backend): undefined = un solo precio
-    precio_min?: number
-    precio_max?: number
-    stock_total: number
-    categoria: string[]
-    imagenes?: string[]
-    // Sufijo del precio en el catálogo ("c/u", "por kilo", "por litro", ...); vacío = sin sufijo
-    sufijo_precio?: string
-    // 'stock' | 'servicio' — los servicios no tienen inventario (no se agotan)
-    tipo_producto?: string
-    // Variaciones: presentaciones con su PROPIO precio (ej. Sencilla/Doble, S/M/L)
-    variaciones?: { id: number; nombre: string; precio: number; stock?: number }[]
-}
-
-interface ConfigCatalogo {
-    tema: string
-    template: string
-    titulo: string
-    subtitulo: string
-    mostrar_precios: boolean
-    mostrar_stock: boolean
-    mostrar_categorias: boolean
-    columnas_movil?: number
-    relacion_imagen?: string  // '1:1' (default) | '4:5' — relación global de las fotos
-}
-
-interface PaletaTema {
-    bg: string
-    bgCard: string
-    text: string
-    textMuted: string
-    primary: string
-    primaryDark: string
-    border: string
-    gradient: string
-}
-
-interface Props {
-    productos: ProductoPublico[]
-    config: ConfigCatalogo
-    tema: PaletaTema
-    agrupado?: boolean
-    onAbrirProducto?: (p: ProductoPublico) => void
-    // Orden manual de categorías (drag & drop desde Personalización)
-    ordenCategorias?: Record<string, number>
-}
-
-/**
- * Precio mínimo de las variaciones DISPONIBLES: si el producto tiene
- * variaciones, las agotadas no cuentan para el "desde $X". Si todas están
- * agotadas, cae al precio del producto.
- */
-function minPrecioDisponible(p: { variaciones?: { precio: number; stock?: number }[]; precio_venta: number }): { desde: boolean; precio: number } {
-    const vars = p.variaciones || []
-    const disponibles = vars.length > 0 ? vars.filter(v => (v.stock ?? 0) > 0) : vars
-    if (disponibles.length > 0) return { desde: true, precio: Math.min(...disponibles.map(v => v.precio)) }
-    return { desde: false, precio: p.precio_venta }
-}
+type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
 export default function CatalogoGridClasico({ productos, config, tema, agrupado = false, onAbrirProducto, ordenCategorias }: Props) {
     // ── Estado del modo agrupado ──

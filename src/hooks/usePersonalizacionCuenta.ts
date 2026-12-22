@@ -18,17 +18,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { CLAVES_CONTACTO } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
-
-/** Datos de contacto opcionales del negocio (tenants, migración 043). */
-interface ContactoNegocio {
-    telefono: string
-    correo: string
-    instagram: string
-    facebook: string
-    tiktok: string
-    sitio_web: string
-    maps: string
-}
+import type { ContactoNegocio } from "@/types"
 
 const CONTACTO_VACIO: ContactoNegocio = {
     telefono: "", correo: "", instagram: "", facebook: "", tiktok: "", sitio_web: "", maps: "",

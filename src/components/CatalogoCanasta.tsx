@@ -16,6 +16,9 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
+import type { VariacionPublica } from "@/types"
+
+type VariacionCanasta = Pick<VariacionPublica, "id" | "nombre" | "precio" | "stock">
 
 interface Props {
     /** Nombre del negocio (título del catálogo): abre el mensaje DEFAULT */
@@ -30,7 +33,7 @@ interface Props {
     mensaje: string
     /** Variaciones DISPONIBLES por producto (de la data pública del catálogo):
      *  permite cambiar la variación de una línea desde el drawer. */
-    variacionesPorProducto: Record<string, { id: number; nombre: string; precio: number; stock?: number }[]>
+    variacionesPorProducto: Record<string, VariacionCanasta[]>
     onClose: () => void
 }
 

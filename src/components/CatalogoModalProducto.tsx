@@ -15,62 +15,12 @@ import SlidingPills from "@/components/ui/SlidingPills"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { fmtMoneda } from "@/lib/formato"
-
-// Familias tipográficas del catálogo (migración 044): display = var(--font-display)
-const SERIF = "var(--font-display, Georgia, serif)"
-const MONO = "ui-monospace, 'Cascadia Mono', 'Courier New', monospace"
-
-interface ProductoPublico {
-    producto: string
-    descripcion: string
-    imagen: string
-    precio_venta: number
-    stock_total: number
-    categoria: string[]
-    imagenes?: string[]
-    // Sufijo del precio en el catálogo ("c/u", "por kilo", "por litro", ...); vacío = sin sufijo
-    sufijo_precio?: string
-    // Tamaño del producto en cm (opcional): se muestra como pill en el modal
-    tamano_cm?: number
-    // 'stock' | 'servicio' — los servicios no tienen inventario (no se agotan)
-    tipo_producto?: string
-    // Variaciones: presentaciones con su PROPIO precio (ej. Sencilla/Doble, S/M/L)
-    // foto?: URL propia de la variación — encabeza la galería al seleccionarla
-    // tamano_cm: tamaño propio de la variación (066) — pill "X cm" en el selector
-    variaciones?: { id: number; nombre: string; precio: number; foto?: string; tamano_cm?: number | null; stock?: number }[]
-    // Desglose por PRECIO: lotes con stock a precios distintos (el mismo
-    // producto comprado a distinto costo, ej. plantas). Solo productos SIN
-    // variaciones — con variaciones cada una gobierna su propio precio.
-    precios?: { precio: number; stock: number }[]
-}
-
-interface ConfigCatalogo {
-    tema: string
-    template: string
-    titulo: string
-    subtitulo: string
-    mostrar_precios: boolean
-    mostrar_stock: boolean
-    mostrar_categorias: boolean
-    permitir_descarga?: boolean
-    relacion_imagen?: string  // '1:1' (default) | '4:5' — relación global de las fotos
-    logo: string
-}
-
-interface PaletaTema {
-    bg: string
-    bgCard: string
-    text: string
-    textMuted: string
-    primary: string
-    primaryDark: string
-    border: string
-    gradient: string
-}
+import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
+import type { CatalogoConfigPublico, PaletaTema, ProductoPublico } from "@/types"
 
 interface Props {
     producto: ProductoPublico
-    config: ConfigCatalogo
+    config: CatalogoConfigPublico
     tema: PaletaTema
     onClose: () => void
     // Modo Grid Card: lista visible para navegar platillos con las flechas

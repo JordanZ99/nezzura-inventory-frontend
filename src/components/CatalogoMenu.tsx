@@ -8,115 +8,31 @@
 // - Nav sticky de categorías por anclas (igual que Grid Card).
 // ==============================================================================
 
-import { useEffect, useRef, useState } from "react"
-import SlidingPills from "@/components/ui/SlidingPills"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
+import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
+import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
+import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
-interface ProductoPublico {
-    producto: string
-    descripcion: string
-    imagen: string
-    precio_venta: number
-    // Rango de precios de los lotes con stock (backend): undefined = un solo precio
-    precio_min?: number
-    precio_max?: number
-    stock_total: number
-    categoria: string[]
-    // Sufijo del precio en el catálogo ("c/u", "por kilo", "por litro", ...); vacío = sin sufijo
-    sufijo_precio?: string
-    // 'stock' | 'servicio' — los servicios no tienen inventario (no se agotan)
-    tipo_producto?: string
-    // Variaciones: presentaciones con su PROPIO precio (ej. Sencilla/Doble, S/M/L)
-    variaciones?: { id: number; nombre: string; precio: number; stock?: number }[]
-}
-
-interface ConfigCatalogo {
-    template: string
-    titulo: string
-    subtitulo: string
-    mostrar_precios: boolean
-    mostrar_stock: boolean
-    mostrar_categorias?: boolean
-    // Texto de la barra de anuncios sticky (puede venir vacío; desplaza los chips)
-    anuncio_texto?: string
-}
-
-interface PaletaTema {
-    bg: string
-    bgCard: string
-    text: string
-    textMuted: string
-    primary: string
-    primaryDark: string
-    border: string
-}
-
-interface Props {
-    productos: ProductoPublico[]
-    config: ConfigCatalogo
-    tema: PaletaTema
-    // Contrato con CatalogoView (los otros templates los usan; el menú no)
-    busqueda?: string
-    agrupado?: boolean
-    onAbrirProducto?: (p: ProductoPublico) => void
-    // Orden manual de categorías (drag & drop desde Personalización)
-    ordenCategorias?: Record<string, number>
-}
-
-/** Familias tipográficas del catálogo: display = var(--font-display); mono para labels */
-const SERIF = "var(--font-display, Georgia, serif)"
-const MONO = "ui-monospace, 'Cascadia Mono', 'Courier New', monospace"
+type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
 export default function CatalogoMenu({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias }: Props) {
     // Canasta (mig 083): solo decide si las pills de variación dejan su
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
     const { habilitada: canastaActiva } = useCanasta()
     // ── Nav de categorías por anclas (sticky) ──
-    const seccionesRef = useRef<Record<string, HTMLElement | null>>({})
-    const sentinelRef = useRef<HTMLDivElement | null>(null)
-    const [catActiva, setCatActiva] = useState<string | null>(null)
-    const [pegada, setPegada] = useState(false)
-
     const agrupados = agruparPorCategoria(productos)
     const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
     const conChips = agrupado && config.mostrar_categorias !== false && categoriasOrdenadas.length > 1
-
-    // La barra de anuncios (sticky top:0, ~40px) desplaza el punto donde pegan los chips
-    const topSticky = conChips && config.anuncio_texto ? 40 : 0
-    const offsetAnclas = topSticky + 56
-
-    // Sección activa y estado sticky: detecta cuándo la barra empieza a seguir al viewport
-    useEffect(() => {
-        if (!conChips) return
-        const onScroll = () => {
-            if (sentinelRef.current) {
-                const estaPegada = sentinelRef.current.getBoundingClientRect().top <= topSticky
-                setPegada(prev => prev !== estaPegada ? estaPegada : prev)
-            }
-            let activa: string | null = null
-            for (const cat of categoriasOrdenadas) {
-                const el = seccionesRef.current[cat]
-                if (el && el.getBoundingClientRect().top <= offsetAnclas + 20) activa = cat
-            }
-            setCatActiva(activa)
-        }
-        window.addEventListener("scroll", onScroll, { passive: true })
-        onScroll()
-        return () => window.removeEventListener("scroll", onScroll)
-    }, [conChips, categoriasOrdenadas, offsetAnclas, topSticky])
-
-    const saltarA = (cat: string) => {
-        const el = seccionesRef.current[cat]
-        setCatActiva(cat)
-        if (el) {
-            const top = el.getBoundingClientRect().top + window.scrollY - offsetAnclas
-            window.scrollTo({ top, behavior: "smooth" })
-        }
-    }
+    const nav = useNavCategorias({
+        categorias: categoriasOrdenadas,
+        habilitada: productos.length > 0 && conChips,
+        anuncioTexto: config.anuncio_texto,
+    })
 
     // Renglón de platillo estilo carta
     const renderRenglon = (p: ProductoPublico) => {
@@ -245,42 +161,25 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
         <>
             <style>{`
 .cmn-lista { border-bottom: 1px solid ${tema.border}; }
-.cmn-chips { -ms-overflow-style: none; scrollbar-width: none; }
-.cmn-chips::-webkit-scrollbar { display: none; }
 `}</style>
 
             {/* Centinela para detectar cuándo la barra empieza a seguir al viewport */}
-            {productos.length > 0 && conChips && (
-                <div ref={sentinelRef} style={{ height: 1, marginTop: -1, pointerEvents: "none", visibility: "hidden" }} />
+            {nav.habilitada && (
+                <div ref={nav.sentinelRef} style={{ height: 1, marginTop: -1, pointerEvents: "none", visibility: "hidden" }} />
             )}
 
             {/* Nav sticky de categorías a ancho completo del viewport */}
-            {productos.length > 0 && conChips && (
-                <div style={{
-                    position: "sticky",
-                    top: topSticky,
-                    zIndex: 40,
-                    width: "100%",
-                    backgroundColor: pegada ? tema.bg : "transparent",
-                    borderBottom: `1px solid ${pegada ? tema.border : "transparent"}`,
-                    boxShadow: pegada ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
-                    transition: "background-color 1s ease, border-color 1s ease, box-shadow 1s ease",
-                }}>
-                    <SlidingPills
-                        items={categoriasOrdenadas.map(cat => ({ value: cat, label: cat }))}
-                        value={catActiva ?? ""}
-                        onChange={saltarA}
-                        ariaLabel="Categorías del menú"
-                        activeBackground={tema.primary}
-                        activeColor="var(--on-primary)"
-                        inactiveColor={tema.textMuted}
-                        radius={20}
-                        padding="8px 16px"
-                        fontSize="0.8rem"
-                        buttonStyle={{ fontFamily: SERIF }}
-                        trackStyle={{ padding: "10px 20px 8px" }}
-                    />
-                </div>
+            {nav.habilitada && (
+                <NavCategorias
+                    categorias={categoriasOrdenadas}
+                    activa={nav.catActiva}
+                    pegada={nav.pegada}
+                    topSticky={nav.topSticky}
+                    onChange={nav.saltarA}
+                    ariaLabel="Categorías del menú"
+                    buttonStyle={{ fontFamily: SERIF }}
+                    tema={tema}
+                />
             )}
 
             <main style={{ maxWidth: 880, margin: "0 auto", padding: "16px 20px 60px" }}>
@@ -298,7 +197,7 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                         {categoriasOrdenadas.map((categoria, idx) => {
                             const items = agrupados[categoria]
                             return (
-                                <section key={categoria} ref={el => { seccionesRef.current[categoria] = el }}>
+                                <section key={categoria} ref={el => { nav.seccionesRef.current[categoria] = el }}>
                                     {/* Header de sección estilo carta: línea / TÍTULO / línea */}
                                     <div style={{
                                         display: "flex",

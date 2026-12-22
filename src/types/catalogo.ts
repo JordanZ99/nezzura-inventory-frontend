@@ -62,7 +62,8 @@ export interface CatalogoConfig {
     mostrar_precios: boolean;
     mostrar_stock: boolean;
     mostrar_categorias: boolean;
-    agrupar_por_categoria?: boolean;
+    /** null = el tenant nunca tocó el toggle (cada plantilla decide su default) */
+    agrupar_por_categoria?: boolean | null;
     columnas_movil?: number;
     permitir_descarga?: boolean;
     ocultar_agotados?: boolean;
@@ -123,4 +124,98 @@ export interface Categoria {
     visible_en_catalogo?: boolean;
     /** Posición manual (drag & drop en Personalización > Catálogo). NULL = alfabético al final. */
     orden?: number | null;
+}
+
+// ── Contrato público del catálogo (GET /public/catalogo/{slug}) ──
+// Tipos ÚNICOS compartidos por CatalogoView, las plantillas, el modal y la
+// canasta. Antes cada archivo redefinía su propia copia y ya habían divergido
+// (el modal conocía tamano_cm/precios que las listas no declaraban).
+
+/** Variación pública de un producto: precio y stock propios por presentación. */
+export interface VariacionPublica {
+    id: number;
+    nombre: string;
+    precio: number;
+    /** URL relativa al backend o absoluta de la foto de la variación */
+    foto?: string;
+    /** Tamaño propio de la variación (migración 066): pill "X cm" del modal */
+    tamano_cm?: number | null;
+    /** Stock propio (lotes con variacion_id); undefined = sin dato */
+    stock?: number;
+}
+
+/** Producto tal cual lo devuelve GET /public/catalogo/{slug}. */
+export interface ProductoPublico {
+    producto: string;
+    descripcion: string;
+    imagen: string;
+    precio_venta: number;
+    /** Rango de precios de los lotes CON stock (backend): undefined = un solo precio */
+    precio_min?: number;
+    precio_max?: number;
+    /** 0 en servicios y compuestos (sin inventario propio) */
+    stock_total: number;
+    categoria: string[];
+    /** Galería completa: principal + extras de producto_imagenes */
+    imagenes?: string[];
+    /** Sufijo del precio en el catálogo ("c/u", "por kilo", "por litro"...) */
+    sufijo_precio?: string;
+    tamano_cm?: number;
+    /** 'stock' | 'servicio' | 'compuesto' */
+    tipo_producto?: string;
+    variaciones?: VariacionPublica[];
+    /** Desglose por lote [{precio, stock}] — solo productos SIN variaciones */
+    precios?: { precio: number; stock: number }[];
+}
+
+/** Config pública que expone el endpoint: CatalogoConfig sin identidad
+ *  (id/slug/activo) ni contacto del negocio (ese viaja en `contacto`).
+ *  Fuente backend: database/catalogo.py::_config_publica. */
+export type CatalogoConfigPublico = Omit<
+    CatalogoConfig,
+    "id" | "slug" | "activo" | "telefono" | "instagram" | "facebook" | "tiktok" | "maps" | "created_at"
+>;
+
+/** Paleta ligada a las variables CSS del tema activo ([data-theme] en <html>):
+ *  referencias var(--...), nunca colores literales. */
+export interface PaletaTema {
+    bg: string;
+    bgCard: string;
+    text: string;
+    textMuted: string;
+    primary: string;
+    primaryDark: string;
+    border: string;
+    gradient: string;
+}
+
+/** Datos de contacto del negocio que acompañan la respuesta pública. */
+export interface ContactoNegocio {
+    telefono: string;
+    correo: string;
+    instagram: string;
+    facebook: string;
+    tiktok: string;
+    sitio_web: string;
+    maps: string;
+}
+
+/** Respuesta completa de GET /public/catalogo/{slug}. */
+export interface RespuestaCatalogo {
+    config: CatalogoConfigPublico;
+    productos: ProductoPublico[];
+    /** Orden manual de categorías (drag & drop): {nombre: posición} */
+    orden_categorias?: Record<string, number>;
+    contacto?: ContactoNegocio;
+}
+
+/** Contrato que CatalogoView pasa a cada plantilla (mapa TEMPLATES). */
+export interface CatalogoPlantillaProps {
+    productos: ProductoPublico[];
+    config: CatalogoConfigPublico;
+    tema: PaletaTema;
+    busqueda: string;
+    agrupado: boolean;
+    onAbrirProducto?: (p: ProductoPublico) => void;
+    ordenCategorias?: Record<string, number>;
 }

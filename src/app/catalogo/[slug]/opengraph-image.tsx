@@ -8,6 +8,7 @@
 
 import { ImageResponse } from "next/og"
 import { normalizarTema } from "@/lib/temas"
+import type { CatalogoConfigPublico } from "@/types"
 
 export const alt = "Catálogo"
 export const size = { width: 1200, height: 630 }
@@ -27,12 +28,7 @@ const TEMAS: Record<string, { from: string; to: string }> = {
     cottonCandy: { from: "#f472b6", to: "#7dd3fc" },
 }
 
-interface ConfigCatalogo {
-    titulo?: string
-    subtitulo?: string
-    logo?: string
-    tema?: string
-}
+type ConfigCatalogo = Pick<CatalogoConfigPublico, "titulo" | "subtitulo" | "logo" | "tema">
 
 async function obtenerConfig(slug: string): Promise<ConfigCatalogo | null> {
     try {

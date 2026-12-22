@@ -10,6 +10,17 @@
 // (_FUENTES_CATALOGO en routers/catalogo_gestion.py).
 // ==============================================================================
 
+/**
+ * Familias tipográficas compartidas por las plantillas del catálogo público
+ * (grid-card, menú y su modal). Antes estaban repetidas literalmente en cada
+ * componente. El fallback serif es intencional: `--font-display` puede faltar
+ * mientras carga la config, y el fallback neutro ("inherit") lo usan otros
+ * puntos (hero, grid-clásico) sin cambiar su render.
+ */
+export const FUENTE_DISPLAY = "var(--font-display, Georgia, serif)"
+/** Monoespaciada para etiquetas cortas ("PRECIO", "POR KILO", sufijos). */
+export const FUENTE_MONO = "ui-monospace, 'Cascadia Mono', 'Courier New', monospace"
+
 export interface FuenteCatalogo {
     /** Clave almacenada en catalogo_config.fuente */
     key: string

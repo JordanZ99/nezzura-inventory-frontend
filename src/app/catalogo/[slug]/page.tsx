@@ -15,6 +15,7 @@
 
 import type { Metadata } from "next"
 import CatalogoView from "./CatalogoView"
+import type { CatalogoConfigPublico } from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
@@ -25,11 +26,7 @@ const ORIGEN_SITIO =
         : "https://productos.nezzura.digital")
 
 interface CatalogoPublico {
-    config: {
-        titulo?: string
-        subtitulo?: string
-        logo?: string
-    }
+    config: Pick<CatalogoConfigPublico, "titulo" | "subtitulo" | "logo">
 }
 
 /**

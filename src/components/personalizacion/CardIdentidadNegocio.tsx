@@ -8,17 +8,7 @@
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { ToastBanner } from "@/components/ui/Toast"
-
-/** Datos de contacto opcionales (migración 043) */
-interface ContactoNegocio {
-    telefono: string
-    correo: string
-    instagram: string
-    facebook: string
-    tiktok: string
-    sitio_web: string
-    maps: string
-}
+import type { ContactoNegocio } from "@/types"
 
 interface Props {
     inputFileRef: React.RefObject<HTMLInputElement>

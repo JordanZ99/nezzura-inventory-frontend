@@ -17,12 +17,9 @@ import Icon from "@/components/ui/Icon"
 import { fmtMoneda } from "@/lib/formato"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 
-interface VariacionCard {
-    id: number
-    nombre: string
-    precio: number
-    stock?: number
-}
+import type { VariacionPublica } from "@/types"
+
+type VariacionCard = Pick<VariacionPublica, "id" | "nombre" | "precio" | "stock">
 
 interface Props {
     producto: string

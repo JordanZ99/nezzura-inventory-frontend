@@ -32,106 +32,18 @@ import CatalogoCanasta from "@/components/CatalogoCanasta"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
-
-// ── Tipos ──
-
-interface ProductoPublico {
-    producto: string
-    descripcion: string
-    imagen: string
-    precio_venta: number
-    // Rango de precios de los lotes con stock (backend): undefined = un solo precio
-    precio_min?: number
-    precio_max?: number
-    stock_total: number
-    categoria: string[]
-    imagenes?: string[]
-    // Sufijo del precio en el catálogo ("c/u", "por kilo", "por litro", ...); vacío = sin sufijo
-    sufijo_precio?: string
-    // 'stock' | 'servicio' | 'compuesto' — sin stock: no se agotan nunca
-    tipo_producto?: string
-    // Variaciones: presentaciones con su PROPIO precio (ej. Sencilla/Doble, S/M/L).
-    // Cada variación lleva su propio inventario (las agotadas se muestran como
-    // "Agotado" y no se pueden elegir).
-    variaciones?: { id: number; nombre: string; precio: number; foto?: string; stock?: number }[]
-}
-
-interface ConfigCatalogo {
-    tema: string
-    template: string
-    titulo: string
-    subtitulo: string
-    mostrar_precios: boolean
-    mostrar_stock: boolean
-    mostrar_categorias: boolean
-    // Fuente display (migración 044): 'serif' default; claves en lib/catalogo-fuentes.ts
-    fuente?: string
-    agrupar_por_categoria?: boolean | null
-    columnas_movil?: number
-    permitir_descarga?: boolean
-    ocultar_agotados?: boolean
-    relacion_imagen?: string  // '1:1' (default) | '4:5' — relación global de las fotos de producto
-    banner_url?: string
-    banner_url_movil?: string
-    hero_estilo?: string      // 'gradiente' | 'imagen' | 'hero' (pantalla completa)
-    banner_texto_color?: string
-    banner_mostrar_texto?: boolean
-    banner_mostrar_logo?: boolean
-    banner_mostrar_redes?: boolean
-    anuncio_texto?: string
-    // Fondo del catálogo con imagen (migración 045): '' = usa el color del tema
-    fondo_url?: string
-    fondo_modo?: string      // 'cover' (foto completa) | 'repeat' (textura tileada)
-    fondo_opacidad?: number  // 0-100: opacidad de la imagen sobre el color de fondo
-    fondo_color?: string     // hex #RRGGBB bajo la imagen; '' = color del tema
-    // Modo Hero de la portada (migración 047): imagen a pantalla completa
-    hero_url?: string
-    hero_url_movil?: string  // móvil preferido si existe; '' = hero_url centrado
-    hero_color?: string      // hex del velo; '' = gradiente oscuro del tema
-    hero_opacidad?: number   // 0-100
-    // Layout personalizable del hero (migración 049, Fase 1): dict parcial
-    hero_layout?: import("@/types").HeroLayout
-    // Canasta de compras (migración 083): visible solo si el tenant la activó
-    canasta_activada?: boolean
-    canasta_destino?: string  // 'whatsapp' | 'instagram'
-    canasta_mensaje?: string  // apertura del pedido (mig 084); '' = default sin emoji
-    logo: string
-}
-
-interface RespuestaCatalogo {
-    config: ConfigCatalogo
-    productos: ProductoPublico[]
-    // Orden manual de las categorías (drag & drop en Personalización): {nombre: posición}
-    orden_categorias?: Record<string, number>
-    // Datos de contacto del negocio (migración 043) — solo lo que el tenant llenó
-    contacto?: ContactoNegocio
-}
-
-interface ContactoNegocio {
-    telefono: string
-    correo: string
-    instagram: string
-    facebook: string
-    tiktok: string
-    sitio_web: string
-    maps: string
-}
+import type {
+    CatalogoPlantillaProps,
+    ContactoNegocio,
+    PaletaTema,
+    ProductoPublico,
+    RespuestaCatalogo,
+} from "@/types"
 
 // ── Paleta ligada a las variables CSS de globals.css ──
 // Cada propiedad es una referencia var(--...): el valor real lo decide el
 // tema activo ([data-theme] en <html>, aplicado según config.tema más abajo).
 // Así el catálogo y el gestor comparten la MISMA fuente de verdad (globals.css).
-
-interface PaletaTema {
-    bg: string
-    bgCard: string
-    text: string
-    textMuted: string
-    primary: string
-    primaryDark: string
-    border: string
-    gradient: string
-}
 
 const TEMA_VARIABLES: PaletaTema = {
     bg: "var(--bg-app)",
@@ -193,15 +105,7 @@ function CapaFondoCatalogo({ url, textura, opacidad }: { url: string; textura: b
 // ── Mapa de templates ──
 // Asocia cada nombre de template con su componente React.
 // Si el backend devuelve un template no registrado, usa grid-clasico como fallback.
-const TEMPLATES: Record<string, React.FC<{
-    productos: ProductoPublico[]
-    config: ConfigCatalogo
-    tema: PaletaTema
-    busqueda: string
-    agrupado: boolean
-    onAbrirProducto?: (p: ProductoPublico) => void
-    ordenCategorias?: Record<string, number>
-}>> = {
+const TEMPLATES: Record<string, React.FC<CatalogoPlantillaProps>> = {
     "grid-clasico": CatalogoGridClasico,
     "grid-card": CatalogoGridCard,
     "menu": CatalogoMenu,
