@@ -249,7 +249,8 @@
   --error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
-  --on-primary: hsl(0, 0%, 100%);
+  /* Tinta oscura sobre el rosa de marca: blanco sobre hsl(329,83%,52%) daba 4.1:1 */
+  --on-primary: hsl(330, 70%, 6%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
   --bg-app: hsl(230, 60%, 98%);
   --bg-card: hsl(326, 100%, 99%);
@@ -348,7 +349,8 @@
   --error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
-  --on-primary: hsl(0, 0%, 100%);
+  /* Sobre el dorado de marca el blanco daba 1.75:1; tinta marrón oscura da 7.5:1 */
+  --on-primary: hsl(32, 70%, 16%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
   --bg-app: hsl(28, 67%, 92%);
   --bg-card: hsl(46, 100%, 95%);
@@ -467,7 +469,8 @@
   --error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
-  --on-primary: hsl(0, 0%, 100%);
+  /* Sobre el verde de marca el blanco daba 3.1:1; verde muy oscuro da 5.5:1 */
+  --on-primary: hsl(145, 70%, 8%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
   --bg-app: hsl(80, 30%, 93%);
   /* Papel crema desaturado: antes hsl(74,59%,90%) competía con las fotos
@@ -2503,6 +2506,9 @@ select.pos-input {
   color: var(--text-main);
   min-height: 100dvh;
   padding-bottom: 16px;
+  /* Texto de apoyo con contraste AA en todos los temas: el --text-muted de
+     cozyYellow sobre bg-card daba ~3.2:1. Mezcla 72% text-main con la tarjeta. */
+  --text-muted: color-mix(in srgb, var(--text-main) 72%, var(--bg-card));
 }
 
 .est-content {
@@ -2539,8 +2545,8 @@ select.pos-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 7px 12px;
+  min-height: 40px;
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -2560,7 +2566,7 @@ select.pos-input {
 
 .est-preset[aria-pressed="true"] {
   background: var(--primary-mid);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .est-preset:focus-visible {
@@ -2575,7 +2581,7 @@ select.pos-input {
 
 .est-preset-custom[aria-pressed="true"] {
   background: var(--primary-soft);
-  color: var(--primary-mid);
+  color: var(--text-main);
   border-color: var(--primary-mid);
 }
 
@@ -2636,7 +2642,7 @@ select.pos-input {
   gap: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--primary-mid);
+  color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2691,16 +2697,6 @@ select.pos-input {
   min-width: 0;
 }
 
-.est-kpi--positivo {
-  background: var(--success-bg);
-  border-color: var(--success-main);
-}
-
-.est-kpi--negativo {
-  background: var(--error-bg);
-  border-color: var(--error-main);
-}
-
 .est-kpi-cab {
   display: flex;
   align-items: center;
@@ -2714,13 +2710,14 @@ select.pos-input {
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.2px;
   color: var(--text-muted);
 }
 
 .est-kpi-icono {
   display: inline-flex;
+  color: var(--text-muted);
 }
 
 .est-kpi-valor {
@@ -2743,16 +2740,8 @@ select.pos-input {
 .est-kpi-nota {
   margin: 6px 0 0;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
-}
-
-.est-kpi-nota--positivo {
-  color: var(--success-text);
-}
-
-.est-kpi-nota--negativo {
-  color: var(--error-text);
 }
 
 .est-ecuacion--movil {
@@ -2918,6 +2907,17 @@ select.pos-input {
     padding: 10px 13px;
   }
 
+  /* Pills de filtro (estado, dominio, segmentos, ranking) con target táctil */
+  .est-shell .sliding-pills-scroll button {
+    min-height: 44px;
+  }
+
+  /* «Más detalle» con una fila de toque cómoda */
+  .est-detalle > summary {
+    min-height: 48px;
+    align-items: center;
+  }
+
   /* Resumen móvil: KPIs → gráfica → análisis → detalle (ecuación plegada) */
   .est-resumen > .est-kpis { order: 1; }
   .est-resumen > .est-resumen-evolucion { order: 2; }
@@ -3011,7 +3011,7 @@ select.pos-input {
   border: 1px solid var(--border-light);
 }
 
-.est-ecuacion .info-tip {
+.est-ecuacion .info-tip-wrap {
   margin-top: 2px;
 }
 
@@ -3021,17 +3021,18 @@ select.pos-input {
   padding: 0;
   margin: 0;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.78rem;
-  color: var(--primary-mid);
+  color: var(--text-main);
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--primary-mid);
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 
 .est-link-btn:hover {
-  color: var(--primary-dark);
+  text-decoration-thickness: 2px;
 }
 
 .est-link-btn:focus-visible {
@@ -3417,22 +3418,44 @@ select.pos-input {
   font-size: 0.78rem;
 }
 
-/* Ayuda contextual de una métrica (ⓘ): burbuja en hover y al enfocar. */
+/* Ayuda contextual de una métrica (ⓘ): botón real con área táctil ampliada.
+   La burbuja se abre al pasar el ratón, al enfocar con teclado o al tocar
+   (aria-expanded). */
+.info-tip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .info-tip {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: none;
   border-radius: 50%;
+  background: transparent;
   color: var(--text-muted);
-  cursor: help;
-  flex-shrink: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Pseudo-elemento invisible: amplía el objetivo táctil a ~42–44 px. */
+.info-tip::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
 }
 
 .info-tip:hover,
-.info-tip:focus-visible {
+.info-tip:focus-visible,
+.info-tip[aria-expanded="true"] {
   color: var(--primary-mid);
 }
 
@@ -3445,7 +3468,7 @@ select.pos-input {
   display: none;
   position: absolute;
   z-index: 30;
-  top: calc(100% + 6px);
+  top: calc(100% + 3px);
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -3463,11 +3486,22 @@ select.pos-input {
   letter-spacing: 0;
   white-space: normal;
   text-align: left;
+  pointer-events: none;
 }
 
-.info-tip:hover .info-tip-burbuja,
-.info-tip:focus-visible .info-tip-burbuja {
+.info-tip:hover + .info-tip-burbuja,
+.info-tip:focus-visible + .info-tip-burbuja,
+.info-tip[aria-expanded="true"] + .info-tip-burbuja {
   display: block;
+}
+
+@media (max-width: 767px) {
+  /* Ancla a la izquierda del icono para que la burbuja no se salga del viewport */
+  .info-tip-burbuja {
+    left: -10px;
+    transform: none;
+    max-width: calc(100vw - 44px);
+  }
 }
 
 @media (max-width: 720px) {
@@ -3508,7 +3542,7 @@ select.pos-input {
   .gasto-mov-main .gasto-mov-edit { flex: 1 1 100%; }
   .gasto-mov-monto { grid-area: monto; text-align: left; }
   .gasto-mov-acciones { grid-area: acciones; justify-self: end; }
-  .gasto-mov-btn { width: 40px; height: 40px; }
+  .gasto-mov-btn { width: 44px; height: 44px; }
   .gasto-mov-lista .gasto-mov:last-child { margin-bottom: 0; }
 
   .gasto-buscador input,

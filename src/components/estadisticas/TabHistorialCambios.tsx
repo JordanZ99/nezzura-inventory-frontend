@@ -335,6 +335,7 @@ export default function TabHistorialCambios() {
                                 onChange={v => setVista(v as Vista)}
                                 ariaLabel="Filtrar actividad por dominio"
                                 activeBackground="var(--primary-mid)"
+                                activeColor="var(--on-primary)"
                                 radius={10}
                                 padding="6px 12px"
                                 gap={4}

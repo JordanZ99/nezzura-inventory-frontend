@@ -437,6 +437,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 onChange={v => cambiarEstadoFiltro(v as EstadoFiltro)}
                                 ariaLabel="Filtrar movimientos por estado"
                                 activeBackground="var(--primary-mid)"
+                                activeColor="var(--on-primary)"
                                 radius={10}
                                 padding="6px 12px"
                                 gap={4}

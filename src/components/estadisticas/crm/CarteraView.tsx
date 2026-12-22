@@ -178,6 +178,7 @@ export default function CarteraView({
                         onChange={v => setSegmentoSel(v === SEGMENTO_TODOS ? null : v)}
                         ariaLabel="Segmentos de clientes"
                         activeBackground="var(--primary-mid)"
+                        activeColor="var(--on-primary)"
                         inactiveColor="var(--text-main)"
                         padding="5px 11px"
                         fontSize="0.72rem"

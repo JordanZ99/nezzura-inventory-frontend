@@ -106,7 +106,6 @@ function KpiCard({
     label,
     value,
     icon,
-    color,
     delay,
     nota,
     tono = "normal",
@@ -116,7 +115,6 @@ function KpiCard({
     label: string
     value: number
     icon: string
-    color?: string
     delay: number
     nota?: ReactNode
     tono?: "normal" | "positivo" | "negativo"
@@ -125,16 +123,17 @@ function KpiCard({
     hero?: boolean
 }) {
     const animado = useCountUp(value, { delay })
-    const claseTono = tono === "positivo" ? " est-kpi--positivo" : tono === "negativo" ? " est-kpi--negativo" : ""
+    // Tarjetas neutrales: el color solo indica el signo de la cifra (Ganancia
+    // neta en verde/rojo), no decora fondo, borde ni nota.
     const claseValor = tono === "positivo" ? " est-kpi-valor--positivo" : tono === "negativo" ? " est-kpi-valor--negativo" : ""
     return (
-        <div className={`est-kpi${claseTono}${hero ? " est-kpi--hero" : ""}`}>
+        <div className={`est-kpi${hero ? " est-kpi--hero" : ""}`}>
             <div className="est-kpi-cab">
                 <span className="est-kpi-label">
                     {label}
                     {ayuda && <InfoTip texto={ayuda} etiqueta={label} />}
                 </span>
-                <span className="est-kpi-icono" style={{ color: color ?? "var(--primary-mid)" }}>
+                <span className="est-kpi-icono">
                     <Icon name={icon as never} size={16} />
                 </span>
             </div>
@@ -142,7 +141,7 @@ function KpiCard({
                 {fmtMoneda(animado)}
             </p>
             {nota && (
-                <p className={`est-kpi-nota${tono !== "normal" ? " est-kpi-nota--" + tono : ""}`}>
+                <p className="est-kpi-nota">
                     {nota}
                 </p>
             )}
@@ -245,7 +244,6 @@ export default function ResumenReporte({
                     label="Ventas"
                     value={totalVendido}
                     icon="ShoppingCart"
-                    color={colorVenta}
                     delay={0}
                     nota={`${tickets} ticket(s) · ticket promedio ${fmtMoneda(ticketPromedio)}`}
                     ayuda="Total cobrado en el período, sin contar tickets anulados."
@@ -254,7 +252,6 @@ export default function ResumenReporte({
                     label="Ganancia bruta"
                     value={gananciaBruta}
                     icon="TrendingUp"
-                    color={colorGanancia}
                     delay={70}
                     nota={`${margenBruto.toFixed(1)}% de margen bruto`}
                     ayuda="Ventas menos el costo de los lotes vendidos (PEPS). Todavía no descuenta los gastos del negocio."
@@ -263,7 +260,6 @@ export default function ResumenReporte({
                     label="Gastos"
                     value={totalGastos}
                     icon="Receipt"
-                    color={colorGastos}
                     delay={140}
                     nota={gastosPendientes > 0 ? (
                         <>
@@ -470,6 +466,7 @@ export default function ResumenReporte({
                                 onChange={v => setRanking(v as "ventas" | "ganancia")}
                                 ariaLabel="Métrica del ranking de productos"
                                 activeBackground="var(--primary-mid)"
+                                activeColor="var(--on-primary)"
                                 radius={9}
                                 padding="5px 10px"
                                 gap={4}
