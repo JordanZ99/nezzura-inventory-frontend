@@ -76,7 +76,8 @@ const DOME_SKIRT = 3
 const FIXED_DT = 1 / 120
 
 // Curvas de transición (compositor): desplazamiento con rebote y asentamiento
-const TRANSITION_X = "transform 520ms cubic-bezier(0.34, 1.35, 0.64, 1)"
+const TRANSITION_X_MS = 520
+const TRANSITION_X = `transform ${TRANSITION_X_MS}ms cubic-bezier(0.34, 1.35, 0.64, 1)`
 
 function clamp(val: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, val))
@@ -107,6 +108,12 @@ export default function MobileBottomNav({ items, pathname }: Props) {
     // Índice tocado desde pointerdown (respuesta inmediata sin esperar la ruta)
     const [pendingIndex, setPendingIndex] = useState<number | null>(null)
     const [scrubIndex, setScrubIndex] = useState<number | null>(null)
+    // Ícono que ya debe estar elevado/crecido: solo cambia cuando el domo
+    // LLEGA a su destino (viaje CSS de TRANSITION_X_MS). Al saltar entre tabs
+    // lejanos el ícono no crece antes de tiempo ni sobresale de la barra
+    // mientras el blob todavía viaja. Durante el scrub manda scrubIndex.
+    const [iconoExpandido, setIconoExpandido] = useState<number | null>(null)
+    const iconTimerRef = useRef<number | null>(null)
 
     const springRef = useRef<SpringState>({
         x: 0,
@@ -168,6 +175,13 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         if (shapeTimerRef.current !== null) {
             window.clearTimeout(shapeTimerRef.current)
             shapeTimerRef.current = null
+        }
+    }, [])
+
+    const clearIconTimer = useCallback(() => {
+        if (iconTimerRef.current !== null) {
+            window.clearTimeout(iconTimerRef.current)
+            iconTimerRef.current = null
         }
     }, [])
 
@@ -248,15 +262,26 @@ export default function MobileBottomNav({ items, pathname }: Props) {
         rafRef.current = window.requestAnimationFrame(step)
     }, [])
 
-    /** Desliza el domo con transición CSS (compositor) + squash & stretch. */
+    /** Desliza el domo con transición CSS (compositor) + squash & stretch.
+     *  Si se pasa el índice destino, el ícono viejo se apaga de inmediato y
+     *  el nuevo se eleva recién cuando el domo termina el viaje. */
     const moveTo = useCallback(
-        (targetX: number, dir: number) => {
+        (targetX: number, dir: number, indiceDestino?: number) => {
             const pos = posRef.current
             const shape = shapeRef.current
             if (!pos || !shape) return
 
             pos.style.transition = TRANSITION_X
             pos.style.transform = `translate3d(${(targetX - domeW / 2).toFixed(2)}px, 0, 0)`
+
+            clearIconTimer()
+            if (indiceDestino !== undefined && indiceDestino >= 0) {
+                setIconoExpandido(null)
+                iconTimerRef.current = window.setTimeout(() => {
+                    iconTimerRef.current = null
+                    setIconoExpandido(indiceDestino)
+                }, TRANSITION_X_MS)
+            }
 
             clearShapeTimer()
             if (dir !== 0) {
@@ -276,7 +301,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 dir !== 0 ? 150 : 110
             )
         },
-        [clearShapeTimer, domeW]
+        [clearShapeTimer, clearIconTimer, domeW]
     )
 
     /** Pulso de "presión" cuando se toca el tab que ya está activo. */
@@ -387,6 +412,10 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 shapeRef.current.style.transition = "none"
                 shapeRef.current.style.transform = "none"
             }
+            // Sin viaje (montaje inicial o movimiento reducido) el ícono activo
+            // se eleva de inmediato.
+            clearIconTimer()
+            setIconoExpandido(displayIndex >= 0 ? displayIndex : null)
             return
         }
 
@@ -401,14 +430,15 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             s.targetX = center
             s.x = center
             s.vx = 0
-            moveTo(center, dir)
+            moveTo(center, dir, displayIndex)
         }
-    }, [activeIndex, clearShapeTimer, displayIndex, domeW, moveTo, navSize.w, reducido, tabCenters, tabWidth])
+    }, [activeIndex, clearIconTimer, clearShapeTimer, displayIndex, domeW, moveTo, navSize.w, reducido, tabCenters, tabWidth])
 
     useEffect(() => {
         return () => {
             if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current)
             if (shapeTimerRef.current !== null) window.clearTimeout(shapeTimerRef.current)
+            if (iconTimerRef.current !== null) window.clearTimeout(iconTimerRef.current)
         }
     }, [])
 
@@ -469,8 +499,11 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             s.targetX = targetX
             s.x = targetX
             s.vx = 0
-            moveTo(targetX, Math.sign(delta))
+            // El ícono destino crecerá cuando el domo llegue (moveTo agenda
+            // la llegada); mientras viaja, ninguno queda elevado.
+            moveTo(targetX, Math.sign(delta), idx)
         } else {
+            // Mismo destino: si es el tab activo se pulsa el domo sin mover.
             pulsePress()
         }
     }
@@ -492,7 +525,11 @@ export default function MobileBottomNav({ items, pathname }: Props) {
 
             // Pasa el control al resorte rAF tomando como punto de partida la
             // posición visual actual (pudo quedar a media transición CSS).
+            // El scrub manda sobre el ícono (lo sigue al dedo vía scrubIndex):
+            // cualquier llegada programada por un tap previo se cancela.
             clearShapeTimer()
+            clearIconTimer()
+            setIconoExpandido(null)
             const pos = posRef.current
             const shape = shapeRef.current
             if (pos && shape) {
@@ -549,10 +586,14 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             const localX = clamp(event.clientX - drag.navLeft, 0, navSize.w)
             const idx = cancelled ? activeIndex : nearestTabIndex(localX)
             setScrubIndex(null)
+            clearIconTimer()
 
             if (idx >= 0 && idx < items.length) {
                 s.targetX = tabCenters[idx] ?? (idx + 0.5) * tabWidth
                 setPendingIndex(idx !== activeIndex ? idx : null)
+                // El domo ya venía siguiendo el dedo: al soltar, el ícono de
+                // esa posición queda expandido mientras el resorte se asienta.
+                setIconoExpandido(idx)
                 const targetItem = items[idx]
                 if (!cancelled && targetItem && !esActivo(targetItem.href)) {
                     router.push(targetItem.href)
@@ -560,6 +601,10 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             } else if (activeIndex >= 0) {
                 s.targetX = tabCenters[activeIndex] ?? (activeIndex + 0.5) * tabWidth
                 setPendingIndex(null)
+                setIconoExpandido(activeIndex)
+            } else {
+                setPendingIndex(null)
+                setIconoExpandido(null)
             }
             startLoop()
             window.setTimeout(() => {
@@ -659,7 +704,8 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             </div>
 
             {items.map((item, index) => {
-                const activo = index === displayIndex
+                const indiceExpandido = scrubIndex !== null ? scrubIndex : iconoExpandido
+            const activo = index === indiceExpandido
                 const rutaActiva = esActivo(item.href)
                 return (
                     <Link
