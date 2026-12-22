@@ -1,61 +1,20 @@
 // ==============================================================================
 // src/components/pos/PanelCobro.tsx
-// Panel de cobro del carrito (Fase A): se muestra en lugar de la lista de
-// productos al activar el engranaje. Subtotal editable (descuento directo),
-// propina con atajos, método de pago (efectivo/débito/crédito/mixto),
-// cálculo de cambio y validación de pagos mixtos. Todo el estado viene de
-// usePosCarrito vía props (componente tonto).
+// Contenido del cobro (se muestra dentro de CobroDialog): cliente + puntos,
+// subtotal editable (descuento directo), propina, método de pago, terminal,
+// cambio y pagos mixtos. Toda la lógica/estado viene de usePosCarrito; solo
+// `terminales` llega aparte desde usePosDatos.
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
 import { fmtMoneda, fmtPuntos } from "@/lib/formato"
-import type { MetodoCobro, MetodoPagoSimple, LineaPagoMixto, ClientePos } from "@/hooks/usePosCarrito"
+import type { MetodoCobro, MetodoPagoSimple } from "@/hooks/usePosCarrito"
 import type { Terminal } from "@/lib/api"
+import type { PosPago } from "./tipos"
 
 interface Props {
-    abierto: boolean
-    totalCarrito: number
-    subtotalAlAbrir: number
-    totalAPagar: number
-    cambio: number
-    sumaMixta: number
-    faltanteMixto: number
-    metodoPago: MetodoCobro
-    setMetodoPago: (m: MetodoCobro) => void
-    propina: string
-    setPropina: (v: string) => void
-    montoRecibido: string
-    setMontoRecibido: (v: string) => void
-    pagosMixtos: LineaPagoMixto[]
-    setLineaMixta: (idx: number, campo: "metodo" | "monto" | "terminal_id", valor: string) => void
-    agregarLineaMixta: () => void
-    quitarLineaMixta: (idx: number) => void
-    terminalId: string
-    setTerminalId: (v: string) => void
+    pago: PosPago
     terminales: Terminal[]
-    comisionEstimada: (metodo: MetodoPagoSimple, monto: number, terminalId: string) => number
-    aplicarSubtotal: (texto: string) => void
-    modoDescuento: boolean
-    manejarToggleDescuento: () => void
-    volver: () => void
-    // ── Cliente + puntos (Fase B) — opcionales: solo el POS clásico los envía ──
-    mostrarCliente?: boolean
-    cliente?: ClientePos | null
-    abrirModalCliente?: () => void
-    quitarCliente?: () => void
-    puntosActivos?: boolean
-    valorPunto?: number
-    puntosCanjeNum?: number
-    valorCanje?: number
-    cambiarPuntosCanje?: (v: string) => void
-    topeCanje?: number
-    puntosGanadosEstimados?: number
-    saldoTrasCobro?: number
-    ajusteNum?: number
-    cambiarAjustePuntos?: (v: string) => void
-    conceptoAjuste?: string
-    setConceptoAjuste?: (v: string) => void
-    totalAPagarDinero?: number
 }
 
 const ETIQUETAS_METODO: Record<string, string> = {
@@ -65,64 +24,48 @@ const ETIQUETAS_METODO: Record<string, string> = {
     mixto: "Mixto",
 }
 
-const inputStyle = {
-    width: "100%",
-    fontSize: "0.8rem",
-    padding: "7px 9px",
-    borderRadius: 8,
-    border: "1px solid var(--border-primary)",
-    background: "var(--bg-card2)",
-    color: "var(--text-main)",
-    outline: "none",
-    fontWeight: 600,
-} as const
-
-export function PanelCobro({
-    abierto,
-    totalCarrito,
-    subtotalAlAbrir,
-    totalAPagar,
-    cambio,
-    sumaMixta,
-    faltanteMixto,
-    metodoPago,
-    setMetodoPago,
-    propina,
-    setPropina,
-    montoRecibido,
-    setMontoRecibido,
-    pagosMixtos,
-    setLineaMixta,
-    agregarLineaMixta,
-    quitarLineaMixta,
-    terminalId,
-    setTerminalId,
-    terminales,
-    comisionEstimada,
-    aplicarSubtotal,
-    modoDescuento,
-    manejarToggleDescuento,
-    volver,
-    // ── Cliente + puntos (Fase B) ──
-    mostrarCliente = false,
-    cliente = null,
-    abrirModalCliente,
-    quitarCliente,
-    puntosActivos = false,
-    valorPunto = 1,
-    puntosCanjeNum = 0,
-    valorCanje = 0,
-    cambiarPuntosCanje,
-    topeCanje = 0,
-    puntosGanadosEstimados = 0,
-    saldoTrasCobro = 0,
-    ajusteNum = 0,
-    cambiarAjustePuntos,
-    conceptoAjuste = "",
-    setConceptoAjuste,
-    totalAPagarDinero,
-}: Props) {
-    if (!abierto) return null
+export function PanelCobro({ pago, terminales }: Props) {
+    const {
+        totalCarrito,
+        subtotalAlAbrir,
+        totalAPagar,
+        cambio,
+        sumaMixta,
+        faltanteMixto,
+        metodoPago,
+        setMetodoPago,
+        propina,
+        setPropina,
+        montoRecibido,
+        setMontoRecibido,
+        pagosMixtos,
+        setLineaMixta,
+        agregarLineaMixta,
+        quitarLineaMixta,
+        terminalId,
+        setTerminalId,
+        comisionEstimada,
+        aplicarSubtotal,
+        modoDescuento,
+        manejarToggleDescuento,
+        clientesActivos,
+        clientePos,
+        abrirModalCliente,
+        quitarClientePos,
+        puntosActivos,
+        valorPunto,
+        puntosCanjeNum,
+        valorCanje,
+        cambiarPuntosCanje,
+        topeCanje,
+        puntosGanadosEstimados,
+        saldoTrasCobro,
+        ajusteNum,
+        cambiarAjustePuntos,
+        conceptoAjuste,
+        setConceptoAjuste,
+        totalAPagarDinero,
+    } = pago
 
     const propinaNum = parseFloat(propina.replace(",", ".")) || 0
     const recibidoNum = parseFloat(montoRecibido.replace(",", "."))
@@ -134,8 +77,13 @@ export function PanelCobro({
     function bloqueTerminal(metodo: MetodoPagoSimple, monto: number, valor: string, onCambiar: (v: string) => void) {
         const com = comisionEstimada(metodo, monto, valor)
         return (
-            <div style={{ marginTop: 4 }}>
-                <select value={valor} onChange={e => onCambiar(e.target.value)} style={{ ...inputStyle, cursor: "pointer" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
+                <select
+                    className="pos-input"
+                    aria-label="Terminal de cobro"
+                    value={valor}
+                    onChange={e => onCambiar(e.target.value)}
+                >
                     <option value="">Sin terminal (comisión $0)</option>
                     {terminales.map(t => (
                         <option key={t.id} value={t.id}>
@@ -144,7 +92,7 @@ export function PanelCobro({
                     ))}
                 </select>
                 {com > 0 && (
-                    <p style={{ margin: "3px 0 0", fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p className="pos-hint">
                         Comisión ≈ {fmtMoneda(com)} — depósito ≈ {fmtMoneda(monto - com)}
                     </p>
                 )}
@@ -153,260 +101,321 @@ export function PanelCobro({
     }
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {/* ── Cliente + puntos (Fase B, migraciones 038/039) ──
-                Se muestra HASTA ARRIBA de las opciones, tal como se pidió. ── */}
-            {mostrarCliente && (
-                <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                        <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Cliente</span>
-                        {cliente && (
-                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
-                                {fmtPuntos(cliente.saldo)} pts (≈{fmtMoneda(cliente.saldo * valorPunto)})
+        <div className="pos-cobro-stack">
+            {/* ── Cliente + puntos (Fase B, migraciones 038/039) ── */}
+            {clientesActivos && (
+                <section className="pos-cobro-section">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                        <span className="pos-field-label">Cliente</span>
+                        {clientePos && (
+                            <span className="pos-hint" style={{ fontWeight: 700 }}>
+                                {fmtPuntos(clientePos.saldo)} pts (≈{fmtMoneda(clientePos.saldo * valorPunto)})
                             </span>
                         )}
                     </div>
-                    {cliente ? (
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderRadius: 10, background: "var(--bg-card2)", border: "1px solid var(--border-primary)" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                    {clientePos ? (
+                        <div className="pos-cliente-box">
+                            <span className="pos-cliente-name">
                                 <Icon name="UserRound" size={16} color="var(--primary-alter)" />
-                                <span style={{ fontSize: "0.8rem", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cliente.nombre}</span>
-                            </div>
-                            <button onClick={quitarCliente} title="Quitar cliente del ticket" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
-                                <Icon name="X" size={14} color="#b71c1c" />
+                                {clientePos.nombre}
+                            </span>
+                            <button
+                                type="button"
+                                className="pos-icon-btn"
+                                title="Quitar cliente del ticket"
+                                aria-label={`Quitar a ${clientePos.nombre} del ticket`}
+                                onClick={quitarClientePos}
+                            >
+                                <Icon name="X" size={16} />
                             </button>
                         </div>
                     ) : (
-                        <button onClick={abrirModalCliente} className="btn-ghost" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                        <button
+                            type="button"
+                            className="pos-btn-soft"
+                            style={{ width: "100%" }}
+                            onClick={abrirModalCliente}
+                        >
                             <Icon name="UserRoundPlus" size={15} /> Añadir cliente
                         </button>
                     )}
 
                     {/* Pagar con puntos (canje) + ajuste manual */}
-                    {cliente && puntosActivos && (
-                        <div style={{ marginTop: 10 }}>
-                            <div>
-                                <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                                    Pagar con puntos (1 pt = {fmtMoneda(valorPunto)})
-                                </span>
-                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    {clientePos && puntosActivos && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
+                            <label className="pos-field">
+                                <span className="pos-field-label">Pagar con puntos (1 pt = {fmtMoneda(valorPunto)})</span>
+                                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                     <input
-                                        type="number" min="0" max={topeCanje} step="1"
+                                        className="pos-input"
+                                        type="number"
+                                        inputMode="numeric"
+                                        min="0"
+                                        max={topeCanje}
+                                        step="1"
                                         value={puntosCanjeNum || ""}
-                                        onChange={e => cambiarPuntosCanje?.(e.target.value)}
+                                        onChange={e => cambiarPuntosCanje(e.target.value)}
                                         placeholder="0 pts"
-                                        style={{ ...inputStyle, flex: 1 }}
+                                        style={{ flex: 1 }}
                                     />
-                                    <span style={{ fontSize: "0.72rem", fontWeight: 800, color: valorCanje > 0 ? "var(--primary-dark)" : "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                    <span
+                                        className="pos-hint"
+                                        style={{
+                                            fontWeight: 800,
+                                            whiteSpace: "nowrap",
+                                            color: valorCanje > 0 ? "var(--primary-dark)" : "var(--text-muted)",
+                                        }}
+                                    >
                                         −{fmtMoneda(valorCanje)}
                                     </span>
-                                </div>
-                                <p style={{ margin: "4px 0 0", fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                    Máximo {topeCanje} pts · al cobrar quedará en <strong style={{ color: "var(--text-main)" }}>{fmtPuntos(Math.max(0, saldoTrasCobro))} pts</strong>
-                                </p>
-                            </div>
-                            <div style={{ marginTop: 8 }}>
-                                <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                                    Ajuste manual (+ dar / − quitar)
                                 </span>
+                                <span className="pos-hint">
+                                    Máximo {topeCanje} pts · al cobrar quedará en <strong>{fmtPuntos(Math.max(0, saldoTrasCobro))} pts</strong>
+                                </span>
+                            </label>
+                            <div className="pos-field">
+                                <span className="pos-field-label">Ajuste manual (+ dar / − quitar)</span>
                                 <div style={{ display: "flex", gap: 6 }}>
                                     <input
-                                        type="number" step="1" value={ajusteNum || ""}
-                                        onChange={e => cambiarAjustePuntos?.(e.target.value)}
-                                        placeholder="Ej. −10" style={{ ...inputStyle, width: 90 }}
+                                        className="pos-input"
+                                        type="number"
+                                        step="1"
+                                        aria-label="Ajuste manual de puntos"
+                                        value={ajusteNum || ""}
+                                        onChange={e => cambiarAjustePuntos(e.target.value)}
+                                        placeholder="Ej. −10"
+                                        style={{ width: 96, flexShrink: 0 }}
                                     />
                                     <input
-                                        type="text" value={conceptoAjuste}
-                                        onChange={e => setConceptoAjuste?.(e.target.value)}
-                                        placeholder="Motivo (ej. promo 50%)" style={inputStyle}
+                                        className="pos-input"
+                                        type="text"
+                                        aria-label="Motivo del ajuste de puntos"
+                                        value={conceptoAjuste}
+                                        onChange={e => setConceptoAjuste(e.target.value)}
+                                        placeholder="Motivo (ej. promo 50%)"
                                     />
                                 </div>
                                 {ajusteNum !== 0 && puntosGanadosEstimados > 0 && (
-                                    <p style={{ margin: "4px 0 0", fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                    <p className="pos-hint">
                                         Esta venta generaría {puntosGanadosEstimados} pts por la regla de la casa.
                                     </p>
                                 )}
                             </div>
                         </div>
                     )}
-                </div>
+                </section>
             )}
 
             {/* Subtotal editable (descuento directo) */}
-            <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Subtotal (productos)</span>
+            <section className="pos-cobro-section">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span className="pos-field-label">Subtotal (productos)</span>
                     {Math.abs(totalCarrito - subtotalAlAbrir) > 0.005 && subtotalAlAbrir > 0 && (
                         <button
+                            type="button"
+                            className="pos-chip-sm"
                             onClick={() => aplicarSubtotal(String(subtotalAlAbrir))}
-                            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.65rem", fontWeight: 700, color: "var(--primary-alter)", padding: 0 }}
                         >
                             Restaurar {fmtMoneda(subtotalAlAbrir)}
                         </button>
                     )}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
                     <input
+                        className="pos-input"
+                        aria-label="Subtotal de productos"
                         type="number"
+                        inputMode="decimal"
                         min="0"
                         step="0.01"
                         value={totalCarrito ? totalCarrito.toFixed(2) : ""}
                         onChange={e => aplicarSubtotal(e.target.value)}
-                        style={inputStyle}
                     />
                 </div>
-            </div>
+            </section>
 
             {/* Propina */}
-            <div>
-                <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Propina</span>
-                <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
-                    {["0", "10", "15", "20"].map(pct => (
-                        <button
-                            key={pct}
-                            onClick={() => setPropina((totalCarrito * (Number(pct) / 100)).toFixed(2))}
-                            style={{
-                                flex: 1, padding: "5px 0", borderRadius: 8, border: "1px solid var(--border-primary)",
-                                background: propina === (totalCarrito * (Number(pct) / 100)).toFixed(2) ? "var(--primary-mid)" : "var(--bg-card2)",
-                                color: propina === (totalCarrito * (Number(pct) / 100)).toFixed(2) ? "#fff" : "var(--text-muted)",
-                                fontWeight: 700, fontSize: "0.7rem", cursor: "pointer",
-                            }}
-                        >
-                            {pct === "0" ? "Sin" : `${pct}%`}
-                        </button>
-                    ))}
+            <section className="pos-cobro-section">
+                <span className="pos-field-label">Propina</span>
+                <div className="pos-chips" role="group" aria-label="Propina rápida">
+                    {["0", "10", "15", "20"].map(pct => {
+                        const activo = propina === (totalCarrito * (Number(pct) / 100)).toFixed(2)
+                        return (
+                            <button
+                                key={pct}
+                                type="button"
+                                className="pos-chip"
+                                aria-pressed={activo}
+                                onClick={() => setPropina((totalCarrito * (Number(pct) / 100)).toFixed(2))}
+                            >
+                                {pct === "0" ? "Sin" : `${pct}%`}
+                            </button>
+                        )
+                    })}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                    <input type="number" min="0" step="0.01" value={propina} onChange={e => setPropina(e.target.value)} style={inputStyle} />
+                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                    <input
+                        className="pos-input"
+                        aria-label="Propina"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.01"
+                        value={propina}
+                        onChange={e => setPropina(e.target.value)}
+                    />
                 </div>
-            </div>
+            </section>
 
             {/* Método de pago */}
-            <div>
-                <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Método de pago</span>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            <section className="pos-cobro-section">
+                <span className="pos-field-label">Método de pago</span>
+                <div className="pos-methods" role="group" aria-label="Método de pago">
                     {(Object.keys(ETIQUETAS_METODO) as MetodoCobro[]).map(m => (
                         <button
                             key={m}
+                            type="button"
+                            className="pos-method"
+                            aria-pressed={metodoPago === m}
                             onClick={() => setMetodoPago(m)}
-                            style={{
-                                padding: "8px 6px", borderRadius: 8, border: metodoPago === m ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                background: metodoPago === m ? "var(--primary-mid)" : "var(--bg-card2)",
-                                color: metodoPago === m ? "#fff" : "var(--text-muted)",
-                                fontWeight: 700, fontSize: "0.72rem", cursor: "pointer",
-                                display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
-                            }}
                         >
-                            <Icon name={m === "efectivo" ? "Banknote" : m === "mixto" ? "Split" : "CreditCard"} size={13} />
+                            <Icon name={m === "efectivo" ? "Banknote" : m === "mixto" ? "Split" : "CreditCard"} size={15} />
                             {ETIQUETAS_METODO[m]}
                         </button>
                     ))}
                 </div>
-            </div>
 
-            {/* Específico por método */}
-            {metodoPago === "efectivo" && (
-                <div>
-                    <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>¿Con cuánto pagó?</span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                        <input type="number" min="0" step="0.01" value={montoRecibido} onChange={e => setMontoRecibido(e.target.value)} placeholder={dineroAPagar.toFixed(2)} style={inputStyle} />
+                {/* Específico por método */}
+                {metodoPago === "efectivo" && (
+                    <div className="pos-field" style={{ marginTop: 4 }}>
+                        <span className="pos-field-label">¿Con cuánto pagó?</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                            <input
+                                className="pos-input"
+                                aria-label="Monto recibido"
+                                type="number"
+                                inputMode="decimal"
+                                min="0"
+                                step="0.01"
+                                value={montoRecibido}
+                                onChange={e => setMontoRecibido(e.target.value)}
+                                placeholder={dineroAPagar.toFixed(2)}
+                            />
+                        </div>
+                        {efectivoInsuficiente ? (
+                            <p className="pos-hint pos-hint--error">
+                                Faltan {fmtMoneda(dineroAPagar - recibidoNum)}
+                            </p>
+                        ) : (
+                            <p className="pos-hint">
+                                Cambio: <strong>{fmtMoneda(cambio)}</strong>
+                            </p>
+                        )}
                     </div>
-                    {efectivoInsuficiente ? (
-                        <p style={{ margin: "6px 0 0", fontSize: "0.7rem", fontWeight: 700, color: "var(--error-text, #b71c1c)" }}>
-                            Faltan {fmtMoneda(dineroAPagar - recibidoNum)}
-                        </p>
-                    ) : (
-                        <p style={{ margin: "6px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
-                            Cambio: <span style={{ color: "var(--text-main)", fontWeight: 800 }}>{fmtMoneda(cambio)}</span>
-                        </p>
-                    )}
-                </div>
-            )}
+                )}
 
-            {metodoPago === "tarjeta_debito" && bloqueTerminal("tarjeta_debito", dineroAPagar, terminalId, setTerminalId)}
-            {metodoPago === "tarjeta_credito" && bloqueTerminal("tarjeta_credito", dineroAPagar, terminalId, setTerminalId)}
+                {metodoPago === "tarjeta_debito" && bloqueTerminal("tarjeta_debito", dineroAPagar, terminalId, setTerminalId)}
+                {metodoPago === "tarjeta_credito" && bloqueTerminal("tarjeta_credito", dineroAPagar, terminalId, setTerminalId)}
 
-            {metodoPago === "mixto" && (
-                <div>
-                    <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Pagos</span>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                        {pagosMixtos.map((linea, idx) => {
-                            const montoLinea = parseFloat(linea.monto.replace(",", ".")) || 0
-                            return (
-                                <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 4, padding: "6px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)" }}>
-                                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                        <select
-                                            value={linea.metodo}
-                                            onChange={e => setLineaMixta(idx, "metodo", e.target.value)}
-                                            style={{ ...inputStyle, width: "45%", cursor: "pointer" }}
-                                        >
-                                            <option value="efectivo">Efectivo</option>
-                                            <option value="tarjeta_debito">Débito</option>
-                                            <option value="tarjeta_credito">Crédito</option>
-                                        </select>
-                                        <div style={{ display: "flex", alignItems: "center", gap: 4, flex: 1 }}>
-                                            <span style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                                            <input type="number" min="0" step="0.01" value={linea.monto}
-                                                onChange={e => setLineaMixta(idx, "monto", e.target.value)} style={inputStyle} />
+                {metodoPago === "mixto" && (
+                    <div className="pos-field" style={{ marginTop: 4 }}>
+                        <span className="pos-field-label">Pagos</span>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                            {pagosMixtos.map((linea, idx) => {
+                                const montoLinea = parseFloat(linea.monto.replace(",", ".")) || 0
+                                return (
+                                    <div key={idx} className="pos-mixed-line">
+                                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                            <select
+                                                className="pos-input"
+                                                aria-label={`Método del pago ${idx + 1}`}
+                                                value={linea.metodo}
+                                                onChange={e => setLineaMixta(idx, "metodo", e.target.value)}
+                                                style={{ flex: 1 }}
+                                            >
+                                                <option value="efectivo">Efectivo</option>
+                                                <option value="tarjeta_debito">Débito</option>
+                                                <option value="tarjeta_credito">Crédito</option>
+                                            </select>
+                                            <button
+                                                type="button"
+                                                className="pos-remove-line"
+                                                aria-label={`Quitar pago ${idx + 1}`}
+                                                disabled={pagosMixtos.length <= 2}
+                                                onClick={() => quitarLineaMixta(idx)}
+                                            >
+                                                <Icon name="X" size={16} />
+                                            </button>
                                         </div>
-                                        <button onClick={() => quitarLineaMixta(idx)} disabled={pagosMixtos.length <= 2}
-                                            style={{ background: "none", border: "none", cursor: pagosMixtos.length <= 2 ? "not-allowed" : "pointer", color: "#b71c1c", opacity: pagosMixtos.length <= 2 ? 0.3 : 1 }}>
-                                            <Icon name="X" size={14} />
-                                        </button>
+                                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                                            <input
+                                                className="pos-input"
+                                                aria-label={`Monto del pago ${idx + 1}`}
+                                                type="number"
+                                                inputMode="decimal"
+                                                min="0"
+                                                step="0.01"
+                                                value={linea.monto}
+                                                onChange={e => setLineaMixta(idx, "monto", e.target.value)}
+                                            />
+                                        </div>
+                                        {(linea.metodo === "tarjeta_debito" || linea.metodo === "tarjeta_credito") &&
+                                            bloqueTerminal(linea.metodo, montoLinea, linea.terminal_id, v => setLineaMixta(idx, "terminal_id", v))}
                                     </div>
-                                    {(linea.metodo === "tarjeta_debito" || linea.metodo === "tarjeta_credito") &&
-                                        bloqueTerminal(linea.metodo, montoLinea, linea.terminal_id, v => setLineaMixta(idx, "terminal_id", v))}
-                                </div>
-                            )
-                        })}
+                                )
+                            })}
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                            <button type="button" className="pos-chip-sm" onClick={agregarLineaMixta}>
+                                <Icon name="Plus" size={13} /> Agregar pago
+                            </button>
+                            <span
+                                className="pos-hint"
+                                style={{
+                                    fontWeight: 700,
+                                    color: Math.abs(faltanteMixto) <= 0.01
+                                        ? "var(--text-muted)"
+                                        : faltanteMixto > 0
+                                            ? "var(--error-text)"
+                                            : "var(--success-text)",
+                                }}
+                            >
+                                {Math.abs(faltanteMixto) <= 0.01
+                                    ? "Cuadrado"
+                                    : faltanteMixto > 0
+                                        ? `Faltan ${fmtMoneda(faltanteMixto)}`
+                                        : `Sobran ${fmtMoneda(Math.abs(faltanteMixto))}`}
+                            </span>
+                        </div>
+                        <p className="pos-hint">
+                            Suma: {fmtMoneda(sumaMixta)} de {fmtMoneda(dineroAPagar)}{valorCanje > 0 ? ` (${fmtMoneda(totalAPagar)} con canje incluido)` : ""}
+                        </p>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-                        <button onClick={agregarLineaMixta}
-                            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.68rem", fontWeight: 700, color: "var(--primary-alter)", display: "flex", alignItems: "center", gap: 3, padding: 0 }}>
-                            <Icon name="Plus" size={12} /> Agregar pago
-                        </button>
-                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: Math.abs(faltanteMixto) <= 0.01 ? "var(--text-muted)" : (faltanteMixto > 0 ? "#e65100" : "#2e7d32") }}>
-                            {Math.abs(faltanteMixto) <= 0.01
-                            ? "Cuadrado"
-                                : faltanteMixto > 0
-                                    ? `Faltan ${fmtMoneda(faltanteMixto)}`
-                                    : `Sobran ${fmtMoneda(Math.abs(faltanteMixto))}`}
-                        </span>
-                    </div>
-                    <p style={{ margin: "4px 0 0", fontSize: "0.65rem", color: "var(--text-muted)" }}>
-                        Suma: {fmtMoneda(sumaMixta)} de {fmtMoneda(dineroAPagar)}{valorCanje > 0 ? ` (${fmtMoneda(totalAPagar)} con canje incluido)` : ""}
-                    </p>
-                </div>
-            )}
+                )}
+            </section>
 
             {/* Total a pagar */}
-            <div style={{
-                display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "10px 12px", borderRadius: 10, background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
-            }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+            <div className="pos-total-box">
+                <span className="pos-total-box-label">
                     {valorCanje > 0 ? "A pagar en dinero" : "Total a pagar"}{propinaNum > 0 ? " (con propina)" : ""}
                 </span>
-                <span style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--primary-dark)" }}>{fmtMoneda(dineroAPagar)}</span>
+                <span className="pos-total-box-value">{fmtMoneda(dineroAPagar)}</span>
             </div>
             {valorCanje > 0 && (
-                <p style={{ margin: "-8px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--success-text, #2e7d32)", textAlign: "right" }}>
+                <p className="pos-hint pos-hint--ok" style={{ textAlign: "right", marginTop: -8 }}>
                     {puntosCanjeNum} pts cubren {fmtMoneda(valorCanje)} del ticket
                 </p>
             )}
 
             {/* Extras: edición por renglón (la vieja función de descuento) */}
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)", cursor: "pointer" }}>
+            <label className="pos-check-line">
                 <input type="checkbox" checked={modoDescuento} onChange={manejarToggleDescuento} />
-                <Icon name="Tag" size={13} /> Editar precios renglón por renglón
+                <Icon name="Tag" size={14} /> Editar precios renglón por renglón
             </label>
-
-            <button onClick={volver} className="btn-ghost" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Icon name="ChevronDown" size={15} /> Ver productos
-            </button>
         </div>
     )
 }

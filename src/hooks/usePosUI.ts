@@ -24,8 +24,10 @@ export function usePosUI({ productos }: Args) {
     const categorias = categoriasUnicas(productos)
 
     // Filtrado (búsqueda + categoría) y ordenamiento compartidos con Inventario
-    // y Estadísticas (src/lib/ordenamiento.ts)
-    const productosFiltrados = filtrarProductos(productos, busqueda, categoriaSeleccionada)
+    // y Estadísticas (src/lib/ordenamiento.ts). En el POS la búsqueda SÍ cubre
+    // código interno y código de barras (el placeholder lo promete y en caja es
+    // la forma más rápida de agregar un producto).
+    const productosFiltrados = filtrarProductos(productos, busqueda, categoriaSeleccionada, true)
         .sort((a, b) => compararProductos(a, b, ordenamiento))
 
     return {

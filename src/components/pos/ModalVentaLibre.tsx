@@ -1,7 +1,8 @@
+"use client"
 // ==============================================================================
 // src/components/pos/ModalVentaLibre.tsx
-// Mini-form de la Venta libre (migración 036): se abre desde el tile fijo
-// "＋ Venta libre" del POS. Cobra algo que NO está registrado en inventario:
+// Mini-form de la Venta libre (migración 036): se abre desde el botón de la
+// barra del catálogo. Cobra algo que NO está registrado en inventario:
 // descripción opcional (aparece en el ticket y en el historial), costo
 // opcional (0 = la ganancia del renglón es el precio completo) y precio
 // requerido. Migración 060: además puede llevar la CATEGORÍA del tenant —
@@ -10,7 +11,9 @@
 // El renglón entra al carrito como el producto genérico 'Venta libre'.
 // ==============================================================================
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
+import Icon from "@/components/ui/Icon"
+import { Modal } from "@/components/ui/Modal"
 
 interface Props {
     categorias?: string[]
@@ -30,16 +33,13 @@ export function ModalVentaLibre({ categorias = [], onAgregar, onCancelar }: Prop
     const [categoria, setCategoria] = useState("")
     const [error, setError] = useState("")
     const refDescripcion = useRef<HTMLInputElement>(null)
+    const idTitulo = useId()
 
-    // Escape cierra (igual que los otros modales del POS); autofocus al abrir.
+    // Autofocus al abrir (el cierre con Escape/backdrop y el foco atrapado los
+    // gestiona el <dialog> nativo de Modal).
     useEffect(() => {
         refDescripcion.current?.focus()
-        function manejarEscape(e: KeyboardEvent) {
-            if (e.key === "Escape") onCancelar()
-        }
-        document.addEventListener("keydown", manejarEscape)
-        return () => document.removeEventListener("keydown", manejarEscape)
-    }, [onCancelar])
+    }, [])
 
     function agregar() {
         const precioNum = aNumero(precio)
@@ -52,106 +52,90 @@ export function ModalVentaLibre({ categorias = [], onAgregar, onCancelar }: Prop
     }
 
     return (
-        <div style={{
-            position: "fixed", inset: 0, zIndex: 9999,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            background: "var(--overlay-bg)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-        }}>
-            <div className="fade-up" style={{
-                background: "var(--bg-card)",
-                borderRadius: 20,
-                padding: "28px 24px 24px",
-                maxWidth: 400,
-                width: "90%",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-primary)",
-            }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
-                    Venta libre
-                </h3>
-                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+        <Modal open onClose={onCancelar} labelledBy={idTitulo} maxWidth={420} sheet>
+            <div className="ui-modal-head">
+                <h3 id={idTitulo} className="pos-modal-title">Venta libre</h3>
+                <button type="button" className="ui-modal-close" onClick={onCancelar} aria-label="Cerrar">
+                    <Icon name="X" size={18} />
+                </button>
+            </div>
+            <div className="ui-modal-body">
+                <p className="pos-modal-sub" style={{ marginTop: 0 }}>
                     Cobra algo que no está en tu inventario (ej. cereal, un platillo sin registrar o un artículo usado).
                 </p>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
-                            ¿Qué es? (opcional)
-                        </label>
+                <div className="pos-modal-stack">
+                    <label className="pos-field">
+                        <span className="pos-field-label">¿Qué es? (opcional)</span>
                         <input
                             ref={refDescripcion}
+                            className="pos-input"
                             type="text"
                             value={descripcion}
                             onChange={e => setDescripcion(e.target.value)}
                             onKeyDown={e => e.key === "Enter" && agregar()}
                             placeholder="Ej. Cereal, silla usada…"
-                            className="input-primary"
-                            style={{ width: "100%", fontSize: "0.9rem" }}
                             maxLength={80}
                         />
-                    </div>
+                    </label>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                         {/* Costo a la izquierda (opcional), precio a la derecha (requerido) */}
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
-                                Costo (opcional)
-                            </label>
+                        <label className="pos-field">
+                            <span className="pos-field-label">Costo (opcional)</span>
                             <input
-                                type="text" inputMode="decimal"
+                                className="pos-input"
+                                type="text"
+                                inputMode="decimal"
                                 value={costo}
                                 onChange={e => setCosto(e.target.value)}
                                 onKeyDown={e => e.key === "Enter" && agregar()}
                                 placeholder="0.00"
-                                className="input-primary"
-                                style={{ width: "100%", fontSize: "0.9rem", textAlign: "right" }}
+                                style={{ textAlign: "right" }}
                             />
-                        </div>
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
-                                Precio *
-                            </label>
+                        </label>
+                        <label className="pos-field">
+                            <span className="pos-field-label">Precio *</span>
                             <input
-                                type="text" inputMode="decimal"
+                                className="pos-input"
+                                type="text"
+                                inputMode="decimal"
                                 value={precio}
                                 onChange={e => setPrecio(e.target.value)}
                                 onKeyDown={e => e.key === "Enter" && agregar()}
                                 placeholder="0.00"
-                                className="input-primary"
-                                style={{ width: "100%", fontSize: "0.9rem", textAlign: "right" }}
+                                style={{ textAlign: "right" }}
+                                aria-required="true"
                             />
-                        </div>
+                        </label>
                     </div>
                     {categorias.length > 0 && (
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
-                                Categoría (opcional)
-                            </label>
+                        <label className="pos-field">
+                            <span className="pos-field-label">Categoría (opcional)</span>
                             <select
+                                className="pos-input"
                                 value={categoria}
                                 onChange={e => setCategoria(e.target.value)}
-                                className="input-primary"
-                                style={{ width: "100%", fontSize: "0.88rem" }}
                             >
                                 <option value="">Sin categoría</option>
                                 {categorias.map(c => (
                                     <option key={c} value={c}>{c}</option>
                                 ))}
                             </select>
-                        </div>
+                        </label>
                     )}
                     {error && (
-                        <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "#b71c1c" }}>{error}</p>
+                        <p className="pos-hint pos-hint--error" role="alert">{error}</p>
                     )}
-                    <button className="btn-primary" onClick={agregar} style={{ width: "100%", marginTop: 4 }}>
-                        Agregar al carrito
-                    </button>
-                    <button className="btn-ghost" onClick={onCancelar} style={{ width: "100%" }}>
-                        Cancelar
-                    </button>
                 </div>
             </div>
-        </div>
+            <div className="ui-modal-foot" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <button type="button" className="btn-primary" onClick={agregar} style={{ width: "100%" }}>
+                    Agregar al ticket
+                </button>
+                <button type="button" className="btn-ghost" onClick={onCancelar} style={{ width: "100%" }}>
+                    Cancelar
+                </button>
+            </div>
+        </Modal>
     )
 }

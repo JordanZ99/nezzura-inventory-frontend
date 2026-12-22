@@ -1,3 +1,4 @@
+"use client"
 // ==============================================================================
 // src/components/pos/ModalClientePos.tsx
 // Identificación del cliente en el POS (Fase B del sistema de puntos):
@@ -9,11 +10,12 @@
 // Muestra el saldo de puntos (1 pt = valor del punto configurado).
 // ==============================================================================
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import { LoaderInline } from "@/components/ui/Loader"
+import { Modal } from "@/components/ui/Modal"
 import type { ClientePos } from "@/hooks/usePosCarrito"
 import type { ClienteCampos } from "@/types"
 
@@ -24,20 +26,9 @@ interface Props {
     onCancelar: () => void
 }
 
-const inputStyle = {
-    width: "100%",
-    fontSize: "0.8rem",
-    padding: "8px 10px",
-    borderRadius: 8,
-    border: "1px solid var(--border-primary)",
-    background: "var(--bg-card2)",
-    color: "var(--text-main)",
-    outline: "none",
-    fontWeight: 600,
-} as const
-
 export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar }: Props) {
     const [modo, setModo] = useState<"buscar" | "registrar">("buscar")
+    const idTitulo = useId()
 
     // ── Modo buscar: identificación por número/correo (+ contraseña si hay config)
     const [identificador, setIdentificador] = useState("")
@@ -65,12 +56,7 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
     const refIdentificador = useRef<HTMLInputElement>(null)
     useEffect(() => {
         refIdentificador.current?.focus()
-        function manejarEscape(e: KeyboardEvent) {
-            if (e.key === "Escape") onCancelar()
-        }
-        document.addEventListener("keydown", manejarEscape)
-        return () => document.removeEventListener("keydown", manejarEscape)
-    }, [onCancelar])
+    }, [])
 
     const resultados = useMemo(() => (clientesQuery.data ?? []).slice(0, 6), [clientesQuery.data])
 
@@ -128,103 +114,95 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
     }
 
     return (
-        <div style={{
-            position: "fixed", inset: 0, zIndex: 9999,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            background: "var(--overlay-bg)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-        }}>
-            <div className="fade-up" style={{
-                background: "var(--bg-card)",
-                borderRadius: 20,
-                padding: "26px 24px 22px",
-                maxWidth: 420,
-                width: "90%",
-                maxHeight: "86vh",
-                overflowY: "auto",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-primary)",
-            }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
-                    Cliente en el ticket
-                </h3>
-                <p style={{ margin: "0 0 14px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+        <Modal open onClose={onCancelar} labelledBy={idTitulo} maxWidth={460} sheet>
+            <div className="ui-modal-head">
+                <h3 id={idTitulo} className="pos-modal-title">Cliente en el ticket</h3>
+                <button type="button" className="ui-modal-close" onClick={onCancelar} aria-label="Cerrar">
+                    <Icon name="X" size={18} />
+                </button>
+            </div>
+
+            <div className="ui-modal-body">
+                <p className="pos-modal-sub" style={{ marginTop: 0 }}>
                     Identifica al cliente para canjear y ganar puntos{campos.pin.activo ? " (pide su contraseña si la configuró)" : ""}.
                 </p>
 
                 {/* Toggle buscar / registrar */}
-                <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-                    <button onClick={() => setModo("buscar")} style={{
-                        flex: 1, padding: "7px 10px", borderRadius: 10, fontWeight: 700, fontSize: "0.74rem", cursor: "pointer",
-                        border: modo === "buscar" ? "1px solid transparent" : "1px solid var(--border-primary)",
-                        background: modo === "buscar" ? "var(--primary-mid)" : "var(--bg-card2)",
-                        color: modo === "buscar" ? "#fff" : "var(--text-muted)",
-                    }}>Buscar en cartera</button>
-                    <button onClick={() => setModo("registrar")} style={{
-                        flex: 1, padding: "7px 10px", borderRadius: 10, fontWeight: 700, fontSize: "0.74rem", cursor: "pointer",
-                        border: modo === "registrar" ? "1px solid transparent" : "1px solid var(--border-primary)",
-                        background: modo === "registrar" ? "var(--primary-mid)" : "var(--bg-card2)",
-                        color: modo === "registrar" ? "#fff" : "var(--text-muted)",
-                    }}>Registrar nuevo</button>
+                <div className="pos-methods" style={{ marginTop: 14 }} role="group" aria-label="Buscar o registrar cliente">
+                    <button
+                        type="button"
+                        className="pos-method"
+                        aria-pressed={modo === "buscar"}
+                        onClick={() => setModo("buscar")}
+                    >
+                        Buscar en cartera
+                    </button>
+                    <button
+                        type="button"
+                        className="pos-method"
+                        aria-pressed={modo === "registrar"}
+                        onClick={() => setModo("registrar")}
+                    >
+                        Registrar nuevo
+                    </button>
                 </div>
 
                 {modo === "buscar" ? (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                                Número o correo del cliente *
-                            </label>
+                    <div className="pos-cobro-stack" style={{ marginTop: 14 }}>
+                        <label className="pos-field">
+                            <span className="pos-field-label">Número o correo del cliente *</span>
                             <input
                                 ref={refIdentificador}
+                                className="pos-input"
                                 type="text"
                                 value={identificador}
                                 onChange={e => setIdentificador(e.target.value)}
                                 onKeyDown={e => e.key === "Enter" && identificador.trim() && identificarDesde(identificador, pin)}
                                 placeholder="998 123 4567"
-                                style={inputStyle}
                             />
-                        </div>
+                        </label>
                         {campos.pin.activo && (
-                            <div>
-                                <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
+                            <label className="pos-field">
+                                <span className="pos-field-label">
                                     Contraseña {campos.pin.requerido ? "(si el cliente la configuró)" : "(opcional)"}
-                                </label>
+                                </span>
                                 <input
+                                    className="pos-input"
                                     type="password"
                                     value={pin}
                                     onChange={e => setPin(e.target.value)}
                                     onKeyDown={e => e.key === "Enter" && identificador.trim() && identificarDesde(identificador, pin)}
                                     placeholder="••••"
-                                    style={inputStyle}
                                 />
-                            </div>
+                            </label>
                         )}
                         <button
+                            type="button"
                             className="btn-primary"
                             onClick={() => identificarDesde(identificador, pin)}
                             disabled={!identificador.trim() || verificando}
-                            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%" }}
                         >
                             <Icon name="BadgeCheck" size={16} /> {verificando ? "Verificando…" : "Identificar cliente"}
                         </button>
 
                         {/* Resultados de la cartera para elegir por nombre */}
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                                O elige de la cartera
-                            </label>
+                        <div className="pos-field">
+                            <label className="pos-field-label" htmlFor="pos-cliente-filtro">O elige de la cartera</label>
                             <input
-                                type="text" value={filtrosBusqueda}
+                                id="pos-cliente-filtro"
+                                className="pos-input"
+                                type="text"
+                                value={filtrosBusqueda}
                                 onChange={e => setFiltrosBusqueda(e.target.value)}
-                                placeholder="Buscar por nombre…" style={inputStyle}
+                                placeholder="Buscar por nombre…"
                             />
-                            <div style={{ marginTop: 8, maxHeight: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
+                            <div style={{ marginTop: 4, maxHeight: 200, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
                                 {clientesQuery.isPending && (
                                     <LoaderInline mensaje="Buscando…" size={12} />
                                 )}
                                 {!clientesQuery.isPending && resultados.length === 0 && (
-                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                                    <p className="pos-hint">
                                         {busquedaDebounced ? "Sin resultados." : "Cartera vacía — registra al primer cliente."}
                                     </p>
                                 )}
@@ -233,20 +211,24 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
                                     return (
                                         <button
                                             key={c.id}
+                                            type="button"
                                             onClick={() => dato ? identificarDesde(dato, pin) : setError("Este cliente no tiene número ni correo para identificarse; regístralo de nuevo o quita la contraseña")}
                                             style={{
                                                 display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10,
-                                                padding: "8px 12px", borderRadius: 10, cursor: "pointer",
-                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)", textAlign: "left",
+                                                minHeight: 48, padding: "10px 12px", borderRadius: 10, cursor: "pointer",
+                                                border: "1px solid var(--border-light)", background: "var(--bg-card2)", textAlign: "left",
+                                                color: "var(--text-main)",
                                             }}
                                         >
-                                            <div style={{ minWidth: 0 }}>
-                                                <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nombre}</p>
-                                                <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                            <span style={{ minWidth: 0 }}>
+                                                <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 800, color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nombre}</span>
+                                                <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-muted)", fontWeight: 600 }}>
                                                     {c.telefono || c.email || "sin contacto"}
-                                                </p>
-                                            </div>
-                                            <span style={{ fontSize: "0.72rem", fontWeight: 800, whiteSpace: "nowrap" }}>{c.saldo_puntos} pts</span>
+                                                </span>
+                                            </span>
+                                            <span className="pos-hint" style={{ fontWeight: 800, whiteSpace: "nowrap", color: "var(--primary-dark)" }}>
+                                                {c.saldo_puntos} pts
+                                            </span>
                                         </button>
                                     )
                                 })}
@@ -254,42 +236,77 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
                         </div>
                     </div>
                 ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                        <div>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Nombre *</label>
-                            <input type="text" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} placeholder="Ej. María López" style={inputStyle} />
-                        </div>
+                    <div className="pos-cobro-stack" style={{ marginTop: 14 }}>
+                        <label className="pos-field">
+                            <span className="pos-field-label">Nombre *</span>
+                            <input
+                                className="pos-input"
+                                type="text"
+                                value={form.nombre}
+                                onChange={e => setForm({ ...form, nombre: e.target.value })}
+                                placeholder="Ej. María López"
+                                autoComplete="off"
+                            />
+                        </label>
                         {campos.email.activo && (
-                            <div>
-                                <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Correo {campos.email.requerido ? "*" : "(opcional)"}</label>
-                                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="cliente@correo.com" style={inputStyle} />
-                            </div>
+                            <label className="pos-field">
+                                <span className="pos-field-label">Correo {campos.email.requerido ? "*" : "(opcional)"}</span>
+                                <input
+                                    className="pos-input"
+                                    type="email"
+                                    value={form.email}
+                                    onChange={e => setForm({ ...form, email: e.target.value })}
+                                    placeholder="cliente@correo.com"
+                                    autoComplete="off"
+                                />
+                            </label>
                         )}
                         {campos.telefono.activo && (
-                            <div>
-                                <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Número {campos.telefono.requerido ? "*" : "(opcional)"}</label>
-                                <input type="tel" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} placeholder="998 123 4567" style={inputStyle} />
-                            </div>
+                            <label className="pos-field">
+                                <span className="pos-field-label">Número {campos.telefono.requerido ? "*" : "(opcional)"}</span>
+                                <input
+                                    className="pos-input"
+                                    type="tel"
+                                    value={form.telefono}
+                                    onChange={e => setForm({ ...form, telefono: e.target.value })}
+                                    placeholder="998 123 4567"
+                                    autoComplete="off"
+                                />
+                            </label>
                         )}
                         {campos.pin.activo && (
-                            <div>
-                                <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Contraseña {campos.pin.requerido ? "*" : "(opcional)"}</label>
-                                <input type="password" value={form.pin} onChange={e => setForm({ ...form, pin: e.target.value })}                                     placeholder="La usará en el POS para identificarse" style={inputStyle} />
-                            </div>
+                            <label className="pos-field">
+                                <span className="pos-field-label">Contraseña {campos.pin.requerido ? "*" : "(opcional)"}</span>
+                                <input
+                                    className="pos-input"
+                                    type="password"
+                                    value={form.pin}
+                                    onChange={e => setForm({ ...form, pin: e.target.value })}
+                                    placeholder="La usará en el POS para identificarse"
+                                    autoComplete="new-password"
+                                />
+                            </label>
                         )}
-                        <button className="btn-primary" onClick={registrando ? undefined : registrar} disabled={registrando}
-                            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4 }}>
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={registrando ? undefined : registrar}
+                            disabled={registrando}
+                            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%" }}
+                        >
                             <Icon name="UserRoundPlus" size={16} /> {registrando ? "Registrando…" : "Registrar y usar"}
                         </button>
                     </div>
                 )}
 
-                {error && <p style={{ margin: "10px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "#b71c1c" }}>{error}</p>}
+                {error && <p className="pos-hint pos-hint--error" role="alert" style={{ marginTop: 10 }}>{error}</p>}
+            </div>
 
-                <button className="btn-ghost" onClick={onCancelar} style={{ width: "100%", marginTop: 14 }}>
+            <div className="ui-modal-foot">
+                <button type="button" className="btn-ghost" onClick={onCancelar} style={{ width: "100%" }}>
                     Cancelar
                 </button>
             </div>
-        </div>
+        </Modal>
     )
 }

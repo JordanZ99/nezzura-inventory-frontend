@@ -429,10 +429,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </aside>
 
             {/* ── Contenido principal ── */}
-            <main className="md:ml-[240px]" style={{
+            {/* El padding inferior vive en .app-main (globals.css): el home del
+                POS lo anula en escritorio para usar 100dvh sin hueco inferior. */}
+            <main className={`app-main md:ml-[240px] ${pathname === "/" && !esServicios ? "app-main--pos" : ""}`} style={{
                 flex: 1,
                 minWidth: 0,
-                paddingBottom: "calc(86px + env(safe-area-inset-bottom, 0px))",
                 minHeight: "100vh",
                 background: "var(--bg-app)",
             }}>

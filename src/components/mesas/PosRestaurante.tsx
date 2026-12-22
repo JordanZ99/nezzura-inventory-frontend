@@ -28,8 +28,9 @@ import { imprimirComanda, imprimirCuenta, type LineaTicket } from "@/lib/ticket"
 import type { Mesa } from "@/lib/api"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
-import { BotonCarritoFlotante } from "@/components/pos/BotonCarritoFlotante"
+import { BarraCarritoMovil } from "@/components/pos/BarraCarritoMovil"
 import { DrawerCarritoMovil } from "@/components/pos/DrawerCarritoMovil"
+import { CobroDialog } from "@/components/pos/CobroDialog"
 import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
@@ -213,59 +214,13 @@ function PosRestaurantePOS() {
                     setOrdenamiento={ui.setOrdenamiento}
                     cargando={datos.cargando}
                     productosFiltrados={ui.productosFiltrados}
-                    relacionImagen={datos.relacionImagen}
                     agregarAlCarrito={posCarrito.agregarAlCarrito}
                     onVentaLibre={() => setModalVentaLibre(true)}
                     catalogoVacio={!datos.cargando && datos.productos.length === 0}
                 />
             </div>
 
-            <CarritoDesktop
-                carrito={posCarrito.carrito}
-                productos={datos.productos}
-                precios={posCarrito.precios}
-                totalItems={posCarrito.totalItems}
-                totalCarrito={posCarrito.totalCarrito}
-                totalAPagar={posCarrito.totalAPagar}
-                cambio={posCarrito.cambio}
-                sumaMixta={posCarrito.sumaMixta}
-                faltanteMixto={posCarrito.faltanteMixto}
-                modoDescuento={posCarrito.modoDescuento}
-                cobrando={posCarrito.cobrando}
-                panelCobro={posCarrito.panelCobro}
-                togglePanelCobro={posCarrito.togglePanelCobro}
-                metodoPago={posCarrito.metodoPago}
-                setMetodoPago={posCarrito.setMetodoPago}
-                propina={posCarrito.propina}
-                setPropina={posCarrito.setPropina}
-                montoRecibido={posCarrito.montoRecibido}
-                setMontoRecibido={posCarrito.setMontoRecibido}
-                pagosMixtos={posCarrito.pagosMixtos}
-                setLineaMixta={posCarrito.setLineaMixta}
-                agregarLineaMixta={posCarrito.agregarLineaMixta}
-                quitarLineaMixta={posCarrito.quitarLineaMixta}
-                terminalId={posCarrito.terminalId}
-                setTerminalId={posCarrito.setTerminalId}
-                terminales={datos.terminales}
-                comisionEstimada={posCarrito.comisionEstimada}
-                subtotalAlAbrir={posCarrito.subtotalAlAbrir}
-                aplicarSubtotal={posCarrito.aplicarSubtotal}
-                manejarToggleDescuento={posCarrito.manejarToggleDescuento}
-                cobrarConAdvertencia={posCarrito.cobrarConAdvertencia}
-                vaciarCarrito={posCarrito.vaciarCarrito}
-                acciones={{
-                    keyCarrito: posCarrito.keyCarrito,
-                    lotesParaProducto: posCarrito.lotesParaProducto,
-                    pasoCantidad: posCarrito.pasoCantidad,
-                    cambiarCantidad: posCarrito.cambiarCantidad,
-                    cambiarPrecio: posCarrito.cambiarPrecio,
-                    cambiarTotal: posCarrito.cambiarTotal,
-                    cambiarVariacionCarrito: posCarrito.cambiarVariacionCarrito,
-                    cambiarLoteCarrito: posCarrito.cambiarLoteCarrito,
-                    quitarDelCarrito: posCarrito.quitarDelCarrito,
-                    nombreLote: posCarrito.nombreLote,
-                }}
-            />
+            <CarritoDesktop pago={posCarrito} productos={datos.productos} />
         </div>
     )
 
@@ -419,64 +374,27 @@ function PosRestaurantePOS() {
                         : cuerpoMenu}
             </div>
 
-            {/* ── Botón flotante carrito (móvil) ── */}
+            {/* ── Barra fija de ticket (móvil / tablet <1024px) ── */}
             {posCarrito.carrito.length > 0 && (cobrandoMesa || vistaEfectiva === "menu") && (
-                <BotonCarritoFlotante
+                <BarraCarritoMovil
                     totalItems={posCarrito.totalItems}
                     totalCarrito={posCarrito.totalCarrito}
                     onClick={() => ui.setCarritoAbierto(true)}
                 />
             )}
 
-            {/* ── Drawer carrito móvil ── */}
+            {/* ── Bottom sheet del ticket ── */}
             {ui.carritoAbierto && (
                 <DrawerCarritoMovil
-                    carrito={posCarrito.carrito}
+                    pago={posCarrito}
                     productos={datos.productos}
-                    precios={posCarrito.precios}
-                    totalItems={posCarrito.totalItems}
-                    totalCarrito={posCarrito.totalCarrito}
-                    totalAPagar={posCarrito.totalAPagar}
-                    cambio={posCarrito.cambio}
-                    sumaMixta={posCarrito.sumaMixta}
-                    faltanteMixto={posCarrito.faltanteMixto}
-                    modoDescuento={posCarrito.modoDescuento}
-                    cobrando={posCarrito.cobrando}
-                    panelCobro={posCarrito.panelCobro}
-                    togglePanelCobro={posCarrito.togglePanelCobro}
-                    metodoPago={posCarrito.metodoPago}
-                    setMetodoPago={posCarrito.setMetodoPago}
-                    propina={posCarrito.propina}
-                    setPropina={posCarrito.setPropina}
-                    montoRecibido={posCarrito.montoRecibido}
-                    setMontoRecibido={posCarrito.setMontoRecibido}
-                    pagosMixtos={posCarrito.pagosMixtos}
-                    setLineaMixta={posCarrito.setLineaMixta}
-                    agregarLineaMixta={posCarrito.agregarLineaMixta}
-                    quitarLineaMixta={posCarrito.quitarLineaMixta}
-                    terminalId={posCarrito.terminalId}
-                    setTerminalId={posCarrito.setTerminalId}
-                    terminales={datos.terminales}
-                    comisionEstimada={posCarrito.comisionEstimada}
-                    subtotalAlAbrir={posCarrito.subtotalAlAbrir}
-                    aplicarSubtotal={posCarrito.aplicarSubtotal}
-                    manejarToggleDescuento={posCarrito.manejarToggleDescuento}
-                    cobrarConAdvertencia={posCarrito.cobrarConAdvertencia}
-                    vaciarCarrito={posCarrito.vaciarCarrito}
                     setCarritoAbierto={ui.setCarritoAbierto}
-                    acciones={{
-                        keyCarrito: posCarrito.keyCarrito,
-                        lotesParaProducto: posCarrito.lotesParaProducto,
-                        pasoCantidad: posCarrito.pasoCantidad,
-                        cambiarCantidad: posCarrito.cambiarCantidad,
-                        cambiarPrecio: posCarrito.cambiarPrecio,
-                        cambiarTotal: posCarrito.cambiarTotal,
-                        cambiarVariacionCarrito: posCarrito.cambiarVariacionCarrito,
-                        cambiarLoteCarrito: posCarrito.cambiarLoteCarrito,
-                        quitarDelCarrito: posCarrito.quitarDelCarrito,
-                        nombreLote: posCarrito.nombreLote,
-                    }}
                 />
+            )}
+
+            {/* ── Diálogo de cobro (también lo abre iniciarCobroMesa) ── */}
+            {posCarrito.panelCobro && (
+                <CobroDialog pago={posCarrito} terminales={datos.terminales} />
             )}
 
             {/* ── Modales del flujo clásico ── */}

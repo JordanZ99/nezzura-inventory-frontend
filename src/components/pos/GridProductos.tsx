@@ -1,17 +1,17 @@
 // ==============================================================================
 // src/components/pos/GridProductos.tsx
-// Catálogo del Punto de Venta: pills de categoría, barra de búsqueda +
-// ordenamiento, grid de TarjetaProducto y estado vacío. Recibe los filtros y
-// derivados de usePosUI y el handler de agregar de usePosCarrito vía props.
+// Catálogo del Punto de Venta: barra de búsqueda (nombre, categoría y códigos),
+// ordenamiento, Venta libre como acción de la barra, pills de categoría y grid
+// de TarjetaProductoPOS. Los filtros llegan desde usePosUI.
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
-import { TarjetaProducto } from "@/components/productos/TarjetaProducto"
+import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
+import { TarjetaProductoPOS } from "./TarjetaProductoPOS"
 import type { Dispatch, SetStateAction } from "react"
 import type { Producto } from "@/lib/api"
-import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
 
 interface Props {
     categorias: string[]
@@ -23,7 +23,6 @@ interface Props {
     setOrdenamiento: Dispatch<SetStateAction<string>>
     cargando: boolean
     productosFiltrados: Producto[]
-    relacionImagen: string
     agregarAlCarrito: (prod: Producto) => void
     onVentaLibre: () => void
     /**
@@ -44,158 +43,98 @@ export function GridProductos({
     setOrdenamiento,
     cargando,
     productosFiltrados,
-    relacionImagen,
     agregarAlCarrito,
     onVentaLibre,
     catalogoVacio = false,
 }: Props) {
     return (
         <>
+            {/* ── Toolbar: búsqueda + orden + Venta libre ── */}
+            <div className="pos-toolbar" role="search">
+                <div className="pos-search-wrap">
+                    <Icon name="Search" size={18} color="var(--text-muted)" />
+                    <input
+                        className="pos-search-input"
+                        type="search"
+                        inputMode="search"
+                        enterKeyHint="search"
+                        autoComplete="off"
+                        aria-label="Buscar producto por nombre, código o categoría"
+                        placeholder="Buscar producto, código o categoría…"
+                        value={busqueda}
+                        onChange={e => setBusqueda(e.target.value)}
+                    />
+                </div>
+                <select
+                    className="pos-select"
+                    aria-label="Ordenar productos"
+                    value={ordenamiento}
+                    onChange={e => setOrdenamiento(e.target.value)}
+                >
+                    {OPCIONES_ORDEN_PRODUCTO.map(o => (
+                        <option key={o.valor} value={o.valor}>{o.etiqueta}</option>
+                    ))}
+                </select>
+                <button
+                    type="button"
+                    className="pos-btn-soft pos-btn-soft--icon"
+                    onClick={() => setOrdenamiento(prev => invertirOrden(prev))}
+                    title="Invertir orden"
+                    aria-label="Invertir orden"
+                >
+                    <Icon name="ArrowUpDown" size={18} />
+                </button>
+                <button
+                    type="button"
+                    className="pos-btn-soft"
+                    title="Cobrar algo que no está registrado en inventario"
+                    onClick={onVentaLibre}
+                >
+                    <Icon name="Plus" size={17} /> Venta libre
+                </button>
+            </div>
+
             {/* ── Filtro de categorías con Sliding Pill ── */}
-            <div style={{ marginTop: 22, marginBottom: 12 }}>
+            <div className="pos-cat-pills">
                 <SlidingPills
                     items={categorias.map(cat => ({ value: cat, label: cat }))}
                     value={categoriaSeleccionada}
                     onChange={setCategoriaSeleccionada}
                     ariaLabel="Categorías de productos"
-                    trackStyle={{ padding: "4px 8px 8px" }}
+                    fontSize="0.82rem"
+                    trackStyle={{ padding: "4px 4px 6px" }}
                 />
-            </div>
-
-            <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 200 }}>
-                    <Icon name="Search" size={20} color="var(--text-muted)" />
-                    <input
-                        className="input-primary"
-                        style={{ border: "none", padding: 0, boxShadow: "none", fontSize: "0.9rem" }}
-                        placeholder="Buscar producto, código o categoría..."
-                        value={busqueda}
-                        onChange={e => setBusqueda(e.target.value)}
-                    />
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
-                    <button
-                        onClick={() => setOrdenamiento(prev => invertirOrden(prev))}
-                        title="Invertir orden"
-                        style={{
-                            background: "none", border: "none",
-                            cursor: "pointer", padding: 4,
-                            borderRadius: 6, display: "flex", alignItems: "center",
-                            transition: "all 0.15s"
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.background = "var(--bg-card2)" }}
-                        onMouseLeave={e => { e.currentTarget.style.background = "none" }}
-                    >
-                        <Icon name="ArrowUpDown" size={20} color="var(--text-muted)" />
-                    </button>
-                    <select
-                        className="input-primary"
-                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--primary-dark)" }}
-                        value={ordenamiento}
-                        onChange={e => setOrdenamiento(e.target.value)}
-                    >
-                        {OPCIONES_ORDEN_PRODUCTO.map(o => (
-                            <option key={o.valor} value={o.valor}>{o.etiqueta}</option>
-                        ))}
-                    </select>
-                </div>
             </div>
 
             {cargando ? (
                 <CargandoBloque mensaje="Cargando productos…" tamano="lg" style={{ padding: 40 }} />
             ) : (
-                <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-                    gap: 12,
-                }}>
-                    {/* ── Tile fijo VENTA LIBRE: SIEMPRE primero (arriba-izquierda),
-                        sin importar búsqueda, categoría ni ordenamiento ── */}
-                    <button
-                        onClick={onVentaLibre}
-                        title="Cobrar algo que no está registrado en inventario"
-                        style={{
-                            textAlign: "left",
-                            padding: 12,
-                            cursor: "pointer",
-                            borderRadius: 16,
-                            border: "2px dashed var(--border-primary)",
-                            background: "var(--bg-card)",
-                            display: "flex", flexDirection: "column",
-                        }}
-                        onMouseEnter={e => {
-                            e.currentTarget.style.transform = "translateY(-3px)"
-                            e.currentTarget.style.boxShadow = "0 8px 30px var(--primary-glow)"
-                            e.currentTarget.style.borderColor = "var(--primary-mid)"
-                        }}
-                        onMouseLeave={e => {
-                            e.currentTarget.style.transform = ""
-                            e.currentTarget.style.boxShadow = ""
-                            e.currentTarget.style.borderColor = "var(--border-primary)"
-                        }}
-                    >
-                        <div style={{
-                            aspectRatio: relacionImagen, borderRadius: 12,
-                            background: "var(--gradient-bg-login)",
-                            marginBottom: 10,
-                            display: "flex", alignItems: "center", justifyContent: "center",
-                        }}>
-                            <Icon name="Plus" size={38} color="var(--text-white)" />
-                        </div>
-                        <p style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)", margin: "0 0 2px" }}>
-                            Venta libre
-                        </p>
-                        <p style={{ fontWeight: 600, fontSize: "0.66rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.3 }}>
-                            Cobra algo no registrado
-                        </p>
-                    </button>
+                <div className="pos-grid">
                     {productosFiltrados.map(prod => (
-                        <TarjetaProducto
+                        <TarjetaProductoPOS
                             key={prod.producto}
                             prod={prod}
-                            relacionImagen={relacionImagen}
-                            modoPrecio="catalogo"
-                            mostrarTipo
-                            fallback={<Icon name="PackagePlus" size={34} color="var(--primary-light)" />}
                             onClick={() => agregarAlCarrito(prod)}
-                            onCategoriaClick={cat => setCategoriaSeleccionada(cat)}
                         />
                     ))}
-                    {productosFiltrados.length === 0 && !cargando && (
+                    {productosFiltrados.length === 0 && (
                         catalogoVacio ? (
-                            /* ── Estado guiado: no hay NINGÚN producto en este punto de venta
-                                (en Modo Local es el arranque fresco del teléfono) ── */
-                            <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "50px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-primary)", marginTop: 20 }}>
-                                <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-                                    <Icon name="Ghost" size={56} color="var(--primary-light)" />
-                                </div>
-                                <h2 style={{ fontSize: "1.4rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 10px", lineHeight: 1.2 }}>
-                                    Todavía no tienes productos aquí
-                                </h2>
-                                <p style={{ fontSize: "1rem", color: "var(--text-main)", fontWeight: 600, margin: "0 auto 18px", maxWidth: 420, lineHeight: 1.5 }}>
-                                    Agrega tu primer producto en el <b>INVENTARIO</b> y
-                                    aparecerá aquí listito para cobrar.
-                                </p>
-                                <a href="/inventario" style={{
+                            <div className="pos-empty">
+                                <Icon name="Ghost" size={44} color="var(--primary-light)" />
+                                <h2>Todavía no tienes productos aquí</h2>
+                                <p>Agrega tu primer producto en <strong>Inventario</strong> y aparecerá aquí listo para cobrar.</p>
+                                <a href="/inventario" className="btn-primary" style={{
                                     display: "inline-flex", alignItems: "center", gap: 8,
-                                    padding: "11px 22px", borderRadius: 12,
-                                    background: "var(--primary-mid)", color: "#fff",
-                                    fontWeight: 800, fontSize: "0.9rem", textDecoration: "none",
+                                    textDecoration: "none", color: "var(--on-primary)",
                                 }}>
-                                    <Icon name="PackagePlus" size={17} color="#fff" /> Ir al Inventario
+                                    <Icon name="PackagePlus" size={17} /> Ir al Inventario
                                 </a>
                             </div>
                         ) : (
-                            <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)", marginTop: 20 }}>
-                                <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-                                    <Icon name="SearchX" size={56} color="var(--primary-mid)" />
-                                </div>
-                                <h2 style={{ fontSize: "1.8rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 12px", lineHeight: 1.2, textTransform: "uppercase" }}>
-                                    No hay productos
-                                </h2>
-                                <p style={{ fontSize: "1.2rem", color: "var(--text-main)", fontWeight: 600, margin: 0 }}>
-                                    Agrega nuevos en <span style={{ color: "var(--primary-mid)", fontWeight: 800 }}>INVENTARIO</span>
-                                </p>
+                            <div className="pos-empty">
+                                <Icon name="SearchX" size={44} color="var(--primary-light)" />
+                                <h2>Sin resultados</h2>
+                                <p>Prueba con otro nombre, código o categoría.</p>
                             </div>
                         )
                     )}
