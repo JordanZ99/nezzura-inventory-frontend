@@ -1276,6 +1276,40 @@ input[type=number] {
   text-overflow: ellipsis;
 }
 
+/* En escritorio la sidebar ya muestra logo y negocio: la barra queda solo con
+   el nombre de la sección como etiqueta de área (mayúsculas + tracking) y un
+   acento vertical que aporta identidad sin repetir la marca. En móvil se
+   conserva el bloque completo logo + nombre + empresa. */
+@media (min-width: 1024px) {
+  .pos-topbar {
+    min-height: 50px;
+    padding: 6px 16px;
+  }
+
+  .pos-topbar-logo,
+  .pos-topbar-sub {
+    display: none;
+  }
+
+  .pos-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.8rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .pos-topbar-title::before {
+    content: "";
+    width: 3px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--primary-mid);
+    flex-shrink: 0;
+  }
+}
+
 .pos-content {
   padding: 14px 16px 0;
 }
