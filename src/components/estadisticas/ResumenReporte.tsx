@@ -5,8 +5,9 @@
 // ¿cuánto gané?, ¿en qué se fue el dinero?—.
 //
 // Escritorio: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta), la
-// gráfica de evolución y las tres tarjetas operativas visibles directamente en
-// una rejilla de 3 columnas (sin acordeón). Móvil (≤767px): la Ganancia neta es
+// gráfica de evolución (solo Ventas y Ganancia neta: la brecha entre ambas
+// deja ver el gasto sin barras) y las tres tarjetas operativas visibles
+// directamente en una rejilla de 3 columnas (sin acordeón). Móvil (≤767px): la Ganancia neta es
 // la única tarjeta KPI (con comparativa vs período anterior, tickets/promedio
 // y aviso de gastos pendientes) y las tarjetas operativas se apilan a la par
 // de la gráfica. El desglose del resultado se abre en un modal al
@@ -21,7 +22,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import {
     Area,
-    Bar,
     CartesianGrid,
     Cell,
     ComposedChart,
@@ -601,7 +601,6 @@ export default function ResumenReporte({
     const chartColors = useChartColors()
     const colorVenta = chartColors[0] ?? "rgb(58, 125, 191)"
     const colorGanancia = chartColors[1] ?? "rgb(32, 178, 170)"
-    const colorGastos = "rgb(var(--chart-gastos))"
     const [ranking, setRanking] = useState<"ventas" | "ganancia">("ventas")
     const [desgloseAbierto, setDesgloseAbierto] = useState(false)
 
@@ -610,8 +609,14 @@ export default function ResumenReporte({
     const margenNeto = totalVendido > 0 ? (gananciaNeta / totalVendido) * 100 : 0
     const tickets = resumen?.tickets ?? 0
 
+    // La gráfica solo dibuja Ventas y Ganancia neta (ventas del cubo menos sus
+    // gastos pagados): así la diferencia entre ambas líneas muestra el gasto.
     const datosSerie = useMemo(
-        () => serie.map(f => ({ ...f, etiqueta: etiquetaPeriodo(f.periodo) })),
+        () => serie.map(f => ({
+            ...f,
+            etiqueta: etiquetaPeriodo(f.periodo),
+            ganancia_neta: Math.round((f.ganancia - f.gastos) * 100) / 100,
+        })),
         [serie]
     )
 
@@ -733,14 +738,13 @@ export default function ResumenReporte({
                         Evolución del período
                         <InfoTip
                             etiqueta="Evolución del período"
-                            texto="Ventas: lo cobrado en cada día/semana/mes. Ganancia bruta: ventas menos el costo de los lotes vendidos. Gastos: solo los pagados."
+                            texto="Ventas: lo cobrado en cada día/semana/mes. Ganancia neta: ventas menos el costo de los lotes vendidos y los gastos pagados del período."
                         />
                     </h3>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px" }}>
                         {[
                             { nombre: "Ventas", color: colorVenta },
-                            { nombre: "Ganancia bruta", color: colorGanancia },
-                            { nombre: "Gastos", color: colorGastos },
+                            { nombre: "Ganancia neta", color: colorGanancia },
                         ].map(item => (
                             <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
                                 <span style={{ width: 8, height: 8, borderRadius: 99, background: item.color }} />
@@ -782,20 +786,10 @@ export default function ResumenReporte({
                                 animationDuration={900}
                                 animationEasing="ease-out"
                             />
-                            <Bar
-                                dataKey="gastos"
-                                name="Gastos"
-                                fill={colorGastos}
-                                radius={[4, 4, 0, 0]}
-                                maxBarSize={22}
-                                isAnimationActive={animar}
-                                animationDuration={900}
-                                animationEasing="ease-out"
-                            />
                             <Line
                                 type="monotone"
-                                dataKey="ganancia"
-                                name="Ganancia bruta"
+                                dataKey="ganancia_neta"
+                                name="Ganancia neta"
                                 stroke={colorGanancia}
                                 strokeWidth={2}
                                 dot={false}
