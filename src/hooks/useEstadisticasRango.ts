@@ -53,15 +53,19 @@ export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, or
     // "todo" comparte rango vacío con "mtd": debe distinguirse en la key de caché.
     const rangoKey = `${rango.desde ?? ""}|${rango.hasta ?? ""}|${todo ? "todo" : ""}`
 
+    // Mientras cambia el período se conservan las cifras anteriores (atenuadas
+    // por `cargando`) en vez de saltar a 0: evita el parpadeo de KPIs.
     const resumenQuery = useQuery({
         queryKey: ["stats-resumen", tenantId, rangoKey],
         queryFn: () => api.getStatsResumen({ ...rango, todo }),
         enabled: Boolean(tenantId) && habilitado,
+        placeholderData: keepPreviousData,
     })
     const serieQuery = useQuery({
         queryKey: ["stats-serie", tenantId, rangoKey],
         queryFn: () => api.getStatsSerie({ desde: rango.desde, hasta: rango.hasta, granularidad: "auto", todo }),
         enabled: Boolean(tenantId) && habilitado,
+        placeholderData: keepPreviousData,
     })
     const productosStatsQuery = useQuery({
         queryKey: ["stats-productos", tenantId, rangoKey],
@@ -98,6 +102,8 @@ export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, or
         statsProductos: productosStatsQuery.data ?? [],
         historial: historialQuery.data ?? null,
         ventasProducto: ventasProductoQuery.data ?? [],
-        cargando: habilitado && (resumenQuery.isPending || serieQuery.isPending || productosStatsQuery.isPending),
+        // isFetching (no solo isPending) para que el aviso "Actualizando…" dure
+        // también mientras llegan las cifras nuevas con los datos previos en pantalla.
+        cargando: habilitado && (resumenQuery.isFetching || serieQuery.isFetching || productosStatsQuery.isFetching),
     }
 }

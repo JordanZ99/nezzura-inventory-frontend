@@ -20,13 +20,6 @@ interface PropsEstadisticasCalculos {
     ordenProd: string
 }
 
-interface FilaCostoGanancia {
-    name: string
-    "Costo Lotes": number
-    "Ganancia": number
-    total: number
-}
-
 const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, no_registrado: 0 }
 
 export function useEstadisticasCalculos({ resumen, statsProductos, historial, productos, busquedaProdDebounced, catSelecProd, ordenProd }: PropsEstadisticasCalculos) {
@@ -49,11 +42,6 @@ export function useEstadisticasCalculos({ resumen, statsProductos, historial, pr
     const propinasPeriodo = resumen?.propinas ?? 0
     const conMetodo = resumen?.con_metodo ?? false
     const porTerminal = resumen?.por_terminal ?? []
-
-    // Contribución marginal por producto: un renglón por producto vendido
-    const chartDataBar: FilaCostoGanancia[] = statsProductos
-        .map(p => ({ name: p.producto, "Costo Lotes": p.total - p.ganancia, "Ganancia": p.ganancia, total: p.total }))
-        .sort((a, b) => b.total - a.total)
 
     // ── Catálogo de productos con métricas del período ──
     const categoriasCatalogo = categoriasUnicas(productos)
@@ -138,7 +126,6 @@ export function useEstadisticasCalculos({ resumen, statsProductos, historial, pr
         propinasPeriodo,
         conMetodo,
         porTerminal,
-        chartDataBar,
         getPaginationRange,
     }
 }

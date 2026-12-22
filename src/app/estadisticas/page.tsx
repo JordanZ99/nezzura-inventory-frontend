@@ -20,21 +20,18 @@ import { ToastBanner } from "@/components/ui/Toast"
 import { CargandoBloque } from "@/components/ui/Loader"
 import TabCRM from "@/components/estadisticas/TabCRM"
 import TabHistorialCambios from "@/components/estadisticas/TabHistorialCambios"
-import PanelAnalisisInteligente from "@/components/estadisticas/PanelAnalisisInteligente"
+import PeriodoBar from "@/components/estadisticas/PeriodoBar"
 import TablaHistorialVentas from "@/components/estadisticas/TablaHistorialVentas"
 import CatalogoProductosEstadisticas from "@/components/estadisticas/CatalogoProductosEstadisticas"
 import ModalDetalleProducto from "@/components/estadisticas/ModalDetalleProducto"
 import ModalConfirmarAnular from "@/components/estadisticas/ModalConfirmarAnular"
 import ModalConfirmarAnularOrden from "@/components/estadisticas/ModalConfirmarAnularOrden"
-import { useChartColors } from "@/hooks/useChartColors"
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
 import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
 import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
-import { useEstadisticasUI, type PresetPeriodo } from "@/hooks/useEstadisticasUI"
-import { useAnalisisInteligente } from "@/hooks/useAnalisisInteligente"
-import { obtenerModo } from "@/lib/local/modo"
+import { useEstadisticasUI } from "@/hooks/useEstadisticasUI"
 
 // Recharts pesa: el Resumen y la pestaña Gastos se cargan bajo demanda.
 const ResumenReporte = dynamic(() => import("@/components/estadisticas/ResumenReporte"), {
@@ -55,41 +52,6 @@ const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
     { id: "crm", label: "CRM", icon: "Users" },
     { id: "historial", label: "Registro", icon: "History" },
 ]
-
-const OPCIONES_PERIODO: { value: PresetPeriodo; label: string }[] = [
-    { value: "mtd", label: "Este mes" },
-    { value: "mes-anterior", label: "Mes anterior" },
-    { value: "ultimos-30", label: "30 días" },
-    { value: "ytd", label: "Este año" },
-    { value: "todo", label: "Todo" },
-    { value: "custom", label: "Personalizado" },
-]
-
-const ETIQUETAS_PERIODO: Record<PresetPeriodo, string> = {
-    mtd: "Mes actual",
-    "mes-anterior": "Mes anterior",
-    "ultimos-30": "Últimos 30 días",
-    ytd: "Año hasta la fecha",
-    todo: "Desde el principio",
-    custom: "Rango personalizado",
-}
-
-/** Date local → "YYYY-MM-DD" para <input type="date"> (sin desfase UTC). */
-function fechaInput(d?: Date): string {
-    if (!d) return ""
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, "0")
-    const dia = String(d.getDate()).padStart(2, "0")
-    return `${y}-${m}-${dia}`
-}
-
-/** "YYYY-MM-DD" → Date local a mediodía (evita corrimientos de zona). */
-function parseFechaInput(valor: string): Date | undefined {
-    if (!valor) return undefined
-    const [y, m, d] = valor.split("-").map(Number)
-    if (!y || !m || !d) return undefined
-    return new Date(y, m - 1, d)
-}
 
 export default function Estadisticas() {
     const { tenant } = useTenant()
@@ -182,25 +144,21 @@ export default function Estadisticas() {
         ITEMS_POR_PAGINA, ordenesPaginadas, totalTickets, totalPaginas, categoriasCatalogo,
         productosFiltrados, getVentasProducto, totalVendido, gananciaBruta, totalGastos,
         gastosPendientes, gananciaNeta, ticketPromedio, cobrosPorMetodo, propinasPeriodo,
-        conMetodo, porTerminal, chartDataBar, getPaginationRange,
+        conMetodo, porTerminal, getPaginationRange,
     } = useEstadisticasCalculos({
         resumen, statsProductos, historial, productos,
         busquedaProdDebounced, catSelecProd, ordenProd,
     })
     const cargando = cargandoBase || cargandoStats
-    const chartColors = useChartColors()
 
-    const periodoLabel = preset === "custom" && dates.from
-        ? `${dates.from.toLocaleDateString()} — ${(dates.to ?? new Date()).toLocaleDateString()}`
-        : ETIQUETAS_PERIODO[preset]
-
-    // Análisis Inteligente: bajo demanda para el período elegido. En offline se
-    // oculta: exige la serie histórica de la nube.
-    const esLocal = obtenerModo() === "local"
-    const analisis = useAnalisisInteligente({ desde: rango.desde, hasta: rango.hasta, todo })
-
-    function cambiarFecha(parte: "from" | "to", valor: string) {
-        setDates(prev => ({ ...prev, [parte]: parseFechaInput(valor) }))
+    /** Salto real a Gastos con el filtro "Pendientes" ya activo. */
+    function verGastosPendientes() {
+        const url = new URL(window.location.href)
+        url.searchParams.set("tab", "gastos")
+        url.searchParams.set("sub", "movimientos")
+        url.searchParams.set("filtro", "pendiente")
+        window.history.replaceState(null, "", url.toString())
+        setTabPanel("gastos")
     }
 
     return (
@@ -221,65 +179,13 @@ export default function Estadisticas() {
 
                 {/* ── Período compartido (Resumen, Ventas, Gastos, CRM) ── */}
                 {tabPanel !== "historial" && (
-                    <div className="est-periodo">
-                        <div className="est-periodo-presets">
-                            <SlidingPills
-                                items={OPCIONES_PERIODO}
-                                value={preset}
-                                onChange={v => setPreset(v)}
-                                ariaLabel="Período contable"
-                                activeBackground="var(--primary-mid)"
-                                radius={10}
-                                padding="7px 12px"
-                                gap={4}
-                                fontSize="0.78rem"
-                            />
-                        </div>
-
-                        {preset === "custom" && (
-                            <div className="est-periodo-fechas">
-                                <label>
-                                    <span>Desde</span>
-                                    <input type="date" className="input-primary" value={fechaInput(dates.from)} onChange={e => cambiarFecha("from", e.target.value)} />
-                                </label>
-                                <label>
-                                    <span>Hasta</span>
-                                    <input type="date" className="input-primary" value={fechaInput(dates.to)} onChange={e => cambiarFecha("to", e.target.value)} />
-                                </label>
-                            </div>
-                        )}
-
-                        <div className="est-periodo-meta">
-                            <span className="est-periodo-label">
-                                <Icon name="Calendar" size={14} color="var(--text-muted)" />
-                                {periodoLabel}
-                            </span>
-                            {puedeEstadisticas && !esLocal && (
-                                <button
-                                    type="button"
-                                    onClick={analisis.abierto ? analisis.cerrar : analisis.generar}
-                                    disabled={analisis.cargando}
-                                    className="est-btn-analisis"
-                                >
-                                    <Icon name="Sparkles" size={15} color="var(--primary-mid)" />
-                                    {analisis.cargando ? "Analizando…" : analisis.abierto ? "Ocultar análisis" : "Análisis Inteligente"}
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                {/* ── Análisis Inteligente (bajo demanda) ── */}
-                {analisis.abierto && tabPanel !== "historial" && (
-                    <div style={{ marginBottom: 16 }}>
-                        <PanelAnalisisInteligente
-                            datos={analisis.datos}
-                            cargando={analisis.cargando}
-                            error={analisis.error}
-                            onCerrar={analisis.cerrar}
-                            onReintentar={analisis.generar}
-                        />
-                    </div>
+                    <PeriodoBar
+                        preset={preset}
+                        setPreset={setPreset}
+                        dates={dates}
+                        setDates={setDates}
+                        cargando={cargando}
+                    />
                 )}
 
                 {/* ── Pestañas ── */}
@@ -318,8 +224,9 @@ export default function Estadisticas() {
                         ticketPromedio={ticketPromedio}
                         serie={serie}
                         resumen={resumen}
-                        chartDataBar={chartDataBar}
-                        chartColors={chartColors}
+                        rango={rango}
+                        todo={todo}
+                        onVerGastosPendientes={puedeGastos ? verGastosPendientes : undefined}
                     />
                 )}
 

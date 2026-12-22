@@ -106,7 +106,22 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
         const t = setTimeout(() => setBusquedaDebounced(busqueda.trim()), 300)
         return () => clearTimeout(t)
     }, [busqueda])
-    const [estadoFiltro, setEstadoFiltro] = useState<EstadoFiltro>("todos")
+    // El filtro de estado puede venir de un enlace cruzado (?filtro=pendiente,
+    // p. ej. "Ver pendientes" desde el Resumen).
+    const [estadoFiltro, setEstadoFiltroEstado] = useState<EstadoFiltro>(() => {
+        if (typeof window === "undefined") return "todos"
+        const f = new URLSearchParams(window.location.search).get("filtro")
+        return f === "pagado" || f === "pendiente" || f === "descartado" ? f : "todos"
+    })
+
+    /** Cambia el filtro y lo refleja en ?filtro= para que el enlace sea compartible. */
+    function cambiarEstadoFiltro(valor: EstadoFiltro) {
+        setEstadoFiltroEstado(valor)
+        const url = new URL(window.location.href)
+        if (valor === "todos") url.searchParams.delete("filtro")
+        else url.searchParams.set("filtro", valor)
+        window.history.replaceState(null, "", url.toString())
+    }
     const [modalRegistrar, setModalRegistrar] = useState(false)
     const [modalCategorias, setModalCategorias] = useState(false)
     const [guardandoGasto, setGuardandoGasto] = useState(false)
@@ -230,7 +245,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
 
                         <button
                             type="button"
-                            onClick={() => setEstadoFiltro(prev => prev === "pendiente" ? "todos" : "pendiente")}
+                            onClick={() => cambiarEstadoFiltro(estadoFiltro === "pendiente" ? "todos" : "pendiente")}
                             aria-pressed={estadoFiltro === "pendiente"}
                             className="gasto-kpi-click"
                             style={{
@@ -400,7 +415,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     { value: "descartado", label: "Descartados" },
                                 ]}
                                 value={estadoFiltro}
-                                onChange={v => setEstadoFiltro(v as EstadoFiltro)}
+                                onChange={v => cambiarEstadoFiltro(v as EstadoFiltro)}
                                 ariaLabel="Filtrar movimientos por estado"
                                 activeBackground="var(--primary-mid)"
                                 radius={10}
