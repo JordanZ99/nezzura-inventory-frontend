@@ -27,6 +27,7 @@ import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
 import { ModalClientePos } from "@/components/pos/ModalClientePos"
+import TurnoPos from "@/components/pos/TurnoPos"
 import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 
 export default function PosClasico() {
@@ -79,12 +80,17 @@ export default function PosClasico() {
                         <p className="pos-topbar-sub">{empresa}</p>
                     </div>
                 </div>
-                {empleado?.nombre && (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                    {/* Turno de caja visible y accesible desde el POS: evita que el
+                        cajero olvide abrirlo al iniciar una venta. */}
+                    <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
+                    {empleado?.nombre && (
                     <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
                         <Icon name="UserRound" size={13} />
                         {empleado.nombre}
                     </span>
                 )}
+                </div>
             </header>
 
             {/* Mensaje de resultado (toast global) */}

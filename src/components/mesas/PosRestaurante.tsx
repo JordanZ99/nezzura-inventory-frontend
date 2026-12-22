@@ -34,6 +34,7 @@ import { CobroDialog } from "@/components/pos/CobroDialog"
 import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
+import TurnoPos from "@/components/pos/TurnoPos"
 import { ParrillaMesas } from "./ParrillaMesas"
 import { PanelMesa } from "./PanelMesa"
 import { VistaCocina } from "./VistaCocina"
@@ -264,6 +265,14 @@ function PosRestaurantePOS() {
             <div style={{ padding: "0 16px", marginTop: -16, position: "relative", zIndex: 2 }}>
 
                 <ToastBanner />
+
+                {/* Turno de caja también en el POS de restaurante: los cobros de
+                    mesa se adscriben al turno abierto igual que en el POS tienda. */}
+                {(puedePos || puedeMesas) && (
+                    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+                        <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
+                    </div>
+                )}
 
                 {/* Banner de cobro de mesa (el carrito = el ticket de la mesa) */}
                 {cobrandoMesa && (
