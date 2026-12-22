@@ -54,14 +54,20 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   Almacenamiento y consentimiento MCP) muestran un aviso en lugar de montar
   sus hooks. La demo es solo web: `scripts/build-mobile.mjs` aparta `/demo` y
   el login nativo oculta el botón.
-- **Datos**: `demo/seed.ts` genera la tienda ficticia «Tienda Aurora · Demo»
-  (30 productos, ~1,500 tickets de 6 meses, gastos, clientes/puntos, turno
-  abierto y terminales) de forma determinista. Es todo inventado: sin datos,
-  logos, fotos ni cifras de negocios reales. Cada renglón de stock referencia
-  el lote más antiguo de su producto/variación para que anular o editar una
-  venta devuelva el stock al lote correcto. En nativo, el ledger
+- **Datos**: `demo/seed.ts` genera la tostadora ficticia «Tostadora Cumbre ·
+  Demo» (35 productos de café de origen, molido, cafetería, métodos, kits con
+  receta y repostería; ~1,500 tickets de 6 meses; gastos, clientes/puntos,
+  turno abierto y terminales) de forma determinista. Es todo inventado: sin
+  datos, logos, fotos ni cifras de negocios reales. Cada renglón de stock
+  referencia el lote más antiguo de su producto/variación para que anular o
+  editar una venta devuelva el stock al lote correcto. En nativo, el ledger
   (`movimientos`) usa clave TEXT desde la versión 4 del esquema SQLite porque
   los IDs son UUID/string.
+- **Versión del seed**: `DEMO_SEED_VERSION` en `demo/seed.ts` se guarda en
+  localStorage (`nezzura_demo_seed_version`). Si el visitante tenía sembrada
+  otra versión (p. ej. la antigua «Tienda Aurora» sin marca), al abrir la demo
+  se re-siembra una vez con la ambientación actual; después sus cambios se
+  conservan. Sube la constante al cambiar el catálogo o los datos ficticios.
 - **Fechas siempre frescas**: `demo/fechas.ts` guarda un ancla en localStorage
   y, al abrir la demo otro día, desplaza en bloque todas las fechas del negocio
   demo los días transcurridos (también lo que haya registrado el visitante):

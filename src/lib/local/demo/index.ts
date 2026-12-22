@@ -5,7 +5,8 @@
 //   entrarDemo()    → activa el modo demo, siembra (o reancla fechas) y navega.
 //   salirDemo()     → vuelve a modo nube conservando la DB demo de ESTE navegador
 //                     (si vuelve, sus cambios locales siguen ahí).
-//   asegurarDemo()  → idempotente: siembra si está vacía; si ya hay datos,
+//   asegurarDemo()  → idempotente: siembra si está vacía o si la versión del
+//                     seed cambió; si ya hay datos de la versión actual,
 //                     desplaza las fechas los días transcurridos desde el ancla.
 //   reiniciarDemo() → borra la DB demo y vuelve a sembrar desde cero (hoy).
 //
@@ -21,12 +22,34 @@ import { supabase } from "@/lib/supabase"
 import {
     asegurarFechasDemo, borrarAnclaDemo, guardarAnclaDemo, hoyLocal,
 } from "./fechas"
-import { sembrarDemo } from "./seed"
+import { DEMO_SEED_VERSION, sembrarDemo } from "./seed"
 
 export { DEMO_TENANT_ID }
 
 let enCurso: Promise<void> | null = null
 let reinicioEnCurso: Promise<void> | null = null
+
+// Versión del seed sembrado en ESTE navegador. Sin marca (null) = seed v1
+// (antigua «Tienda Aurora»): al abrir la demo se re-siembra una vez con la
+// ambientación actual.
+const CLAVE_SEED_VERSION = "nezzura_demo_seed_version"
+
+function versionSeedGuardada(): number | null {
+    try {
+        const crudo = localStorage.getItem(CLAVE_SEED_VERSION)
+        if (crudo === null) return null
+        const n = Number(crudo)
+        return Number.isFinite(n) ? n : null
+    } catch {
+        return null
+    }
+}
+
+function guardarVersionSeed(): void {
+    try {
+        localStorage.setItem(CLAVE_SEED_VERSION, String(DEMO_SEED_VERSION))
+    } catch { /* sin storage el seed funciona; solo se re-sembrará la próxima vez */ }
+}
 
 async function asegurarDemoInterno(): Promise<void> {
     if (obtenerModo() !== "demo") return
@@ -36,10 +59,13 @@ async function asegurarDemoInterno(): Promise<void> {
     // propósito todos los productos, no debemos re-sembrar y perder el resto
     // de sus cambios locales.
     const perfil = await db.perfil.get(1)
-    if (!perfil) {
-        // Primera visita (o DB borrada a mano): sembrar el negocio ficticio.
+    const version = versionSeedGuardada()
+    // Primera visita, DB borrada a mano o seed de una ambientación anterior:
+    // se (re)siembra el negocio ficticio actual.
+    if (!perfil || version !== DEMO_SEED_VERSION) {
         await sembrarDemo(db, hoy)
         guardarAnclaDemo(hoy)
+        guardarVersionSeed()
         return
     }
     // Visitas posteriores: los datos locales se conservan, pero las fechas se

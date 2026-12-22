@@ -1,7 +1,8 @@
 // ==============================================================================
 // src/lib/local/demo/seed.ts
-// Datos FICTICIOS de la tienda demo: una tienda de barrio con 6 meses de
-// historia relativa a `hoy` (ventas, gastos, clientes y puntos incluidos).
+// Datos FICTICIOS de la cuenta demo: la tostadora de café «Tostadora Cumbre ·
+// Demo» con 6 meses de historia relativa a `hoy` (ventas, gastos, clientes y
+// puntos incluidos).
 //
 // Reglas de diseño:
 //   * Todo es inventado (negocio, productos, clientes, importes e imágenes):
@@ -25,6 +26,14 @@ import type {
 } from "../db"
 import { redondear } from "../repos/utilidades"
 import { dosDigitos, fechaHora, restarDias } from "./fechas"
+
+/**
+ * Versión del CONTENIDO sembrado. Súbela cuando cambie el catálogo o la
+ * ambientación de la demo: `asegurarDemo` re-siembra una vez a quien tenga
+ * guardada otra versión, sin obligarle a pulsar «Reiniciar demo».
+ * (La v1 era la antigua «Tienda Aurora» y no guardaba marca de versión.)
+ */
+export const DEMO_SEED_VERSION = 2
 
 // ============================================================================
 // PRNG determinista (mulberry32)
@@ -99,191 +108,252 @@ interface DefProducto {
 }
 
 const CATEGORIAS_DEF: { nombre: string; color: string }[] = [
-    { nombre: "Bebidas calientes", color: "#8d6e63" },
-    { nombre: "Bebidas frías", color: "#1e88e5" },
-    { nombre: "Panadería", color: "#ef8f00" },
-    { nombre: "Snacks", color: "#8e44ad" },
-    { nombre: "Lácteos", color: "#00897b" },
-    { nombre: "Abarrotes", color: "#c62828" },
-    { nombre: "Limpieza", color: "#546e7a" },
+    { nombre: "Café de origen", color: "#6d4c41" },
+    { nombre: "Mezclas de la casa", color: "#8d6e63" },
+    { nombre: "Café molido", color: "#a1887f" },
+    { nombre: "Cafetería", color: "#bf360c" },
+    { nombre: "Métodos y accesorios", color: "#1565c0" },
+    { nombre: "Cajas y kits", color: "#2e7d32" },
+    { nombre: "Repostería", color: "#ef8f00" },
+    { nombre: "Suscripciones y servicios", color: "#6a1b9a" },
     { nombre: "Promociones", color: "#d81b60" },
-    { nombre: "Servicios", color: "#6a1b9a" },
 ]
 
 const L = (costo: number, precio: number, stock: number, diasAtras: number): DefLote =>
     ({ costo, precio, stock, diasAtras })
 
 const DEF_PRODUCTOS: DefProducto[] = [
-    // ── Bebidas calientes ──
+    // ── Café de origen (grano) ──
     {
-        producto: "Café molido de olla", descripcion: "Mezcla artesanal de café de olla lista para preparar.",
-        categorias: ["Bebidas calientes"], codigo: "AUR-001", ubicacion: "Estante A1", peso: 10,
+        producto: "Café Chiapas en grano", descripcion: "Grano de altura de Chiapas, tueste medio. Notas de cacao y nuez.",
+        categorias: ["Café de origen"], codigo: "CUM-001", ubicacion: "Estante grano tostado", peso: 6,
         variaciones: [
-            { nombre: "250 g", precio: 79, costo: 42, lotes: [L(40, 75, 10, 48), L(42, 79, 9, 12)] },
-            { nombre: "500 g", precio: 148, costo: 78, lotes: [L(78, 148, 12, 20)] },
-            { nombre: "1 kg", precio: 279, costo: 145, lotes: [L(145, 279, 6, 25)] },
+            { nombre: "250 g", precio: 139, costo: 74, lotes: [L(72, 139, 14, 40), L(74, 139, 10, 12)] },
+            { nombre: "500 g", precio: 249, costo: 132, lotes: [L(128, 249, 9, 35), L(132, 249, 7, 10)] },
+            { nombre: "1 kg", precio: 449, costo: 238, lotes: [L(232, 449, 6, 28), L(238, 449, 5, 8)] },
+            { nombre: "5 kg", precio: 1990, costo: 1050, lotes: [L(1030, 1990, 2, 20)] },
         ],
     },
     {
-        producto: "Café de especialidad", descripcion: "Grano de altura tostado en lotes pequeños.",
-        categorias: ["Bebidas calientes"], codigo: "AUR-002", ubicacion: "Estante A1", peso: 5,
-        precioVenta: 209, costoVenta: 124,
-        lotes: [L(118, 199, 6, 45), L(125, 209, 8, 15)],
-    },
-    {
-        producto: "Té verde orgánico", descripcion: "Caja con 20 sobres de té verde en hebras.",
-        categorias: ["Bebidas calientes"], codigo: "AUR-003", ubicacion: "Estante A2", peso: 3,
-        precioVenta: 109, costoVenta: 58, lotes: [L(58, 109, 16, 30)],
-    },
-    {
-        producto: "Chocolate caliente en polvo", descripcion: "Chocolate en polvo para preparar con leche.",
-        categorias: ["Bebidas calientes"], codigo: "AUR-004", ubicacion: "Estante A2", peso: 4,
-        precioVenta: 139, costoVenta: 74, lotes: [L(74, 139, 12, 22)],
-    },
-    // ── Bebidas frías ──
-    {
-        producto: "Agua mineral 600 ml", descripcion: "Agua mineral natural sin gas.",
-        categorias: ["Bebidas frías"], codigo: "AUR-005", ubicacion: "Refrigerador 1", peso: 9,
-        precioVenta: 15, costoVenta: 7, lotes: [L(7, 15, 48, 10)],
-    },
-    {
-        producto: "Refresco de cola 355 ml", descripcion: "Lata de refresco de cola.",
-        categorias: ["Bebidas frías"], codigo: "AUR-006", ubicacion: "Refrigerador 1", peso: 8,
-        precioVenta: 21, costoVenta: 11, lotes: [L(11, 21, 36, 10)],
-    },
-    {
-        producto: "Jugo de naranja 1 L", descripcion: "Jugo 100 % natural de naranja.",
-        categorias: ["Bebidas frías"], codigo: "AUR-007", ubicacion: "Refrigerador 2", peso: 5,
-        precioVenta: 39, costoVenta: 22, lotes: [L(22, 39, 14, 8)],
-    },
-    {
-        producto: "Bebida isotónica 500 ml", descripcion: "Bebida deportiva sabor cítrico.",
-        categorias: ["Bebidas frías", "Promociones"], codigo: "AUR-008", ubicacion: "Refrigerador 2", peso: 4,
-        precioVenta: 32, costoVenta: 16, lotes: [L(16, 32, 20, 9)],
-    },
-    // ── Panadería ──
-    {
-        producto: "Pan de caja integral", descripcion: "Pan de caja integral 680 g.",
-        categorias: ["Panadería"], codigo: "AUR-009", ubicacion: "Estante B1", peso: 4,
-        precioVenta: 56, costoVenta: 32, lotes: [L(32, 56, 10, 6)],
-    },
-    {
-        producto: "Concha de vainilla", descripcion: "Concha tradicional de vainilla, horneada cada día.",
-        categorias: ["Panadería"], codigo: "AUR-010", ubicacion: "Charola panadería", peso: 8,
-        precioVenta: 13, costoVenta: 6, lotes: [L(6, 13, 22, 2)],
-    },
-    {
-        producto: "Muffin de arándano", descripcion: "Muffin casero de arándano.",
-        categorias: ["Panadería", "Promociones"], codigo: "AUR-011", ubicacion: "Charola panadería", peso: 6,
-        precioVenta: 22, costoVenta: 9, lotes: [L(9, 22, 16, 2)],
-    },
-    {
-        producto: "Rol de canela", descripcion: "Rol de canela glaseado.",
-        categorias: ["Panadería"], codigo: "AUR-012", ubicacion: "Charola panadería", peso: 6,
-        precioVenta: 20, costoVenta: 8, lotes: [L(8, 20, 14, 2)],
-    },
-    // ── Snacks ──
-    {
-        producto: "Barrita de granola", descripcion: "Barrita de granola con miel y almendras.",
-        categorias: ["Snacks", "Promociones"], codigo: "AUR-013", ubicacion: "Estante C1", peso: 5,
-        precioVenta: 19, costoVenta: 9, lotes: [L(9, 19, 30, 14)],
-    },
-    {
-        producto: "Cacahuates japoneses 200 g", descripcion: "Cacahuates japoneses tostados.",
-        categorias: ["Snacks"], codigo: "AUR-014", ubicacion: "Estante C1", peso: 4,
-        precioVenta: 29, costoVenta: 14, lotes: [L(14, 29, 18, 18)],
-    },
-    {
-        producto: "Galletas de avena", descripcion: "Paquete de galletas de avena integral.",
-        categorias: ["Snacks", "Promociones"], codigo: "AUR-015", ubicacion: "Estante C2", peso: 5,
-        precioVenta: 24, costoVenta: 11, lotes: [L(11, 24, 24, 16)],
-    },
-    {
-        producto: "Totopos de maíz 300 g", descripcion: "Totopos de maíz con sal de grano.",
-        categorias: ["Snacks"], codigo: "AUR-016", ubicacion: "Estante C2", peso: 5,
-        precioVenta: 36, costoVenta: 18, lotes: [L(18, 36, 15, 13)],
-    },
-    // ── Lácteos ──
-    {
-        producto: "Leche entera 1 L", descripcion: "Leche entera pasteurizada.",
-        categorias: ["Lácteos"], codigo: "AUR-017", ubicacion: "Refrigerador 3", peso: 8,
-        precioVenta: 29, costoVenta: 18, lotes: [L(18, 29, 20, 5)],
-    },
-    {
-        producto: "Yogur natural 900 g", descripcion: "Yogur natural sin azúcar añadida.",
-        categorias: ["Lácteos"], codigo: "AUR-018", ubicacion: "Refrigerador 3", peso: 4,
-        precioVenta: 49, costoVenta: 28, lotes: [L(28, 49, 10, 5)],
-    },
-    {
-        producto: "Queso panela 400 g", descripcion: "Queso panela fresco de productor local.",
-        categorias: ["Lácteos"], codigo: "AUR-019", ubicacion: "Refrigerador 3", peso: 3,
-        precioVenta: 79, costoVenta: 44, lotes: [L(44, 79, 9, 4)],
-    },
-    // ── Abarrotes ──
-    {
-        producto: "Arroz integral 1 kg", descripcion: "Arroz integral de grano largo.",
-        categorias: ["Abarrotes"], codigo: "AUR-020", ubicacion: "Estante D1", peso: 4,
-        precioVenta: 42, costoVenta: 24, lotes: [L(24, 42, 18, 26)],
-    },
-    {
-        producto: "Frijol negro 1 kg", descripcion: "Frijol negro seleccionado.",
-        categorias: ["Abarrotes"], codigo: "AUR-021", ubicacion: "Estante D1", peso: 4,
-        precioVenta: 45, costoVenta: 26, lotes: [L(26, 45, 16, 26)],
-    },
-    {
-        producto: "Aceite de oliva 500 ml", descripcion: "Aceite de oliva extra virgen.",
-        categorias: ["Abarrotes"], codigo: "AUR-022", ubicacion: "Estante D2", peso: 2,
-        precioVenta: 159, costoVenta: 92, lotes: [L(92, 159, 8, 35)],
-    },
-    {
-        producto: "Avena en hojuelas 800 g", descripcion: "Avena en hojuelas integral.",
-        categorias: ["Abarrotes"], codigo: "AUR-023", ubicacion: "Estante D2", peso: 3,
-        precioVenta: 38, costoVenta: 21, lotes: [L(21, 38, 12, 21)],
-    },
-    {
-        producto: "Miel de abeja", descripcion: "Miel de abeja 100 % pura de la región.",
-        categorias: ["Abarrotes"], codigo: "AUR-024", ubicacion: "Estante D3", peso: 4,
+        producto: "Café Veracruz en grano", descripcion: "Grano de Veracruz, tueste medio-alto. Cuerpo intenso y final dulce.",
+        categorias: ["Café de origen"], codigo: "CUM-002", ubicacion: "Estante grano tostado", peso: 6,
         variaciones: [
-            { nombre: "250 g", precio: 89, costo: 48, lotes: [L(48, 89, 10, 28)] },
-            { nombre: "500 g", precio: 165, costo: 90, lotes: [L(90, 165, 6, 28)] },
+            { nombre: "250 g", precio: 145, costo: 78, lotes: [L(76, 145, 12, 38), L(78, 145, 9, 14)] },
+            { nombre: "500 g", precio: 259, costo: 138, lotes: [L(134, 259, 8, 30)] },
+            { nombre: "1 kg", precio: 469, costo: 248, lotes: [L(244, 469, 5, 22)] },
         ],
     },
     {
-        producto: "Pasta integral 500 g", descripcion: "Pasta de trigo integral.",
-        categorias: ["Abarrotes"], codigo: "AUR-025", ubicacion: "Estante D2", peso: 3,
-        precioVenta: 31, costoVenta: 16, lotes: [L(16, 31, 14, 19)],
-    },
-    // ── Limpieza ──
-    {
-        producto: "Jabón líquido para trastes 750 ml", descripcion: "Jabón líquido con aroma a limón.",
-        categorias: ["Limpieza"], codigo: "AUR-026", ubicacion: "Estante E1", peso: 3,
-        precioVenta: 45, costoVenta: 24, lotes: [L(24, 45, 12, 24)],
+        producto: "Café Oaxaca en grano", descripcion: "Grano de Oaxaca de tueste claro. Acidez cítrica y aroma floral.",
+        categorias: ["Café de origen"], codigo: "CUM-003", ubicacion: "Estante grano tostado", peso: 5,
+        variaciones: [
+            { nombre: "250 g", precio: 149, costo: 82, lotes: [L(80, 149, 11, 36)] },
+            { nombre: "500 g", precio: 269, costo: 146, lotes: [L(142, 269, 7, 26)] },
+            { nombre: "1 kg", precio: 489, costo: 262, lotes: [L(258, 489, 4, 18)] },
+        ],
     },
     {
-        producto: "Papel de baño 4 rollos", descripcion: "Paquete de 4 rollos de papel de baño.",
-        categorias: ["Limpieza"], codigo: "AUR-027", ubicacion: "Estante E1", peso: 4,
-        precioVenta: 49, costoVenta: 28, lotes: [L(28, 49, 14, 17)],
+        producto: "Geisha de edición limitada", descripcion: "Micro lote de geisha de altura. Edición limitada de temporada.",
+        categorias: ["Café de origen"], codigo: "CUM-004", ubicacion: "Vitrina grano raro", peso: 2,
+        precioVenta: 389, costoVenta: 210, lotes: [L(205, 389, 6, 16), L(210, 389, 4, 6)],
+    },
+    // ── Mezclas de la casa (grano) ──
+    {
+        producto: "Mezcla Espresso Casa en grano", descripcion: "Blend de la casa para espresso: cuerpo, chocolate y crema estable.",
+        categorias: ["Mezclas de la casa", "Promociones"], codigo: "CUM-005", ubicacion: "Estante grano tostado", peso: 6,
+        variaciones: [
+            { nombre: "250 g", precio: 129, costo: 68, lotes: [L(66, 129, 16, 42), L(68, 129, 12, 9)] },
+            { nombre: "500 g", precio: 229, costo: 122, lotes: [L(118, 229, 10, 32), L(122, 229, 8, 7)] },
+            { nombre: "1 kg", precio: 419, costo: 220, lotes: [L(214, 419, 6, 24)] },
+            { nombre: "5 kg", precio: 1850, costo: 940, lotes: [L(920, 1850, 2, 18)] },
+        ],
     },
     {
-        producto: "Detergente en polvo 1 kg", descripcion: "Detergente en polvo multiusos.",
-        categorias: ["Limpieza"], codigo: "AUR-028", ubicacion: "Estante E2", peso: 2,
-        precioVenta: 75, costoVenta: 42, lotes: [L(42, 75, 9, 23)],
-    },
-    // ── Servicios y compuestos ──
-    {
-        producto: "Entrega a domicilio", descripcion: "Envío local en un radio de 3 km.",
-        categorias: ["Servicios"], codigo: "AUR-029", ubicacion: "Mostrador", peso: 2,
-        tipo: "servicio", costo_servicio: 5, precio_servicio: 35,
+        producto: "Descafeinado en grano", descripcion: "Descafeinado por proceso de agua, tueste medio.",
+        categorias: ["Mezclas de la casa"], codigo: "CUM-006", ubicacion: "Estante grano tostado", peso: 3,
+        variaciones: [
+            { nombre: "250 g", precio: 155, costo: 86, lotes: [L(84, 155, 8, 30)] },
+            { nombre: "500 g", precio: 289, costo: 154, lotes: [L(150, 289, 5, 22)] },
+        ],
     },
     {
-        producto: "Canasta desayuno", descripcion: "Combo de café de olla 250 g, pan de caja y miel 250 g.",
-        categorias: ["Promociones"], codigo: "AUR-030", ubicacion: "Mostrador", peso: 2,
-        tipo: "compuesto", costo_servicio: 120, precio_servicio: 219,
+        producto: "Mezcla de filtro Mañana en grano", descripcion: "Blend suave para métodos de filtro. Ideal para empezar el día.",
+        categorias: ["Mezclas de la casa"], codigo: "CUM-007", ubicacion: "Estante grano tostado", peso: 5,
+        variaciones: [
+            { nombre: "250 g", precio: 119, costo: 64, lotes: [L(62, 119, 14, 34)] },
+            { nombre: "500 g", precio: 209, costo: 112, lotes: [L(110, 209, 9, 25)] },
+            { nombre: "1 kg", precio: 389, costo: 205, lotes: [L(200, 389, 5, 19)] },
+        ],
+    },
+    // ── Café molido ──
+    {
+        producto: "Café Chiapas molido para olla", descripcion: "Chiapas molido grueso para olla o cafetera tradicional.",
+        categorias: ["Café molido"], codigo: "CUM-008", ubicacion: "Estante café molido", peso: 6,
+        variaciones: [
+            { nombre: "500 g", precio: 239, costo: 126, lotes: [L(124, 239, 10, 28)] },
+            { nombre: "1 kg", precio: 439, costo: 230, lotes: [L(226, 439, 6, 20)] },
+        ],
+    },
+    {
+        producto: "Espresso Casa molido", descripcion: "Mezcla Espresso Casa molida fina para máquina o moka.",
+        categorias: ["Café molido"], codigo: "CUM-009", ubicacion: "Estante café molido", peso: 7,
+        variaciones: [
+            { nombre: "500 g", precio: 229, costo: 122, lotes: [L(120, 229, 9, 24)] },
+            { nombre: "1 kg", precio: 419, costo: 220, lotes: [L(216, 419, 5, 16)] },
+        ],
+    },
+    {
+        producto: "Filtro Mañana molido", descripcion: "Mezcla Mañana molida media para V60, Chemex o prensa francesa.",
+        categorias: ["Café molido"], codigo: "CUM-010", ubicacion: "Estante café molido", peso: 5,
+        variaciones: [
+            { nombre: "500 g", precio: 209, costo: 112, lotes: [L(110, 209, 8, 22)] },
+            { nombre: "1 kg", precio: 389, costo: 205, lotes: [L(202, 389, 4, 14)] },
+        ],
+    },
+    {
+        producto: "Descafeinado molido", descripcion: "Descafeinado molido medio para filtro.",
+        categorias: ["Café molido"], codigo: "CUM-011", ubicacion: "Estante café molido", peso: 2,
+        variaciones: [
+            { nombre: "250 g", precio: 155, costo: 86, lotes: [L(84, 155, 7, 26)] },
+        ],
+    },
+    // ── Cafetería (servicios sin stock) ──
+    {
+        producto: "Espresso doble", descripcion: "Doble shot de Espresso Casa recién molido.",
+        categorias: ["Cafetería"], codigo: "CUM-012", ubicacion: "Barra de cafetería", peso: 10,
+        tipo: "servicio", costo_servicio: 5, precio_servicio: 42,
+    },
+    {
+        producto: "Filtrado del día", descripcion: "V60 del día. Pregunta por el origen disponible.",
+        categorias: ["Cafetería"], codigo: "CUM-013", ubicacion: "Barra de cafetería", peso: 8,
+        tipo: "servicio", costo_servicio: 7, precio_servicio: 55,
+    },
+    {
+        producto: "Capuchino", descripcion: "Espresso con leche vaporizada y espuma cremosa.",
+        categorias: ["Cafetería"], codigo: "CUM-014", ubicacion: "Barra de cafetería", peso: 8,
+        tipo: "servicio", costo_servicio: 13, precio_servicio: 78,
+    },
+    {
+        producto: "Latte de vainilla", descripcion: "Espresso, leche vaporizada y jarabe de vainilla de la casa.",
+        categorias: ["Cafetería"], codigo: "CUM-015", ubicacion: "Barra de cafetería", peso: 6,
+        tipo: "servicio", costo_servicio: 14, precio_servicio: 82,
+    },
+    {
+        producto: "Cold brew 355 ml", descripcion: "Cold brew infusionado 16 horas, servido con hielo.",
+        categorias: ["Cafetería"], codigo: "CUM-016", ubicacion: "Barra de cafetería", peso: 7,
+        tipo: "servicio", costo_servicio: 8, precio_servicio: 68,
+    },
+    {
+        producto: "Chocolate caliente artesanal", descripcion: "Chocolate de mesa batido con leche caliente.",
+        categorias: ["Cafetería"], codigo: "CUM-017", ubicacion: "Barra de cafetería", peso: 4,
+        tipo: "servicio", costo_servicio: 12, precio_servicio: 72,
+    },
+    // ── Métodos y accesorios ──
+    {
+        producto: "Prensa francesa 1 L", descripcion: "Prensa francesa de vidrio resistente y filtro de acero inoxidable.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-018", ubicacion: "Estante accesorios", peso: 1.5,
+        precioVenta: 520, costoVenta: 285, lotes: [L(285, 520, 6, 34)],
+    },
+    {
+        producto: "Dripper V60 cerámico", descripcion: "Dripper en cerámica tamaño 02. Color blanco.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-019", ubicacion: "Estante accesorios", peso: 1.5,
+        precioVenta: 590, costoVenta: 320, lotes: [L(320, 590, 5, 31)],
+    },
+    {
+        producto: "Filtros V60 (100 piezas)", descripcion: "Filtros de papel blanco tamaño 02. Bolsa con 100 piezas.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-020", ubicacion: "Estante accesorios", peso: 3,
+        precioVenta: 95, costoVenta: 45, lotes: [L(45, 95, 12, 27)],
+    },
+    {
+        producto: "Báscula digital 0.1 g", descripcion: "Báscula de precisión con temporizador para preparar café.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-021", ubicacion: "Estante accesorios", peso: 1,
+        precioVenta: 690, costoVenta: 380, lotes: [L(380, 690, 5, 40)],
+    },
+    {
+        producto: "Molino manual de café", descripcion: "Molino manual de cerámica con ajuste de molienda.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-022", ubicacion: "Estante accesorios", peso: 1,
+        precioVenta: 1190, costoVenta: 650, lotes: [L(650, 1190, 4, 36)],
+    },
+    {
+        producto: "Taza térmica 350 ml", descripcion: "Taza térmica de doble pared para mantener el café caliente.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-023", ubicacion: "Estante accesorios", peso: 2,
+        precioVenta: 360, costoVenta: 190, lotes: [L(190, 360, 8, 29)],
+    },
+    {
+        producto: "Jarra de vidrio para servir 600 ml", descripcion: "Jarra de vidrio graduada para servir, ideal para cold brew.",
+        categorias: ["Métodos y accesorios"], codigo: "CUM-024", ubicacion: "Estante accesorios", peso: 2,
+        precioVenta: 310, costoVenta: 160, lotes: [L(160, 310, 7, 26)],
+    },
+    // ── Cajas y kits (compuestos con receta) ──
+    {
+        producto: "Caja degustación 3 orígenes", descripcion: "Tres bolsas de 250 g: Chiapas, Veracruz y Oaxaca. Incluye guía de preparación.",
+        categorias: ["Cajas y kits", "Promociones"], codigo: "CUM-025", ubicacion: "Mostrador", peso: 4,
+        tipo: "compuesto", costo_servicio: 234, precio_servicio: 429,
         receta: [
-            { material: "Café molido de olla", variacion: "250 g", cantidad: 1 },
-            { material: "Pan de caja integral", cantidad: 1 },
-            { material: "Miel de abeja", variacion: "250 g", cantidad: 1 },
+            { material: "Café Chiapas en grano", variacion: "250 g", cantidad: 1 },
+            { material: "Café Veracruz en grano", variacion: "250 g", cantidad: 1 },
+            { material: "Café Oaxaca en grano", variacion: "250 g", cantidad: 1 },
         ],
+    },
+    {
+        producto: "Kit prensa francesa en casa", descripcion: "Prensa francesa 1 L + Café Chiapas en grano 250 g. Todo para empezar.",
+        categorias: ["Cajas y kits"], codigo: "CUM-026", ubicacion: "Mostrador", peso: 2,
+        tipo: "compuesto", costo_servicio: 359, precio_servicio: 699,
+        receta: [
+            { material: "Prensa francesa 1 L", cantidad: 1 },
+            { material: "Café Chiapas en grano", variacion: "250 g", cantidad: 1 },
+        ],
+    },
+    {
+        producto: "Kit cold brew en casa", descripcion: "Jarra de vidrio 600 ml + Café Veracruz en grano 500 g.",
+        categorias: ["Cajas y kits", "Promociones"], codigo: "CUM-027", ubicacion: "Mostrador", peso: 2,
+        tipo: "compuesto", costo_servicio: 302, precio_servicio: 579,
+        receta: [
+            { material: "Jarra de vidrio para servir 600 ml", cantidad: 1 },
+            { material: "Café Veracruz en grano", variacion: "500 g", cantidad: 1 },
+        ],
+    },
+    // ── Repostería ──
+    {
+        producto: "Galleta de avena y café", descripcion: "Galleta artesanal de avena con nuez y café molido.",
+        categorias: ["Repostería", "Promociones"], codigo: "CUM-028", ubicacion: "Vitrina repostería", peso: 8,
+        precioVenta: 22, costoVenta: 9, lotes: [L(9, 22, 18, 2)],
+    },
+    {
+        producto: "Brownie de chocolate con café", descripcion: "Brownie húmedo de chocolate con un toque de espresso.",
+        categorias: ["Repostería"], codigo: "CUM-029", ubicacion: "Vitrina repostería", peso: 6,
+        precioVenta: 38, costoVenta: 14, lotes: [L(14, 38, 12, 2)],
+    },
+    {
+        producto: "Concha de café", descripcion: "Concha tradicional con costra de café y azúcar.",
+        categorias: ["Repostería"], codigo: "CUM-030", ubicacion: "Vitrina repostería", peso: 6,
+        precioVenta: 20, costoVenta: 8, lotes: [L(8, 20, 10, 2)],
+    },
+    {
+        producto: "Panqué de café y nuez", descripcion: "Panqué casero de café con nuez. Porción individual.",
+        categorias: ["Repostería"], codigo: "CUM-031", ubicacion: "Vitrina repostería", peso: 5,
+        precioVenta: 69, costoVenta: 32, lotes: [L(32, 69, 8, 3)],
+    },
+    // ── Suscripciones y servicios ──
+    {
+        producto: "Club de café · suscripción mensual", descripcion: "Suscripción mensual: 500 g de café de origen a elegir, con envío incluido.",
+        categorias: ["Suscripciones y servicios"], codigo: "CUM-032", ubicacion: "Mostrador", peso: 3,
+        tipo: "servicio", costo_servicio: 140, precio_servicio: 349,
+    },
+    {
+        producto: "Envío local a domicilio", descripcion: "Entrega a domicilio en un radio de 5 km.",
+        categorias: ["Suscripciones y servicios"], codigo: "CUM-033", ubicacion: "Mostrador", peso: 4,
+        tipo: "servicio", costo_servicio: 25, precio_servicio: 60,
+    },
+    {
+        producto: "Taller de catación para 2 personas", descripcion: "Sesión guiada de catación de 90 minutos para dos personas.",
+        categorias: ["Suscripciones y servicios"], codigo: "CUM-034", ubicacion: "Mostrador", peso: 1,
+        tipo: "servicio", costo_servicio: 180, precio_servicio: 450,
+    },
+    {
+        producto: "Asesoría de molienda y receta", descripcion: "Ajuste de molienda y receta para cafeterías y restaurantes.",
+        categorias: ["Suscripciones y servicios"], codigo: "CUM-035", ubicacion: "Mostrador", peso: 1,
+        tipo: "servicio", costo_servicio: 100, precio_servicio: 600,
     },
 ]
 
@@ -300,17 +370,17 @@ const NOMBRES_CLIENTES = [
 const ETIQUETAS_DEF: EtiquetaLocal[] = [
     { id: "demo-etq-1", nombre: "Frecuente", color: "#2e7d32" },
     { id: "demo-etq-2", nombre: "Mayorista", color: "#1565c0" },
-    { id: "demo-etq-3", nombre: "VIP", color: "#8e24aa" },
-    { id: "demo-etq-4", nombre: "Cumpleaños", color: "#ef6c00" },
+    { id: "demo-etq-3", nombre: "Suscripción", color: "#8e24aa" },
+    { id: "demo-etq-4", nombre: "VIP", color: "#ef6c00" },
 ]
 
 const NOTAS_CRM = [
     "Prefiere pagar con tarjeta.",
-    "Le interesa el café de especialidad.",
-    "Pidió factura del último ticket.",
-    "Suele comprar los fines de semana.",
-    "Preguntó por precios de mayoreo para su negocio.",
-    "Compra panadería casi todos los días.",
+    "Pidió recomendación de origen para su prensa francesa.",
+    "Compra café en grano para su cafetería.",
+    "Suele venir los fines de semana por un capuchino.",
+    "Preguntó por precios de mayoreo para su restaurante.",
+    "Le gusta el Espresso Casa para su máquina.",
 ]
 
 const TERMINALES_DEF: TerminalLocal[] = [
@@ -324,7 +394,7 @@ const TERMINALES_DEF: TerminalLocal[] = [
     },
 ]
 
-const CATEGORIAS_GASTO = ["Renta", "Servicios", "Proveedores", "Nómina", "Marketing", "Otros"]
+const CATEGORIAS_GASTO = ["Renta", "Servicios", "Proveedores", "Nómina", "Marketing", "Mantenimiento", "Otros"]
 
 // ============================================================================
 // Construcción de los datos
@@ -356,8 +426,8 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     // ── Perfil ──
     const perfil: PerfilLocal = {
         id: 1,
-        empresa: "Tienda Aurora · Demo",
-        logo: svgPlaceholder("TA", "#6d4c41", true),
+        empresa: "Tostadora Cumbre · Demo",
+        logo: svgPlaceholder("TC", "#4e342e", true),
         zona_horaria: "America/Mexico_City",
         metodo_pago_default: "efectivo",
         gasto_comision_automatico: false,
@@ -375,8 +445,8 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         modo_empleados: false,
         empleado_sesion_horas: 12,
         telefono: "999 000 0000",
-        correo: "hola@tienda-aurora.demo",
-        instagram: "tienda.aurora.demo",
+        correo: "hola@tostadoracumbre.demo",
+        instagram: "tostadora.cumbre.demo",
         facebook: "",
         tiktok: "",
         sitio_web: "",
@@ -597,7 +667,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         const lineas: OrdenCruda["lineas"] = []
         for (let i = 0; i < nLineas; i++) {
             const item = elegirSellable()
-            const cantidad = item.precio < 40 && rng() < 0.35 ? 2 : 1
+            const cantidad = item.tipo !== "servicio" && item.precio < 40 && rng() < 0.35 ? 2 : 1
             lineas.push({ item, cantidad })
         }
         const cliente_id = estado === "Activa" && rng() < 0.34
@@ -655,7 +725,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         const ganancia = redondear(cruda.lineas.reduce(
             (s, l) => s + redondear(l.item.precio * l.cantidad - l.item.costo * l.cantidad), 0
         ))
-        const propina = cruda.estado === "Activa" && rng() < 0.12 ? redondear(totalLineas * 0.1) : 0
+        const propina = cruda.estado === "Activa" && rng() < 0.08 ? redondear(totalLineas * 0.1) : 0
         const total = redondear(totalLineas + propina)
 
         // ── Pago ──
@@ -666,14 +736,15 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         let cambio: number | null = null
         let comision_total = 0
 
-        if (rMetodo < 0.38) {
+        // Tostadora con venta en línea y mostrador: predominio de tarjeta.
+        if (rMetodo < 0.25) {
             metodo_pago = "efectivo"
             const recibido = Math.ceil(total / 50) * 50
             monto_recibido = recibido
             cambio = redondear(recibido - total)
             pagos = [{ metodo: "efectivo", monto: total, referencia: null, terminal_id: null, comision: 0 }]
-        } else if (rMetodo < 0.86) {
-            metodo_pago = rMetodo < 0.62 ? "tarjeta_debito" : "tarjeta_credito"
+        } else if (rMetodo < 0.90) {
+            metodo_pago = rMetodo < 0.61 ? "tarjeta_debito" : "tarjeta_credito"
             const terminal = terminales[rng() < 0.7 ? 0 : 1]
             const comision = comisionDe(terminal, metodo_pago, total)
             comision_total = comision
@@ -786,7 +857,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
             tipo: "canjeados",
             puntos: -canje,
             valor_monetario: -redondear(canje * 1),
-            concepto: "Canje de productos en tienda",
+            concepto: "Canje en cafetería",
             fecha: fechaHora(restarDias(hoy, 1 + (i % 12)), 13, 20 + i),
             orden_id: null,
         })
@@ -850,20 +921,22 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     // negocio sano cualquier día del mes (aun con el mes en curso). El costo de
     // los productos ya vive en la ganancia bruta (no se duplica aquí).
     for (let mesesAtras = 5; mesesAtras >= 0; mesesAtras--) {
-        agregarGasto(mesesAtras, 3, "Renta", "Renta del local", 1500)
-        agregarGasto(mesesAtras, 5, "Servicios", "Internet y teléfono", 649)
-        agregarGasto(mesesAtras, 12, "Servicios", "Luz y agua", 780 + Math.round(rng() * 320))
-        agregarGasto(mesesAtras, 8, "Proveedores", "Bolsas, empaques y etiquetas", 480 + Math.round(rng() * 180))
-        agregarGasto(mesesAtras, 22, "Proveedores", "Insumos de limpieza y degustación", 260 + Math.round(rng() * 140))
-        agregarGasto(mesesAtras, 15, "Nómina", "Nómina quincenal", 1600)
+        agregarGasto(mesesAtras, 3, "Renta", "Renta del local", 6500)
+        agregarGasto(mesesAtras, 5, "Servicios", "Internet y teléfono", 899)
+        agregarGasto(mesesAtras, 12, "Servicios", "Luz y agua", 1450 + Math.round(rng() * 320))
+        agregarGasto(mesesAtras, 14, "Servicios", "Gas para el tostador", 1100 + Math.round(rng() * 450))
+        agregarGasto(mesesAtras, 8, "Proveedores", "Bolsas con válvula, etiquetas y empaques", 1200 + Math.round(rng() * 280))
+        agregarGasto(mesesAtras, 22, "Proveedores", "Vasos, tapas y bolsas para cafetería", 620 + Math.round(rng() * 180))
+        agregarGasto(mesesAtras, 18, "Mantenimiento", "Mantenimiento del tostador y molinos", 850 + Math.round(rng() * 350))
+        agregarGasto(mesesAtras, 15, "Nómina", "Nómina quincenal", 6000)
         const ultimoDia = new Date(hy, (hm - 1) - mesesAtras + 1, 0).getDate()
-        agregarGasto(mesesAtras, ultimoDia, "Nómina", "Nómina quincenal", 1600)
-        agregarGasto(mesesAtras, 20, "Marketing", "Publicidad en redes locales", 450)
+        agregarGasto(mesesAtras, ultimoDia, "Nómina", "Nómina quincenal", 6000)
+        agregarGasto(mesesAtras, 20, "Marketing", "Publicidad en redes locales", 900)
     }
     // Movimientos del mes actual que alimentan los KPIs de pendientes/descartados
-    agregarGasto(0, hd, "Servicios", "Mantenimiento del refrigerador", 1450, "Pendiente")
-    agregarGasto(0, hd, "Proveedores", "Pedido especial a proveedor", 860, "Pendiente")
-    agregarGasto(0, 1, "Otros", "Cotización de rotulación", 900, "Descartado")
+    agregarGasto(0, hd, "Mantenimiento", "Reparación del molino dosificador", 1450, "Pendiente")
+    agregarGasto(0, hd, "Proveedores", "Pedido especial de bolsas de temporada", 860, "Pendiente")
+    agregarGasto(0, 1, "Otros", "Cotización de rótulo exterior", 900, "Descartado")
 
     const gastosCategorias: GastoCategoriaLocal[] = CATEGORIAS_GASTO.map((nombre, i) => ({
         id: `demo-gc-${i + 1}`, nombre,
@@ -871,12 +944,12 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
 
     const gastosProgramados: GastoProgramadoLocal[] = [
         {
-            id: "demo-gp-1", nombre: "Renta del local", tipo: "fijo", valor: 1500,
-            frecuencia: "mensual", proxima_fecha: diaRelativo(-1, 3), ultimo_monto: 1500,
+            id: "demo-gp-1", nombre: "Renta del local", tipo: "fijo", valor: 6500,
+            frecuencia: "mensual", proxima_fecha: diaRelativo(-1, 3), ultimo_monto: 6500,
         },
         {
-            id: "demo-gp-2", nombre: "Internet y teléfono", tipo: "fijo", valor: 649,
-            frecuencia: "mensual", proxima_fecha: diaRelativo(-1, 5), ultimo_monto: 649,
+            id: "demo-gp-2", nombre: "Internet y teléfono", tipo: "fijo", valor: 899,
+            frecuencia: "mensual", proxima_fecha: diaRelativo(-1, 5), ultimo_monto: 899,
         },
         {
             id: "demo-gp-3", nombre: "Fondo de marketing", tipo: "porcentaje", valor: 2,
