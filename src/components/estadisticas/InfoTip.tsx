@@ -13,7 +13,7 @@
 // corremos lo justo (--tip-shift) para que quepa en el viewport.
 // ==============================================================================
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
@@ -34,19 +34,27 @@ export default function InfoTip({ texto, etiqueta = "Qué significa" }: Props) {
     // derecha la corre a la izquierda, y si queda pegado al borde izquierdo la
     // corre a la derecha. Se recalcula en cada apertura para no arrastrar el
     // desfase de una apertura anterior tras un cambio de layout.
-    useIsomorphicLayoutEffect(() => {
-        if (!abierto) return
+    const medir = useCallback(() => {
         const burbuja = burbujaRef.current
         if (!burbuja) return
         burbuja.style.setProperty("--tip-shift", "0px")
         const rect = burbuja.getBoundingClientRect()
+        // Oculto (display:none): todavía no hay geometría que corregir.
+        if (rect.width === 0 || rect.height === 0) return
         const limiteIzquierdo = MARGEN_VIEWPORT
         const limiteDerecho = window.innerWidth - MARGEN_VIEWPORT
         let dx = 0
         if (rect.right > limiteDerecho) dx = limiteDerecho - rect.right
         else if (rect.left < limiteIzquierdo) dx = limiteIzquierdo - rect.left
         if (dx !== 0) burbuja.style.setProperty("--tip-shift", `${dx}px`)
-    }, [abierto])
+    }, [])
+
+    // En escritorio la burbuja también aparece con :hover / :focus-visible por
+    // CSS sin pasar por `abierto`: esos dos eventos deben medir igual, o el
+    // hover seguiría cortándose en los bordes.
+    useIsomorphicLayoutEffect(() => {
+        if (abierto) medir()
+    }, [abierto, medir])
 
     return (
         <span className="info-tip-wrap">
@@ -55,6 +63,8 @@ export default function InfoTip({ texto, etiqueta = "Qué significa" }: Props) {
                 className="info-tip"
                 aria-label={`${etiqueta}: ${texto}`}
                 aria-expanded={abierto}
+                onMouseEnter={medir}
+                onFocus={medir}
                 onClick={e => {
                     // No debe disparar el clic de una tarjeta/fila que contenga el icono.
                     e.stopPropagation()
