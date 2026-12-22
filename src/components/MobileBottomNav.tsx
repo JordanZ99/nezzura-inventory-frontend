@@ -67,11 +67,16 @@ interface DragState {
 }
 
 // Geometría de la barra y del domo líquido (en px)
-// El fondo de la barra bajó de 64 a 56 px: los íconos/etiquetas están
+// El fondo de la barra bajó de 64 a 48 px: los íconos/etiquetas están
 // alineados al fondo, así que su posición en pantalla no cambia; solo se
-// recorta el aire vacío superior y el domo líquido queda 8 px más abajo.
-const BAR_HEIGHT = 56
+// recorta el aire vacío superior y el domo líquido queda 16 px más abajo.
+const BAR_HEIGHT = 48
 const DOME_H = 18
+// El trazo del domo (1 px centrado en el path) se baja 0.5 px para que su
+// centro caiga en y = 0.5, igual que el border-top de 1 px del fondo de la
+// nav (0..1 px). Antes su centro estaba en y = 0 y el antialiasing hacía que
+// la curva se viera ~1 px más arriba que el resto de la barra.
+const DOME_Y_OFFSET = 0.5
 const DOME_SKIRT = 3
 const FIXED_DT = 1 / 120
 
@@ -626,7 +631,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 style={{
                     position: "absolute",
                     left: 0,
-                    top: -DOME_H,
+                    top: -DOME_H + DOME_Y_OFFSET,
                     width: domeW,
                     height: DOME_H,
                     opacity: 0,
