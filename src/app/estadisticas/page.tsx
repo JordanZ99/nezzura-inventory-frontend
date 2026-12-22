@@ -1,56 +1,72 @@
 "use client"
 // ==============================================================================
-// src/app/estadisticas/page.tsx — Rediseño Tremor + Antigravity Hero + PDF
-// Orquestador: hooks de dominio (datos, cálculos, UI) + componentes de sección.
+// src/app/estadisticas/page.tsx — Centro financiero del negocio
+// Orquestador de la sección: barra superior fina (patrón POS), selector de
+// período compartido, pestañas sincronizadas con la URL (?tab=) y permisos por
+// rol. Pestañas:
+//   - Resumen: KPIs, flujo financiero, evolución ventas/gastos/ganancia.
+//   - Ventas: historial de tickets editable/anulable + catálogo con métricas.
+//   - Gastos: análisis y gestión completa (vivía en /gastos, ahora redirige).
+//   - CRM: cartera, fidelización y LTV.
+//   - Historial: ledger de actividad e inventario (ventana propia de 90 días).
+// Los cálculos pesados los hace la BDD (/stats/*); aquí solo se dibuja.
 // ==============================================================================
 
-import { DateRangePicker } from "@tremor/react"
 import dynamic from "next/dynamic"
-import { useEffect, useState } from "react"
-import { normalizarTema } from "@/lib/temas"
-import PageHeader from "@/components/ui/PageHeader"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { ToastBanner } from "@/components/ui/Toast"
-import CardTurnos from "@/components/estadisticas/CardTurnos"
+import { CargandoBloque } from "@/components/ui/Loader"
 import TabCRM from "@/components/estadisticas/TabCRM"
 import TabHistorialCambios from "@/components/estadisticas/TabHistorialCambios"
-import { useChartColors } from "@/hooks/useChartColors"
-import { useTenant } from "@/contexts/TenantContext"
-import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
-import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
-import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
-import { useEstadisticasUI, type PresetPeriodo } from "@/hooks/useEstadisticasUI"
-import { useAnalisisInteligente } from "@/hooks/useAnalisisInteligente"
 import PanelAnalisisInteligente from "@/components/estadisticas/PanelAnalisisInteligente"
-import { obtenerModo } from "@/lib/local/modo"
-import ReporteHeader from "@/components/estadisticas/ReporteHeader"
-import KpisReporte from "@/components/estadisticas/KpisReporte"
-import ResumenCobros from "@/components/estadisticas/ResumenCobros"
-import GraficasReporte from "@/components/estadisticas/GraficasReporte"
 import TablaHistorialVentas from "@/components/estadisticas/TablaHistorialVentas"
 import CatalogoProductosEstadisticas from "@/components/estadisticas/CatalogoProductosEstadisticas"
 import ModalDetalleProducto from "@/components/estadisticas/ModalDetalleProducto"
 import ModalConfirmarAnular from "@/components/estadisticas/ModalConfirmarAnular"
 import ModalConfirmarAnularOrden from "@/components/estadisticas/ModalConfirmarAnularOrden"
+import { useChartColors } from "@/hooks/useChartColors"
+import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
+import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
+import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
+import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
+import { useEstadisticasUI, type PresetPeriodo } from "@/hooks/useEstadisticasUI"
+import { useAnalisisInteligente } from "@/hooks/useAnalisisInteligente"
+import { obtenerModo } from "@/lib/local/modo"
 
-// Prueba visual: Magic Bento solo se descarga si el tema activo es
-// Black Grill o Midnight Slate; el resto de temas no paga su chunk.
-const KpisMagicBento = dynamic(() => import("@/components/estadisticas/KpisMagicBento"), {
+// Recharts pesa: el Resumen y la pestaña Gastos se cargan bajo demanda.
+const ResumenReporte = dynamic(() => import("@/components/estadisticas/ResumenReporte"), {
     ssr: false,
-    loading: () => <div style={{ height: 170, marginBottom: 24 }} aria-hidden />,
+    loading: () => <CargandoBloque mensaje="Cargando resumen…" compacto style={{ padding: 40 }} />,
+})
+const GastosTab = dynamic(() => import("@/components/estadisticas/GastosTab"), {
+    ssr: false,
+    loading: () => <CargandoBloque mensaje="Cargando gastos…" compacto style={{ padding: 40 }} />,
 })
 
-// Glow por tema: colores icónicos definidos en globals.css.
-// Midnight Slate → teal #4db8a4 (--ag-color-2 / --chart-1)
-// Black Grill → ladrillo #b85d51 (--gradient-5 hsl(7, 42%, 52%))
-const GLOW_BENTO_POR_TEMA: Record<string, string> = {
-    midnightSlate: "77, 184, 164",
-    blackGrill: "184, 93, 81",
-}
+// Tabs del panel. "historial" queda fusionado aquí (ledger append-only).
+type TabPanel = "resumen" | "ventas" | "gastos" | "crm" | "historial"
+const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
+    { id: "resumen", label: "Resumen", icon: "ChartPie" },
+    { id: "ventas", label: "Ventas", icon: "ShoppingCart" },
+    { id: "gastos", label: "Gastos", icon: "Receipt" },
+    { id: "crm", label: "CRM", icon: "Users" },
+    { id: "historial", label: "Historial", icon: "History" },
+]
 
-const ETIQUETAS_PRESET: Record<PresetPeriodo, string> = {
-    mtd: "Desde este mes",
+const OPCIONES_PERIODO: { value: PresetPeriodo; label: string }[] = [
+    { value: "mtd", label: "Este mes" },
+    { value: "mes-anterior", label: "Mes anterior" },
+    { value: "ultimos-30", label: "30 días" },
+    { value: "ytd", label: "Este año" },
+    { value: "todo", label: "Todo" },
+    { value: "custom", label: "Personalizado" },
+]
+
+const ETIQUETAS_PERIODO: Record<PresetPeriodo, string> = {
+    mtd: "Mes actual",
     "mes-anterior": "Mes anterior",
     "ultimos-30": "Últimos 30 días",
     ytd: "Año hasta la fecha",
@@ -58,32 +74,85 @@ const ETIQUETAS_PRESET: Record<PresetPeriodo, string> = {
     custom: "Rango personalizado",
 }
 
-// Tabs del panel: "Ventas" = el dashboard histórico; "CRM" = cartera + fidelización
-// + etiquetas/seguimiento/LTV (migs 054/055); "Historial de cambios" = ledger
-// append-only del inventario (migración 040).
-type TabPanel = "ventas" | "clientes" | "historial"
-const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
-    { id: "ventas", label: "Ventas", icon: "ShoppingCart" },
-    { id: "clientes", label: "CRM", icon: "Users" },
-    { id: "historial", label: "Historial", icon: "History" },
-]
+/** Date local → "YYYY-MM-DD" para <input type="date"> (sin desfase UTC). */
+function fechaInput(d?: Date): string {
+    if (!d) return ""
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, "0")
+    const dia = String(d.getDate()).padStart(2, "0")
+    return `${y}-${m}-${dia}`
+}
+
+/** "YYYY-MM-DD" → Date local a mediodía (evita corrimientos de zona). */
+function parseFechaInput(valor: string): Date | undefined {
+    if (!valor) return undefined
+    const [y, m, d] = valor.split("-").map(Number)
+    if (!y || !m || !d) return undefined
+    return new Date(y, m - 1, d)
+}
 
 export default function Estadisticas() {
-    const [tabPanel, setTabPanel] = useState<TabPanel>("ventas")
+    const { tenant } = useTenant()
+    const { puede } = useEmpleado()
+    const puedeEstadisticas = puede("estadisticas")
+    const puedeGastos = puede("gastos")
+    const logoSrc = tenant?.logo || "/logo.png"
+    const empresa = tenant?.empresa || "..."
 
-    // Tema activo en <html data-theme>: se lee al montar (evita mismatch SSR)
-    // y se observa para reaccionar si el tema cambia sin recargar la página.
-    const [temaActivo, setTemaActivo] = useState("default")
+    // Solo se muestran las pestañas permitidas por el rol. Un empleado que
+    // únicamente registra gastos entra directo a la pestaña Gastos.
+    const tabsDisponibles = useMemo(
+        () => TABS_PANEL.filter(t => {
+            if (t.id === "gastos") return puedeGastos
+            return puedeEstadisticas
+        }),
+        [puedeEstadisticas, puedeGastos]
+    )
+
+    const [tabPanel, setTabPanel] = useState<TabPanel>("resumen")
+    const [urlLista, setUrlLista] = useState(false)
+    const tabsRef = useRef(tabsDisponibles)
+    tabsRef.current = tabsDisponibles
+
+    // Lee ?tab= al montar y en navegación atrás/adelante; si no es válida o el
+    // rol no la permite, cae a la primera pestaña disponible.
     useEffect(() => {
-        const leerTema = () => setTemaActivo(normalizarTema(document.documentElement.getAttribute("data-theme")))
-        leerTema()
-        const observer = new MutationObserver(leerTema)
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
-        return () => observer.disconnect()
-    }, [])
-    const glowBento = GLOW_BENTO_POR_TEMA[temaActivo] ?? null
-    const { productos, cargando: cargandoBase, recargar, relacionImagen, isMobile } = useEstadisticasDatos()
-    const { dates, setDates, preset, setPreset, paginaActual, setPaginaActual, busquedaVentas, setBusquedaVentas, busquedaVentasDebounced, ordenVentas, setOrdenVentas, busquedaProd, setBusquedaProd, busquedaProdDebounced, catSelecProd, setCatSelecProd, ordenProd, setOrdenProd, prodSeleccionado, setProdSeleccionado, fotosModal, indiceFoto, setIndiceFoto, editando, setEditando, editVal, setEditVal, guardando, confirmAnularVentaId, setConfirmAnularVentaId, confirmAnularOrdenId, setConfirmAnularOrdenId, ordenEditando, setOrdenEditando, ordenFecha, setOrdenFecha, ordenMetodo, setOrdenMetodo, guardarEdicion, anularVenta, iniciarEdicionOrden, guardarEdicionOrden, anularOrden, descargarImagen } = useEstadisticasUI(recargar)
+        const leer = () => {
+            const permitidos = tabsRef.current.map(t => t.id)
+            if (permitidos.length === 0) return
+            const pedida = new URLSearchParams(window.location.search).get("tab") as TabPanel | null
+            const destino = pedida && permitidos.includes(pedida) ? pedida : permitidos[0]
+            setTabPanel(destino)
+        }
+        leer()
+        setUrlLista(true)
+        window.addEventListener("popstate", leer)
+        return () => window.removeEventListener("popstate", leer)
+    }, [puedeEstadisticas, puedeGastos])
+
+    // Refleja la pestaña activa en la URL sin recargar (replaceState).
+    useEffect(() => {
+        if (!urlLista) return
+        const url = new URL(window.location.href)
+        url.searchParams.set("tab", tabPanel)
+        if (tabPanel !== "gastos") url.searchParams.delete("sub")
+        window.history.replaceState(null, "", url.toString())
+    }, [tabPanel, urlLista])
+
+    const {
+        productos, cargando: cargandoBase, recargar, relacionImagen, isMobile,
+    } = useEstadisticasDatos(puedeEstadisticas)
+    const ui = useEstadisticasUI(recargar)
+    const {
+        dates, setDates, preset, setPreset, paginaActual, setPaginaActual,
+        busquedaVentas, setBusquedaVentas, busquedaVentasDebounced, ordenVentas, setOrdenVentas,
+        busquedaProd, setBusquedaProd, busquedaProdDebounced, catSelecProd, setCatSelecProd,
+        ordenProd, setOrdenProd, prodSeleccionado, setProdSeleccionado, fotosModal, indiceFoto,
+        setIndiceFoto, editando, setEditando, editVal, setEditVal, guardando,
+        confirmAnularVentaId, setConfirmAnularVentaId, confirmAnularOrdenId, setConfirmAnularOrdenId,
+        ordenEditando, setOrdenEditando, ordenFecha, setOrdenFecha, ordenMetodo, setOrdenMetodo,
+        guardarEdicion, anularVenta, iniciarEdicionOrden, guardarEdicionOrden, anularOrden, descargarImagen,
+    } = ui
 
     // Rango contable elegido en el picker → métricas "respuestas de la BDD".
     // El preset "todo" pide el histórico completo vía ?todo=true.
@@ -96,161 +165,156 @@ export default function Estadisticas() {
         busqueda: busquedaVentasDebounced,
         orden: ordenVentas,
         productoDetalle: prodSeleccionado?.producto ?? null,
+        habilitado: puedeEstadisticas,
     })
-    const { ITEMS_POR_PAGINA, ordenesPaginadas, totalTickets, totalPaginas, categoriasCatalogo, productosFiltrados, getVentasProducto, totalVendido, totalGastos, gananciaNeta, ticketPromedio, cobrosPorMetodo, propinasPeriodo, conMetodo, porTerminal, globalCostProfit, top5, chartDataLine, chartDataBar, valFormatter, getPaginationRange } = useEstadisticasCalculos({ resumen, serie, statsProductos, historial, productos, busquedaProdDebounced, catSelecProd, ordenProd })
+    const {
+        ITEMS_POR_PAGINA, ordenesPaginadas, totalTickets, totalPaginas, categoriasCatalogo,
+        productosFiltrados, getVentasProducto, totalVendido, gananciaBruta, totalGastos,
+        gastosPendientes, gananciaNeta, ticketPromedio, cobrosPorMetodo, propinasPeriodo,
+        conMetodo, porTerminal, chartDataBar, getPaginationRange,
+    } = useEstadisticasCalculos({
+        resumen, statsProductos, historial, productos,
+        busquedaProdDebounced, catSelecProd, ordenProd,
+    })
     const cargando = cargandoBase || cargandoStats
-    const chartColors = useChartColors();
-    const { tenant } = useTenant()
-    const logoSrc = tenant?.logo || "/logo.png"
-    const empresa = tenant?.empresa || "..."
-    const periodoLabel = preset === "custom" && dates.from
-        ? `${ETIQUETAS_PRESET.custom}: ${dates.from.toLocaleDateString()} — ${(dates.to ?? new Date()).toLocaleDateString()}`
-        : ETIQUETAS_PRESET[preset]
+    const chartColors = useChartColors()
 
-    // Análisis Inteligente: se genera bajo demanda para el período que está
-    // elegido arriba, así que va en la tarjeta de controles. Todas las
-    // funciones están disponibles en todos los planes. En offline la
-    // entrada se oculta: el análisis exige la serie histórica de la nube.
+    const periodoLabel = preset === "custom" && dates.from
+        ? `${dates.from.toLocaleDateString()} — ${(dates.to ?? new Date()).toLocaleDateString()}`
+        : ETIQUETAS_PERIODO[preset]
+
+    // Análisis Inteligente: bajo demanda para el período elegido. En offline se
+    // oculta: exige la serie histórica de la nube.
     const esLocal = obtenerModo() === "local"
     const analisis = useAnalisisInteligente({ desde: rango.desde, hasta: rango.hasta, todo })
 
+    function cambiarFecha(parte: "from" | "to", valor: string) {
+        setDates(prev => ({ ...prev, [parte]: parseFechaInput(valor) }))
+    }
+
     return (
-        <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
-
-
-            {/* ── Hero ── */}
-            <PageHeader
-                gradiente="var(--gradient-3)"
-                agColor="var(--ag-color-3)"
-                agOpciones={{ count: 800 }}
-                subtitulo="RENDIMIENTO EXPERTO"
-                subtituloStyle={{ color: "rgba(255,255,255,0.6)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.2, marginBottom: 4, textTransform: "uppercase" }}
-                titulo="Panel Estadístico"
-                icono="ChartPie"
-                iconoColor="var(--primary-soft)"
-                tituloClase="hidden md:flex"
-                tituloStyle={{ color: "var(--primary-soft)", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
-            />
-
-            {/* ── Controls: Período (presets en español) + rango personalizado ── */}
-            <div style={{ padding: "0 24px", marginTop: -60 }}>
-                <div className="card fade-up" style={{ padding: "20px 24px", marginBottom: 20 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                <Icon name="Calendar" size={16} color="var(--text-muted)" />
-                                <select
-                                    value={preset}
-                                    onChange={e => setPreset(e.target.value as PresetPeriodo)}
-                                    style={{
-                                        padding: "8px 12px",
-                                        borderRadius: 10,
-                                        border: "1px solid var(--border-primary)",
-                                        background: "var(--bg-card2)",
-                                        color: "var(--text-main)",
-                                        fontSize: "0.82rem",
-                                        fontWeight: 600,
-                                        outline: "none",
-                                        cursor: "pointer"
-                                    }}
-                                >
-                                    <option value="mtd">Desde este mes</option>
-                                    <option value="mes-anterior">Mes anterior</option>
-                                    <option value="ultimos-30">Últimos 30 días</option>
-                                    <option value="ytd">Año hasta la fecha</option>
-                                    <option value="todo">Desde el principio</option>
-                                    <option value="custom">Rango personalizado…</option>
-                                </select>
-                            </div>
-                            {preset === "custom" && (
-                                <div style={{ minWidth: 220, maxWidth: 360 }}>
-                                    <DateRangePicker className="w-full" value={dates} onValueChange={setDates} selectPlaceholder="Rango personalizado" />
-                                </div>
-                            )}
-                        </div>
-                        {/* Botón del Análisis Inteligente: alineado a la derecha con el
-                            período que analiza. Fuera de #report-container a propósito.
-                            En Modo Local no se muestra (ver arriba). */}
-                        {!esLocal && (
-                        <button
-                            onClick={analisis.abierto ? analisis.cerrar : analisis.generar}
-                            disabled={analisis.cargando}
-                            style={{
-                                display: "flex", alignItems: "center", gap: 8,
-                                padding: "9px 16px", borderRadius: 10, cursor: analisis.cargando ? "wait" : "pointer",
-                                border: "1px solid var(--primary-mid)", background: "var(--primary-soft)",
-                                color: "var(--primary-dark)", fontWeight: 800, fontSize: "0.82rem",
-                                opacity: analisis.cargando ? 0.7 : 1, transition: "all 0.15s",
-                            }}
-                        >
-                            <Icon name="Sparkles" size={16} color="var(--primary-mid)" />
-                            {analisis.cargando ? "Analizando…" : analisis.abierto ? "Ocultar análisis" : "Análisis Inteligente"}
-                        </button>
-                        )}
+        <div className="est-shell">
+            {/* ── Barra superior fina (patrón POS, sin hero decorativo) ── */}
+            <header className="pos-topbar">
+                <div className="pos-topbar-brand">
+                    <img src={logoSrc} alt="" className="pos-topbar-logo" />
+                    <div style={{ minWidth: 0 }}>
+                        <h1 className="pos-topbar-title">Estadísticas</h1>
+                        <p className="pos-topbar-sub">{empresa}</p>
                     </div>
                 </div>
+            </header>
 
+            <div className="est-content">
                 <ToastBanner />
 
+                {/* ── Período compartido (Resumen, Ventas, Gastos, CRM) ── */}
+                {tabPanel !== "historial" && (
+                    <div className="est-periodo">
+                        <div className="est-periodo-presets">
+                            <SlidingPills
+                                items={OPCIONES_PERIODO}
+                                value={preset}
+                                onChange={v => setPreset(v)}
+                                ariaLabel="Período contable"
+                                activeBackground="var(--primary-mid)"
+                                radius={10}
+                                padding="7px 12px"
+                                gap={4}
+                                fontSize="0.78rem"
+                            />
+                        </div>
+
+                        {preset === "custom" && (
+                            <div className="est-periodo-fechas">
+                                <label>
+                                    <span>Desde</span>
+                                    <input type="date" className="input-primary" value={fechaInput(dates.from)} onChange={e => cambiarFecha("from", e.target.value)} />
+                                </label>
+                                <label>
+                                    <span>Hasta</span>
+                                    <input type="date" className="input-primary" value={fechaInput(dates.to)} onChange={e => cambiarFecha("to", e.target.value)} />
+                                </label>
+                            </div>
+                        )}
+
+                        <div className="est-periodo-meta">
+                            <span className="est-periodo-label">
+                                <Icon name="Calendar" size={14} color="var(--text-muted)" />
+                                {periodoLabel}
+                            </span>
+                            {puedeEstadisticas && !esLocal && (
+                                <button
+                                    type="button"
+                                    onClick={analisis.abierto ? analisis.cerrar : analisis.generar}
+                                    disabled={analisis.cargando}
+                                    className="est-btn-analisis"
+                                >
+                                    <Icon name="Sparkles" size={15} color="var(--primary-mid)" />
+                                    {analisis.cargando ? "Analizando…" : analisis.abierto ? "Ocultar análisis" : "Análisis Inteligente"}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {/* ── Análisis Inteligente (bajo demanda) ── */}
-                {analisis.abierto && (
-                    <PanelAnalisisInteligente
-                        datos={analisis.datos}
-                        cargando={analisis.cargando}
-                        error={analisis.error}
-                        onCerrar={analisis.cerrar}
+                {analisis.abierto && tabPanel !== "historial" && (
+                    <div style={{ marginBottom: 16 }}>
+                        <PanelAnalisisInteligente
+                            datos={analisis.datos}
+                            cargando={analisis.cargando}
+                            error={analisis.error}
+                            onCerrar={analisis.cerrar}
+                        />
+                    </div>
+                )}
+
+                {/* ── Pestañas ── */}
+                {tabsDisponibles.length > 1 && (
+                    <SlidingPills
+                        items={tabsDisponibles.map(t => ({
+                            value: t.id,
+                            label: (
+                                <>
+                                    <Icon name={t.icon as never} size={16} />
+                                    {t.label}
+                                </>
+                            ),
+                        }))}
+                        value={tabPanel}
+                        onChange={v => setTabPanel(v as TabPanel)}
+                        ariaLabel="Secciones de Estadísticas"
+                        activeBackground="var(--primary-mid)"
+                        radius={12}
+                        padding="9px 14px"
+                        gap={6}
+                        fontSize="0.84rem"
+                        style={{ marginBottom: 16 }}
                     />
                 )}
 
-                {/* ── Tabs: Ventas | CRM | Historial (mismo período contable) ── */}
-                <SlidingPills
-                    items={TABS_PANEL.map(t => ({
-                        value: t.id,
-                        label: (
-                            <>
-                                <Icon name={t.icon as any} size={16} />
-                                {t.label}
-                            </>
-                        ),
-                    }))}
-                    value={tabPanel}
-                    onChange={setTabPanel}
-                    ariaLabel="Secciones de Estadísticas"
-                    activeBackground="var(--primary-mid)"
-                    wrap
-                    radius={12}
-                    gap={8}
-                    padding="10px 20px"
-                    fontSize="0.85rem"
-                    style={{ marginBottom: 16 }}
-                />
+                {/* ── Resumen ── */}
+                {tabPanel === "resumen" && puedeEstadisticas && (
+                    <ResumenReporte
+                        cargando={cargando}
+                        totalVendido={totalVendido}
+                        gananciaBruta={gananciaBruta}
+                        totalGastos={totalGastos}
+                        gastosPendientes={gastosPendientes}
+                        gananciaNeta={gananciaNeta}
+                        ticketPromedio={ticketPromedio}
+                        serie={serie}
+                        resumen={resumen}
+                        chartDataBar={chartDataBar}
+                        chartColors={chartColors}
+                    />
+                )}
 
-                {tabPanel === "ventas" && (
+                {/* ── Ventas: historial de tickets + catálogo con métricas ── */}
+                {tabPanel === "ventas" && puedeEstadisticas && (
                     <>
-                        {/* ── Corte de caja por turnos (Fase C) ── */}
-                        <CardTurnos />
-
-                        {/* ── CONTENEDOR PARA EL PDF ── */}
-                        <div id="report-container" style={{ padding: 16, background: "var(--bg-card)", borderRadius: 12, overflow: "hidden", maxWidth: "100%" }}>
-                            <ReporteHeader logoSrc={logoSrc} empresa={empresa} dates={dates} periodoLabel={periodoLabel} />
-                            {glowBento ? (
-                                <KpisMagicBento
-                                    totalVendido={totalVendido}
-                                    totalGastos={totalGastos}
-                                    gananciaNeta={gananciaNeta}
-                                    ticketPromedio={ticketPromedio}
-                                    chartDataLine={chartDataLine}
-                                    glowColor={glowBento}
-                                />
-                            ) : (
-                                <KpisReporte totalVendido={totalVendido} totalGastos={totalGastos} gananciaNeta={gananciaNeta} ticketPromedio={ticketPromedio} />
-                            )}
-                            <ResumenCobros cobrosPorMetodo={cobrosPorMetodo} propinasPeriodo={propinasPeriodo} conMetodo={conMetodo} porTerminal={porTerminal} />
-                            <GraficasReporte cargando={cargando} totalVendido={totalVendido} top5={top5} globalCostProfit={globalCostProfit} chartDataLine={chartDataLine} chartDataBar={chartDataBar} chartColors={chartColors} valFormatter={valFormatter} />
-                        </div>
-
-                        {/* ── Tabla del Historial de Ventas ── */}
-                        <div style={{ marginTop: 32 }}>
+                        <div>
                             <TablaHistorialVentas
                                 totalTickets={totalTickets}
                                 ordenesPaginadas={ordenesPaginadas}
@@ -283,7 +347,6 @@ export default function Estadisticas() {
                             />
                         </div>
 
-                        {/* ── Estadísticas por Producto ── */}
                         <CatalogoProductosEstadisticas
                             categoriasCatalogo={categoriasCatalogo}
                             catSelecProd={catSelecProd}
@@ -298,7 +361,6 @@ export default function Estadisticas() {
                             onSeleccionar={setProdSeleccionado}
                         />
 
-                        {/* ── Modal de detalle del producto ── */}
                         <ModalDetalleProducto
                             prod={prodSeleccionado}
                             fotosModal={fotosModal}
@@ -309,31 +371,35 @@ export default function Estadisticas() {
                             descargarImagen={descargarImagen}
                             onClose={() => setProdSeleccionado(null)}
                         />
-
-                        {/* ── Modal: Confirmar anular venta ── */}
                         <ModalConfirmarAnular
                             confirmAnularVentaId={confirmAnularVentaId}
                             onCancel={() => setConfirmAnularVentaId(null)}
                             onConfirm={anularVenta}
                         />
-
-                        {/* ── Modal: Confirmar anular ticket completo ── */}
                         <ModalConfirmarAnularOrden
                             confirmAnularOrdenId={confirmAnularOrdenId}
                             nTicket={ordenesPaginadas.find(o => o.id === confirmAnularOrdenId)?.n_ticket ?? null}
                             onCancel={() => setConfirmAnularOrdenId(null)}
                             onConfirm={anularOrden}
                         />
-
-                        <div />
                     </>
                 )}
 
-                {tabPanel === "clientes" && <TabCRM rango={rango} todo={todo} />}
+                {/* ── Gastos: análisis + gestión completa ── */}
+                {tabPanel === "gastos" && puedeGastos && (
+                    <GastosTab
+                        rango={rango}
+                        todo={todo}
+                        totalVendido={puedeEstadisticas ? totalVendido : undefined}
+                    />
+                )}
 
-                {tabPanel === "historial" && <TabHistorialCambios />}
+                {/* ── CRM ── */}
+                {tabPanel === "crm" && puedeEstadisticas && <TabCRM rango={rango} todo={todo} />}
 
-                {/* El padding inferior se comparte entre tabs */}
+                {/* ── Historial (actividad + inventario, ventana propia) ── */}
+                {tabPanel === "historial" && puedeEstadisticas && <TabHistorialCambios />}
+
                 <div style={{ height: 32 }} />
             </div>
         </div>

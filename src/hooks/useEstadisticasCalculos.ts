@@ -7,13 +7,11 @@
 // ==============================================================================
 
 import type { Producto } from "@/lib/api"
-import type { ResumenStats, FilaSerie, StatsProducto, RespuestaOrdenesPaginadas } from "@/lib/api"
+import type { ResumenStats, StatsProducto, RespuestaOrdenesPaginadas } from "@/lib/api"
 import { categoriasUnicas, compararProductos, filtrarProductos } from "@/lib/ordenamiento"
-import { fmtMoneda } from "@/lib/formato"
 
 interface PropsEstadisticasCalculos {
     resumen: ResumenStats | null
-    serie: FilaSerie[]
     statsProductos: StatsProducto[]
     historial: RespuestaOrdenesPaginadas | null
     productos: Producto[]
@@ -31,7 +29,7 @@ interface FilaCostoGanancia {
 
 const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, no_registrado: 0 }
 
-export function useEstadisticasCalculos({ resumen, serie, statsProductos, historial, productos, busquedaProdDebounced, catSelecProd, ordenProd }: PropsEstadisticasCalculos) {
+export function useEstadisticasCalculos({ resumen, statsProductos, historial, productos, busquedaProdDebounced, catSelecProd, ordenProd }: PropsEstadisticasCalculos) {
     const ITEMS_POR_PAGINA = historial?.por_pagina ?? 10
 
     // ── Historial de tickets: paginado en servidor ──
@@ -43,30 +41,14 @@ export function useEstadisticasCalculos({ resumen, serie, statsProductos, histor
     const totalVendido = resumen?.total_vendido ?? 0
     const gananciaBruta = resumen?.ganancia_bruta ?? 0
     const totalGastos = resumen?.total_gastos ?? 0
+    const gastosPendientes = resumen?.gastos_pendientes ?? 0
     const gananciaNeta = gananciaBruta - totalGastos
-    const costoTotalGlobal = totalVendido - gananciaBruta
     const ticketPromedio = resumen?.ticket_promedio ?? 0
 
     const cobrosPorMetodo = resumen?.cobros_por_metodo ?? CERO_COBROS
     const propinasPeriodo = resumen?.propinas ?? 0
     const conMetodo = resumen?.con_metodo ?? false
     const porTerminal = resumen?.por_terminal ?? []
-
-    // ── Gráficas (transformaciones de las respuestas) ──
-    const globalCostProfit = [
-        { name: "Costo de Productos", value: costoTotalGlobal },
-        { name: "Ganancia Bruta", value: gananciaBruta }
-    ]
-
-    // Top 5 productos + "Otros" (lo que no está en el top, respecto al total)
-    const topOrdenados = [...(resumen?.top_productos ?? [])].sort((a, b) => b.total - a.total)
-    const top5 = topOrdenados.slice(0, 5).map(p => ({ name: p.producto, value: p.total }))
-    const sumaTop5 = top5.reduce((a, p) => a + p.value, 0)
-    const otros = totalVendido - sumaTop5
-    if (otros > 0.005) top5.push({ name: "Otros", value: otros })
-
-    // Línea de evolución: un punto por cubo (día/semana/mes según el rango)
-    const chartDataLine = serie.map(f => ({ date: f.periodo, "Ventas": f.ventas }))
 
     // Contribución marginal por producto: un renglón por producto vendido
     const chartDataBar: FilaCostoGanancia[] = statsProductos
@@ -101,8 +83,6 @@ export function useEstadisticasCalculos({ resumen, serie, statsProductos, histor
             totalUnidades: s?.unidades ?? 0,
         }
     }
-
-    const valFormatter = (number: number) => fmtMoneda(number)
 
     /**
      * Genera el rango de páginas con truncado inteligente.
@@ -151,17 +131,14 @@ export function useEstadisticasCalculos({ resumen, serie, statsProductos, histor
         totalVendido,
         gananciaBruta,
         totalGastos,
+        gastosPendientes,
         gananciaNeta,
         ticketPromedio,
         cobrosPorMetodo,
         propinasPeriodo,
         conMetodo,
         porTerminal,
-        globalCostProfit,
-        top5,
-        chartDataLine,
         chartDataBar,
-        valFormatter,
         getPaginationRange,
     }
 }

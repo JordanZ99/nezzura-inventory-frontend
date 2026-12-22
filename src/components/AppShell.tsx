@@ -53,7 +53,8 @@ function navsPorSeccion(esServicios: boolean): Record<SeccionInterfaz, NavItem> 
         },
         inventario: { href: "/inventario", icon: "Package", label: "Inventario", seccion: "inventario" },
         estadisticas: { href: "/estadisticas", icon: "ChartPie", label: "Estadísticas", seccion: "estadisticas" },
-        gastos: { href: "/gastos", icon: "DollarSign", label: "Gastos", seccion: "gastos" },
+        // Alias legacy: AppShell lo remapea al ítem de Estadísticas.
+        gastos: { href: "/estadisticas?tab=gastos", icon: "DollarSign", label: "Gastos", seccion: "gastos" },
         cobros: { href: "/cobros", icon: "Wallet", label: "Cobros", seccion: "cobros" },
         ordenes: { href: "/ordenes", icon: "Wrench", label: "Órdenes", seccion: "ordenes" },
         empleados: { href: "/empleados", icon: "Users", label: "Empleados", seccion: "empleados" },
@@ -85,11 +86,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // Destino válido para el rol: su pantalla de inicio si está en su interfaz;
     // si no, la primera sección permitida; si no hay interfaz, "/".
     const interfaz = empleado?.interfaz ?? []
+    // "gastos" ahora es una pestaña dentro de Estadísticas: un rol con permiso
+    // de gastos entra a /estadisticas (la página abre directo esa pestaña).
+    const permiteEstadisticas = interfaz.includes("estadisticas") || interfaz.includes("gastos")
+    const seccionPermitida = (seccion: SeccionInterfaz): boolean =>
+        seccion === "estadisticas" ? permiteEstadisticas : interfaz.includes(seccion)
     let destinoInicio = "/"
     if (empleado && interfaz.length > 0) {
-        const inicio = empleado.inicio || "/"
-        const seccionInicio = seccionDeRuta(inicio)
-        if (seccionInicio && interfaz.includes(seccionInicio)) {
+        let inicio = empleado.inicio || "/"
+        if (inicio === "/gastos" || inicio.startsWith("/gastos/")) inicio = "/estadisticas?tab=gastos"
+        const seccionInicio = seccionDeRuta(inicio.split("?")[0])
+        if (seccionInicio && seccionPermitida(seccionInicio)) {
             destinoInicio = inicio
         } else {
             destinoInicio = rutaDeSeccion(interfaz[0])
@@ -125,19 +132,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         // 2) Ruta de una sección no incluida en la interfaz del rol → a su inicio.
         const seccionActual = seccionDeRuta(pathname)
-        if (seccionActual && !empleado.interfaz.includes(seccionActual) && pathname !== destinoInicio) {
+        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
             router.replace(destinoInicio)
         }
     }, [pathname, empleado, modoEmpleados, cargandoEmpleado, destinoInicio, claveSesion, router, isLoginPage, isCatalogo])
 
     // ── Menú: clásico por giro con el modo apagado; por rol con el modo encendido ──
     const mapaNav = navsPorSeccion(esServicios)
+    // Gastos vive dentro de Estadísticas: fuera del menú como sección aparte.
     const navClasico: SeccionInterfaz[] = esServicios
-        ? ["pos", "inventario", "estadisticas", "gastos", "ordenes", "cobros", "ajustes"]
-        : ["pos", "inventario", "estadisticas", "gastos", "ajustes"]
-    const seccionesNav: SeccionInterfaz[] = modoEmpleados && empleado
-        ? empleado.interfaz.filter(s => Boolean(mapaNav[s]))
-        : navClasico
+        ? ["pos", "inventario", "estadisticas", "ordenes", "cobros", "ajustes"]
+        : ["pos", "inventario", "estadisticas", "ajustes"]
+    const seccionesNav: SeccionInterfaz[] = []
+    const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? empleado.interfaz : navClasico
+    for (const s of seccionesBrutas) {
+        const destino: SeccionInterfaz = s === "gastos" ? "estadisticas" : s
+        if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
+    }
     const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
 
     const logoSrc = tenant?.logo || "/logo.png"
@@ -199,7 +210,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // Ruta de una sección no permitida para el rol: loader mientras redirige.
     if (modoEmpleados && empleado && interfaz.length > 0) {
         const seccionActual = seccionDeRuta(pathname)
-        if (seccionActual && !interfaz.includes(seccionActual) && pathname !== destinoInicio) {
+        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
             return (
                 <CargandoPantalla
                     mensaje="Redirigiendo…"

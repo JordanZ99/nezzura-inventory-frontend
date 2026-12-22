@@ -24,6 +24,8 @@ export interface FormGasto {
     categoria: string
     descripcion: string
     monto: string
+    /** Estado inicial: "pagado" sale de caja; "pendiente" queda por confirmar. */
+    estado: "pagado" | "pendiente"
 }
 
 export function useGastosForm(recargar: () => Promise<void>) {
@@ -38,7 +40,8 @@ export function useGastosForm(recargar: () => Promise<void>) {
         fecha: hoyNegocio(tenant?.zona_horaria),
         categoria: "Otros",
         descripcion: "",
-        monto: ""
+        monto: "",
+        estado: "pagado"
     })
     const [editandoId, setEditandoId] = useState<number | null>(null)
     const [editMonto, setEditMonto] = useState("")
@@ -141,20 +144,27 @@ export function useGastosForm(recargar: () => Promise<void>) {
         }
     }
 
-    async function agregar() {
-        const monto = parseFloat(form.monto)
-        if (!form.descripcion || isNaN(monto)) return
+    /** Registra el gasto del formulario. Devuelve true si se guardó (el diálogo decide si cerrar). */
+    async function agregar(): Promise<boolean> {
+        const monto = parseFloat(form.monto.replace(",", "."))
+        const descripcion = form.descripcion.trim()
+        if (!descripcion || isNaN(monto) || monto <= 0 || !form.fecha) return false
         try {
             await api.crearGasto({
                 fecha: form.fecha + "T12:00:00.000Z",
                 categoria: form.categoria,
-                descripcion: form.descripcion,
-                monto
+                descripcion,
+                monto,
+                estado: form.estado
             })
             mostrarMsg(true, `Gasto registrado: ${fmtMoneda(monto)}`)
-            setForm(f => ({ ...f, descripcion: "", monto: "" }))
-            recargar()
-        } catch (e: unknown) { mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`) }
+            setForm(f => ({ ...f, descripcion: "", monto: "", estado: "pagado" }))
+            await recargar()
+            return true
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
+            return false
+        }
     }
 
     async function eliminar(id: number) {

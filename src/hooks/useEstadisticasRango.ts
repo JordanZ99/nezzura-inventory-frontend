@@ -39,9 +39,15 @@ interface Opciones {
     busqueda: string
     orden: string
     productoDetalle: string | null
+    /**
+     * Permite apagar las consultas de ventas cuando el empleado solo tiene
+     * permiso "gastos" y abre Estadísticas directo en la pestaña Gastos: sin
+     * esto dispararía 403 contra /stats/resumen y /stats/serie.
+     */
+    habilitado?: boolean
 }
 
-export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, orden, productoDetalle }: Opciones) {
+export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, orden, productoDetalle, habilitado = true }: Opciones) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
     // "todo" comparte rango vacío con "mtd": debe distinguirse en la key de caché.
@@ -50,17 +56,17 @@ export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, or
     const resumenQuery = useQuery({
         queryKey: ["stats-resumen", tenantId, rangoKey],
         queryFn: () => api.getStatsResumen({ ...rango, todo }),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
     })
     const serieQuery = useQuery({
         queryKey: ["stats-serie", tenantId, rangoKey],
         queryFn: () => api.getStatsSerie({ desde: rango.desde, hasta: rango.hasta, granularidad: "auto", todo }),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
     })
     const productosStatsQuery = useQuery({
         queryKey: ["stats-productos", tenantId, rangoKey],
         queryFn: () => api.getStatsProductos({ ...rango, todo }),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
     })
     // Historial paginado en servidor: keepPreviousData evita el parpadeo al
     // cambiar de página o mientras llega la búsqueda con debounce.
@@ -76,14 +82,14 @@ export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, or
                 busqueda: busqueda || undefined,
                 orden,
             }),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
         placeholderData: keepPreviousData,
     })
     // Renglones del producto abierto en el modal (una sola petición chica)
     const ventasProductoQuery = useQuery({
         queryKey: ["stats-venta-producto", tenantId, rangoKey, productoDetalle],
         queryFn: () => api.getVentasProductoStats(productoDetalle as string, { ...rango, todo }),
-        enabled: Boolean(tenantId && productoDetalle),
+        enabled: Boolean(tenantId && productoDetalle) && habilitado,
     })
 
     return {
@@ -92,6 +98,6 @@ export function useEstadisticasRango({ rango, todo = false, pagina, busqueda, or
         statsProductos: productosStatsQuery.data ?? [],
         historial: historialQuery.data ?? null,
         ventasProducto: ventasProductoQuery.data ?? [],
-        cargando: resumenQuery.isPending || serieQuery.isPending || productosStatsQuery.isPending,
+        cargando: habilitado && (resumenQuery.isPending || serieQuery.isPending || productosStatsQuery.isPending),
     }
 }

@@ -303,7 +303,7 @@ export default function DashboardServicios() {
                                 <Icon name="Users" size={18} color="var(--primary-mid)" />
                                 Cartera (CRM)
                             </Link>
-                            <Link href="/gastos" style={{ ...linkStyle, background: "var(--bg-card)", color: "var(--text-main)" }}>
+                            <Link href="/estadisticas?tab=gastos" style={{ ...linkStyle, background: "var(--bg-card)", color: "var(--text-main)" }}>
                                 <Icon name="Receipt" size={18} color="var(--primary-mid)" />
                                 Gastos
                             </Link>

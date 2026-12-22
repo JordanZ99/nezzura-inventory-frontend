@@ -25,7 +25,12 @@ const ETIQUETAS: Record<string, string> = {
     anual: "Anual",
 }
 
-export default function GestionGastosProgramados() {
+interface Props {
+    /** Aviso a la vista padre tras crear/pagar una regla (para refrescar KPIs). */
+    onCambio?: () => void
+}
+
+export default function GestionGastosProgramados({ onCambio }: Props = {}) {
     const { tenant } = useTenant()
     // Zona horaria del negocio: el "hoy" contable debe calcularse en la zona
     // del tenant, no en UTC (toISOString desplaza el día entre 19:00 y 23:59
@@ -140,6 +145,7 @@ export default function GestionGastosProgramados() {
             // Recargar en finally para que se ejecute tanto en éxito como en error.
             // Si recargar falla, no limpiamos las reglas existentes (ya manejado en recargar()).
             recargar().catch(() => {})
+            onCambio?.()
         }
     }
 
@@ -166,6 +172,7 @@ export default function GestionGastosProgramados() {
         proxima_fecha: new Date().toLocaleDateString("en-CA"),
             }))
             await recargar()
+            onCambio?.()
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error al crear la regla"}`)
         } finally {

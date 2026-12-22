@@ -11,7 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { inventarioQueryKeys, obtenerConfigCatalogo, obtenerInventario } from "@/lib/inventarioQueries"
 
-export function useEstadisticasDatos() {
+export function useEstadisticasDatos(habilitado: boolean = true) {
     const { tenant } = useTenant()
     const queryClient = useQueryClient()
     const tenantId = tenant?.tenant_id
@@ -19,12 +19,12 @@ export function useEstadisticasDatos() {
     const productosQuery = useQuery({
         queryKey: tenantId ? inventarioQueryKeys.productos(tenantId) : ["inventario", "sin-tenant"],
         queryFn: obtenerInventario,
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
     })
     const configQuery = useQuery({
         queryKey: tenantId ? inventarioQueryKeys.configCatalogo(tenantId) : ["config-catalogo", "sin-tenant"],
         queryFn: obtenerConfigCatalogo,
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && habilitado,
     })
 
     const productos = productosQuery.data ?? []
@@ -60,7 +60,7 @@ export function useEstadisticasDatos() {
 
     return {
         productos,
-        cargando: productosQuery.isPending,
+        cargando: habilitado && productosQuery.isPending,
         recargar,
         relacionImagen,
         isMobile,

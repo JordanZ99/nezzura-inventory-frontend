@@ -27,7 +27,7 @@ export const PERMISOS_ROL: DefinicionPermiso[] = [
     { clave: "mesas_gestionar", nombre: "Gestionar mesas", descripcion: "Crear, editar, eliminar y reordenar mesas." },
     { clave: "inventario", nombre: "Inventario", descripcion: "Productos, lotes, variaciones y existencias." },
     { clave: "estadisticas", nombre: "Estadísticas", descripcion: "Ventas, ganancias y reportes del negocio." },
-    { clave: "gastos", nombre: "Gastos", descripcion: "Registrar y consultar gastos." },
+    { clave: "gastos", nombre: "Gastos", descripcion: "Registrar y consultar gastos (pestaña dentro de Estadísticas)." },
     { clave: "clientes", nombre: "Clientes", descripcion: "Cartera de clientes, puntos y CRM." },
     { clave: "cobros", nombre: "Cobros", descripcion: "Cuotas, cobros y abonos del giro de servicios." },
     { clave: "ordenes", nombre: "Órdenes", descripcion: "Trabajos y órdenes de servicio." },
@@ -39,7 +39,9 @@ export const SECCIONES_ROL: DefinicionSeccion[] = [
     { clave: "pos", nombre: "Punto de Venta", ruta: "/", icono: "ShoppingCart" },
     { clave: "inventario", nombre: "Inventario", ruta: "/inventario", icono: "Package" },
     { clave: "estadisticas", nombre: "Estadísticas", ruta: "/estadisticas", icono: "ChartPie" },
-    { clave: "gastos", nombre: "Gastos", ruta: "/gastos", icono: "DollarSign" },
+    // "gastos" se conserva como alias de interfaz por compatibilidad con roles
+    // guardados; su pantalla real es la pestaña Gastos dentro de Estadísticas.
+    { clave: "gastos", nombre: "Gastos", ruta: "/estadisticas?tab=gastos", icono: "DollarSign" },
     { clave: "cobros", nombre: "Cobros", ruta: "/cobros", icono: "Wallet" },
     { clave: "ordenes", nombre: "Órdenes", ruta: "/ordenes", icono: "Wrench" },
     { clave: "empleados", nombre: "Empleados", ruta: "/empleados", icono: "Users" },
@@ -50,7 +52,7 @@ export const INICIOS_ROL: { ruta: string; nombre: string }[] = [
     { ruta: "/", nombre: "Punto de Venta / Inicio" },
     { ruta: "/inventario", nombre: "Inventario" },
     { ruta: "/estadisticas", nombre: "Estadísticas" },
-    { ruta: "/gastos", nombre: "Gastos" },
+    { ruta: "/gastos", nombre: "Gastos (pestaña de Estadísticas)" },
     { ruta: "/cobros", nombre: "Cobros" },
     { ruta: "/ordenes", nombre: "Órdenes" },
     { ruta: "/empleados", nombre: "Empleados" },
