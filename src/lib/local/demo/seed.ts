@@ -31,9 +31,11 @@ import { dosDigitos, fechaHora, restarDias } from "./fechas"
  * Versión del CONTENIDO sembrado. Súbela cuando cambie el catálogo o la
  * ambientación de la demo: `asegurarDemo` re-siembra una vez a quien tenga
  * guardada otra versión, sin obligarle a pulsar «Reiniciar demo».
- * (La v1 era la antigua «Tienda Aurora» y no guardaba marca de versión.)
+ *   v1 = antigua «Tienda Aurora» (sin marca de versión)
+ *   v2 = tostadora con cajas/kits, suscripción y servicios
+ *   v3 = solo producto físico + cafés/frappes preparados con receta
  */
-export const DEMO_SEED_VERSION = 2
+export const DEMO_SEED_VERSION = 3
 
 // ============================================================================
 // PRNG determinista (mulberry32)
@@ -105,6 +107,8 @@ interface DefProducto {
     costo_servicio?: number
     precio_servicio?: number
     receta?: DefReceta[]
+    /** false = insumo interno (no se publica en el catálogo, pero sí en POS). */
+    visible?: boolean
 }
 
 const CATEGORIAS_DEF: { nombre: string; color: string }[] = [
@@ -112,10 +116,9 @@ const CATEGORIAS_DEF: { nombre: string; color: string }[] = [
     { nombre: "Mezclas de la casa", color: "#8d6e63" },
     { nombre: "Café molido", color: "#a1887f" },
     { nombre: "Cafetería", color: "#bf360c" },
+    { nombre: "Insumos de barra", color: "#00897b" },
     { nombre: "Métodos y accesorios", color: "#1565c0" },
-    { nombre: "Cajas y kits", color: "#2e7d32" },
     { nombre: "Repostería", color: "#ef8f00" },
-    { nombre: "Suscripciones y servicios", color: "#6a1b9a" },
     { nombre: "Promociones", color: "#d81b60" },
 ]
 
@@ -217,143 +220,155 @@ const DEF_PRODUCTOS: DefProducto[] = [
             { nombre: "250 g", precio: 155, costo: 86, lotes: [L(84, 155, 7, 26)] },
         ],
     },
-    // ── Cafetería (servicios sin stock) ──
+    // ── Cafetería: cafés y frappes preparados con receta ──
+    // Son compuestos: cada venta descuenta sus ingredientes reales del stock
+    // (café de barra, leche, jarabes y crema). Las cantidades son por unidad:
+    // p. ej. 0.04 de bolsa de 500 g = 20 g de café molido por bebida.
     {
         producto: "Espresso doble", descripcion: "Doble shot de Espresso Casa recién molido.",
         categorias: ["Cafetería"], codigo: "CUM-012", ubicacion: "Barra de cafetería", peso: 10,
-        tipo: "servicio", costo_servicio: 5, precio_servicio: 42,
+        tipo: "compuesto", costo_servicio: 4.8, precio_servicio: 42,
+        receta: [
+            { material: "Espresso Casa molido", variacion: "500 g", cantidad: 0.04 },
+        ],
     },
     {
-        producto: "Filtrado del día", descripcion: "V60 del día. Pregunta por el origen disponible.",
+        producto: "Filtrado del día", descripcion: "V60 del día preparado con la mezcla Mañana.",
         categorias: ["Cafetería"], codigo: "CUM-013", ubicacion: "Barra de cafetería", peso: 8,
-        tipo: "servicio", costo_servicio: 7, precio_servicio: 55,
+        tipo: "compuesto", costo_servicio: 4.4, precio_servicio: 55,
+        receta: [
+            { material: "Filtro Mañana molido", variacion: "500 g", cantidad: 0.04 },
+        ],
     },
     {
         producto: "Capuchino", descripcion: "Espresso con leche vaporizada y espuma cremosa.",
         categorias: ["Cafetería"], codigo: "CUM-014", ubicacion: "Barra de cafetería", peso: 8,
-        tipo: "servicio", costo_servicio: 13, precio_servicio: 78,
+        tipo: "compuesto", costo_servicio: 8.4, precio_servicio: 78,
+        receta: [
+            { material: "Espresso Casa molido", variacion: "500 g", cantidad: 0.04 },
+            { material: "Leche entera 1 L", cantidad: 0.2 },
+        ],
     },
     {
         producto: "Latte de vainilla", descripcion: "Espresso, leche vaporizada y jarabe de vainilla de la casa.",
         categorias: ["Cafetería"], codigo: "CUM-015", ubicacion: "Barra de cafetería", peso: 6,
-        tipo: "servicio", costo_servicio: 14, precio_servicio: 82,
+        tipo: "compuesto", costo_servicio: 12.7, precio_servicio: 82,
+        receta: [
+            { material: "Espresso Casa molido", variacion: "500 g", cantidad: 0.04 },
+            { material: "Leche entera 1 L", cantidad: 0.25 },
+            { material: "Jarabe de vainilla 500 ml", cantidad: 0.04 },
+        ],
     },
     {
         producto: "Cold brew 355 ml", descripcion: "Cold brew infusionado 16 horas, servido con hielo.",
         categorias: ["Cafetería"], codigo: "CUM-016", ubicacion: "Barra de cafetería", peso: 7,
-        tipo: "servicio", costo_servicio: 8, precio_servicio: 68,
+        tipo: "compuesto", costo_servicio: 9.52, precio_servicio: 68,
+        receta: [
+            { material: "Café Chiapas en grano", variacion: "1 kg", cantidad: 0.04 },
+        ],
     },
     {
-        producto: "Chocolate caliente artesanal", descripcion: "Chocolate de mesa batido con leche caliente.",
-        categorias: ["Cafetería"], codigo: "CUM-017", ubicacion: "Barra de cafetería", peso: 4,
-        tipo: "servicio", costo_servicio: 12, precio_servicio: 72,
+        producto: "Frappe de café", descripcion: "Frappe cremoso de café con leche y un toque de vainilla.",
+        categorias: ["Cafetería", "Promociones"], codigo: "CUM-017", ubicacion: "Barra de cafetería", peso: 6,
+        tipo: "compuesto", costo_servicio: 13.23, precio_servicio: 89,
+        receta: [
+            { material: "Espresso Casa molido", variacion: "500 g", cantidad: 0.04 },
+            { material: "Leche entera 1 L", cantidad: 0.2 },
+            { material: "Jarabe de vainilla 500 ml", cantidad: 0.03 },
+            { material: "Crema para batir 500 ml", cantidad: 0.06 },
+        ],
+    },
+    {
+        producto: "Frappe de caramelo", descripcion: "Frappe de café con caramelo y crema batida.",
+        categorias: ["Cafetería"], codigo: "CUM-018", ubicacion: "Barra de cafetería", peso: 5,
+        tipo: "compuesto", costo_servicio: 14.68, precio_servicio: 95,
+        receta: [
+            { material: "Espresso Casa molido", variacion: "500 g", cantidad: 0.04 },
+            { material: "Leche entera 1 L", cantidad: 0.2 },
+            { material: "Jarabe de caramelo 500 ml", cantidad: 0.05 },
+            { material: "Crema para batir 500 ml", cantidad: 0.06 },
+        ],
+    },
+    // ── Insumos de barra ──
+    // Stock interno que consumen las recetas de cafetería. Peso 0 para que no
+    // aparezcan como ventas sueltas en el historial simulado, y ocultos del
+    // catálogo público.
+    {
+        producto: "Leche entera 1 L", descripcion: "Leche entera para bebidas de cafetería.",
+        categorias: ["Insumos de barra"], codigo: "CUM-019", ubicacion: "Refrigerador barra", peso: 0,
+        visible: false, precioVenta: 29, costoVenta: 18, lotes: [L(17, 29, 28, 4), L(18, 29, 18, 1)],
+    },
+    {
+        producto: "Jarabe de vainilla 500 ml", descripcion: "Jarabe de vainilla para lattes y frappes.",
+        categorias: ["Insumos de barra"], codigo: "CUM-020", ubicacion: "Estante barra", peso: 0,
+        visible: false, precioVenta: 145, costoVenta: 85, lotes: [L(85, 145, 8, 26)],
+    },
+    {
+        producto: "Jarabe de caramelo 500 ml", descripcion: "Jarabe de caramelo para frappes y bebidas de temporada.",
+        categorias: ["Insumos de barra"], codigo: "CUM-021", ubicacion: "Estante barra", peso: 0,
+        visible: false, precioVenta: 139, costoVenta: 80, lotes: [L(80, 139, 7, 24)],
+    },
+    {
+        producto: "Crema para batir 500 ml", descripcion: "Crema para batir, base de frappes y coberturas.",
+        categorias: ["Insumos de barra"], codigo: "CUM-022", ubicacion: "Refrigerador barra", peso: 0,
+        visible: false, precioVenta: 69, costoVenta: 38, lotes: [L(37, 69, 10, 5)],
     },
     // ── Métodos y accesorios ──
     {
         producto: "Prensa francesa 1 L", descripcion: "Prensa francesa de vidrio resistente y filtro de acero inoxidable.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-018", ubicacion: "Estante accesorios", peso: 1.5,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-023", ubicacion: "Estante accesorios", peso: 1.5,
         precioVenta: 520, costoVenta: 285, lotes: [L(285, 520, 6, 34)],
     },
     {
         producto: "Dripper V60 cerámico", descripcion: "Dripper en cerámica tamaño 02. Color blanco.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-019", ubicacion: "Estante accesorios", peso: 1.5,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-024", ubicacion: "Estante accesorios", peso: 1.5,
         precioVenta: 590, costoVenta: 320, lotes: [L(320, 590, 5, 31)],
     },
     {
         producto: "Filtros V60 (100 piezas)", descripcion: "Filtros de papel blanco tamaño 02. Bolsa con 100 piezas.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-020", ubicacion: "Estante accesorios", peso: 3,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-025", ubicacion: "Estante accesorios", peso: 3,
         precioVenta: 95, costoVenta: 45, lotes: [L(45, 95, 12, 27)],
     },
     {
         producto: "Báscula digital 0.1 g", descripcion: "Báscula de precisión con temporizador para preparar café.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-021", ubicacion: "Estante accesorios", peso: 1,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-026", ubicacion: "Estante accesorios", peso: 1,
         precioVenta: 690, costoVenta: 380, lotes: [L(380, 690, 5, 40)],
     },
     {
         producto: "Molino manual de café", descripcion: "Molino manual de cerámica con ajuste de molienda.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-022", ubicacion: "Estante accesorios", peso: 1,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-027", ubicacion: "Estante accesorios", peso: 1,
         precioVenta: 1190, costoVenta: 650, lotes: [L(650, 1190, 4, 36)],
     },
     {
         producto: "Taza térmica 350 ml", descripcion: "Taza térmica de doble pared para mantener el café caliente.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-023", ubicacion: "Estante accesorios", peso: 2,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-028", ubicacion: "Estante accesorios", peso: 2,
         precioVenta: 360, costoVenta: 190, lotes: [L(190, 360, 8, 29)],
     },
     {
         producto: "Jarra de vidrio para servir 600 ml", descripcion: "Jarra de vidrio graduada para servir, ideal para cold brew.",
-        categorias: ["Métodos y accesorios"], codigo: "CUM-024", ubicacion: "Estante accesorios", peso: 2,
+        categorias: ["Métodos y accesorios"], codigo: "CUM-029", ubicacion: "Estante accesorios", peso: 2,
         precioVenta: 310, costoVenta: 160, lotes: [L(160, 310, 7, 26)],
-    },
-    // ── Cajas y kits (compuestos con receta) ──
-    {
-        producto: "Caja degustación 3 orígenes", descripcion: "Tres bolsas de 250 g: Chiapas, Veracruz y Oaxaca. Incluye guía de preparación.",
-        categorias: ["Cajas y kits", "Promociones"], codigo: "CUM-025", ubicacion: "Mostrador", peso: 4,
-        tipo: "compuesto", costo_servicio: 234, precio_servicio: 429,
-        receta: [
-            { material: "Café Chiapas en grano", variacion: "250 g", cantidad: 1 },
-            { material: "Café Veracruz en grano", variacion: "250 g", cantidad: 1 },
-            { material: "Café Oaxaca en grano", variacion: "250 g", cantidad: 1 },
-        ],
-    },
-    {
-        producto: "Kit prensa francesa en casa", descripcion: "Prensa francesa 1 L + Café Chiapas en grano 250 g. Todo para empezar.",
-        categorias: ["Cajas y kits"], codigo: "CUM-026", ubicacion: "Mostrador", peso: 2,
-        tipo: "compuesto", costo_servicio: 359, precio_servicio: 699,
-        receta: [
-            { material: "Prensa francesa 1 L", cantidad: 1 },
-            { material: "Café Chiapas en grano", variacion: "250 g", cantidad: 1 },
-        ],
-    },
-    {
-        producto: "Kit cold brew en casa", descripcion: "Jarra de vidrio 600 ml + Café Veracruz en grano 500 g.",
-        categorias: ["Cajas y kits", "Promociones"], codigo: "CUM-027", ubicacion: "Mostrador", peso: 2,
-        tipo: "compuesto", costo_servicio: 302, precio_servicio: 579,
-        receta: [
-            { material: "Jarra de vidrio para servir 600 ml", cantidad: 1 },
-            { material: "Café Veracruz en grano", variacion: "500 g", cantidad: 1 },
-        ],
     },
     // ── Repostería ──
     {
         producto: "Galleta de avena y café", descripcion: "Galleta artesanal de avena con nuez y café molido.",
-        categorias: ["Repostería", "Promociones"], codigo: "CUM-028", ubicacion: "Vitrina repostería", peso: 8,
+        categorias: ["Repostería", "Promociones"], codigo: "CUM-030", ubicacion: "Vitrina repostería", peso: 8,
         precioVenta: 22, costoVenta: 9, lotes: [L(9, 22, 18, 2)],
     },
     {
         producto: "Brownie de chocolate con café", descripcion: "Brownie húmedo de chocolate con un toque de espresso.",
-        categorias: ["Repostería"], codigo: "CUM-029", ubicacion: "Vitrina repostería", peso: 6,
+        categorias: ["Repostería"], codigo: "CUM-031", ubicacion: "Vitrina repostería", peso: 6,
         precioVenta: 38, costoVenta: 14, lotes: [L(14, 38, 12, 2)],
     },
     {
         producto: "Concha de café", descripcion: "Concha tradicional con costra de café y azúcar.",
-        categorias: ["Repostería"], codigo: "CUM-030", ubicacion: "Vitrina repostería", peso: 6,
+        categorias: ["Repostería"], codigo: "CUM-032", ubicacion: "Vitrina repostería", peso: 6,
         precioVenta: 20, costoVenta: 8, lotes: [L(8, 20, 10, 2)],
     },
     {
         producto: "Panqué de café y nuez", descripcion: "Panqué casero de café con nuez. Porción individual.",
-        categorias: ["Repostería"], codigo: "CUM-031", ubicacion: "Vitrina repostería", peso: 5,
+        categorias: ["Repostería"], codigo: "CUM-033", ubicacion: "Vitrina repostería", peso: 5,
         precioVenta: 69, costoVenta: 32, lotes: [L(32, 69, 8, 3)],
-    },
-    // ── Suscripciones y servicios ──
-    {
-        producto: "Club de café · suscripción mensual", descripcion: "Suscripción mensual: 500 g de café de origen a elegir, con envío incluido.",
-        categorias: ["Suscripciones y servicios"], codigo: "CUM-032", ubicacion: "Mostrador", peso: 3,
-        tipo: "servicio", costo_servicio: 140, precio_servicio: 349,
-    },
-    {
-        producto: "Envío local a domicilio", descripcion: "Entrega a domicilio en un radio de 5 km.",
-        categorias: ["Suscripciones y servicios"], codigo: "CUM-033", ubicacion: "Mostrador", peso: 4,
-        tipo: "servicio", costo_servicio: 25, precio_servicio: 60,
-    },
-    {
-        producto: "Taller de catación para 2 personas", descripcion: "Sesión guiada de catación de 90 minutos para dos personas.",
-        categorias: ["Suscripciones y servicios"], codigo: "CUM-034", ubicacion: "Mostrador", peso: 1,
-        tipo: "servicio", costo_servicio: 180, precio_servicio: 450,
-    },
-    {
-        producto: "Asesoría de molienda y receta", descripcion: "Ajuste de molienda y receta para cafeterías y restaurantes.",
-        categorias: ["Suscripciones y servicios"], codigo: "CUM-035", ubicacion: "Mostrador", peso: 1,
-        tipo: "servicio", costo_servicio: 100, precio_servicio: 600,
     },
 ]
 
@@ -370,7 +385,7 @@ const NOMBRES_CLIENTES = [
 const ETIQUETAS_DEF: EtiquetaLocal[] = [
     { id: "demo-etq-1", nombre: "Frecuente", color: "#2e7d32" },
     { id: "demo-etq-2", nombre: "Mayorista", color: "#1565c0" },
-    { id: "demo-etq-3", nombre: "Suscripción", color: "#8e24aa" },
+    { id: "demo-etq-3", nombre: "Oficina", color: "#8e24aa" },
     { id: "demo-etq-4", nombre: "VIP", color: "#ef6c00" },
 ]
 
@@ -525,7 +540,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
             categorias: def.categorias,
             codigo_interno: def.codigo,
             ubicacion: def.ubicacion,
-            visible_en_catalogo: true,
+            visible_en_catalogo: def.visible !== false,
             tipo_producto: tipo,
             ...(tipo === "stock" ? {} : {
                 costo_servicio: def.costo_servicio ?? 0,
@@ -667,7 +682,17 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         const lineas: OrdenCruda["lineas"] = []
         for (let i = 0; i < nLineas; i++) {
             const item = elegirSellable()
-            const cantidad = item.tipo !== "servicio" && item.precio < 40 && rng() < 0.35 ? 2 : 1
+            // Pedidos de producto físico: a veces encargan varias unidades
+            // (2 bolsas de café molido, 3 panes/conchas…). En accesorios caros
+            // y bebidas preparadas lo normal es una sola pieza.
+            const r = rng()
+            let cantidad = 1
+            if (item.tipo === "stock" && item.precio < 80) {
+                if (r < 0.28) cantidad = 3
+                else if (r < 0.62) cantidad = 2
+            } else if (item.precio < 500) {
+                if (r < 0.18) cantidad = 2
+            }
             lineas.push({ item, cantidad })
         }
         const cliente_id = estado === "Activa" && rng() < 0.34

@@ -55,14 +55,16 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   sus hooks. La demo es solo web: `scripts/build-mobile.mjs` aparta `/demo` y
   el login nativo oculta el botón.
 - **Datos**: `demo/seed.ts` genera la tostadora ficticia «Tostadora Cumbre ·
-  Demo» (35 productos de café de origen, molido, cafetería, métodos, kits con
-  receta y repostería; ~1,500 tickets de 6 meses; gastos, clientes/puntos,
-  turno abierto y terminales) de forma determinista. Es todo inventado: sin
-  datos, logos, fotos ni cifras de negocios reales. Cada renglón de stock
-  referencia el lote más antiguo de su producto/variación para que anular o
-  editar una venta devuelva el stock al lote correcto. En nativo, el ledger
-  (`movimientos`) usa clave TEXT desde la versión 4 del esquema SQLite porque
-  los IDs son UUID/string.
+  Demo» (33 productos: café de origen, mezclas y molidos; cafés y frappes
+  preparados como compuestos con receta; repostería y accesorios; e insumos
+  internos de barra para las recetas; ~1,500 tickets de 6 meses; gastos,
+  clientes/puntos, turno abierto y terminales) de forma determinista. Los
+  pedidos simulan varias unidades (p. ej. 2 bolsas de café molido o 3 panes).
+  Es todo inventado: sin datos, logos, fotos ni cifras de negocios reales.
+  Cada renglón de stock referencia el lote más antiguo de su
+  producto/variación para que anular o editar una venta devuelva el stock al
+  lote correcto. En nativo, el ledger (`movimientos`) usa clave TEXT desde la
+  versión 4 del esquema SQLite porque los IDs son UUID/string.
 - **Versión del seed**: `DEMO_SEED_VERSION` en `demo/seed.ts` se guarda en
   localStorage (`nezzura_demo_seed_version`). Si el visitante tenía sembrada
   otra versión (p. ej. la antigua «Tienda Aurora» sin marca), al abrir la demo
