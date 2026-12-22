@@ -5,7 +5,7 @@
 // ==============================================================================
 
 import { abrirDB, ahoraISO } from "../db"
-import type { Gasto, GastoProgramado, RangoFechas } from "@/types"
+import type { Gasto, GastoProgramado, GastosPaginados, RangoFechas } from "@/types"
 import type { GastoLocal, GastoProgramadoLocal } from "../db"
 import { redondear } from "./utilidades"
 import { fmtMoneda } from "@/lib/formato"
@@ -32,6 +32,65 @@ export async function getGastos(rango?: RangoFechas): Promise<Gasto[]> {
     if (rango?.hasta) filas = filas.filter(f => f.fecha.slice(0, 10) <= rango.hasta!)
     filas.reverse()
     return filas.map((f, i) => filaGasto(f, f.id ?? i + 1))
+}
+
+/**
+ * Movimientos paginados en local (GET /gastos/paginado): mismo contrato que
+ * buscar_gastos_paginado del backend, filtrando sobre IndexedDB.
+ */
+export async function getGastosPaginado(params: RangoFechas & {
+    todo?: boolean
+    pagina?: number
+    por_pagina?: number
+    busqueda?: string
+    estado?: string
+}): Promise<GastosPaginados> {
+    const d = abrirDB()
+    const pagina = Math.max(1, params.pagina ?? 1)
+    const porPagina = Math.min(Math.max(1, params.por_pagina ?? 20), 100)
+    let filas = await d.gastos.orderBy("fecha").toArray()
+
+    if (!params.todo) {
+        // Sin rango explícito = mes contable actual (mismo default del backend)
+        const hoy = new Date()
+        const inicioMes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-01`
+        const desde = params.desde || inicioMes
+        const hasta = params.hasta
+        filas = filas.filter(f => {
+            const dia = f.fecha.slice(0, 10)
+            // Mismo criterio que el resto de estadísticas locales: 'hasta' es exclusivo.
+            return dia >= desde && (!hasta || dia < hasta)
+        })
+    }
+
+    const texto = (params.busqueda || "").trim().toLowerCase()
+    if (texto) {
+        filas = filas.filter(f =>
+            (f.descripcion || "").toLowerCase().includes(texto) ||
+            (f.categoria || "").toLowerCase().includes(texto)
+        )
+    }
+    if (params.estado && params.estado !== "todos") {
+        filas = filas.filter(f => {
+            const estado = (f.estado || "").toLowerCase()
+            if (params.estado === "pendiente") return estado === "pendiente"
+            if (params.estado === "descartado") return estado === "descartado"
+            if (params.estado === "pagado") return estado !== "pendiente" && estado !== "descartado"
+            return true
+        })
+    }
+
+    // Más recientes primero (fecha descendente; a igual fecha, id descendente)
+    filas.sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.id ?? 0) - (a.id ?? 0))
+    const total = filas.length
+    const paginaFilas = filas.slice((pagina - 1) * porPagina, pagina * porPagina)
+    return {
+        gastos: paginaFilas.map((f, i) => filaGasto(f, f.id ?? (pagina - 1) * porPagina + i + 1)),
+        total,
+        pagina,
+        por_pagina: porPagina,
+        total_paginas: Math.max(1, Math.ceil(total / porPagina)),
+    }
 }
 
 export async function crearGasto(data: {

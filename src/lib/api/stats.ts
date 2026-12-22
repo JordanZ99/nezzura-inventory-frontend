@@ -1,6 +1,7 @@
 import { conQuery, request } from "./client"
 import type {
     ResumenStats,
+    ResumenGastos,
     FilaSerie,
     StatsProducto,
     Venta,
@@ -19,6 +20,15 @@ export const statsApi = {
                 hasta: params?.hasta,
                 granularidad: params?.granularidad ?? "auto",
                 todo: params?.todo ? 1 : undefined,
+            })
+        ),
+    getStatsGastos: (params?: RangoFechas & { todo?: boolean; granularidad?: string }) =>
+        request<ResumenGastos>(
+            conQuery("/stats/gastos", {
+                desde: params?.desde,
+                hasta: params?.hasta,
+                todo: params?.todo ? 1 : undefined,
+                granularidad: params?.granularidad ?? "auto",
             })
         ),
     getStatsProductos: (rango?: RangoFechas & { todo?: boolean }) =>

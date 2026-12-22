@@ -199,6 +199,7 @@ const ventasLocalAdapt = {
 // ============================================================================
 const gastosLocalAdapt = {
     getGastos: gastosLocal.getGastos,
+    getGastosPaginado: gastosLocal.getGastosPaginado,
     crearGasto: gastosLocal.crearGasto,
     actualizarGasto: gastosLocal.actualizarGasto,
     confirmarGasto: gastosLocal.confirmarGasto,
@@ -305,6 +306,7 @@ const conteosLocalAdapt = {
 
 const statsLocalAdapt = {
     getStatsResumen: statsLocal.getStatsResumen,
+    getStatsGastos: statsLocal.getStatsGastos,
     getStatsSerie: statsLocal.getStatsSerie,
     getStatsProductos: statsLocal.getStatsProductos,
     getVentasProductoStats: statsLocal.getVentasProductoStats,

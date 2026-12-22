@@ -21,9 +21,8 @@ un `updated_at` o numero de version en productos y lotes. Asi una edicion
 basada en datos viejos puede rechazarse en lugar de sobrescribir cambios de
 otro empleado.
 
-## Migrar Estadisticas y otros modulos
+## Estadísticas y Gastos
 
-`useEstadisticasDatos.ts` todavia administra sus propias peticiones y estado
-local. Si se necesita que Estadisticas comparta exactamente la misma cache de
-productos, ventas o gastos, conviene migrarlo a queries de TanStack Query en
-una segunda etapa.
+Resuelto: Estadísticas y la pestaña Gastos comparten las mismas queries de
+TanStack Query (claves por tenant y rango), y cualquier mutación de gastos
+invalida los agregados de `/stats/*` desde `GastosTab`.

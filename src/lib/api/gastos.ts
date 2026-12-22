@@ -1,9 +1,27 @@
-import { conRango, request } from "./client"
-import type { Gasto, GastoProgramado, RangoFechas } from "@/types"
+import { conQuery, conRango, request } from "./client"
+import type { Gasto, GastoProgramado, GastosPaginados, RangoFechas } from "@/types"
 
 export const gastosApi = {
     // Gastos
     getGastos: (rango?: RangoFechas) => request<Gasto[]>(conRango("/gastos/", rango)),
+    getGastosPaginado: (params: RangoFechas & {
+        todo?: boolean
+        pagina?: number
+        por_pagina?: number
+        busqueda?: string
+        estado?: string
+    }) =>
+        request<GastosPaginados>(
+            conQuery("/gastos/paginado", {
+                desde: params.desde,
+                hasta: params.hasta,
+                todo: params.todo ? 1 : undefined,
+                pagina: params.pagina ?? 1,
+                por_pagina: params.por_pagina ?? 20,
+                busqueda: params.busqueda || undefined,
+                estado: params.estado && params.estado !== "todos" ? params.estado : undefined,
+            })
+        ),
     crearGasto: (data: {
         fecha: string
         categoria: string

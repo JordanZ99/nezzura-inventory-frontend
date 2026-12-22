@@ -122,6 +122,7 @@ export interface ResumenStats {
     tickets: number;
     ticket_promedio: number;
     total_gastos: number;
+    gastos_pendientes: number;
     cobros_por_metodo: { efectivo: number; tarjeta_debito: number; tarjeta_credito: number; no_registrado: number };
     propinas: number;
     con_metodo: boolean;

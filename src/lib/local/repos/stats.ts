@@ -6,7 +6,7 @@
 // ==============================================================================
 
 import { abrirDB, ahoraISO } from "../db"
-import type { ResumenStats, FilaSerie, StatsProducto, Venta, RangoFechas } from "@/types"
+import type { ResumenStats, ResumenGastos, FilaSerie, StatsProducto, Venta, RangoFechas } from "@/types"
 import type { VentaLocal, GastoLocal, OrdenLocal } from "../db"
 import { redondear, filaVenta } from "./utilidades"
 
@@ -49,6 +49,11 @@ export async function getStatsResumen(
     const gastoReal = (g: GastoLocal): boolean =>
         !["pendiente", "Pendiente", "descartado", "Descartado"].includes(g.estado || "")
     const totalGastos = redondear(gastosFilas.filter(gastoReal).reduce((s, g) => s + g.monto, 0))
+    const gastosPendientes = redondear(
+        gastosFilas
+            .filter(g => ["pendiente", "Pendiente"].includes(g.estado || ""))
+            .reduce((s, g) => s + g.monto, 0)
+    )
 
     // Tickets activos en la ventana
     const ordenes: OrdenLocal[] = (await d.ordenes.toArray()).filter(o => enVentana(o.fecha))
@@ -106,6 +111,7 @@ export async function getStatsResumen(
         tickets,
         ticket_promedio: tickets > 0 ? redondear(totalVendido / tickets) : 0,
         total_gastos: totalGastos,
+        gastos_pendientes: gastosPendientes,
         cobros_por_metodo: {
             efectivo,
             tarjeta_debito: debito,
@@ -183,6 +189,73 @@ export async function getStatsSerie(
     return [...cubos.entries()]
         .sort((a, b) => a[0].localeCompare(b[0]))
         .map(([periodo, v]) => ({ periodo, ...v }))
+}
+
+// ============================================================================
+// Agregados de gastos (GET /stats/gastos — pestaña Gastos de Estadísticas)
+// ============================================================================
+export async function getStatsGastos(
+    rango?: RangoFechas & { todo?: boolean; granularidad?: string }
+): Promise<ResumenGastos> {
+    const d = abrirDB()
+    const { desde, hasta } = resolverRango(rango)
+    const g = resuelveGranularidad(desde, hasta, rango?.granularidad || "auto")
+
+    const enVentana = (fecha: string): boolean => {
+        const dia = fecha.slice(0, 10)
+        return (!desde || dia >= desde) && (!hasta || dia < hasta)
+    }
+    const esPendiente = (gasto: GastoLocal): boolean =>
+        ["pendiente", "Pendiente"].includes(gasto.estado || "")
+    const esDescartado = (gasto: GastoLocal): boolean =>
+        ["descartado", "Descartado"].includes(gasto.estado || "")
+
+    const gastosFilas = (await d.gastos.toArray()).filter(ga => enVentana(ga.fecha))
+
+    const categorias = new Map<string, { pagado: number; pendiente: number; num: number }>()
+    let totalPagado = 0, totalPendiente = 0
+    let numPagados = 0, numPendientes = 0, numDescartados = 0
+    const cubos = new Map<string, number>()
+
+    for (const ga of gastosFilas) {
+        const pendiente = esPendiente(ga)
+        const descartado = esDescartado(ga)
+        if (descartado) { numDescartados += 1; continue }
+        if (pendiente) {
+            numPendientes += 1
+            totalPendiente = redondear(totalPendiente + ga.monto)
+        } else {
+            numPagados += 1
+            totalPagado = redondear(totalPagado + ga.monto)
+        }
+        const nombre = (ga.categoria || "").trim() || "Sin categoría"
+        const fila = categorias.get(nombre) || { pagado: 0, pendiente: 0, num: 0 }
+        if (pendiente) fila.pendiente = redondear(fila.pendiente + ga.monto)
+        else fila.pagado = redondear(fila.pagado + ga.monto)
+        fila.num += 1
+        categorias.set(nombre, fila)
+
+        // La serie de gastos solo cuenta dinero pagado (mismo criterio backend)
+        if (!pendiente) {
+            const periodo = inicioCubo(ga.fecha.slice(0, 10), g)
+            cubos.set(periodo, redondear((cubos.get(periodo) || 0) + ga.monto))
+        }
+    }
+
+    return {
+        total_pagado: totalPagado,
+        total_pendiente: totalPendiente,
+        num_pagados: numPagados,
+        num_pendientes: numPendientes,
+        num_descartados: numDescartados,
+        por_categoria: [...categorias.entries()]
+            .map(([categoria, v]) => ({ categoria, ...v }))
+            .sort((a, b) => b.pagado - a.pagado || b.pendiente - a.pendiente),
+        granularidad: g,
+        serie: [...cubos.entries()]
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([periodo, gastos]) => ({ periodo, gastos })),
+    }
 }
 
 // ============================================================================
