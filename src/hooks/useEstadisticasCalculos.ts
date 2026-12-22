@@ -20,7 +20,7 @@ interface PropsEstadisticasCalculos {
     ordenProd: string
 }
 
-const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, no_registrado: 0 }
+const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, puntos: 0, no_registrado: 0 }
 
 export function useEstadisticasCalculos({ resumen, statsProductos, historial, productos, busquedaProdDebounced, catSelecProd, ordenProd }: PropsEstadisticasCalculos) {
     const ITEMS_POR_PAGINA = historial?.por_pagina ?? 10

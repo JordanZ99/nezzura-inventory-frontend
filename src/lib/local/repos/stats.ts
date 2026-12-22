@@ -6,7 +6,7 @@
 // ==============================================================================
 
 import { abrirDB, ahoraISO } from "../db"
-import type { ResumenStats, ResumenGastos, FilaSerie, StatsProducto, Venta, RangoFechas } from "@/types"
+import type { ResumenStats, ResumenGastos, FilaSerie, StatsProducto, StatsCategoria, AnteriorStats, Venta, RangoFechas } from "@/types"
 import type { VentaLocal, GastoLocal, OrdenLocal } from "../db"
 import { redondear, filaVenta } from "./utilidades"
 
@@ -44,8 +44,8 @@ export async function getStatsResumen(
     const unidades = redondear(activas.reduce((s, v) => s + v.cantidad, 0))
 
     // Gastos: por día contable; 'pendiente'/'descartado' no son salida de caja
-    const gastosFilas: GastoLocal[] = (await d.gastos.toArray())
-        .filter(g => enVentana(g.fecha))
+    const todosGastos: GastoLocal[] = await d.gastos.toArray()
+    const gastosFilas: GastoLocal[] = todosGastos.filter(g => enVentana(g.fecha))
     const gastoReal = (g: GastoLocal): boolean =>
         !["pendiente", "Pendiente", "descartado", "Descartado"].includes(g.estado || "")
     const totalGastos = redondear(gastosFilas.filter(gastoReal).reduce((s, g) => s + g.monto, 0))
@@ -61,7 +61,7 @@ export async function getStatsResumen(
     const tickets = activasOrden.length
 
     // Cobros por método (orden activa suma cada pago); legado sin pagos → total
-    let efectivo = 0, debito = 0, credito = 0, otros = 0, legado = 0
+    let efectivo = 0, debito = 0, credito = 0, puntos = 0, otros = 0, legado = 0
     const porTerminal = new Map<string, { cobrado: number; comision: number }>()
     let propinas = 0
     let conMetodo = false
@@ -77,6 +77,7 @@ export async function getStatsResumen(
             if (p.metodo === "efectivo") efectivo = redondear(efectivo + p.monto)
             else if (p.metodo === "tarjeta_debito") debito = redondear(debito + p.monto)
             else if (p.metodo === "tarjeta_credito") credito = redondear(credito + p.monto)
+            else if (p.metodo === "puntos") puntos = redondear(puntos + p.monto)
             else otros = redondear(otros + p.monto)
             if (p.terminal_id) {
                 const nombre = (await d.terminales.get(p.terminal_id))?.nombre || p.terminal_id
@@ -102,6 +103,67 @@ export async function getStatsResumen(
     }
     const top = [...acumulado.values()].sort((a, b) => b.total - a.total).slice(0, 10)
 
+    // Top categorías: las ventas libres traen su propia categoría; el resto
+    // suma en cada categoría del producto (vista de participación, la suma
+    // puede superar el total vendido). Sin categorías → 'General'.
+    const productos = await d.productos.toArray()
+    const catsPorProducto = new Map(productos.map(p => [p.producto, p.categorias ?? []]))
+    const catAcumulado = new Map<string, StatsCategoria>()
+    for (const v of activas) {
+        const propia = (v.categoria || "").trim()
+        const cats = propia
+            ? [propia]
+            : (catsPorProducto.get(v.producto)?.length ? catsPorProducto.get(v.producto)! : ["General"])
+        for (const categoria of cats) {
+            const filaCat = catAcumulado.get(categoria) || {
+                categoria, total: 0, unidades: 0, ganancia: 0, num_ventas: 0,
+            }
+            filaCat.total = redondear(filaCat.total + v.total_venta)
+            filaCat.unidades = redondear(filaCat.unidades + v.cantidad)
+            filaCat.ganancia = redondear(filaCat.ganancia + v.ganancia_bruta)
+            filaCat.num_ventas += 1
+            catAcumulado.set(categoria, filaCat)
+        }
+    }
+    const topCategorias = [...catAcumulado.values()].sort((a, b) => b.total - a.total).slice(0, 10)
+
+    // Comparativa: ventana previa de igual duración, con las mismas reglas que
+    // el período mostrado. Sin inicio o con ?todo=true no hay con qué comparar.
+    // Sin rango explícito el mes contable local corre hasta el fin de mes.
+    let anterior: AnteriorStats | null = null
+    if (!rango?.todo && desde) {
+        const hoy = new Date()
+        const rangoExplicito = Boolean(rango?.desde || rango?.hasta)
+        const fin = hasta ?? (rangoExplicito
+            ? new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1).toISOString().slice(0, 10)
+            : new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1).toISOString().slice(0, 10))
+        const MS_DIA = 86400000
+        const dias = Math.round(
+            (new Date(`${fin}T12:00:00`).getTime() - new Date(`${desde}T12:00:00`).getTime()) / MS_DIA
+        )
+        if (dias > 0) {
+            const prevDesde = new Date(
+                new Date(`${desde}T12:00:00`).getTime() - dias * MS_DIA
+            ).toISOString().slice(0, 10)
+            const enAnterior = (fecha: string): boolean => {
+                const dia = fecha.slice(0, 10)
+                return dia >= prevDesde && dia < desde
+            }
+            const prevActivas = compras.filter(v => enAnterior(v.fecha) && v.estado !== "Anulada")
+            const prevVendido = redondear(prevActivas.reduce((s, v) => s + v.total_venta, 0))
+            const prevBruta = redondear(prevActivas.reduce((s, v) => s + v.ganancia_bruta, 0))
+            const prevGastos = redondear(
+                todosGastos.filter(g => enAnterior(g.fecha) && gastoReal(g)).reduce((s, g) => s + g.monto, 0)
+            )
+            anterior = {
+                total_vendido: prevVendido,
+                ganancia_bruta: prevBruta,
+                total_gastos: prevGastos,
+                ganancia_neta: redondear(prevBruta - prevGastos),
+            }
+        }
+    }
+
     return {
         total_vendido: totalVendido,
         ganancia_bruta: gananciaBruta,
@@ -116,6 +178,7 @@ export async function getStatsResumen(
             efectivo,
             tarjeta_debito: debito,
             tarjeta_credito: credito,
+            puntos,
             no_registrado: redondear(otros + legado),
         },
         propinas,
@@ -124,6 +187,8 @@ export async function getStatsResumen(
             .map(([nombre, t]) => ({ nombre, ...t }))
             .sort((a, b) => b.cobrado - a.cobrado),
         top_productos: top,
+        top_categorias: topCategorias,
+        anterior,
     }
 }
 

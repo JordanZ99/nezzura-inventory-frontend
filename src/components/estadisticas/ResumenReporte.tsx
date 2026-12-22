@@ -4,14 +4,16 @@
 // Pestaña "Resumen": un vistazo para responder 3 preguntas —¿cuánto vendí?,
 // ¿cuánto gané?, ¿en qué se fue el dinero?—.
 //
-// Arriba del pliegue: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta)
-// y la gráfica de evolución. El desglose del resultado se abre en un modal al
-// pulsar/tocar la tarjeta de Ganancia neta. Lo operativo (Top productos y
-// Cobros) vive en "Más detalle del período". Se eliminó "Costo vs ganancia"
-// (repetía KPI + flujo y su barra siempre sumaba 100 %). Un número, un lugar.
+// Escritorio: 4 KPIs (Ventas, Ganancia bruta, Gastos, Ganancia neta), la
+// gráfica de evolución y "Más detalle del período" plegado (Top productos y
+// Cobros). Móvil (≤767px): la Ganancia neta es la única tarjeta KPI (con
+// comparativa vs período anterior, tickets/promedio y aviso de gastos
+// pendientes) y las tarjetas operativas se promueven a la par de la gráfica
+// (Top productos, Cobros y Ventas por categoría). El desglose del resultado
+// se abre en un modal al pulsar/tocar la Ganancia neta. Un número, un lugar.
 // ==============================================================================
 
-import { useMemo, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import {
     Area,
     Bar,
@@ -23,7 +25,7 @@ import {
     XAxis,
     YAxis,
 } from "recharts"
-import type { FilaSerie, ResumenStats } from "@/types"
+import type { FilaSerie, ResumenStats, StatsCategoria, StatsProducto } from "@/types"
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { Modal } from "@/components/ui/Modal"
@@ -63,12 +65,14 @@ function etiquetaPeriodo(iso: string): string {
     return `${dia} ${MESES_CORTOS[mes - 1]}`
 }
 
-const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, no_registrado: 0 }
+const CERO_COBROS = { efectivo: 0, tarjeta_debito: 0, tarjeta_credito: 0, puntos: 0, no_registrado: 0 }
+type RubroCobro = keyof typeof CERO_COBROS
 
-const RUBROS_COBRO: { key: keyof typeof CERO_COBROS; label: string; icon: string }[] = [
+const RUBROS_COBRO: { key: RubroCobro; label: string; icon: string }[] = [
     { key: "efectivo", label: "Efectivo", icon: "Banknote" },
     { key: "tarjeta_debito", label: "Débito", icon: "CreditCard" },
     { key: "tarjeta_credito", label: "Crédito", icon: "CreditCard" },
+    { key: "puntos", label: "Puntos", icon: "Gift" },
     { key: "no_registrado", label: "No registrado", icon: "CircleQuestionMark" },
 ]
 
@@ -95,6 +99,28 @@ const CARD = {
     minWidth: 0,
 } as const
 
+/**
+ * Layout móvil del Resumen en el MISMO corte que su CSS (@media max-width:
+ * 767px de globals.css): si el breakpoint no coincide, la tarjeta hero se
+ * renderizaría con las reglas de escritorio en pantallas intermedias.
+ * ResumenReporte se carga con ssr:false, así que leer matchMedia al iniciar
+ * no rompe la hidratación y evita un parpadeo del layout de escritorio.
+ */
+function useLayoutMovil(): boolean {
+    const consulta = "(max-width: 767px)"
+    const [movil, setMovil] = useState(() =>
+        typeof window !== "undefined" && window.matchMedia(consulta).matches
+    )
+    useEffect(() => {
+        const mq = window.matchMedia(consulta)
+        setMovil(mq.matches)
+        const handler = (e: MediaQueryListEvent) => setMovil(e.matches)
+        mq.addEventListener("change", handler)
+        return () => mq.removeEventListener("change", handler)
+    }, [])
+    return movil
+}
+
 function KpiCard({
     label,
     value,
@@ -106,6 +132,7 @@ function KpiCard({
     hero = false,
     onClick,
     pista,
+    extra,
 }: {
     label: string
     value: number
@@ -120,6 +147,8 @@ function KpiCard({
     onClick?: () => void
     /** Texto de affordance al pie (p. ej. «Ver desglose»). */
     pista?: string
+    /** Chips bajo la nota (comparativa, pendientes): solo se usan en móvil. */
+    extra?: ReactNode
 }) {
     const animado = useCountUp(value, { delay })
     // Tarjetas neutrales: el color solo indica el signo de la cifra (Ganancia
@@ -148,6 +177,11 @@ function KpiCard({
                     {nota}
                 </span>
             )}
+            {extra && (
+                <span className="est-kpi-extra">
+                    {extra}
+                </span>
+            )}
             {pista && (
                 <span className="est-kpi-pista">
                     {pista} <Icon name="ChevronRight" size={13} />
@@ -173,6 +207,301 @@ function KpiCard({
     return <div className={clases}>{contenido}</div>
 }
 
+/**
+ * Tarjeta "Top productos": un solo ranking con dos métricas conmutables
+ * (ventas o ganancia aportada). Se usa en el acordeón de escritorio y como
+ * tarjeta promovida en móvil.
+ */
+function TarjetaTopProductos({
+    productos,
+    ranking,
+    onRanking,
+    colorVenta,
+    colorGanancia,
+}: {
+    productos: StatsProducto[]
+    ranking: "ventas" | "ganancia"
+    onRanking: (v: "ventas" | "ganancia") => void
+    colorVenta: string
+    colorGanancia: string
+}) {
+    const valorRanking = (p: { total: number; ganancia: number }) => (ranking === "ganancia" ? p.ganancia : p.total)
+    const maxTop = Math.max(...productos.map(valorRanking), 1)
+
+    return (
+        <div style={CARD}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+                <h3 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
+                    <Icon name="Trophy" size={17} color="var(--primary-mid)" />
+                    Top productos
+                </h3>
+                <SlidingPills
+                    items={[
+                        { value: "ventas", label: "Más vendidos" },
+                        { value: "ganancia", label: "Mayor ganancia" },
+                    ]}
+                    value={ranking}
+                    onChange={v => onRanking(v as "ventas" | "ganancia")}
+                    ariaLabel="Métrica del ranking de productos"
+                    activeBackground="var(--primary-mid)"
+                    activeColor="var(--on-primary)"
+                    radius={9}
+                    padding="5px 10px"
+                    gap={4}
+                    fontSize="0.75rem"
+                />
+            </div>
+            {productos.length === 0 ? (
+                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                    Sin ventas de productos en el período.
+                </p>
+            ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+                    {productos.map((p, i) => (
+                        <div key={p.producto} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
+                            <span style={{
+                                width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                                fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
+                            }}>
+                                {i + 1}
+                            </span>
+                            <div style={{ minWidth: 0 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                        {p.producto}
+                                    </span>
+                                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                        {p.unidades} u. · {ranking === "ganancia" ? "ganancia" : `${p.num_ventas} venta(s)`}
+                                    </span>
+                                </div>
+                                <div style={{ height: 7, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                    <div style={{ height: "100%", width: `${Math.max(4, (valorRanking(p) / maxTop) * 100)}%`, borderRadius: 99, background: ranking === "ganancia" ? colorGanancia : colorVenta }} />
+                                </div>
+                            </div>
+                            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                                {fmtMoneda(valorRanking(p))}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
+/** Tabla de depósitos por terminal (cobrado, comisión y depósito esperado). */
+function TablaTerminales({ porTerminal }: { porTerminal: ResumenStats["por_terminal"] }) {
+    return (
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem", minWidth: 260 }}>
+            <thead>
+                <tr style={{ color: "var(--text-muted)" }}>
+                    {["Terminal", "Cobrado", "Comisión", "Depósito"].map((h, i) => (
+                        <th key={h} style={{ textAlign: i === 0 ? "left" : "right", padding: "4px 6px", fontSize: "0.75rem", fontWeight: 700 }}>{h}</th>
+                    ))}
+                </tr>
+            </thead>
+            <tbody>
+                {porTerminal.map(t => (
+                    <tr key={t.nombre} style={{ borderTop: "1px solid var(--border-light)" }}>
+                        <td style={{ padding: "5px 6px", fontWeight: 700, color: "var(--text-main)" }}>{t.nombre}</td>
+                        <td style={{ padding: "5px 6px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado)}</td>
+                        <td style={{ padding: "5px 6px", textAlign: "right", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.comision)}</td>
+                        <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado - t.comision)}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+}
+
+/**
+ * Tarjeta "Cobros del período": mezcla por método de pago, propinas y
+ * terminales. `compacta` (móvil) cambia las filas con barra por una barra
+ * apilada única + leyenda, y pliega los terminales tras un desplegable para
+ * no alargar la tarjeta.
+ */
+function TarjetaCobros({
+    cobros,
+    propinas,
+    porTerminal,
+    compacta,
+    colores,
+    colorVenta,
+}: {
+    cobros: ResumenStats["cobros_por_metodo"]
+    propinas: number
+    porTerminal: ResumenStats["por_terminal"]
+    compacta?: boolean
+    /** Paleta para los segmentos de la barra apilada (móvil). */
+    colores: string[]
+    /** Color de las barras del layout de escritorio (sin cambios vs. antes). */
+    colorVenta: string
+}) {
+    const rubrosActivos = RUBROS_COBRO.filter(r => cobros[r.key] > 0)
+    const totalCobrado = rubrosActivos.reduce((s, r) => s + cobros[r.key], 0)
+    const colorRubro = (key: RubroCobro) => {
+        const i = RUBROS_COBRO.findIndex(r => r.key === key)
+        return colores[Math.max(i, 0) % colores.length] ?? "var(--primary-mid)"
+    }
+    const pctDe = (key: RubroCobro) => (totalCobrado > 0 ? (cobros[key] / totalCobrado) * 100 : 0)
+
+    return (
+        <div style={CARD}>
+            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon name="Landmark" size={17} color="var(--primary-mid)" />
+                Cobros del período
+            </h3>
+            {rubrosActivos.length === 0 && propinas <= 0 && porTerminal.length === 0 ? (
+                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                    Sin cobros registrados en el período.
+                </p>
+            ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {rubrosActivos.length > 0 && (compacta ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                            <div
+                                className="est-cobro-stack"
+                                role="img"
+                                aria-label={`Distribución por método: ${rubrosActivos.map(r => `${r.label} ${pctDe(r.key).toFixed(0)}%`).join(", ")}`}
+                            >
+                                {rubrosActivos.map(r => (
+                                    <span
+                                        key={r.key}
+                                        title={`${r.label}: ${fmtMoneda(cobros[r.key])}`}
+                                        style={{ width: `${pctDe(r.key)}%`, background: colorRubro(r.key) }}
+                                    />
+                                ))}
+                            </div>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                                {rubrosActivos.map(r => (
+                                    <div key={r.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", gap: 10, alignItems: "center" }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", minWidth: 0 }}>
+                                            <span style={{ width: 8, height: 8, borderRadius: 99, background: colorRubro(r.key), flexShrink: 0 }} />
+                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</span>
+                                        </span>
+                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{pctDe(r.key).toFixed(0)}%</span>
+                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
+                                            {fmtMoneda(cobros[r.key])}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                            {rubrosActivos.map(r => {
+                                const monto = cobros[r.key]
+                                const pct = pctDe(r.key)
+                                return (
+                                    <div key={r.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8 }}>
+                                        <div style={{ minWidth: 0 }}>
+                                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
+                                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)" }}>
+                                                    <Icon name={r.icon as never} size={13} color="var(--primary-alter)" />
+                                                    {r.label}
+                                                </span>
+                                                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(0)}%</span>
+                                            </div>
+                                            <div style={{ height: 6, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                                <div style={{ height: "100%", width: `${Math.max(3, pct)}%`, background: colorVenta, borderRadius: 99 }} />
+                                            </div>
+                                        </div>
+                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                                            {fmtMoneda(monto)}
+                                        </span>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    ))}
+                    {propinas > 0 && (
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--text-muted)" }}>
+                                <Icon name="HandCoins" size={14} color="var(--primary-alter)" /> Propinas
+                            </span>
+                            <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(propinas)}</strong>
+                        </div>
+                    )}
+                    {porTerminal.length > 0 && (compacta ? (
+                        <details className="est-cobros-terminales" style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
+                            <summary>Por terminal ({porTerminal.length})</summary>
+                            <div style={{ overflowX: "auto" }}>
+                                <TablaTerminales porTerminal={porTerminal} />
+                            </div>
+                        </details>
+                    ) : (
+                        <div style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
+                            <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>
+                                Por terminal
+                            </p>
+                            <div style={{ overflowX: "auto" }}>
+                                <TablaTerminales porTerminal={porTerminal} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
+/**
+ * Tarjeta "Ventas por categoría": participación por categoría del período.
+ * La suma puede superar las ventas totales porque un producto con varias
+ * categorías cuenta en cada una (se aclara en el InfoTip).
+ */
+function TarjetaCategorias({ categorias, color }: { categorias: StatsCategoria[]; color: string }) {
+    const top = categorias.slice(0, 8)
+    const max = Math.max(...top.map(c => c.total), 1)
+
+    return (
+        <div style={CARD}>
+            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <Icon name="Tags" size={17} color="var(--primary-mid)" />
+                Ventas por categoría
+                <InfoTip
+                    etiqueta="Ventas por categoría"
+                    texto="Un producto puede pertenecer a varias categorías: su venta se cuenta en cada una, así que la suma de las categorías puede superar las ventas del período."
+                />
+            </h3>
+            {top.length === 0 ? (
+                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                    Sin ventas por categoría en el período.
+                </p>
+            ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+                    {top.map((c, i) => (
+                        <div key={c.categoria} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
+                            <span style={{
+                                width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                                fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
+                            }}>
+                                {i + 1}
+                            </span>
+                            <div style={{ minWidth: 0 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                        {c.categoria}
+                                    </span>
+                                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                        {c.unidades} u. · {c.num_ventas} venta(s)
+                                    </span>
+                                </div>
+                                <div style={{ height: 7, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                    <div style={{ height: "100%", width: `${Math.max(4, (c.total / max) * 100)}%`, borderRadius: 99, background: color }} />
+                                </div>
+                            </div>
+                            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                                {fmtMoneda(c.total)}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 export default function ResumenReporte({
     cargando,
     totalVendido,
@@ -187,6 +516,7 @@ export default function ResumenReporte({
 }: Props) {
     const reducido = useMovimientoReducido()
     const animar = !reducido
+    const movil = useLayoutMovil()
     const chartColors = useChartColors()
     const colorVenta = chartColors[0] ?? "rgb(58, 125, 191)"
     const colorGanancia = chartColors[1] ?? "rgb(32, 178, 170)"
@@ -211,14 +541,56 @@ export default function ResumenReporte({
         lista.sort((a, b) => (ranking === "ganancia" ? b.ganancia - a.ganancia : b.total - a.total))
         return lista.slice(0, 6)
     }, [resumen, ranking])
-    const valorRanking = (p: { total: number; ganancia: number }) => (ranking === "ganancia" ? p.ganancia : p.total)
-    const maxTop = Math.max(...topProductos.map(valorRanking), 1)
 
     const cobros = resumen?.cobros_por_metodo ?? CERO_COBROS
-    const rubrosActivos = RUBROS_COBRO.filter(r => cobros[r.key] > 0)
-    const totalCobrado = rubrosActivos.reduce((s, r) => s + cobros[r.key], 0)
     const propinas = resumen?.propinas ?? 0
     const porTerminal = resumen?.por_terminal ?? []
+    const topCategorias = resumen?.top_categorias ?? []
+
+    // Comparativa del hero contra la ventana previa de igual duración.
+    // null si el backend no la envía (histórico abierto) o si la base es 0
+    // (un porcentaje sobre cero no es interpretable).
+    const anterior = resumen?.anterior ?? null
+    const deltaNeto = anterior && anterior.ganancia_neta !== 0
+        ? ((gananciaNeta - anterior.ganancia_neta) / Math.abs(anterior.ganancia_neta)) * 100
+        : null
+    const tonoDelta = deltaNeto === null
+        ? null
+        : Math.abs(deltaNeto) < 0.05
+            ? "neutro"
+            : deltaNeto > 0 ? "positivo" : "negativo"
+
+    const hero = (
+        <KpiCard
+            label="Ganancia neta"
+            value={gananciaNeta}
+            icon="Wallet"
+            delay={210}
+            nota={movil
+                ? `${margenNeto.toFixed(1)}% de margen neto · ${tickets} ticket(s) · promedio ${fmtMoneda(ticketPromedio)}`
+                : `${margenNeto.toFixed(1)}% de margen neto`}
+            tono={gananciaNeta >= 0 ? "positivo" : "negativo"}
+            hero
+            onClick={() => setDesgloseAbierto(true)}
+            pista="Ver desglose"
+            extra={movil ? (
+                <>
+                    {deltaNeto !== null && tonoDelta && (
+                        <span className={`est-kpi-delta est-kpi-delta--${tonoDelta}`}>
+                            <Icon name={deltaNeto >= 0 ? "TrendingUp" : "TrendingDown"} size={13} />
+                            {Math.abs(deltaNeto).toFixed(1)}% vs período anterior
+                        </span>
+                    )}
+                    {gastosPendientes > 0 && (
+                        <span className="est-kpi-pendiente">
+                            <Icon name="TriangleAlert" size={13} />
+                            Gastos pendientes: {fmtMoneda(gastosPendientes)}
+                        </span>
+                    )}
+                </>
+            ) : undefined}
+        />
+    )
 
     return (
         <div
@@ -226,55 +598,50 @@ export default function ResumenReporte({
             aria-busy={cargando}
             style={{ display: "flex", flexDirection: "column", gap: 16, opacity: cargando ? 0.6 : 1, transition: "opacity 0.15s" }}
         >
-            {/* ── 4 KPIs: las preguntas del dueño ── */}
+            {/* ── KPIs: en escritorio las 4 preguntas; en móvil solo la Ganancia
+                 neta (Ventas/Bruta/Gastos ya viven en su desglose) ── */}
             <div className="est-kpis">
-                <KpiCard
-                    label="Ventas"
-                    value={totalVendido}
-                    icon="ShoppingCart"
-                    delay={0}
-                    nota={`${tickets} ticket(s) · ticket promedio ${fmtMoneda(ticketPromedio)}`}
-                    ayuda="Total cobrado en el período, sin contar tickets anulados."
-                />
-                <KpiCard
-                    label="Ganancia bruta"
-                    value={gananciaBruta}
-                    icon="TrendingUp"
-                    delay={70}
-                    nota={`${margenBruto.toFixed(1)}% de margen bruto`}
-                    ayuda="Ventas menos el costo de los lotes vendidos (PEPS). Todavía no descuenta los gastos del negocio."
-                />
-                <KpiCard
-                    label="Gastos"
-                    value={totalGastos}
-                    icon="Receipt"
-                    delay={140}
-                    nota={gastosPendientes > 0 ? (
-                        <>
-                            Pendientes: {fmtMoneda(gastosPendientes)}
-                            {onVerGastosPendientes && (
+                {!movil && (
+                    <>
+                        <KpiCard
+                            label="Ventas"
+                            value={totalVendido}
+                            icon="ShoppingCart"
+                            delay={0}
+                            nota={`${tickets} ticket(s) · ticket promedio ${fmtMoneda(ticketPromedio)}`}
+                            ayuda="Total cobrado en el período, sin contar tickets anulados."
+                        />
+                        <KpiCard
+                            label="Ganancia bruta"
+                            value={gananciaBruta}
+                            icon="TrendingUp"
+                            delay={70}
+                            nota={`${margenBruto.toFixed(1)}% de margen bruto`}
+                            ayuda="Ventas menos el costo de los lotes vendidos (PEPS). Todavía no descuenta los gastos del negocio."
+                        />
+                        <KpiCard
+                            label="Gastos"
+                            value={totalGastos}
+                            icon="Receipt"
+                            delay={140}
+                            nota={gastosPendientes > 0 ? (
                                 <>
-                                    {" · "}
-                                    <button type="button" className="est-link-btn" onClick={onVerGastosPendientes}>
-                                        Ver pendientes
-                                    </button>
+                                    Pendientes: {fmtMoneda(gastosPendientes)}
+                                    {onVerGastosPendientes && (
+                                        <>
+                                            {" · "}
+                                            <button type="button" className="est-link-btn" onClick={onVerGastosPendientes}>
+                                                Ver pendientes
+                                            </button>
+                                        </>
+                                    )}
                                 </>
-                            )}
-                        </>
-                    ) : "Solo gastos pagados"}
-                    ayuda="Gastos ya pagados en el período. Los pendientes no se descuentan de la ganancia hasta confirmarse."
-                />
-                <KpiCard
-                    label="Ganancia neta"
-                    value={gananciaNeta}
-                    icon="Wallet"
-                    delay={210}
-                    nota={`${margenNeto.toFixed(1)}% de margen neto`}
-                    tono={gananciaNeta >= 0 ? "positivo" : "negativo"}
-                    hero
-                    onClick={() => setDesgloseAbierto(true)}
-                    pista="Ver desglose"
-                />
+                            ) : "Solo gastos pagados"}
+                            ayuda="Gastos ya pagados en el período. Los pendientes no se descuentan de la ganancia hasta confirmarse."
+                        />
+                    </>
+                )}
+                {hero}
             </div>
 
             {/* ── Evolución: gráfica protagonista ── */}
@@ -306,7 +673,7 @@ export default function ResumenReporte({
                         {cargando ? "Cargando reporte…" : "Sin movimientos en el período."}
                     </p>
                 ) : (
-                    <ResponsiveContainer width="100%" height={300}>
+                    <ResponsiveContainer width="100%" height={movil ? 240 : 300}>
                         <ComposedChart data={datosSerie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} accessibilityLayer>
                             <defs>
                                 <linearGradient id="gradVentasResumen" x1="0" y1="0" x2="0" y2="1">
@@ -361,154 +728,53 @@ export default function ResumenReporte({
                 )}
             </div>
 
-            {/* ── Detalle secundario: plegado por defecto ── */}
-            <details className="est-detalle">
-                <summary>
-                    <span>Más detalle del período</span>
-                    <span className="est-detalle-sub">Top productos y cobros por método</span>
-                </summary>
-                <div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
-                    {/* Top productos: absorbe "Contribución marginal" como ranking alterno */}
-                    <div style={CARD}>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                            <h3 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                                <Icon name="Trophy" size={17} color="var(--primary-mid)" />
-                                Top productos
-                            </h3>
-                            <SlidingPills
-                                items={[
-                                    { value: "ventas", label: "Más vendidos" },
-                                    { value: "ganancia", label: "Mayor ganancia" },
-                                ]}
-                                value={ranking}
-                                onChange={v => setRanking(v as "ventas" | "ganancia")}
-                                ariaLabel="Métrica del ranking de productos"
-                                activeBackground="var(--primary-mid)"
-                                activeColor="var(--on-primary)"
-                                radius={9}
-                                padding="5px 10px"
-                                gap={4}
-                                fontSize="0.75rem"
+            {/* ── Operativo: en móvil son tarjetas a la par de la gráfica; en
+                 escritorio sigue plegado en "Más detalle del período" ── */}
+            {movil ? (
+                <>
+                    <TarjetaTopProductos
+                        productos={topProductos}
+                        ranking={ranking}
+                        onRanking={setRanking}
+                        colorVenta={colorVenta}
+                        colorGanancia={colorGanancia}
+                    />
+                    <TarjetaCobros
+                        cobros={cobros}
+                        propinas={propinas}
+                        porTerminal={porTerminal}
+                        compacta
+                        colores={chartColors}
+                        colorVenta={colorVenta}
+                    />
+                    <TarjetaCategorias categorias={topCategorias} color={colorVenta} />
+                </>
+            ) : (
+                <details className="est-detalle">
+                    <summary>
+                        <span>Más detalle del período</span>
+                        <span className="est-detalle-sub">Top productos y cobros por método</span>
+                    </summary>
+                    <div>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
+                            <TarjetaTopProductos
+                                productos={topProductos}
+                                ranking={ranking}
+                                onRanking={setRanking}
+                                colorVenta={colorVenta}
+                                colorGanancia={colorGanancia}
+                            />
+                            <TarjetaCobros
+                                cobros={cobros}
+                                propinas={propinas}
+                                porTerminal={porTerminal}
+                                colores={chartColors}
+                                colorVenta={colorVenta}
                             />
                         </div>
-                        {topProductos.length === 0 ? (
-                            <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
-                                Sin ventas de productos en el período.
-                            </p>
-                        ) : (
-                            <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
-                                {topProductos.map((p, i) => (
-                                    <div key={p.producto} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
-                                        <span style={{
-                                            width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                            fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
-                                        }}>
-                                            {i + 1}
-                                        </span>
-                                        <div style={{ minWidth: 0 }}>
-                                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                                <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                                    {p.producto}
-                                                </span>
-                                                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
-                                                    {p.unidades} u. · {ranking === "ganancia" ? "ganancia" : `${p.num_ventas} venta(s)`}
-                                                </span>
-                                            </div>
-                                            <div style={{ height: 7, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
-                                                <div style={{ height: "100%", width: `${Math.max(4, (valorRanking(p) / maxTop) * 100)}%`, borderRadius: 99, background: ranking === "ganancia" ? colorGanancia : colorVenta }} />
-                                            </div>
-                                        </div>
-                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
-                                            {fmtMoneda(valorRanking(p))}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                     </div>
-
-                    {/* Cobros: métodos, propinas y terminales en tabla legible */}
-                    <div style={CARD}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Landmark" size={17} color="var(--primary-mid)" />
-                            Cobros del período
-                        </h3>
-                        {rubrosActivos.length === 0 && propinas <= 0 && porTerminal.length === 0 ? (
-                            <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
-                                Sin cobros registrados en el período.
-                            </p>
-                        ) : (
-                            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                                {rubrosActivos.length > 0 && (
-                                    <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                                        {rubrosActivos.map(r => {
-                                            const monto = cobros[r.key]
-                                            const pct = totalCobrado > 0 ? (monto / totalCobrado) * 100 : 0
-                                            return (
-                                                <div key={r.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8 }}>
-                                                    <div style={{ minWidth: 0 }}>
-                                                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)" }}>
-                                                                <Icon name={r.icon as never} size={13} color="var(--primary-alter)" />
-                                                                {r.label}
-                                                            </span>
-                                                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(0)}%</span>
-                                                        </div>
-                                                        <div style={{ height: 6, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
-                                                            <div style={{ height: "100%", width: `${Math.max(3, pct)}%`, background: colorVenta, borderRadius: 99 }} />
-                                                        </div>
-                                                    </div>
-                                                    <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
-                                                        {fmtMoneda(monto)}
-                                                    </span>
-                                                </div>
-                                            )
-                                        })}
-                                    </div>
-                                )}
-                                {propinas > 0 && (
-                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--text-muted)" }}>
-                                            <Icon name="HandCoins" size={14} color="var(--primary-alter)" /> Propinas
-                                        </span>
-                                        <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(propinas)}</strong>
-                                    </div>
-                                )}
-                                {porTerminal.length > 0 && (
-                                    <div style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
-                                        <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>
-                                            Por terminal
-                                        </p>
-                                        <div style={{ overflowX: "auto" }}>
-                                            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem", minWidth: 260 }}>
-                                                <thead>
-                                                    <tr style={{ color: "var(--text-muted)" }}>
-                                                        {["Terminal", "Cobrado", "Comisión", "Depósito"].map((h, i) => (
-                                                            <th key={h} style={{ textAlign: i === 0 ? "left" : "right", padding: "4px 6px", fontSize: "0.75rem", fontWeight: 700 }}>{h}</th>
-                                                        ))}
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {porTerminal.map(t => (
-                                                        <tr key={t.nombre} style={{ borderTop: "1px solid var(--border-light)" }}>
-                                                            <td style={{ padding: "5px 6px", fontWeight: 700, color: "var(--text-main)" }}>{t.nombre}</td>
-                                                            <td style={{ padding: "5px 6px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado)}</td>
-                                                            <td style={{ padding: "5px 6px", textAlign: "right", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.comision)}</td>
-                                                            <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado - t.comision)}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                    </div>
-                </div>
-            </details>
+                </details>
+            )}
 
             {/* ── Desglose de Ganancia neta: se abre al pulsar/tocar su KPI ── */}
             {desgloseAbierto && (

@@ -112,6 +112,23 @@ export interface StatsProducto {
     num_ventas: number;
 }
 
+// Totales de UNA categoría en el período (GET /stats/resumen → top_categorias)
+export interface StatsCategoria {
+    categoria: string;
+    total: number;
+    unidades: number;
+    ganancia: number;
+    num_ventas: number;
+}
+
+// Totales de la ventana anterior de igual duración (comparativa del Resumen)
+export interface AnteriorStats {
+    total_vendido: number;
+    ganancia_bruta: number;
+    total_gastos: number;
+    ganancia_neta: number;
+}
+
 // KPIs del período (GET /stats/resumen)
 export interface ResumenStats {
     total_vendido: number;
@@ -123,11 +140,21 @@ export interface ResumenStats {
     ticket_promedio: number;
     total_gastos: number;
     gastos_pendientes: number;
-    cobros_por_metodo: { efectivo: number; tarjeta_debito: number; tarjeta_credito: number; no_registrado: number };
+    cobros_por_metodo: {
+        efectivo: number;
+        tarjeta_debito: number;
+        tarjeta_credito: number;
+        puntos: number;
+        no_registrado: number;
+    };
     propinas: number;
     con_metodo: boolean;
     por_terminal: { nombre: string; cobrado: number; comision: number }[];
     top_productos: StatsProducto[];
+    /** Participación por categoría: un producto multi-categoría suma en cada una. */
+    top_categorias: StatsCategoria[];
+    /** null con histórico abierto (?todo=true) o sin inicio de rango. */
+    anterior: AnteriorStats | null;
 }
 
 // Cubo temporal de la serie (GET /stats/serie): día/semana/més según el rango

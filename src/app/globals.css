@@ -2949,77 +2949,40 @@ select.pos-input {
     min-height: 44px;
   }
 
-  /* «Más detalle» con una fila de toque cómoda */
+  /* «Más detalle» (CRM) con una fila de toque cómoda */
   .est-detalle > summary {
     min-height: 48px;
     align-items: center;
   }
-
-  /* Resumen móvil: KPIs → gráfica → detalle (el desglose vive en el modal de Ganancia neta) */
-  .est-resumen > .est-kpis { order: 1; }
-  .est-resumen > .est-resumen-evolucion { order: 2; }
-  .est-resumen > .est-detalle { order: 3; }
 
   /* Más aire al final para que la barra flotante no tape controles */
   .est-shell {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* KPIs: Ganancia neta protagonista + 3 filas compactas (sin rejilla automática) */
+  /* Resumen móvil: solo la Ganancia neta como KPI protagonista (Ventas,
+     Ganancia bruta y Gastos viven en su desglose). El orden del DOM ya es
+     hero → evolución → tarjetas operativas. */
   .est-kpis {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .est-kpi {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "cab valor"
-      "nota valor";
-    align-items: center;
-    column-gap: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
-  }
-
-  .est-kpi-cab {
-    grid-area: cab;
-    margin: 0;
-    justify-content: flex-start;
-  }
-
-  .est-kpi-icono {
-    display: none;
-  }
-
-  .est-kpi-valor {
-    grid-area: valor;
-    font-size: 1.08rem;
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .est-kpi-nota {
-    grid-area: nota;
-    margin: 2px 0 0;
-  }
-
   .est-kpi--hero {
-    order: -1;
-    display: block;
     padding: 14px 16px;
   }
 
   .est-kpi--hero .est-kpi-cab {
-    display: flex;
     margin-bottom: 4px;
+  }
+
+  .est-kpi--hero .est-kpi-icono {
+    display: none;
   }
 
   .est-kpi--hero .est-kpi-valor {
     font-size: 1.9rem;
-    text-align: left;
   }
 
   .est-kpi--hero .est-kpi-nota {
@@ -3029,6 +2992,100 @@ select.pos-input {
   .est-kpi--hero .est-kpi-pista {
     margin-top: 6px;
   }
+}
+
+/* Chips del hero móvil: comparativa con el período anterior y aviso de
+   gastos pendientes. Solo se pintan cuando el KpiCard recibe `extra`. */
+.est-kpi-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.est-kpi-delta,
+.est-kpi-pendiente {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.est-kpi-delta--positivo {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.est-kpi-delta--negativo {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.est-kpi-delta--neutro {
+  background: var(--bg-card2);
+  color: var(--text-muted);
+}
+
+.est-kpi-pendiente {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+/* Cobros en móvil: una barra apilada del mix de pago + leyenda compacta. */
+.est-cobro-stack {
+  display: flex;
+  height: 12px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--bg-card2);
+}
+
+.est-cobro-stack > span {
+  display: block;
+  height: 100%;
+}
+
+/* Terminales plegados en la tarjeta de Cobros móvil. */
+.est-cobros-terminales > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.est-cobros-terminales > summary::-webkit-details-marker {
+  display: none;
+}
+
+.est-cobros-terminales > summary::before {
+  content: "▸";
+  font-size: 0.8rem;
+}
+
+.est-cobros-terminales[open] > summary::before {
+  content: "▾";
+}
+
+.est-cobros-terminales > summary:hover {
+  color: var(--text-main);
+}
+
+.est-cobros-terminales > summary:focus-visible {
+  outline: 2px solid var(--primary-mid);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Desglose de Ganancia neta (modal): filas legibles en vez de una frase corrida. */
