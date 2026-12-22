@@ -214,6 +214,7 @@ function PosRestaurantePOS() {
                     setOrdenamiento={ui.setOrdenamiento}
                     cargando={datos.cargando}
                     productosFiltrados={ui.productosFiltrados}
+                    relacionImagen={datos.relacionImagen}
                     agregarAlCarrito={posCarrito.agregarAlCarrito}
                     onVentaLibre={() => setModalVentaLibre(true)}
                     catalogoVacio={!datos.cargando && datos.productos.length === 0}

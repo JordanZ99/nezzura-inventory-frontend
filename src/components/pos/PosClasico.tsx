@@ -51,7 +51,7 @@ export default function PosClasico() {
         metodoPagoInicial: tenant?.metodo_pago_default,
     })
 
-    const { productos, terminales, cargando } = datos
+    const { productos, terminales, cargando, relacionImagen } = datos
     const {
         busqueda, setBusqueda,
         categoriaSeleccionada, setCategoriaSeleccionada,
@@ -103,6 +103,7 @@ export default function PosClasico() {
                         setOrdenamiento={setOrdenamiento}
                         cargando={cargando}
                         productosFiltrados={productosFiltrados}
+                        relacionImagen={relacionImagen}
                         agregarAlCarrito={agregarAlCarrito}
                         onVentaLibre={() => setModalVentaLibre(true)}
                         catalogoVacio={!cargando && productos.length === 0}

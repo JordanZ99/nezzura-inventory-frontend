@@ -312,6 +312,7 @@ export function PanelMesa({
                 setOrdenamiento={setOrdenamiento}
                 cargando={cargandoMenu}
                 productosFiltrados={productosFiltrados}
+                relacionImagen={relacionImagen}
                 agregarAlCarrito={manejarAgregar}
                 onVentaLibre={() => setModalLibre(true)}
             />

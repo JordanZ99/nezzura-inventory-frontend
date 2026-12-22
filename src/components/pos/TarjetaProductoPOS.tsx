@@ -14,12 +14,14 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 
 interface Props {
     prod: Producto
+    /** Relación de aspecto configurada de las fotos ("1" o "4 / 5") */
+    relacionImagen: string
     onClick: () => void
 }
 
 const UMBRAL_STOCK_BAJO = 5
 
-export function TarjetaProductoPOS({ prod, onClick }: Props) {
+export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
     const tipo = prod.tipo_producto ?? "stock"
     const esServicio = tipo === "servicio"
     const esCompuesto = tipo === "compuesto"
@@ -44,7 +46,13 @@ export function TarjetaProductoPOS({ prod, onClick }: Props) {
 
     return (
         <button type="button" className="pos-product" onClick={onClick}>
-            <span className="pos-product-media" aria-hidden="true">
+            {/* La casilla respeta la relación configurada (1:1 o 4:5) y la foto
+                la rellena con object-fit: cover (globals.css). */}
+            <span
+                className="pos-product-media"
+                aria-hidden="true"
+                style={{ aspectRatio: relacionImagen }}
+            >
                 <Icon name={iconoMedia} size={28} color="var(--primary-light)" />
                 {imagenSrc && (
                     <img

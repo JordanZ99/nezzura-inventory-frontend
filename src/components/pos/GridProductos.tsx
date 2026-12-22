@@ -23,6 +23,8 @@ interface Props {
     setOrdenamiento: Dispatch<SetStateAction<string>>
     cargando: boolean
     productosFiltrados: Producto[]
+    /** Relación de aspecto configurada de las fotos ("1" o "4 / 5") */
+    relacionImagen: string
     agregarAlCarrito: (prod: Producto) => void
     onVentaLibre: () => void
     /**
@@ -43,6 +45,7 @@ export function GridProductos({
     setOrdenamiento,
     cargando,
     productosFiltrados,
+    relacionImagen,
     agregarAlCarrito,
     onVentaLibre,
     catalogoVacio = false,
@@ -114,6 +117,7 @@ export function GridProductos({
                         <TarjetaProductoPOS
                             key={prod.producto}
                             prod={prod}
+                            relacionImagen={relacionImagen}
                             onClick={() => agregarAlCarrito(prod)}
                         />
                     ))}
