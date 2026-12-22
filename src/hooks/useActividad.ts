@@ -8,6 +8,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { actividadApi, type ActividadFiltros } from "@/lib/api/actividad"
+import { obtenerModo } from "@/lib/local/modo"
 import type { EventoActividad } from "@/types"
 
 /** Clave base del dominio (invalidaciones futuras por bloque). */
@@ -37,7 +38,7 @@ export function useActividad(params: ActividadFiltros & { pagina: number }) {
                 limit: POR_PAGINA,
                 offset: (params.pagina - 1) * POR_PAGINA,
             }),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && obtenerModo() === "nube",
     })
     const eventos: EventoActividad[] = q.data?.eventos ?? []
     return {

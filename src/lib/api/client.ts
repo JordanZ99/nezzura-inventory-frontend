@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import type { RangoFechas } from "@/types"
+import { obtenerModo } from "@/lib/local/modo"
 import {
     CABECERA_SESION_EMPLEADO,
     leerTokenEmpleado,
@@ -17,6 +18,9 @@ export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:800
  * todos los endpoints de negocio.
  */
 export async function getAuthHeaders(): Promise<Record<string, string>> {
+    // La cuenta demo es 100 % local: nunca debe adjuntar el JWT real de una
+    // sesión Supabase que estuviera abierta en el mismo navegador.
+    if (obtenerModo() === "demo") return {}
     const { data } = await supabase.auth.getSession()
     const token = data.session?.access_token
     if (!token) return {}
@@ -105,6 +109,9 @@ function detalleATexto(detalle: unknown): string | undefined {
 }
 
 export async function request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+    if (obtenerModo() === "demo") {
+        throw new ApiError("Esta función no está disponible en la cuenta demo (100 % local).", { status: 0 })
+    }
     const authHeaders = await getAuthHeaders()
     let res: Response
     try {
@@ -212,6 +219,9 @@ function nombreArchivoDescarga(header: string | null, fallback: string): string 
  * Descarga un archivo del backend con el token de sesión.
  */
 async function descargarArchivo(path: string, fallback: string): Promise<void> {
+    if (obtenerModo() === "demo") {
+        throw new Error("Esta función no está disponible en la cuenta demo (100 % local).")
+    }
     const authHeaders = await getAuthHeaders()
     let res: Response
     try {

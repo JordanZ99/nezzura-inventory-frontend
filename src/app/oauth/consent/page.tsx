@@ -11,6 +11,7 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { CargandoBloque, CargandoPantalla, LoaderInline } from "@/components/ui/Loader"
+import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import { BASE_URL, ROLES_CLAVE, ROLES_ORDEN } from "@/lib/api"
 import { getAuthHeaders } from "@/lib/api/client"
 import { supabase } from "@/lib/supabase"
@@ -211,7 +212,9 @@ function Consentimiento() {
 export default function OAuthConsentPage() {
     return (
         <Suspense fallback={<CargandoPantalla mensaje="Cargando…" fondo="var(--bg-app)" colorTexto="var(--text-main)" />}>
-            <Consentimiento />
+            <GuardSoloNube titulo="Conectar tu IA (MCP)">
+                <Consentimiento />
+            </GuardSoloNube>
         </Suspense>
     )
 }

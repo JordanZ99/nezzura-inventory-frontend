@@ -388,6 +388,11 @@ export async function getOrdenes(limit = 500, rango?: RangoFechas): Promise<Orde
         const primera = lista[0]
         const subTotal = lista.reduce((s, v) => s + v.total_venta, 0)
         const propina = cabecera?.propina || 0
+        // El paréntesis importa: antes el `?:` recibía el resultado del `||` y
+        // cualquier cabecera con estado "Activa" (truthy) se pintaba "Anulada".
+        const estado = cabecera?.estado
+            || ((primera.estado === "Anulada" || lista.every(v => v.estado === "Anulada"))
+                ? "Anulada" : "Activa")
         ordenes.push({
             id: ordenId,
             n_ticket: primera.n_ticket,
@@ -395,8 +400,7 @@ export async function getOrdenes(limit = 500, rango?: RangoFechas): Promise<Orde
             total: redondear(cabecera?.total ?? subTotal),
             ganancia: redondear(lista.reduce((s, v) => s + v.ganancia_bruta, 0)),
             cantidad_items: lista.length,
-            estado: cabecera?.estado || primera.estado === "Anulada" || lista.every(v => v.estado === "Anulada")
-                ? "Anulada" : "Activa",
+            estado,
             ventas: lista.map((v, i) => filaVenta(v, v.id ?? i + 1)),
             metodo_pago: cabecera?.metodo_pago ?? null,
             pagos: cabecera?.pagos ?? null,

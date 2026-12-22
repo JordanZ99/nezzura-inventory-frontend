@@ -57,20 +57,20 @@ export default function Estadisticas() {
     const puedeGastos = puede("gastos")
     const empresa = tenant?.empresa || "..."
 
-    // En la cuenta demo no hay backend de actividad: la pestaña Registro se
-    // oculta (se lee tras montar para no romper la hidratación).
-    const [esDemo, setEsDemo] = useState(false)
-    useEffect(() => { setEsDemo(obtenerModo() === "demo") }, [])
+    // El Registro de actividad es del backend (solo-nube): se oculta en modo
+    // demo y en Modo Local para no pedir al servidor un endpoint que no existe.
+    const [esNube, setEsNube] = useState(false)
+    useEffect(() => { setEsNube(obtenerModo() === "nube") }, [])
 
     // Solo se muestran las pestañas permitidas por el rol. Un empleado que
     // únicamente registra gastos entra directo a la pestaña Gastos.
     const tabsDisponibles = useMemo(
         () => TABS_PANEL.filter(t => {
-            if (t.id === "historial") return !esDemo
+            if (t.id === "historial") return esNube
             if (t.id === "gastos") return puedeGastos
             return puedeEstadisticas
         }),
-        [puedeEstadisticas, puedeGastos, esDemo]
+        [puedeEstadisticas, puedeGastos, esNube]
     )
 
     const [tabPanel, setTabPanel] = useState<TabPanel>("resumen")
@@ -79,7 +79,7 @@ export default function Estadisticas() {
     tabsRef.current = tabsDisponibles
 
     // Si la pestaña activa deja de estar disponible (p. ej. Registro al
-    // detectarse el modo demo), caer a la primera permitida.
+    // detectarse un modo sin backend), caer a la primera permitida.
     useEffect(() => {
         if (tabsDisponibles.length > 0 && !tabsDisponibles.some(t => t.id === tabPanel)) {
             setTabPanel(tabsDisponibles[0].id)
@@ -100,7 +100,7 @@ export default function Estadisticas() {
         setUrlLista(true)
         window.addEventListener("popstate", leer)
         return () => window.removeEventListener("popstate", leer)
-    }, [puedeEstadisticas, puedeGastos, esDemo])
+    }, [puedeEstadisticas, puedeGastos, esNube])
 
     // Refleja la pestaña activa en la URL sin recargar (replaceState). El
     // parámetro ?sub= lo conserva la pestaña activa: cada hija lo lee/escribe

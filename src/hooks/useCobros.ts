@@ -12,6 +12,7 @@ import { useCallback } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { cobrosApi, type AbonoEditarPayload, type AbonoPayload, type CobroEditarPayload, type CobroExtraPayload, type CuotaEditarPayload, type CuotaPayload } from "@/lib/api/cobros"
+import { obtenerModo } from "@/lib/local/modo"
 import type { Cobro, CuotaCliente, ResumenCobros } from "@/types"
 
 /** Clave base de todas las queries del dominio (invalidación por bloque). */
@@ -28,10 +29,11 @@ export function periodoActual(): string {
 export function useCobrosLista(params: { periodo?: string; cliente_id?: string; solo_pendientes?: boolean } = {}) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
+    const enNube = obtenerModo() === "nube"
     const q = useQuery({
         queryKey: [...claveCobros(tenantId), "lista", params],
         queryFn: () => cobrosApi.listar(params),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enNube,
     })
     const cobros: Cobro[] = q.data ?? []
     return { cobros, cargando: q.isPending, error: q.error }
@@ -40,10 +42,11 @@ export function useCobrosLista(params: { periodo?: string; cliente_id?: string; 
 export function useResumenCobros(periodo?: string) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
+    const enNube = obtenerModo() === "nube"
     const q = useQuery({
         queryKey: [...claveCobros(tenantId), "resumen", periodo ?? "actual"],
         queryFn: () => cobrosApi.getResumen(periodo),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enNube,
     })
     const resumen: ResumenCobros | undefined = q.data
     return { resumen, cargando: q.isPending, error: q.error }
@@ -52,10 +55,11 @@ export function useResumenCobros(periodo?: string) {
 export function useCuotas(soloActivas = false) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
+    const enNube = obtenerModo() === "nube"
     const q = useQuery({
         queryKey: [...claveCobros(tenantId), "cuotas", { soloActivas }],
         queryFn: () => cobrosApi.getCuotas(soloActivas),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enNube,
     })
     const cuotas: CuotaCliente[] = q.data ?? []
     return { cuotas, cargando: q.isPending, error: q.error }

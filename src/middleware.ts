@@ -31,8 +31,10 @@ const RE_COOKIE_SESION = /^sb-.*-auth-token(\.\d+)?$/
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
-    // Rutas públicas pasan sin verificación
-    if (PUBLIC_ROUTES.some(route => pathname.startsWith(route))) {
+    // Rutas públicas pasan sin verificación. La comparación por límite de
+    // segmento evita que un prefijo amplio (`/demo`, `/oauth`) abra rutas
+    // ajenas con el mismo inicio.
+    if (PUBLIC_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`))) {
         return NextResponse.next()
     }
 

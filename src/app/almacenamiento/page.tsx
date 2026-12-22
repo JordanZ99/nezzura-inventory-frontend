@@ -21,6 +21,7 @@
 import { useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import PageHeader from "@/components/ui/PageHeader"
+import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
@@ -54,7 +55,15 @@ function thumbUrl(url: string, size = 96): string {
     return url.replace(marca, `${marca}w_${size},h_${size},c_fill,q_auto,f_auto/`)
 }
 
-export default function Almacenamiento() {
+export default function AlmacenamientoPage() {
+    return (
+        <GuardSoloNube titulo="El gestor de almacenamiento">
+            <Almacenamiento />
+        </GuardSoloNube>
+    )
+}
+
+function Almacenamiento() {
     const queryClient = useQueryClient()
     const { data: uso } = useAlmacenamiento()
 

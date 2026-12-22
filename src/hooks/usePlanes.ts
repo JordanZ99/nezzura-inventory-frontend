@@ -9,6 +9,7 @@ import { useCallback } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { planesApi, type PlanPayload, type PlanEditarPayload } from "@/lib/api/planes"
+import { obtenerModo } from "@/lib/local/modo"
 import type { EstadoCobroPlan } from "@/types"
 
 /** Clave base de todas las queries del dominio (invalidación por bloque). */
@@ -19,10 +20,11 @@ export function clavePlanes(tenantId: string | undefined) {
 export function usePlanes(estado?: EstadoCobroPlan) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
+    const enNube = obtenerModo() === "nube"
     const q = useQuery({
         queryKey: [...clavePlanes(tenantId), "lista", estado ?? "todos"],
         queryFn: () => planesApi.listar(estado),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enNube,
     })
     const planes = q.data ?? []
     return { planes, cargando: q.isPending, error: q.error }

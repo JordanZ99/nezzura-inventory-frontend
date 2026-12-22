@@ -10,6 +10,7 @@
 
 import { useState } from "react"
 import PageHeader from "@/components/ui/PageHeader"
+import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import Icon from "@/components/ui/Icon"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
@@ -56,7 +57,15 @@ const ETIQUETA_FILTRO: Record<FiltroEstado, string> = {
     ...ESTADOS_ORDEN,
 }
 
-export default function Ordenes() {
+export default function OrdenesPage() {
+    return (
+        <GuardSoloNube titulo="Órdenes de servicio">
+            <Ordenes />
+        </GuardSoloNube>
+    )
+}
+
+function Ordenes() {
     const { mostrarMsg } = useToast()
     const { ordenes, cargando } = useOrdenes({})
     const acciones = useAccionesOrdenes()

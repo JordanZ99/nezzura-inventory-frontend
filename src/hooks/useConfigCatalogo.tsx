@@ -136,8 +136,8 @@ export function useConfigCatalogo(tab: string) {
             }
         }
         if (tab === "catalogo" && !configCargadaRef.current) {
-            if (obtenerModo() === "local") {
-                // Local: el catálogo en línea no existe; la pestaña muestra el imprimible
+            if (obtenerModo() !== "nube") {
+                // Local/demo: el catálogo en línea no existe; la pestaña muestra el imprimible
                 return
             }
             configCargadaRef.current = true

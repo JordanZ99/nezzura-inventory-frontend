@@ -9,6 +9,7 @@ import { useCallback } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { ordenesApi, type OrdenPayload, type OrdenEditarPayload } from "@/lib/api/ordenes"
+import { obtenerModo } from "@/lib/local/modo"
 import type { EstadoOrden } from "@/types"
 
 /** Clave base de todas las queries del dominio (invalidación por bloque). */
@@ -19,10 +20,11 @@ export function claveOrdenes(tenantId: string | undefined) {
 export function useOrdenes(params: { estado?: EstadoOrden; solo_abiertas?: boolean } = {}) {
     const { tenant } = useTenant()
     const tenantId = tenant?.tenant_id
+    const enNube = obtenerModo() === "nube"
     const q = useQuery({
         queryKey: [...claveOrdenes(tenantId), "lista", params],
         queryFn: () => ordenesApi.listar(params),
-        enabled: Boolean(tenantId),
+        enabled: Boolean(tenantId) && enNube,
     })
     const ordenes = q.data ?? []
     return { ordenes, cargando: q.isPending, error: q.error }

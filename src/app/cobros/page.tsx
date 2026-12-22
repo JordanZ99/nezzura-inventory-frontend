@@ -9,6 +9,7 @@
 import { useState } from "react"
 import { useQueries } from "@tanstack/react-query"
 import PageHeader from "@/components/ui/PageHeader"
+import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
@@ -48,7 +49,15 @@ interface FormPago {
 
 const hoyISO = () => new Date().toISOString().slice(0, 10)
 
-export default function Cobros() {
+export default function CobrosPage() {
+    return (
+        <GuardSoloNube titulo="Cobros">
+            <Cobros />
+        </GuardSoloNube>
+    )
+}
+
+function Cobros() {
     const { mostrarMsg } = useToast()
     const { tenant } = useTenant()
     // La configuración de intereses moratorios vive en PATCH /inventario/me
