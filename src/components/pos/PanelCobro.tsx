@@ -7,6 +7,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { MontoInput } from "@/components/ui/MontoInput"
 import { fmtMoneda, fmtPuntos } from "@/lib/formato"
 import type { MetodoCobro, MetodoPagoSimple } from "@/hooks/usePosCarrito"
 import type { Terminal } from "@/lib/api"
@@ -222,15 +223,11 @@ export function PanelCobro({ pago, terminales }: Props) {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                    <input
+                    <MontoInput
                         className="pos-input"
                         aria-label="Subtotal de productos"
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="0.01"
-                        value={totalCarrito ? totalCarrito.toFixed(2) : ""}
-                        onChange={e => aplicarSubtotal(e.target.value)}
+                        value={totalCarrito.toFixed(2)}
+                        onChange={aplicarSubtotal}
                     />
                 </div>
             </section>
@@ -256,15 +253,11 @@ export function PanelCobro({ pago, terminales }: Props) {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                    <input
+                    <MontoInput
                         className="pos-input"
                         aria-label="Propina"
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="0.01"
                         value={propina}
-                        onChange={e => setPropina(e.target.value)}
+                        onChange={setPropina}
                     />
                 </div>
             </section>
@@ -293,16 +286,13 @@ export function PanelCobro({ pago, terminales }: Props) {
                         <span className="pos-field-label">¿Con cuánto pagó?</span>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                            <input
+                            <MontoInput
                                 className="pos-input"
                                 aria-label="Monto recibido"
-                                type="number"
-                                inputMode="decimal"
-                                min="0"
-                                step="0.01"
                                 value={montoRecibido}
-                                onChange={e => setMontoRecibido(e.target.value)}
+                                onChange={setMontoRecibido}
                                 placeholder={dineroAPagar.toFixed(2)}
+                                allowEmpty
                             />
                         </div>
                         {efectivoInsuficiente ? (
@@ -352,15 +342,12 @@ export function PanelCobro({ pago, terminales }: Props) {
                                         </div>
                                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                                             <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
-                                            <input
+                                            <MontoInput
                                                 className="pos-input"
                                                 aria-label={`Monto del pago ${idx + 1}`}
-                                                type="number"
-                                                inputMode="decimal"
-                                                min="0"
-                                                step="0.01"
                                                 value={linea.monto}
-                                                onChange={e => setLineaMixta(idx, "monto", e.target.value)}
+                                                onChange={valor => setLineaMixta(idx, "monto", valor)}
+                                                allowEmpty
                                             />
                                         </div>
                                         {(linea.metodo === "tarjeta_debito" || linea.metodo === "tarjeta_credito") &&

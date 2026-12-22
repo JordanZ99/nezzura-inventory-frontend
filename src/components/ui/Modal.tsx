@@ -36,6 +36,12 @@ export function Modal({
     children,
 }: ModalProps) {
     const ref = useRef<HTMLDialogElement>(null)
+    // El backdrop es pseudo-elemento del propio <dialog>: los clics fuera caen
+    // con target === dialog. Pero un gesto que NACE dentro (p. ej. seleccionar
+    // texto en un input y soltar afuera) también sintetiza su click sobre el
+    // ancestro común. Solo cerramos si el pointerdown empezó en el backdrop y
+    // el click terminó fuera del rectángulo del diálogo.
+    const pointerDownEnBackdrop = useRef(false)
 
     // Abre/cierra el diálogo nativo (showModal lo registra en el top layer)
     useEffect(() => {
@@ -75,9 +81,33 @@ export function Modal({
         onClose?.()
     }
 
-    // El backdrop es pseudo-elemento del propio <dialog>: el clic cae en currentTarget
+    // El backdrop es pseudo-elemento del propio <dialog>: el pointerdown cae
+    // en currentTarget (el diálogo) con coordenadas fuera de su rectángulo.
+    function handlePointerDown(e: React.PointerEvent<HTMLDialogElement>) {
+        const dlg = e.currentTarget
+        if (e.target !== dlg) {
+            pointerDownEnBackdrop.current = false
+            return
+        }
+        const rect = dlg.getBoundingClientRect()
+        const dentro = (
+            e.clientX >= rect.left && e.clientX <= rect.right &&
+            e.clientY >= rect.top && e.clientY <= rect.bottom
+        )
+        pointerDownEnBackdrop.current = !dentro
+    }
+
     function handleClick(e: React.MouseEvent<HTMLDialogElement>) {
-        if (e.target === e.currentTarget) onClose?.()
+        const disparoDesdeBackdrop = pointerDownEnBackdrop.current
+        pointerDownEnBackdrop.current = false
+        const dlg = e.currentTarget
+        if (!disparoDesdeBackdrop || e.target !== dlg) return
+        const rect = dlg.getBoundingClientRect()
+        const dentro = (
+            e.clientX >= rect.left && e.clientX <= rect.right &&
+            e.clientY >= rect.top && e.clientY <= rect.bottom
+        )
+        if (!dentro) onClose?.()
     }
 
     return (
@@ -89,6 +119,8 @@ export function Modal({
             aria-labelledby={labelledBy}
             aria-label={labelledBy ? undefined : ariaLabel}
             onCancel={handleCancel}
+            onPointerDown={handlePointerDown}
+            onPointerCancel={() => { pointerDownEnBackdrop.current = false }}
             onClick={handleClick}
         >
             {children}

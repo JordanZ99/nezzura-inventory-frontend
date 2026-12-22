@@ -99,7 +99,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
             ? metodoPagoInicial as MetodoCobro
             : "efectivo"
     )
-    const [propina, setPropina] = useState("0")
+    const [propina, setPropina] = useState("0.00")
     const [montoRecibido, setMontoRecibido] = useState("")
     const [pagosMixtos, setPagosMixtos] = useState<LineaPagoMixto[]>([
         { metodo: "efectivo", monto: "", terminal_id: "" },
@@ -107,6 +107,11 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     ])
     const [terminalId, setTerminalId] = useState("")  // terminal para método tarjeta simple
     const [subtotalAlAbrir, setSubtotalAlAbrir] = useState(0)
+    // Precios unitarios originales del carrito al abrir el cobro (clave →
+    // precio_real). El subtotal editable escala desde esta foto, no desde el
+    // carrito ya escalado: teclear dígito a dígito no acumula deriva y
+    // "Restaurar" devuelve el precio exacto de cada renglón.
+    const [preciosCobroOriginales, setPreciosCobroOriginales] = useState<Record<string, number>>({})
     // Estado para el modal de advertencia por stock insuficiente
     const [modalAdvertencia, setModalAdvertencia] = useState<{
         visible: boolean;
@@ -384,7 +389,8 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     /** Vacía el carrito y limpia la persistencia (cierra también el drawer móvil) */
     function vaciarCarrito() {
         setCarrito([]); setPrecios({}); setCarritoAbierto(false);
-        setPanelCobro(false); setPropina("0"); setMontoRecibido("")
+        setPanelCobro(false); setPropina("0.00"); setMontoRecibido("");
+        setSubtotalAlAbrir(0); setPreciosCobroOriginales({})
         setPagosMixtos([
             { metodo: "efectivo", monto: "", terminal_id: "" },
             { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
@@ -406,8 +412,9 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         setPrecios({})
         setCarritoAbierto(false)
         setPanelCobro(true)
-        setPropina("0")
+        setPropina("0.00")
         setMontoRecibido("")
+        setSubtotalAlAbrir(capturarPreciosCobro(items))
         setMesaCobrando(mesaId)
         if (claveMesa) localStorage.setItem(claveMesa, mesaId)
     }
@@ -491,32 +498,63 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         setAjustePuntos(texto.replace(/[^0-9-]/g, "").replace(/(?!^)-/g, ""))
     }
 
+    /** Guarda los precios unitarios originales de `items` como base del
+     *  subtotal editable y devuelve el subtotal resultante. */
+    function capturarPreciosCobro(items: ItemCarrito[]): number {
+        const snapshot: Record<string, number> = {}
+        for (const item of items) snapshot[keyCarrito(item)] = item.precio_real
+        setPreciosCobroOriginales(snapshot)
+        return items.reduce((acc, i) => acc + i.cantidad * i.precio_real, 0)
+    }
+
     /** Entra/sale del panel de cobro; al entrar congela el subtotal original
      *  (para poder restaurarlo después de un descuento). */
     function togglePanelCobro() {
-        setPanelCobro(v => {
-            if (!v) setSubtotalAlAbrir(totalCarrito)
-            return !v
-        })
+        if (!panelCobro) {
+            setSubtotalAlAbrir(capturarPreciosCobro(carrito))
+        }
+        setPanelCobro(v => !v)
     }
 
     /** Fija el subtotal del carrito a un monto concreto (descuento directo):
-     *  reparte proporcionalmente entre los renglones; el último absorbe el
-     *  redondeo para que la suma cuadre al centavo. */
+     *  reparte proporcionalmente desde los precios originales del cobro; el
+     *  último renglón absorbe el redondeo para que la suma cuadre al centavo. */
     function aplicarSubtotal(texto: string) {
         const nuevo = parseFloat(texto.replace(",", "."))
         if (isNaN(nuevo) || nuevo < 0 || carrito.length === 0) return
-        const actual = carrito.reduce((a, i) => a + i.cantidad * i.precio_real, 0)
-        if (actual <= 0) return
-        const factor = nuevo / actual
-        const totalEscala = (i: ItemCarrito) => Math.round(i.cantidad * i.precio_real * factor * 100) / 100
-        setCarrito(prev => prev.map((i, idx) => {
-            const totalItem = idx === prev.length - 1
-                ? +(nuevo - prev.slice(0, idx).reduce((a, j) => a + totalEscala(j), 0)).toFixed(2)
-                : totalEscala(i)
-            return { ...i, precio_real: i.cantidad > 0 ? totalItem / i.cantidad : i.precio_real }
-        }))
-        // Los inputs de precio por renglón se re-derivan del carrito (fallback item.precio_real)
+        // Base de cálculo: la foto tomada al abrir el panel. Si no existe
+        // (llamada fuera del cobro), se usan los precios actuales.
+        const base = carrito.map(item => {
+            const precioOriginal = preciosCobroOriginales[keyCarrito(item)] ?? item.precio_real
+            return { item, precioOriginal, peso: item.cantidad * precioOriginal }
+        })
+        const totalOriginal = base.reduce((acc, b) => acc + b.peso, 0)
+        if (totalOriginal <= 0) return
+        // Si el monto coincide con el original, devolvemos el precio unitario
+        // exacto (evita que la división/redondeo altere el valor por renglón).
+        const restauracion = Math.abs(nuevo - totalOriginal) < 0.005
+        const factor = nuevo / totalOriginal
+        let acumulado = 0
+        const actualizado = base.map(({ item, precioOriginal, peso }, idx) => {
+            const esUltimo = idx === base.length - 1
+            if (esUltimo) {
+                const totalLinea = Math.max(0, +(nuevo - acumulado).toFixed(2))
+                const precioReal = restauracion || item.cantidad <= 0
+                    ? precioOriginal
+                    : totalLinea / item.cantidad
+                return { ...item, precio_real: precioReal }
+            }
+            // Redondeo hacia abajo en los intermedios para que el último
+            // reciba el residuo sin quedar negativo cuando el monto es chico.
+            const totalLinea = Math.floor(peso * factor * 100 + 1e-6) / 100
+            acumulado += totalLinea
+            const precioReal = restauracion || item.cantidad <= 0
+                ? precioOriginal
+                : totalLinea / item.cantidad
+            return { ...item, precio_real: precioReal }
+        })
+        setCarrito(actualizado)
+        // Los inputs de precio por renglón se re-derivan del carrito
         setPrecios({})
     }
 
@@ -720,7 +758,8 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
             }
 
             setCarrito([]); setPrecios({}); setCarritoAbierto(false);
-            setPanelCobro(false); setPropina("0"); setMontoRecibido(""); setTerminalId("")
+            setPanelCobro(false); setPropina("0.00"); setMontoRecibido(""); setTerminalId("")
+            setSubtotalAlAbrir(0); setPreciosCobroOriginales({})
             setPagosMixtos([
                 { metodo: "efectivo", monto: "", terminal_id: "" },
                 { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
