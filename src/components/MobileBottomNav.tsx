@@ -603,14 +603,15 @@ export default function MobileBottomNav({ items, pathname }: Props) {
             }}
         >
             {/* Fondo estático de la barra: la sombra vive aquí, no en la
-                geometría animada, para no recalcular filtros por frame. */}
+                geometría animada, para no recalcular filtros por frame.
+                Sin border-top: la barra y el domo comparten solo superficie
+                (bg-card) y la sombra marca la separación. */}
             <div
                 aria-hidden="true"
                 style={{
                     position: "absolute",
                     inset: 0,
                     background: "var(--bg-card)",
-                    borderTop: "1px solid var(--border-light)",
                     zIndex: 0,
                     pointerEvents: "none",
                     filter: "drop-shadow(0 -5px 16px rgba(15, 23, 42, 0.09))",
