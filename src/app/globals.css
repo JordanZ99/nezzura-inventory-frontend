@@ -4382,20 +4382,24 @@ select.pos-input {
      el ladrillo (#14110f), sin usar los bronces oscuros de ejemplos web que
      fallarían contraste. Estático a propósito: sin animación. */
 [data-theme="dorado-ladrillo"] {
+  /* 105°: el reflejo cruza en diagonal (izquierda → derecha), no en bandas
+     horizontales. Las tres capas comparten el ángulo para que el cepillado,
+     el brillo y el horizonte del metal se lean como una sola lámina. */
+  /* El brillo cae después del horizonte oscuro (no encima) para no lavar el
+     contraste metálico del centro; así queda un destello diagonal nítido. */
   --oro-brillo: linear-gradient(
-    112deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.36) 46%,
-    rgba(255, 255, 255, 0.08) 54%,
-    transparent 66%
+    105deg,
+    transparent 48%,
+    rgba(255, 255, 255, 0.34) 62%,
+    transparent 74%
   );
   --oro-cepillado: repeating-linear-gradient(
-    180deg,
+    105deg,
     rgba(255, 255, 255, 0) 0 2px,
     rgba(255, 255, 255, 0.04) 2px 3px
   );
   --oro-metal: linear-gradient(
-    180deg,
+    105deg,
     #f7e2a4 0%,
     #fff4c9 16%,
     #e2b24f 34%,
