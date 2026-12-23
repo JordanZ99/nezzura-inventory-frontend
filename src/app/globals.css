@@ -1284,9 +1284,9 @@ input[type=number] {
   z-index: 1;
   /* Los controles (toolbar + riel del ticket) cabalgan el borde inferior
      del hero compacto: se ve Antigravity detrás sin añadir altura muerta.
-     El solapamiento (-60px) acompaña al padding inferior del hero (80px):
+     El solapamiento (-48px) acompaña al padding inferior del hero (68px):
      si cambia uno, cambia el otro para no mover el contenido. */
-  margin-top: -60px;
+  margin-top: -48px;
   padding: 0 16px;
 }
 
@@ -1311,9 +1311,9 @@ input[type=number] {
 .posr-content {
   position: relative;
   z-index: 2;
-  /* Mismo solapamiento que .pos-content: -60px escritorio / -46px móvil
+  /* Mismo solapamiento que .pos-content: -48px escritorio / -46px móvil
      (acompaña al padding inferior del hero compacto). */
-  margin-top: -60px;
+  margin-top: -48px;
   padding: 0 16px 24px;
 }
 
@@ -2491,10 +2491,10 @@ select.pos-input {
    Banda baja para páginas cuyos controles funcionales se superponen al borde
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
 .ui-pagehero--compacto {
-  /* El padding superior reserva el aire sobre el título (36px escritorio /
+  /* El padding superior reserva el aire sobre el título (48px escritorio /
      24px móvil) y mantiene el fondo del hero nacido en el top. El padding
-     inferior de 80px se compensa con -60px en el contenido. */
-  padding: 36px 24px 80px;
+     inferior de 68px se compensa con -48px en el contenido. */
+  padding: 48px 24px 68px;
 }
 
 /* Acciones a la derecha del título del hero (PageHeader). Si no caben,
@@ -2531,10 +2531,10 @@ select.pos-input {
 .est-content {
   /* Remonta los controles sobre el borde inferior del hero compacto: así el
      Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío.
-     -60px acompaña al padding inferior de 80px del hero. */
+     -48px acompaña al padding inferior de 68px del hero. */
   position: relative;
   z-index: 1;
-  margin: -60px auto 0;
+  margin: -48px auto 0;
   padding: 0 16px;
   max-width: 1400px;
   width: 100%;
