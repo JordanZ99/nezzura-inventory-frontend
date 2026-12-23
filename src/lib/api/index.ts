@@ -117,6 +117,8 @@ const productosLocalAdapt = {
     actualizarCategoriaCatalogo: (cat: string, data: { titulo_publico?: string; nota?: string }) =>
         invLocal.actualizarCategoriaCatalogo(cat, data),
     reordenarCategorias: (ordenes: { id: string; orden: number }[]) => invLocal.reordenarCategorias(ordenes),
+    reordenarProductos: (categoria: string, ordenes: { id: number; orden: number }[]) =>
+        invLocal.reordenarProductos(categoria, ordenes),
 
     // Lotes
     editarLote: (id: string, data: Parameters<typeof invLocal.editarLote>[1]) => invLocal.editarLote(id, data),

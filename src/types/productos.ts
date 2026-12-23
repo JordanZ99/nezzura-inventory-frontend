@@ -1,4 +1,6 @@
 export interface Producto {
+    /** id interno numérico del producto (lo usa el orden manual del catálogo) */
+    id?: number;
     producto: string;
     descripcion: string;
     imagen: string;
@@ -28,6 +30,8 @@ export interface Producto {
     // Costo/precio de venta de un servicio (viven en el producto, no en lotes)
     costo_servicio?: number;
     precio_servicio?: number;
+    /** Orden manual dentro de la categoría en el catálogo público (mig 105); null = alfabético */
+    orden_catalogo?: number | null;
     // Variaciones: presentaciones con su PROPIO precio (ej. Sencilla/Doble, S/M/L).
     // Si un producto tiene variaciones, cada una lleva su propio inventario.
     variaciones?: Variacion[];

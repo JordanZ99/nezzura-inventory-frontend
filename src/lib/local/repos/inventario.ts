@@ -162,6 +162,7 @@ export async function getInventario(): Promise<Producto[]> {
             tipo_producto: p.tipo_producto || "stock",
             costo_servicio: p.costo_servicio,
             precio_servicio: p.precio_servicio,
+            orden_catalogo: p.orden_catalogo ?? null,
         }
         if (conStock.length) fila.precio_sugerido = redondear(precioSugerido)
 
@@ -637,6 +638,15 @@ export async function reordenarCategorias(
 ): Promise<{ ok: boolean; mensaje?: string }> {
     const d = abrirDB()
     for (const o of ordenes) await d.categorias.update(o.id, { orden: o.orden })
+    return { ok: true, mensaje: "Orden guardado." }
+}
+
+export async function reordenarProductos(
+    _categoria: string,
+    _ordenes: { id: number; orden: number }[]
+): Promise<{ ok: boolean; mensaje?: string }> {
+    // En el dispositivo local el orden del catálogo público no se edita
+    // (Personalización › Catálogo en línea solo existe en modo nube).
     return { ok: true, mensaje: "Orden guardado." }
 }
 

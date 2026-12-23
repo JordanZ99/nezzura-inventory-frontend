@@ -351,6 +351,10 @@ export default function Personalizacion() {
                                     toggleCategoria={config.toggleCategoria}
                                     reordenarCategorias={config.reordenarCategorias}
                                     actualizarMetaCategoria={config.actualizarMetaCategoria}
+                                    productosCatalogo={config.productosCatalogo}
+                                    reordenarProductos={config.reordenarProductos}
+                                    restablecerOrdenProductos={config.restablecerOrdenProductos}
+                                    reordenandoProductos={config.reordenandoProductos}
                                 />
                                 <CardCompartir
                                     catalogoConfig={config.catalogoConfig}

@@ -17,6 +17,7 @@ import { SeccionVisibilidad } from "./SeccionVisibilidad"
 import { SeccionCanasta } from "./SeccionCanasta"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { Categoria } from "@/lib/api"
+import type { Producto } from "@/types"
 import type { PropsSeccionConfig } from "./tipos"
 
 type SubTab = "general" | "apariencia" | "opciones"
@@ -47,6 +48,10 @@ interface Props extends PropsSeccionConfig {
     toggleCategoria: (categoria: string) => void
     reordenarCategorias: (nuevaLista: Categoria[]) => void
     actualizarMetaCategoria: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
+    productosCatalogo: Producto[]
+    reordenarProductos: (categoria: string, nuevaLista: Producto[]) => Promise<boolean>
+    restablecerOrdenProductos: (categoria: string) => Promise<boolean>
+    reordenandoProductos: boolean
 }
 
 export function ConfigCatalogo(props: Props) {
@@ -76,6 +81,10 @@ export function ConfigCatalogo(props: Props) {
         toggleCategoria,
         reordenarCategorias,
         actualizarMetaCategoria,
+        productosCatalogo,
+        reordenarProductos,
+        restablecerOrdenProductos,
+        reordenandoProductos,
     } = props
 
     const [subTab, setSubTab] = useState<SubTab>("general")
@@ -161,6 +170,10 @@ export function ConfigCatalogo(props: Props) {
                             toggleCategoria={toggleCategoria}
                             reordenarCategorias={reordenarCategorias}
                             actualizarMetaCategoria={actualizarMetaCategoria}
+                            productosCatalogo={productosCatalogo}
+                            reordenarProductos={reordenarProductos}
+                            restablecerOrdenProductos={restablecerOrdenProductos}
+                            reordenandoProductos={reordenandoProductos}
                         />
                         <SeccionComportamiento {...seccion} />
                         <SeccionCanasta {...seccion} />

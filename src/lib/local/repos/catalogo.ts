@@ -231,6 +231,7 @@ function filaProductoPublica(
         categoria: p.categoria || ["General"],
         imagenes,
         variaciones,
+        orden_catalogo: p.orden_catalogo ?? null,
     }
 
     // Hash del contenido PÚBLICO sin las URLs de foto (foto_hash aparte):

@@ -95,6 +95,11 @@ export const productosApi = {
             method: "PATCH",
             body: JSON.stringify({ ordenes }),
         }),
+    reordenarProductos: (categoria: string, ordenes: { id: number; orden: number }[]) =>
+        request<{ ok: boolean; mensaje?: string }>("/inventario/productos/reordenar", {
+            method: "PATCH",
+            body: JSON.stringify({ categoria, ordenes }),
+        }),
 
     // Lote individual
     editarLote: (

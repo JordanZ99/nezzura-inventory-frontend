@@ -10,6 +10,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { api, type CatalogoConfig, type Categoria } from "@/lib/api"
+import type { Producto } from "@/types"
 import { useToast } from "@/components/ui/Toast"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
@@ -46,6 +47,9 @@ export function useConfigCatalogo(tab: string) {
     const [categoriasCatalogo, setCategoriasCatalogo] = useState<Categoria[]>([])
     const [categoriaToggling, setCategoriaToggling] = useState<string | null>(null)
     const [reordenandoCats, setReordenandoCats] = useState(false)
+    // Productos para el ajuste manual del orden de platillos por categoría
+    const [productosCatalogo, setProductosCatalogo] = useState<Producto[]>([])
+    const [reordenandoProductos, setReordenandoProductos] = useState(false)
 
     // ── Auto-guardado: cada control se guarda solo al cambiar ──
     // "campoGuardando" indica qué control se está guardando ahora mismo (spinner).
@@ -123,12 +127,14 @@ export function useConfigCatalogo(tab: string) {
             setCargandoCatalogo(true)
             setErrorCatalogo(null)
             try {
-                const [config, cats] = await Promise.all([
+                const [config, cats, prods] = await Promise.all([
                     api.getConfigCatalogo(),
-                    api.getCategorias()
+                    api.getCategorias(),
+                    api.getInventario(),
                 ])
                 setCatalogoConfig(config)
                 setCategoriasCatalogo(cats)
+                setProductosCatalogo(prods)
             } catch (e: unknown) {
                 // Se guarda el mensaje para mostrar un fallback en vez de
                 // renderizar la configuración con datos nulos.
@@ -235,6 +241,55 @@ export function useConfigCatalogo(tab: string) {
         }
     }
 
+    // ── Orden manual de platillos por categoría (migración 105) ──
+    // Optimista: el arrastre se ve al instante y se revierte si el backend
+    // rechaza el guardado. La lista que llega ya está en el orden final 1..N.
+    async function reordenarProductos(categoria: string, nuevaLista: Producto[]): Promise<boolean> {
+        const anterior = productosCatalogo
+        setProductosCatalogo(prev => prev.map(p => {
+            if (!(p.categoria || []).includes(categoria)) return p
+            const idx = nuevaLista.findIndex(x => x.id === p.id)
+            return { ...p, orden_catalogo: idx >= 0 ? idx + 1 : null }
+        }))
+        setReordenandoProductos(true)
+        try {
+            const res = await api.reordenarProductos(
+                categoria,
+                nuevaLista.map((p, i) => ({ id: Number(p.id), orden: i + 1 })),
+            )
+            if (res && res.ok === false) throw new Error(res.mensaje || "Error al guardar el orden")
+            mostrarMsg(true, res?.mensaje || "Orden de platillos actualizado")
+            return true
+        } catch (err: any) {
+            setProductosCatalogo(anterior)
+            mostrarMsg(false, `${err.message || "Error al guardar el orden de platillos"}`)
+            return false
+        } finally {
+            setReordenandoProductos(false)
+        }
+    }
+
+    /** Limpia el orden manual de una categoría: vuelve al alfabético por defecto. */
+    async function restablecerOrdenProductos(categoria: string): Promise<boolean> {
+        const anterior = productosCatalogo
+        setProductosCatalogo(prev => prev.map(p =>
+            (p.categoria || []).includes(categoria) ? { ...p, orden_catalogo: null } : p
+        ))
+        setReordenandoProductos(true)
+        try {
+            const res = await api.reordenarProductos(categoria, [])
+            if (res && res.ok === false) throw new Error(res.mensaje || "Error al restablecer el orden")
+            mostrarMsg(true, "Orden alfabético restablecido")
+            return true
+        } catch (err: any) {
+            setProductosCatalogo(anterior)
+            mostrarMsg(false, `${err.message || "Error al restablecer el orden"}`)
+            return false
+        } finally {
+            setReordenandoProductos(false)
+        }
+    }
+
     const CATALOGO_LINK = catalogoConfig?.slug
         ? `${typeof window !== "undefined" ? window.location.origin : ""}/catalogo/${catalogoConfig.slug}`
         : ""
@@ -338,6 +393,10 @@ export function useConfigCatalogo(tab: string) {
         reordenarCategorias,
         reordenandoCats,
         actualizarMetaCategoria,
+        productosCatalogo,
+        reordenarProductos,
+        restablecerOrdenProductos,
+        reordenandoProductos,
         // Compartir
         copiarLink,
         descargarQR,

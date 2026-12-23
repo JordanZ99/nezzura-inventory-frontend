@@ -7,8 +7,10 @@
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
 import { ListaCategoriasVisibles } from "./ListaCategoriasVisibles"
+import { ListaProductosOrden } from "./ListaProductosOrden"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { Categoria } from "@/lib/api"
+import type { Producto } from "@/types"
 import type { PropsSeccionConfig } from "./tipos"
 
 interface Props extends PropsSeccionConfig {
@@ -17,6 +19,10 @@ interface Props extends PropsSeccionConfig {
     toggleCategoria: (categoria: string) => void
     reordenarCategorias: (nuevaLista: Categoria[]) => void
     actualizarMetaCategoria: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
+    productosCatalogo: Producto[]
+    reordenarProductos: (categoria: string, nuevaLista: Producto[]) => Promise<boolean>
+    restablecerOrdenProductos: (categoria: string) => Promise<boolean>
+    reordenandoProductos: boolean
 }
 
 export function SeccionVisibilidad({
@@ -30,6 +36,10 @@ export function SeccionVisibilidad({
     toggleCategoria,
     reordenarCategorias,
     actualizarMetaCategoria,
+    productosCatalogo,
+    reordenarProductos,
+    restablecerOrdenProductos,
+    reordenandoProductos,
 }: Props) {
     const { nombreMin } = useNombreCatalogo()
     return (
@@ -97,6 +107,19 @@ export function SeccionVisibilidad({
                         toggleCategoria={toggleCategoria}
                         onReordenar={reordenarCategorias}
                         onActualizarMeta={actualizarMetaCategoria}
+                    />
+                </div>
+            )}
+
+            {/* ── Orden manual de platillos por categoría (migración 105) ── */}
+            {categoriasCatalogo.length > 0 && productosCatalogo.length > 0 && (
+                <div style={{ marginTop: 22 }}>
+                    <ListaProductosOrden
+                        productos={productosCatalogo}
+                        categorias={categoriasCatalogo}
+                        guardando={reordenandoProductos}
+                        onReordenar={reordenarProductos}
+                        onRestablecer={restablecerOrdenProductos}
                     />
                 </div>
             )}
