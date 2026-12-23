@@ -28,7 +28,7 @@ import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
-import { reiniciarDemo, salirDemo } from "@/lib/local/demo"
+import { salirDemo } from "@/lib/local/demo"
 import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
@@ -84,24 +84,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // El modo demo vive en localStorage/cookie: se lee tras montar para no
     // romper la hidratación (en el servidor siempre no hay demo).
     const [esDemo, setEsDemo] = useState(false)
-    const [reiniciandoDemo, setReiniciandoDemo] = useState(false)
-    const [errorDemo, setErrorDemo] = useState<string | null>(null)
     useEffect(() => {
         setEsDemo(!isLoginPage && !isCatalogo && !isDemoPage && obtenerModo() === "demo")
     }, [pathname, isLoginPage, isCatalogo, isDemoPage])
-
-    async function handleReiniciarDemo() {
-        if (reiniciandoDemo) return
-        setReiniciandoDemo(true)
-        setErrorDemo(null)
-        try {
-            await reiniciarDemo()
-            window.location.reload()
-        } catch (e) {
-            setErrorDemo(e instanceof Error ? e.message : "No se pudo reiniciar la demo. Intenta de nuevo.")
-            setReiniciandoDemo(false)
-        }
-    }
 
     // Sin empleado con el modo encendido: el home muestra LoginEmpleado a
     // pantalla completa y cualquier otra ruta se regresa a "/".
@@ -459,7 +444,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         onMouseLeave={e => (e.currentTarget.style.background = "none")}
                     >
                         <Icon name="LogOut" size={16} />
-                        Cerrar sesión
+                        {esDemo ? "Finalizar demo" : "Cerrar sesión"}
                     </button>
                     <p style={{
                         color: "var(--layout-muted, var(--primary-light))",
@@ -483,29 +468,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 minHeight: "100vh",
                 background: "var(--bg-app)",
             }}>
-                {esDemo && (
-                    <div className="demo-banner" role="status">
-                        <span className="demo-banner-texto">
-                            <Icon name="Sparkles" size={14} />
-                            Modo demo · datos ficticios guardados solo en este navegador
-                            {errorDemo && (
-                                <span role="alert" style={{ display: "block", marginTop: 2, fontWeight: 700 }}>
-                                    {errorDemo}
-                                </span>
-                            )}
-                        </span>
-                        <div className="demo-banner-acciones">
-                            <button type="button" onClick={handleReiniciarDemo} disabled={reiniciandoDemo}>
-                                <Icon name="RefreshCw" size={12} />
-                                {reiniciandoDemo ? "Reiniciando…" : "Reiniciar demo"}
-                            </button>
-                            <button type="button" onClick={handleLogout}>
-                                <Icon name="LogOut" size={12} />
-                                Salir
-                            </button>
-                        </div>
-                    </div>
-                )}
                 {children}
             </main>
 

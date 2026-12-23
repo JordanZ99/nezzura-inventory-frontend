@@ -31,7 +31,7 @@ import { imagenProductoDemo, imagenVariacionDemo, LOGO_DEMO } from "./imagenes"
 /**
  * Versión del CONTENIDO sembrado. Súbela cuando cambie el catálogo o la
  * ambientación de la demo: `asegurarDemo` re-siembra una vez a quien tenga
- * guardada otra versión, sin obligarle a pulsar «Reiniciar demo».
+ * guardada otra versión, sin obligarle a reiniciar la demo.
  *   v1 = antigua «Tienda Aurora» (sin marca de versión)
  *   v2 = tostadora con cajas/kits, suscripción y servicios
  *   v3 = solo producto físico + cafés/frappes preparados con receta

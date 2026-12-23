@@ -45,7 +45,9 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
 - **Entrada/salida**: `src/lib/local/demo/index.ts` (`entrarDemo`, `salirDemo`,
   `asegurarDemo`, `reiniciarDemo`). La cookie `nezzura_modo=demo` (no HttpOnly,
   como `local`) es la que `middleware.ts` deja pasar sin sesión. Los cambios
-  de la demo viven solo en ese navegador; «Reiniciar demo» la borra y siembra
+  de la demo viven solo en ese navegador; en modo demo el botón de cierre de
+  sesión se rotula «Finalizar demo» y sale del modo sin borrar los datos
+  locales. `reiniciarDemo()` (en `demo/index.ts`) borra la DB demo y siembra
   de nuevo. Si el navegador bloquea localStorage/cookies la entrada falla con
   aviso en vez de navegar a una ruta que redirigiría a `/login`.
 - **Aislamiento**: `entrarDemo` limpia la sesión Supabase **local** del

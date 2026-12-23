@@ -214,6 +214,7 @@ export default function Personalizacion() {
                             handleDescargarJson={cuenta.handleDescargarJson}
                             handleDescargarXlsx={cuenta.handleDescargarXlsx}
                             handleLogout={cuenta.handleLogout}
+                            esDemo={esDemo}
                         />
                     </div>
                 )}

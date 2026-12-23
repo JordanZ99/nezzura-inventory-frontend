@@ -23,6 +23,8 @@ interface Props {
     handleDescargarJson: () => void
     handleDescargarXlsx: () => void
     handleLogout: () => void
+    /** En demo el botón de salida finaliza la demo en vez de cerrar una sesión. */
+    esDemo?: boolean
 }
 
 export function CardInfoCuenta({
@@ -34,6 +36,7 @@ export function CardInfoCuenta({
     handleDescargarJson,
     handleDescargarXlsx,
     handleLogout,
+    esDemo = false,
 }: Props) {
     const { data: uso } = useAlmacenamiento()
     const pct = uso ? Math.min(100, Math.max(0, uso.porcentaje)) : 0
@@ -173,7 +176,7 @@ export function CardInfoCuenta({
                         onMouseLeave={e => (e.currentTarget.style.background = "none")}
                     >
                         <Icon name="LogOut" size={16} />
-                        Cerrar sesión
+                        {esDemo ? "Finalizar demo" : "Cerrar sesión"}
                     </button>
                 </div>
             </div>
