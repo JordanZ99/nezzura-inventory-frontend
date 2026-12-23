@@ -39,7 +39,7 @@ interface PageHeaderProps {
     /** Padding inferior del hero (por defecto "90px"; el POS usa "80px") */
     paddingBottom?: string
     /**
-     * Versión baja: recorta el alto a una banda (~187 px en escritorio y
+     * Versión baja: recorta el alto a una banda (~161 px en escritorio y
      * ~126 px en móvil) y aligera las partículas para que los controles
      * funcionales se superpongan al borde inferior sin que el hero ocupe
      * media pantalla. Ignora paddingBottom.
