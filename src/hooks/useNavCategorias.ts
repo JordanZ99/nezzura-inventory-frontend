@@ -48,7 +48,10 @@ export function useNavCategorias({ categorias, habilitada, anuncioTexto }: UseNa
                 const estaPegada = sentinelRef.current.getBoundingClientRect().top <= topSticky
                 setPegada(prev => (prev !== estaPegada ? estaPegada : prev))
             }
-            let activa: string | null = null
+            // En el Hero aún no hay ninguna sección bajo la línea de lectura:
+            // la primera categoría queda activa por defecto (no null) para que
+            // la pill tenga botón real que medir, incluso al cambiar de idioma.
+            let activa: string | null = categoriasRef.current[0] ?? null
             for (const cat of categoriasRef.current) {
                 const el = seccionesRef.current[cat]
                 if (el && el.getBoundingClientRect().top <= offsetAnclas + 20) activa = cat

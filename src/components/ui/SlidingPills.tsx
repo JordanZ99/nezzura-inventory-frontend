@@ -107,8 +107,17 @@ export default function SlidingPills<T extends string = string>({
 
     const medir = useCallback(() => {
         const track = trackRef.current
+        if (!track) return
         const btn = buttonRefs.current.get(value)
-        if (!track || !btn) return
+        if (!btn) {
+            // Sin botón activo (value vacío o inexistente): ocultar el
+            // indicador en vez de conservar la medida anterior, que dejaba una
+            // pill "fantasma" con el ancho viejo (p. ej. al cambiar de idioma).
+            setRect(prev => (prev.ready || prev.w > 0 || prev.h > 0
+                ? { x: 0, y: 0, w: 0, h: 0, ready: false }
+                : prev))
+            return
+        }
         const trackRect = track.getBoundingClientRect()
         const btnRect = btn.getBoundingClientRect()
         const next: IndicatorRect = {
