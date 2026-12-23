@@ -3774,17 +3774,17 @@ select.pos-input {
 }
 
 /* Sin turno es una acción principal ("Abrir turno"): usa el mismo tratamiento
-   que los botones primarios de la app en vez de un chip de advertencia. */
+   que los botones primarios de la app en vez de un chip de advertencia.
+   Fondo plano a propósito: el degradado en la píldora se veía sucio entre temas. */
 .pos-turno-chip.is-sin-turno {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  background: var(--primary-mid);
   color: var(--on-primary);
 }
 
 .pos-turno-chip.is-sin-turno:hover {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  opacity: 0.9;
+  background: var(--primary-dark);
 }
 
 .pos-turno-chip-texto {
