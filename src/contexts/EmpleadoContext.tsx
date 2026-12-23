@@ -127,12 +127,18 @@ function normalizarSesion(raw: unknown): SesionEmpleado | null {
             interfaz.push(item as SeccionInterfaz)
         }
     }
-    const permisos = normalizarPermisos(obj.permisos as Partial<PermisosRol>)
-    // Compatibilidad con snapshots guardados antes de la migración 096: no
-    // traen `turnos`. Se infiere con el mismo criterio del backfill (roles de
-    // gestión) para que Dueño/Gerente no pierdan el botón hasta reingresar su
-    // PIN; el servidor ya valida con el rol actual en cada request.
-    if (!Object.prototype.hasOwnProperty.call(obj.permisos, "turnos")) {
+    const esPropietario = Boolean(obj.es_propietario)
+    let permisos = normalizarPermisos(obj.permisos as Partial<PermisosRol>)
+    if (esPropietario) {
+        // El backend trata al propietario como acceso total (_exigir_permisos
+        // hace return si es_propietario). La UI debe reflejar lo mismo aunque
+        // el snapshot guardado sea viejo o haya quedado con permisos parciales.
+        permisos = { ...PERMISOS_COMPLETOS }
+    } else if (!Object.prototype.hasOwnProperty.call(obj.permisos, "turnos")) {
+        // Compatibilidad con snapshots guardados antes de la migración 096: no
+        // traen `turnos`. Se infiere con el mismo criterio del backfill (roles de
+        // gestión) para que Gerente no pierda el botón hasta reingresar su PIN;
+        // el servidor ya valida con el rol actual en cada request.
         permisos.turnos = Boolean(permisos.mesas_gestionar || permisos.empleados || permisos.ajustes)
     }
     return {
@@ -141,7 +147,7 @@ function normalizarSesion(raw: unknown): SesionEmpleado | null {
         rol_id: typeof obj.rol_id === "string" ? obj.rol_id : null,
         rol_clave: typeof obj.rol_clave === "string" ? obj.rol_clave : null,
         rol_nombre: typeof obj.rol_nombre === "string" ? obj.rol_nombre : null,
-        es_propietario: Boolean(obj.es_propietario),
+        es_propietario: esPropietario,
         permisos,
         interfaz,
         inicio: typeof obj.inicio === "string" && obj.inicio.startsWith("/") ? obj.inicio : "/",
@@ -237,14 +243,18 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
                 return { ok: false, mensaje: "El servidor no emitió una sesión válida. Intenta de nuevo." }
             }
             const e = res.empleado
+            const esPropietario = Boolean(e.es_propietario)
             persistir({
                 id: e.id,
                 nombre: e.nombre,
                 rol_id: e.rol_id ?? null,
                 rol_clave: e.rol_clave ?? null,
                 rol_nombre: e.rol_nombre ?? null,
-                es_propietario: Boolean(e.es_propietario),
-                permisos: normalizarPermisos(e.permisos),
+                es_propietario: esPropietario,
+                // El propietario siempre tiene acceso total, igual que en backend.
+                permisos: esPropietario
+                    ? { ...PERMISOS_COMPLETOS }
+                    : normalizarPermisos(e.permisos),
                 interfaz: Array.isArray(e.interfaz) ? e.interfaz : [],
                 inicio: e.inicio || "/",
                 expira_en: res.expira_en ?? null,
@@ -307,6 +317,9 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
 
     const puede = (permiso: PermisoRol): boolean => {
         if (!modoEmpleados) return true
+        // Mismo bypass que dependencies.py::_exigir_permisos: el propietario
+        // siempre tiene acceso total y no depende de un snapshot de permisos.
+        if (empleado?.es_propietario) return true
         return Boolean(empleado?.permisos?.[permiso])
     }
 
