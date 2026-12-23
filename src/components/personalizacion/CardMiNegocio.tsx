@@ -313,7 +313,7 @@ export function CardMiNegocio({
                         Funciona en cualquier giro y plan. Encendido, cada persona entra con su PIN de 6 dígitos
                         y el servidor autoriza cada acción según su rol: no solo se ocultan secciones, los permisos
                         se validan en el backend en cada petición. El dueño y los gerentes administran la nómina y
-                        los roles desde <strong>Empleados</strong>. Apagarlo oculta el flujo y deja el POS clásico,
+                        los roles desde <strong>Mi negocio → Empleados y roles</strong>. Apagarlo oculta el flujo y deja el POS clásico,
                         pero <strong> conserva empleados y roles</strong> para cuando lo vuelvas a activar.
                     </p>
                     <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: "6px 0 0", fontWeight: 600, lineHeight: 1.45 }}>

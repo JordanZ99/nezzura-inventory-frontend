@@ -62,8 +62,11 @@ export const INICIOS_ROL: { ruta: string; nombre: string }[] = [
 
 // El módulo de Cobros es exclusivo del giro servicios (`useModulo("cobros")`).
 // En otros giros no se ofrece como sección, permiso ni pantalla de inicio.
+// Empleados ya no es sección de menú: se administra dentro de Ajustes → Negocio
+// (permiso `empleados`), así que tampoco se ofrece como sección ni inicio.
 export function seccionesRolDisponibles(esServicios: boolean): DefinicionSeccion[] {
-    return esServicios ? SECCIONES_ROL : SECCIONES_ROL.filter(s => s.clave !== "cobros")
+    return SECCIONES_ROL.filter(s =>
+        s.clave !== "empleados" && (esServicios || s.clave !== "cobros"))
 }
 
 export function permisosRolDisponibles(esServicios: boolean): DefinicionPermiso[] {
@@ -71,7 +74,8 @@ export function permisosRolDisponibles(esServicios: boolean): DefinicionPermiso[
 }
 
 export function iniciosRolDisponibles(esServicios: boolean): { ruta: string; nombre: string }[] {
-    return esServicios ? INICIOS_ROL : INICIOS_ROL.filter(i => i.ruta !== "/cobros")
+    return INICIOS_ROL.filter(i =>
+        i.ruta !== "/empleados" && (esServicios || i.ruta !== "/cobros"))
 }
 
 export const PERMISOS_VACIOS: PermisosRol = Object.fromEntries(

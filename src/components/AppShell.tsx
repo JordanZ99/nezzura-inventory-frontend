@@ -96,13 +96,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // si no, la primera sección permitida; si no hay interfaz, "/".
     // En giros que no son de servicios, Cobros no existe en el menú aunque el
     // rol lo tuviera guardado de antes (el módulo solo se activa en servicios).
-    const interfazRol = empleado?.interfaz ?? []
-    const interfaz = esServicios ? interfazRol : interfazRol.filter(s => s !== "cobros")
+    // "Empleados" dejó de ser sección de menú: vive como configuración dentro
+    // de Ajustes → Negocio. Un rol con permiso `empleados` (Gerente) necesita
+    // Ajustes en su interfaz para llegar a esa tarjeta, aunque no tenga `ajustes`.
+    const interfazRolBase: SeccionInterfaz[] = (empleado?.interfaz ?? []).filter(s => s !== "empleados")
+    const puedeEmpleados = Boolean(empleado?.es_propietario || empleado?.permisos?.empleados)
+    const interfazConAjustes: SeccionInterfaz[] = puedeEmpleados && !interfazRolBase.includes("ajustes")
+        ? [...interfazRolBase, "ajustes"]
+        : interfazRolBase
+    const interfaz: SeccionInterfaz[] = esServicios ? interfazConAjustes : interfazConAjustes.filter(s => s !== "cobros")
     // "gastos" ahora es una pestaña dentro de Estadísticas: un rol con permiso
     // de gastos entra a /estadisticas (la página abre directo esa pestaña).
     const permiteEstadisticas = interfaz.includes("estadisticas") || interfaz.includes("gastos")
-    const seccionPermitida = (seccion: SeccionInterfaz): boolean =>
-        seccion === "estadisticas" ? permiteEstadisticas : interfaz.includes(seccion)
+    const seccionPermitida = (seccion: SeccionInterfaz): boolean => {
+        if (seccion === "empleados") return puedeEmpleados
+        return seccion === "estadisticas" ? permiteEstadisticas : interfaz.includes(seccion)
+    }
     let destinoInicio = "/"
     if (empleado && interfaz.length > 0) {
         let inicio = empleado.inicio || "/"
@@ -158,6 +167,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const seccionesNav: SeccionInterfaz[] = []
     const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? interfaz : navClasico
     for (const s of seccionesBrutas) {
+        // Empleados ya no es una sección del menú: se administra en Ajustes → Negocio.
+        if (s === "empleados") continue
         const destino: SeccionInterfaz = s === "gastos" ? "estadisticas" : s
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
     }

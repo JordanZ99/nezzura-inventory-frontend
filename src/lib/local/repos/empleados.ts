@@ -169,7 +169,7 @@ function plantillaRoles(giro: string): RolTenant[] {
             gastos: true, clientes: true, cobros: true, ordenes: true,
             empleados: true, ajustes: true,
         }),
-        interfaz: SECCIONES_ROL.map(s => s.clave),
+        interfaz: SECCIONES_ROL.map(s => s.clave).filter(s => s !== "empleados"),
         inicio: "/",
         es_sistema: true,
         es_propietario: true,
@@ -208,7 +208,7 @@ function plantillaRoles(giro: string): RolTenant[] {
                     mesas_gestionar: true, inventario: true, estadisticas: true,
                     gastos: true, clientes: true, empleados: true,
                 },
-                ["pos", "inventario", "estadisticas", "gastos", "empleados"], "/",
+                ["pos", "inventario", "estadisticas", "gastos", "ajustes"], "/",
             ),
             dueno,
         ]
@@ -227,7 +227,7 @@ function plantillaRoles(giro: string): RolTenant[] {
                     pos: true, inventario: true, estadisticas: true, gastos: true,
                     clientes: true, cobros: true, ordenes: true, empleados: true,
                 },
-                ["pos", "inventario", "estadisticas", "gastos", "cobros", "ordenes", "empleados"], "/",
+                ["pos", "inventario", "estadisticas", "gastos", "cobros", "ordenes", "ajustes"], "/",
             ),
             dueno,
         ]
@@ -245,7 +245,7 @@ function plantillaRoles(giro: string): RolTenant[] {
                 pos: true, inventario: true, estadisticas: true, gastos: true,
                 clientes: true, empleados: true,
             },
-            ["pos", "inventario", "estadisticas", "gastos", "empleados"], "/",
+            ["pos", "inventario", "estadisticas", "gastos", "ajustes"], "/",
         ),
         dueno,
     ]
