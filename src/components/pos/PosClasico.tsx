@@ -83,7 +83,7 @@ export default function PosClasico() {
                 <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                     {/* Turno de caja visible y accesible desde el POS: evita que el
                         cajero olvide abrirlo al iniciar una venta. */}
-                    <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
+                    <TurnoPos />
                     {/* En escritorio Venta libre vive junto al turno; en móvil
                         se conserva en la toolbar del catálogo. */}
                     <button

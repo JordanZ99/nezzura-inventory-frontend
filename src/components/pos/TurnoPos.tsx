@@ -7,11 +7,11 @@
 //    "Turno abierto · $esperado". Abre el diálogo de detalle.
 //  - Diálogo: abrir turno con fondo, cerrar con arqueo (contado vs esperado),
 //    editar fondo y corregir arqueos del historial.
-//  - Aviso automático al agregar el primer artículo si no hay turno abierto:
-//    ofrece abrirlo o continuar sin turno (no bloquea la venta).
+//  - Solo se abre manualmente desde el chip: no hay aviso automático al
+//    agregar artículos (resultaba molesto en caja).
 // ==============================================================================
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { Modal } from "@/components/ui/Modal"
 import { CargandoBloque } from "@/components/ui/Loader"
@@ -20,31 +20,23 @@ import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
 
-interface Props {
-    /** true cuando hay artículos en el ticket o se está cobrando una mesa */
-    carritoActivo?: boolean
-}
-
 /**
  * Guardia de permiso `turnos`: sin él (p. ej. el Mesero) el componente no se
- * monta, así no consulta /turnos, no muestra el chip ni ofrece "abrir turno"
- * al agregar el primer artículo. El backend también exige el permiso.
+ * monta, así no consulta /turnos ni muestra el chip. El backend también exige
+ * el permiso.
  */
-export default function TurnoPos(props: Props) {
+export default function TurnoPos() {
     const { puede } = useEmpleado()
     if (!puede("turnos")) return null
-    return <TurnoPosContenido {...props} />
+    return <TurnoPosContenido />
 }
 
-function TurnoPosContenido({ carritoActivo = false }: Props) {
+function TurnoPosContenido() {
     const { tenant } = useTenant()
     const zona = tenant?.zona_horaria
     const { turnoAbierto, historial, cargando, abrir, cerrar, editar } = useTurnos()
 
     const [detalleAbierto, setDetalleAbierto] = useState(false)
-    const [avisoAbierto, setAvisoAbierto] = useState(false)
-    const [avisoDescartado, setAvisoDescartado] = useState(false)
-
     const [apertura, setApertura] = useState("")
     const [contado, setContado] = useState("")
     const [notas, setNotas] = useState("")
@@ -55,19 +47,6 @@ function TurnoPosContenido({ carritoActivo = false }: Props) {
     const [contadoEdit, setContadoEdit] = useState("")
     const [notasEdit, setNotasEdit] = useState("")
 
-    // Aviso al iniciar una venta sin turno abierto. Si el cajero elige seguir
-    // sin turno no se repite hasta que vacíe el ticket (próxima venta).
-    useEffect(() => {
-        if (!carritoActivo) {
-            setAvisoDescartado(false)
-            setAvisoAbierto(false)
-            return
-        }
-        if (!cargando && !turnoAbierto && !avisoDescartado && !detalleAbierto && !avisoAbierto) {
-            setAvisoAbierto(true)
-        }
-    }, [carritoActivo, cargando, turnoAbierto, avisoDescartado, detalleAbierto, avisoAbierto])
-
     async function manejarAbrir() {
         if (ocupado) return
         setOcupado(true)
@@ -75,7 +54,6 @@ function TurnoPosContenido({ carritoActivo = false }: Props) {
         setOcupado(false)
         if (ok) {
             setApertura("")
-            setAvisoAbierto(false)
         }
     }
 
@@ -105,11 +83,6 @@ function TurnoPosContenido({ carritoActivo = false }: Props) {
         setOcupado(false); setEditandoTurnoId(null); setContadoEdit(""); setNotasEdit("")
     }
 
-    function seguirSinTurno() {
-        setAvisoAbierto(false)
-        setAvisoDescartado(true)
-    }
-
     const chipAbierto = Boolean(turnoAbierto) && !cargando
 
     return (
@@ -132,48 +105,6 @@ function TurnoPosContenido({ carritoActivo = false }: Props) {
                             : "Abrir turno"}
                 </span>
             </button>
-
-            {/* ── Aviso al agregar el primer artículo sin turno ── */}
-            {avisoAbierto && !turnoAbierto && (
-                <Modal open onClose={seguirSinTurno} labelledBy="pos-aviso-turno-titulo" maxWidth={420} sheet>
-                    <div className="ui-modal-head">
-                        <h2 id="pos-aviso-turno-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="LockOpen" size={18} color="#b45309" /> ¿Abrir turno de caja?
-                        </h2>
-                        <button type="button" className="ui-modal-close" onClick={seguirSinTurno} aria-label="Cerrar aviso">
-                            <Icon name="X" size={18} />
-                        </button>
-                    </div>
-                    <div className="ui-modal-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                        <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--text-main)", fontWeight: 600, lineHeight: 1.45 }}>
-                            Aún no hay un turno abierto. Si abres caja ahora, las ventas de este ticket quedarán asociadas al turno y el corte de caja será exacto.
-                        </p>
-                        <div className="gasto-campo">
-                            <label htmlFor="pos-turno-fondo-aviso">Fondo de caja ($)</label>
-                            <input
-                                id="pos-turno-fondo-aviso"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                inputMode="decimal"
-                                className="input-primary"
-                                placeholder="0.00"
-                                value={apertura}
-                                onChange={e => setApertura(e.target.value)}
-                                autoFocus
-                            />
-                        </div>
-                    </div>
-                    <div className="ui-modal-foot">
-                        <button type="button" className="btn-ghost" onClick={seguirSinTurno} disabled={ocupado}>
-                            Seguir sin turno
-                        </button>
-                        <button type="button" className="btn-primary" onClick={manejarAbrir} disabled={ocupado} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <Icon name="Play" size={15} /> {ocupado ? "Abriendo…" : "Abrir turno"}
-                        </button>
-                    </div>
-                </Modal>
-            )}
 
             {/* ── Diálogo de detalle del turno ── */}
             {detalleAbierto && (

@@ -286,7 +286,7 @@ function PosRestaurantePOS() {
                             </button>
                         )}
                         {(puedePos || puedeMesas) && (
-                            <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
+                            <TurnoPos />
                         )}
                     </div>
                 )}
