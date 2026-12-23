@@ -10,8 +10,10 @@
 import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import {
-    INICIOS_ROL, PERMISOS_ROL, SECCIONES_ROL, normalizarPermisos,
+    iniciosRolDisponibles, permisosRolDisponibles, seccionesRolDisponibles,
+    normalizarPermisos,
 } from "@/lib/roles"
+import { useModulo } from "@/hooks/useModulo"
 import type {
     NuevoRol, PermisosRol, RolTenant, SeccionInterfaz,
 } from "@/types"
@@ -26,14 +28,31 @@ const CLAVE_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/
 
 export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
     const esEdicion = Boolean(rol)
+    // En giros sin el módulo de servicios, Cobros no se ofrece como permiso,
+    // sección de interfaz ni pantalla de inicio.
+    const esServicios = useModulo("cobros")
+    const seccionesDisponibles = seccionesRolDisponibles(esServicios)
+    const permisosDisponibles = permisosRolDisponibles(esServicios)
+    const iniciosDisponibles = iniciosRolDisponibles(esServicios)
+    const interfazValida = (lista?: string[] | null): SeccionInterfaz[] =>
+        (Array.isArray(lista) ? lista : []).filter(
+            (s): s is SeccionInterfaz => seccionesDisponibles.some(def => def.clave === s)
+        )
+    const permisosValidos = (parcial?: Partial<PermisosRol> | null): PermisosRol => {
+        const norm = normalizarPermisos(parcial)
+        if (!esServicios) norm.cobros = false
+        return norm
+    }
+    const inicioValido = (ruta?: string | null): string => {
+        const r = ruta || "/"
+        return iniciosDisponibles.some(i => i.ruta === r) ? r : "/"
+    }
     const [nombre, setNombre] = useState(rol?.nombre ?? "")
     const [clave, setClave] = useState(rol?.clave ?? "")
     const [descripcion, setDescripcion] = useState(rol?.descripcion ?? "")
-    const [permisos, setPermisos] = useState<PermisosRol>(() => normalizarPermisos(rol?.permisos))
-    const [interfaz, setInterfaz] = useState<SeccionInterfaz[]>(() =>
-        Array.isArray(rol?.interfaz) ? [...rol.interfaz] : []
-    )
-    const [inicio, setInicio] = useState(rol?.inicio || "/")
+    const [permisos, setPermisos] = useState<PermisosRol>(() => permisosValidos(rol?.permisos))
+    const [interfaz, setInterfaz] = useState<SeccionInterfaz[]>(() => interfazValida(rol?.interfaz))
+    const [inicio, setInicio] = useState(() => inicioValido(rol?.inicio))
     const [guardando, setGuardando] = useState(false)
     const [error, setError] = useState("")
     const refNombre = useRef<HTMLInputElement>(null)
@@ -44,10 +63,11 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
         setNombre(rol.nombre ?? "")
         setClave(rol.clave ?? "")
         setDescripcion(rol.descripcion ?? "")
-        setPermisos(normalizarPermisos(rol.permisos))
-        setInterfaz(Array.isArray(rol.interfaz) ? [...rol.interfaz] : [])
-        setInicio(rol.inicio || "/")
+        setPermisos(permisosValidos(rol.permisos))
+        setInterfaz(interfazValida(rol.interfaz))
+        setInicio(inicioValido(rol.inicio))
         setError("")
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [rol])
 
     useEffect(() => {
@@ -107,9 +127,9 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
         const payload: NuevoRol = {
             nombre: nombreLimpio,
             descripcion: descripcion.trim(),
-            permisos: { ...permisos },
-            interfaz: [...interfaz],
-            inicio,
+            permisos: { ...permisos, ...(esServicios ? {} : { cobros: false }) },
+            interfaz: interfazValida(interfaz),
+            inicio: inicioValido(inicio),
         }
         // La clave sólo viaja al crear y si el usuario la escribió; en edición
         // es inmutable y el PATCH ni la acepta.
@@ -119,7 +139,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
         if (!ok) setError("No se pudo guardar el rol. Revisa el mensaje de arriba.")
     }
 
-    const noElegidas = SECCIONES_ROL.filter(s => !interfaz.includes(s.clave))
+    const noElegidas = seccionesDisponibles.filter(s => !interfaz.includes(s.clave))
 
     return (
         <div style={{
@@ -218,7 +238,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                             Permisos del rol
                         </span>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8 }}>
-                            {PERMISOS_ROL.map(p => {
+                            {permisosDisponibles.map(p => {
                                 const activo = Boolean(permisos[p.clave])
                                 return (
                                     <label key={p.clave} style={{
@@ -266,7 +286,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                         ) : (
                             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
                                 {interfaz.map((claveSeccion, index) => {
-                                    const def = SECCIONES_ROL.find(s => s.clave === claveSeccion)
+                                    const def = seccionesDisponibles.find(s => s.clave === claveSeccion)
                                     if (!def) return null
                                     return (
                                         <div key={claveSeccion} style={{
@@ -358,7 +378,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                             className="input-primary"
                             style={{ width: "100%", fontSize: "0.85rem" }}
                         >
-                            {INICIOS_ROL.map(i => (
+                            {iniciosDisponibles.map(i => (
                                 <option key={i.ruta} value={i.ruta}>{i.nombre}</option>
                             ))}
                         </select>

@@ -82,10 +82,34 @@ export function LoginEmpleado() {
         if (!res.ok) setError(res.mensaje || "No se pudo entrar como dueño")
     }
 
-    // Enter confirma el PIN cuando hay teclado físico.
+    // Teclado físico en desktop: dígitos para capturar el PIN, Retroceso para
+    // borrar uno, Supr/Esc para limpiar y Enter para confirmar. Se ignora si
+    // hay modificadores (Ctrl/Alt/Cmd) para no secuestrar atajos del navegador.
     useEffect(() => {
         function alPresionar(e: KeyboardEvent) {
-            if (e.key === "Enter") void verificar()
+            if (e.ctrlKey || e.metaKey || e.altKey) return
+            if (hayEmpleados !== true) return
+            if (e.key >= "0" && e.key <= "9" && e.key.length === 1) {
+                e.preventDefault()
+                pulsar(e.key)
+                return
+            }
+            if (e.key === "Backspace") {
+                e.preventDefault()
+                setError("")
+                setPin(p => p.slice(0, -1))
+                return
+            }
+            if (e.key === "Delete" || e.key === "Escape") {
+                e.preventDefault()
+                setError("")
+                setPin("")
+                return
+            }
+            if (e.key === "Enter") {
+                e.preventDefault()
+                void verificar()
+            }
         }
         window.addEventListener("keydown", alPresionar)
         return () => window.removeEventListener("keydown", alPresionar)
@@ -102,8 +126,7 @@ export function LoginEmpleado() {
             setPin(p => p.slice(0, -1))
             return
         }
-        if (pin.length >= 6) return
-        setPin(p => p + tecla)
+        setPin(p => (p.length >= 6 ? p : p + tecla))
     }
 
     return (

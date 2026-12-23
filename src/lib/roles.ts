@@ -60,6 +60,20 @@ export const INICIOS_ROL: { ruta: string; nombre: string }[] = [
     { ruta: "/personalizacion", nombre: "Ajustes / Personalización" },
 ]
 
+// El módulo de Cobros es exclusivo del giro servicios (`useModulo("cobros")`).
+// En otros giros no se ofrece como sección, permiso ni pantalla de inicio.
+export function seccionesRolDisponibles(esServicios: boolean): DefinicionSeccion[] {
+    return esServicios ? SECCIONES_ROL : SECCIONES_ROL.filter(s => s.clave !== "cobros")
+}
+
+export function permisosRolDisponibles(esServicios: boolean): DefinicionPermiso[] {
+    return esServicios ? PERMISOS_ROL : PERMISOS_ROL.filter(p => p.clave !== "cobros")
+}
+
+export function iniciosRolDisponibles(esServicios: boolean): { ruta: string; nombre: string }[] {
+    return esServicios ? INICIOS_ROL : INICIOS_ROL.filter(i => i.ruta !== "/cobros")
+}
+
 export const PERMISOS_VACIOS: PermisosRol = Object.fromEntries(
     PERMISOS_ROL.map(p => [p.clave, false]),
 ) as PermisosRol

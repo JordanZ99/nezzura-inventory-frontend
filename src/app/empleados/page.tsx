@@ -21,9 +21,10 @@ import ModalEmpleado from "@/components/empleados/ModalEmpleado"
 import ModalRol from "@/components/empleados/ModalRol"
 import { useEmpleados } from "@/hooks/useEmpleados"
 import { useRoles } from "@/hooks/useRoles"
+import { useModulo } from "@/hooks/useModulo"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import {
-    INICIOS_ROL, PERMISOS_ROL, SECCIONES_ROL,
+    INICIOS_ROL, permisosRolDisponibles, seccionesRolDisponibles,
 } from "@/lib/roles"
 import type { Empleado, NuevoRol, RolTenant } from "@/types"
 
@@ -49,6 +50,9 @@ function nombreInicio(ruta: string): string {
 export default function EmpleadosPage() {
     const { puedeGestionar, empleado, salir } = useEmpleado()
     const { mostrarMsg } = useToast()
+    const esServicios = useModulo("cobros")
+    const permisosVisibles = permisosRolDisponibles(esServicios)
+    const seccionesVisibles = seccionesRolDisponibles(esServicios)
     // Sin permiso `empleados` no se disparan GET /empleados/ ni GET /roles/
     // (el servidor los rechaza con 403); la página muestra el aviso de acceso.
     const {
@@ -374,9 +378,9 @@ export default function EmpleadosPage() {
                                     }}>
                                         {roles.map(r => {
                                             const asignados = conteoPorRol.get(r.id) ?? 0
-                                            const permisosActivos = PERMISOS_ROL.filter(p => r.permisos?.[p.clave])
+                                            const permisosActivos = permisosVisibles.filter(p => r.permisos?.[p.clave])
                                             const secciones = r.interfaz
-                                                .map(s => SECCIONES_ROL.find(def => def.clave === s)?.nombre ?? s)
+                                                .map(s => seccionesVisibles.find(def => def.clave === s)?.nombre ?? s)
                                             const esPropietario = r.es_propietario
                                             const puedeEliminar = !esPropietario && asignados === 0
                                             return (

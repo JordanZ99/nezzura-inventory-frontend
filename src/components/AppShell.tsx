@@ -94,7 +94,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
     // Destino válido para el rol: su pantalla de inicio si está en su interfaz;
     // si no, la primera sección permitida; si no hay interfaz, "/".
-    const interfaz = empleado?.interfaz ?? []
+    // En giros que no son de servicios, Cobros no existe en el menú aunque el
+    // rol lo tuviera guardado de antes (el módulo solo se activa en servicios).
+    const interfazRol = empleado?.interfaz ?? []
+    const interfaz = esServicios ? interfazRol : interfazRol.filter(s => s !== "cobros")
     // "gastos" ahora es una pestaña dentro de Estadísticas: un rol con permiso
     // de gastos entra a /estadisticas (la página abre directo esa pestaña).
     const permiteEstadisticas = interfaz.includes("estadisticas") || interfaz.includes("gastos")
@@ -130,7 +133,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (isLoginPage || isCatalogo) return
         if (!modoEmpleados || cargandoEmpleado || !empleado) return
-        if (!empleado.interfaz || empleado.interfaz.length === 0) return
+        if (interfaz.length === 0) return
 
         // 1) Aterrizar en la pantalla de inicio del rol UNA vez tras el login.
         if (pathname === "/" && destinoInicio !== "/" && ultimoInicioAplicado.current !== claveSesion) {
@@ -153,7 +156,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         ? ["pos", "inventario", "estadisticas", "ordenes", "cobros", "ajustes"]
         : ["pos", "inventario", "estadisticas", "ajustes"]
     const seccionesNav: SeccionInterfaz[] = []
-    const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? empleado.interfaz : navClasico
+    const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? interfaz : navClasico
     for (const s of seccionesBrutas) {
         const destino: SeccionInterfaz = s === "gastos" ? "estadisticas" : s
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
