@@ -631,17 +631,33 @@ export async function eliminarEmpleado(id: string): Promise<{ ok: boolean; id: s
 }
 
 export async function verificarEmpleado(data: {
-    empleado_id: string
     pin: string
+    /** Opcional por compatibilidad; sin él el PIN identifica al empleado. */
+    empleado_id?: string
 }): Promise<RespuestaVerificarEmpleado> {
     const pin = (data.pin || "").trim()
     if (!pin) return { ok: false, mensaje: "Captura tu PIN" }
     const roles = await asegurarRoles()
-    const empleado = leerEmpleados().find(e => e.id === data.empleado_id)
-    if (!empleado) return { ok: false, mensaje: "Empleado no encontrado" }
-    if (!empleado.activo) return { ok: false, mensaje: "Ese empleado está desactivado" }
-    const hash = await hashPin(pin, empleado.pin_sal)
-    if (hash !== empleado.pin_hash) return { ok: false, mensaje: "PIN incorrecto" }
+    const todos = leerEmpleados()
+    let candidatos = todos.filter(e => e.activo)
+    if (data.empleado_id) {
+        const objetivo = todos.find(e => e.id === data.empleado_id)
+        if (!objetivo) return { ok: false, mensaje: "Empleado no encontrado" }
+        if (!objetivo.activo) return { ok: false, mensaje: "Ese empleado está desactivado" }
+        candidatos = [objetivo]
+    }
+    // Espejo del backend: el PIN identifica al empleado activo. Si dos
+    // empleados comparten PIN se rechaza en vez de iniciar la sesión equivocada.
+    const coincidencias: EmpleadoLocalGuardado[] = []
+    for (const candidato of candidatos) {
+        const hash = await hashPin(pin, candidato.pin_sal)
+        if (hash === candidato.pin_hash) coincidencias.push(candidato)
+    }
+    if (coincidencias.length === 0) return { ok: false, mensaje: "PIN incorrecto" }
+    if (coincidencias.length > 1) {
+        return { ok: false, mensaje: "Ese PIN está repetido entre varios empleados. Pide al dueño que lo cambie." }
+    }
+    const empleado = coincidencias[0]
 
     const rol = rolDeEmpleado(roles, empleado)
     return {

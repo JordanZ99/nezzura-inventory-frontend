@@ -2,118 +2,70 @@
 // ==============================================================================
 // src/components/mesas/LoginEmpleado.tsx
 // Pantalla de entrada del EMPLEADO (migraciones 091/092/094). La tablet ya está
-// autenticada como el negocio; aquí se elige quién atiende:
-//   - Un empleado activo de la nómina → teclado numérico de PIN (los PIN
-//     nuevos son de 6 dígitos; los legacy de 4–5 siguen validando).
+// autenticada como el negocio; aquí solo se pide el PIN:
+//   - El PIN identifica por sí solo al empleado activo (el backend devuelve su
+//     nombre, rol, permisos e interfaz). No se muestra la nómina ni se elige
+//     nombre, para no exponer al personal en la tablet.
 //   - "Entrar como dueño" sin PIN → SOLO si el negocio aún no tiene empleados
 //     (configuración inicial). Con empleados, el dueño entra con su PIN.
-// La nómina mínima viene de GET /empleados/login (solo JWT, sin sesión aún).
 // La cocina nunca ve esta pantalla; el cocinero trabaja del papel impreso.
 // ==============================================================================
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useTenant } from "@/contexts/TenantContext"
 import { api } from "@/lib/api"
-import type { EmpleadoLogin } from "@/types"
 
 const TECLAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"] as const
-
-function iniciales(nombre: string): string {
-    return nombre
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(p => p[0]?.toUpperCase() || "")
-        .join("") || "?"
-}
-
-function nombreRol(e: Pick<EmpleadoLogin, "rol_nombre" | "es_propietario">): string {
-    return e.rol_nombre || (e.es_propietario ? "Dueño" : "Empleado")
-}
-
-function estiloRolRol(e: Pick<EmpleadoLogin, "es_propietario">) {
-    return e.es_propietario
-        ? { color: "#6d28d9", background: "#ede9fe", icon: "ShieldCheck" as const }
-        : { color: "var(--primary-dark)", background: "var(--primary-soft)", icon: "HandPlatter" as const }
-}
 
 export function LoginEmpleado() {
     const { tenant } = useTenant()
     const { entrar, entrarComoDueno } = useEmpleado()
 
-    const [empleados, setEmpleados] = useState<EmpleadoLogin[]>([])
-    const [hayEmpleados, setHayEmpleados] = useState(false)
+    // null = todavía no se sabe si hay empleados (o falló la lectura).
+    const [hayEmpleados, setHayEmpleados] = useState<boolean | null>(null)
     const [cargando, setCargando] = useState(true)
-    const [seleccionado, setSeleccionado] = useState<EmpleadoLogin | null>(null)
     const [pin, setPin] = useState("")
     const [error, setError] = useState("")
     const [verificando, setVerificando] = useState(false)
     const [entrandoDueno, setEntrandoDueno] = useState(false)
 
-    // Cargar la nómina mínima (solo JWT). No se usa useEmpleados porque ese
-    // endpoint exige sesión/permiso `empleados`: justo lo que aún no hay.
-    useEffect(() => {
-        let vivo = true
+    // La nómina NO se muestra: solo se consulta si el negocio ya tiene
+    // empleados para habilitar (o cerrar) el acceso inicial del dueño.
+    const cargarNomina = useCallback(async () => {
         setCargando(true)
-        api.getEmpleadosLogin()
-            .then(res => {
-                if (!vivo) return
-                setEmpleados(res.empleados)
-                setHayEmpleados(res.hay_empleados)
-            })
-            .catch(e => {
-                if (!vivo) return
-                setEmpleados([])
-                setHayEmpleados(false)
-                setError(e instanceof Error ? e.message : "No se pudo cargar la nómina")
-            })
-            .finally(() => {
-                if (vivo) setCargando(false)
-            })
-        return () => { vivo = false }
+        setError("")
+        try {
+            const res = await api.getEmpleadosLogin()
+            setHayEmpleados(res.hay_empleados)
+        } catch (e) {
+            setHayEmpleados(null)
+            setError(e instanceof Error ? e.message : "No se pudo verificar la nómina")
+        } finally {
+            setCargando(false)
+        }
     }, [])
 
-    const activos = empleados
+    useEffect(() => {
+        void cargarNomina()
+    }, [cargarNomina])
+
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
-    // Si el empleado elegido se desactiva/borra mientras está en el teclado,
-    // regresar a la selección (no dejar un PIN apuntando a nadie).
-    useEffect(() => {
-        if (seleccionado && !activos.some(e => e.id === seleccionado.id)) {
-            setSeleccionado(null)
-            setPin("")
-            setError("")
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [empleados])
-
-    function elegir(e: EmpleadoLogin) {
-        setSeleccionado(e)
-        setPin("")
-        setError("")
-    }
-
-    function volver() {
-        setSeleccionado(null)
-        setPin("")
-        setError("")
-    }
-
     async function verificar() {
-        if (!seleccionado || verificando) return
+        if (verificando || !hayEmpleados) return
         // El backend acepta PIN legacy de 4–5 y exige 6 en los nuevos; en el
-        // login se deja teclear de 4 a 6 y el servidor decide.
+        // login se deja teclear de 4 a 6 y el servidor decide quién es.
         if (!/^\d{4,6}$/.test(pin)) {
             setError("El PIN tiene entre 4 y 6 dígitos")
             return
         }
         setVerificando(true)
         setError("")
-        const res = await entrar(seleccionado.id, pin)
+        const res = await entrar(pin)
         setVerificando(false)
         if (!res.ok) {
             setError(res.mensaje || "PIN incorrecto")
@@ -130,17 +82,15 @@ export function LoginEmpleado() {
         if (!res.ok) setError(res.mensaje || "No se pudo entrar como dueño")
     }
 
-    // Enter confirma el PIN cuando el teclado físico está disponible.
+    // Enter confirma el PIN cuando hay teclado físico.
     useEffect(() => {
-        if (!seleccionado) return
         function alPresionar(e: KeyboardEvent) {
             if (e.key === "Enter") void verificar()
-            if (e.key === "Escape") volver()
         }
         window.addEventListener("keydown", alPresionar)
         return () => window.removeEventListener("keydown", alPresionar)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [seleccionado, pin, verificando])
+    }, [pin, verificando, hayEmpleados])
 
     function pulsar(tecla: string) {
         setError("")
@@ -156,8 +106,6 @@ export function LoginEmpleado() {
         setPin(p => p + tecla)
     }
 
-    const estiloSeleccionado = seleccionado ? estiloRolRol(seleccionado) : null
-
     return (
         <div style={{
             minHeight: "100vh",
@@ -168,7 +116,7 @@ export function LoginEmpleado() {
             padding: "24px 16px",
         }}>
             <div className="fade-up" style={{
-                width: "100%", maxWidth: seleccionado ? 420 : 720,
+                width: "100%", maxWidth: 420,
                 background: "var(--bg-card)",
                 borderRadius: 24,
                 padding: "30px 26px 26px",
@@ -186,151 +134,57 @@ export function LoginEmpleado() {
                         {empresa}
                     </p>
                     <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
-                        {seleccionado ? `Hola, ${seleccionado.nombre}` : "¿Quién está atendiendo?"}
+                        Ingresa tu PIN
                     </h1>
-                    {!seleccionado && (
-                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
-                            Elige tu nombre e ingresa tu PIN para empezar.
-                        </p>
-                    )}
+                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
+                        Escribe tu PIN para entrar.
+                    </p>
                 </div>
 
-                {!seleccionado ? (
-                    <>
-                        {/* ── Selector de empleado ── */}
-                        {cargando ? (
-                            <CargandoBloque mensaje="Cargando empleados…" compacto />
-                        ) : activos.length === 0 ? (
-                            <div style={{
-                                padding: "16px 18px", borderRadius: 14, background: "var(--bg-card2)",
-                                border: "1px solid var(--border-light)", marginBottom: 18, textAlign: "center",
-                            }}>
-                                <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)" }}>
-                                    {hayEmpleados ? "No hay empleados activos" : "Todavía no hay empleados"}
-                                </p>
-                                <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                    {hayEmpleados
-                                        ? "Pide al dueño que reactive a alguien en la sección Empleados."
-                                        : "Entra como dueño y crea primero al dueño con su PIN de 6 dígitos; después podrás agregar al equipo."}
-                                </p>
-                            </div>
-                        ) : (
-                            <div style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-                                gap: 10, marginBottom: 18,
-                            }}>
-                                {activos.map(e => {
-                                    const estilo = estiloRolRol(e)
-                                    return (
-                                        <button
-                                            key={e.id}
-                                            onClick={() => elegir(e)}
-                                            style={{
-                                                display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                                                padding: "16px 10px", borderRadius: 16,
-                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                                cursor: "pointer", transition: "all 0.15s",
-                                            }}
-                                            onMouseEnter={ev => { ev.currentTarget.style.borderColor = "var(--primary-mid)"; ev.currentTarget.style.transform = "translateY(-1px)" }}
-                                            onMouseLeave={ev => { ev.currentTarget.style.borderColor = "var(--border-primary)"; ev.currentTarget.style.transform = "none" }}
-                                        >
-                                            <span style={{
-                                                width: 48, height: 48, borderRadius: "50%",
-                                                background: "var(--primary-mid)", color: "#fff",
-                                                display: "flex", alignItems: "center", justifyContent: "center",
-                                                fontWeight: 800, fontSize: "1rem",
-                                            }}>
-                                                {iniciales(e.nombre)}
-                                            </span>
-                                            <span style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-main)", textAlign: "center", lineHeight: 1.2 }}>
-                                                {e.nombre}
-                                            </span>
-                                            <span style={{
-                                                display: "inline-flex", alignItems: "center", gap: 4,
-                                                fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
-                                                color: estilo.color, background: estilo.background,
-                                                borderRadius: 6, padding: "2px 7px",
-                                            }}>
-                                                <Icon name={estilo.icon} size={11} />
-                                                {nombreRol(e)}
-                                            </span>
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                        )}
-
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 14px" }}>
-                            <div style={{ flex: 1, height: 1, background: "var(--border-light)" }} />
-                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>
-                                o
-                            </span>
-                            <div style={{ flex: 1, height: 1, background: "var(--border-light)" }} />
-                        </div>
-
+                {cargando ? (
+                    <CargandoBloque mensaje="Preparando acceso…" compacto />
+                ) : hayEmpleados === null ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {error && (
-                            <p style={{ margin: "0 0 12px", textAlign: "center", fontSize: "0.78rem", fontWeight: 700, color: "#b71c1c" }}>
+                            <p style={{ margin: 0, textAlign: "center", fontSize: "0.78rem", fontWeight: 700, color: "#b71c1c" }}>
                                 {error}
                             </p>
                         )}
-
-                        {!cargando && !hayEmpleados ? (
-                            <>
-                                <button
-                                    onClick={() => void handleEntrarComoDueno()}
-                                    disabled={entrandoDueno}
-                                    className="btn-primary"
-                                    style={{
-                                        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                                        opacity: entrandoDueno ? 0.6 : 1,
-                                    }}
-                                >
-                                    <Icon name="KeyRound" size={17} color="#fff" />
-                                    {entrandoDueno ? "Entrando…" : "Entrar como dueño"}
-                                </button>
-                                <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center", fontWeight: 600 }}>
-                                    Acceso inicial sin PIN: solo está disponible mientras el negocio aún no tiene empleados.
-                                    Al crear al dueño con su PIN, este acceso se cierra.
-                                </p>
-                            </>
-                        ) : !cargando ? (
-                            <div style={{
-                                padding: "12px 14px", borderRadius: 12, background: "var(--bg-card2)",
-                                border: "1px solid var(--border-light)", display: "flex", alignItems: "flex-start", gap: 9,
-                            }}>
-                                <Icon name="KeyRound" size={16} color="var(--primary-mid)" />
-                                <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.45 }}>
-                                    El dueño también entra con su PIN: elige su nombre en la lista.
-                                    El acceso directo sin PIN solo existe en la configuración inicial, cuando aún no hay empleados.
-                                </p>
-                            </div>
-                        ) : null}
+                        <button
+                            type="button"
+                            onClick={() => void cargarNomina()}
+                            className="btn-primary"
+                            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                        >
+                            <Icon name="RefreshCw" size={17} color="#fff" /> Reintentar
+                        </button>
+                    </div>
+                ) : !hayEmpleados ? (
+                    <>
+                        <button
+                            onClick={() => void handleEntrarComoDueno()}
+                            disabled={entrandoDueno}
+                            className="btn-primary"
+                            style={{
+                                width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                opacity: entrandoDueno ? 0.6 : 1,
+                            }}
+                        >
+                            <Icon name="KeyRound" size={17} color="#fff" />
+                            {entrandoDueno ? "Entrando…" : "Entrar como dueño"}
+                        </button>
+                        <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center", fontWeight: 600 }}>
+                            Acceso inicial sin PIN: solo está disponible mientras el negocio aún no tiene empleados.
+                            Al crear al dueño con su PIN, este acceso se cierra.
+                        </p>
+                        {error && (
+                            <p style={{ margin: "12px 0 0", textAlign: "center", fontSize: "0.78rem", fontWeight: 700, color: "#b71c1c" }}>
+                                {error}
+                            </p>
+                        )}
                     </>
                 ) : (
                     <>
-                        {/* ── Teclado PIN ── */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", marginBottom: 14 }}>
-                            <button
-                                onClick={volver}
-                                title="Elegir otro empleado"
-                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--primary-dark)", fontWeight: 700, fontSize: "0.8rem", display: "flex", alignItems: "center", gap: 4 }}
-                            >
-                                <Icon name="ArrowLeft" size={16} /> Cambiar
-                            </button>
-                            {estiloSeleccionado && (
-                                <span style={{
-                                    display: "inline-flex", alignItems: "center", gap: 4,
-                                    fontSize: "0.64rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6,
-                                    color: estiloSeleccionado.color, background: estiloSeleccionado.background,
-                                    borderRadius: 6, padding: "3px 8px",
-                                }}>
-                                    <Icon name={estiloSeleccionado.icon} size={11} />
-                                    {nombreRol(seleccionado)}
-                                </span>
-                            )}
-                        </div>
-
                         {/* Indicador de dígitos (no muestra el PIN) */}
                         <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 8, minHeight: 32 }}>
                             {Array.from({ length: 6 }).map((_, i) => (
@@ -342,14 +196,16 @@ export function LoginEmpleado() {
                             ))}
                         </div>
                         <p style={{ margin: "0 0 12px", textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: error ? "#b71c1c" : "var(--text-muted)", minHeight: 18 }}>
-                            {error || "Ingresa tu PIN (6 dígitos; los PIN anteriores de 4 a 5 siguen funcionando)"}
+                            {error || "PIN de 6 dígitos (los PIN anteriores de 4 a 5 siguen funcionando)"}
                         </p>
 
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 14 }}>
                             {TECLAS.map(t => (
                                 <button
                                     key={t}
+                                    type="button"
                                     onClick={() => pulsar(t)}
+                                    aria-label={t === "C" ? "Borrar PIN" : t === "⌫" ? "Regresar un dígito" : `Dígito ${t}`}
                                     style={{
                                         padding: "14px 0", borderRadius: 12,
                                         border: "1px solid var(--border-primary)",
@@ -369,6 +225,7 @@ export function LoginEmpleado() {
                         </div>
 
                         <button
+                            type="button"
                             onClick={() => void verificar()}
                             disabled={verificando || pin.length < 4}
                             className="btn-primary"

@@ -84,7 +84,7 @@ export default function PosRestaurante() {
 
 function PosRestaurantePOS() {
     const { tenant } = useTenant()
-    const { empleado, puede } = useEmpleado()
+    const { empleado, puede, salir } = useEmpleado()
     const { mostrarMsg } = useToast()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
@@ -267,10 +267,27 @@ function PosRestaurantePOS() {
                 <ToastBanner />
 
                 {/* Turno de caja también en el POS de restaurante: los cobros de
-                    mesa se adscriben al turno abierto igual que en el POS tienda. */}
-                {(puedePos || puedeMesas) && (
-                    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-                        <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
+                    mesa se adscriben al turno abierto igual que en el POS tienda.
+                    "Cerrar sesión" revoca la sesión del empleado en la tablet y
+                    vuelve al teclado de PIN (no cierra la sesión del negocio):
+                    indispensable en móvil/tablet, donde la sidebar no se ve. */}
+                {(empleado || puedePos || puedeMesas) && (
+                    <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+                        {empleado && (
+                            <button
+                                type="button"
+                                className="pos-turno-chip"
+                                onClick={() => void salir()}
+                                title="Cerrar sesión de empleado en esta tablet"
+                                aria-label="Cerrar sesión"
+                            >
+                                <Icon name="LogOut" size={14} />
+                                <span>Cerrar sesión</span>
+                            </button>
+                        )}
+                        {(puedePos || puedeMesas) && (
+                            <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
+                        )}
                     </div>
                 )}
 

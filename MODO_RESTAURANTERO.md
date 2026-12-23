@@ -95,7 +95,7 @@ Reglas de negocio:
 
 | Concepto | Valor |
 |---|---|
-| Entrada | Elegir empleado activo + PIN de **6 dígitos** (`POST /empleados/verificar`). Los PIN existentes de 4–5 dígitos siguen validando hasta cambiarse; todo PIN nuevo (alta o cambio) debe tener exactamente 6 dígitos |
+| Entrada | Solo **PIN de 6 dígitos** (`POST /empleados/verificar`). La pantalla no muestra la nómina ni un selector de nombre: el backend identifica al empleado activo por su PIN (si el PIN está repetido entre varios empleados se rechaza con aviso). Los PIN existentes de 4–5 dígitos siguen validando hasta cambiarse; todo PIN nuevo (alta o cambio) debe tener exactamente 6 dígitos |
 | Bloqueo por PIN | 5 fallos → 1 min, 10 → 5 min, 15 o más → 15 min (`empleados.pin_intentos` / `pin_bloqueado_hasta`). Un login correcto resetea el contador. Se responde 200 `{ ok:false, tipo:"auth", mensaje, segundos_restantes? }` |
 | Dueño | Entra con **su PIN** una vez que hay empleados. El acceso sin PIN ("Entrar como dueño") **sólo** existe mientras el negocio tiene cero empleados (bootstrap); al crear el primer empleado la sesión en memoria se cierra y se pide el PIN creado |
 | Sesión | Token opaco aleatorio emitido por el backend, guardado en `localStorage["pos_empleado_token:{tenant_id}"]` y enviado en la cabecera `X-Empleado-Sesion` junto al `Authorization: Bearer <JWT Supabase>`. El snapshot del rol (`permisos`, `interfaz`, `inicio`, `expira_en`) vive en `localStorage["pos_empleado:{tenant_id}"]` |
@@ -176,7 +176,8 @@ tarjeta de "sin acceso al punto de venta".
      memoria).
    - Crea el primer empleado con rol **Dueño** y su PIN de 6 dígitos. Al
      crearlo se cierra la sesión de bootstrap y se pide el PIN recién creado.
-   - Con empleados: cada persona toca su nombre y teclea su PIN.
+   - Con empleados: cada persona teclea solo su PIN; el backend identifica quién
+     es y devuelve su rol (la nómina no se muestra en pantalla).
 3. **Personalizar roles** en Empleados → Roles: permisos, orden de secciones e
    inicio. Crea roles nuevos si hace falta.
 4. **Mesero** (giro restaurante): ve la parrilla de mesas; sin botón "＋ Mesa"
@@ -317,10 +318,9 @@ tenant) para sobrevivir reinicios y múltiples workers. Ventanas en **UTC**.
 ### Endpoints
 
 - `GET/POST /empleados/`, `PATCH/DELETE /empleados/{id}`,
-  `GET /empleados/login` (nómina mínima para el login, solo JWT),
-  `POST /empleados/verificar` (devuelve snapshot `permisos`, `interfaz`,
-  `inicio`, `expira_en` y `sesion_token`), `POST /empleados/salir` (revoca la
-  sesión del header).
+  `GET /empleados/login` (solo `hay_empleados`; la UI ya no muestra la nómina),
+  `POST /empleados/verificar` (body `{ pin }`; identifica al empleado por PIN y devuelve snapshot `permisos`, `interfaz`, `inicio`, `expira_en` y `sesion_token`),
+  `POST /empleados/salir` (revoca la sesión del header).
 - `GET/POST /roles/`, `PATCH/DELETE /roles/{id}`.
 - `GET /trafico/uso`, `GET /almacenamiento/uso`.
 - `GET/PATCH /inventario/me` (perfil completo: identidad, contacto, horas de

@@ -48,8 +48,11 @@ interface EmpleadoContextValue {
     puede: (permiso: PermisoRol) => boolean
     /** ¿La interfaz ordenada del rol incluye esta sección? Sin modo: true. */
     tieneSeccion: (seccion: SeccionInterfaz) => boolean
-    /** Login del empleado con su PIN. Devuelve ok=false + mensaje si falla. */
-    entrar: (empleadoId: string, pin: string) => Promise<{ ok: boolean; mensaje?: string }>
+    /**
+     * Login del empleado con su PIN. El backend identifica quién es por el
+     * PIN (sin elegir nombre) y devuelve ok=false + mensaje si falla.
+     */
+    entrar: (pin: string) => Promise<{ ok: boolean; mensaje?: string }>
     /**
      * Entra como dueño sin PIN SOLO si el negocio aún no tiene empleados
      * (configuración inicial). Con empleados existentes el dueño usa su PIN.
@@ -211,9 +214,9 @@ export function EmpleadoProvider({ children }: { children: React.ReactNode }) {
         setEmpleado(sesion)
     }, [tenantId])
 
-    const entrar = useCallback(async (empleadoId: string, pin: string) => {
+    const entrar = useCallback(async (pin: string) => {
         try {
-            const res = await api.verificarEmpleado({ empleado_id: empleadoId, pin })
+            const res = await api.verificarEmpleado({ pin })
             if (!res.ok || !res.empleado) {
                 return { ok: false, mensaje: res.mensaje || "No se pudo iniciar sesión" }
             }

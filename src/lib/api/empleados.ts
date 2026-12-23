@@ -40,12 +40,13 @@ export const empleadosApi = {
 
     /**
      * Login del empleado sobre la tablet ya autenticada como el negocio.
-     * Un PIN incorrecto o un bloqueo responden 200 con ok=false y `mensaje`:
-     * es un flujo normal del POS, no un error de red. Si es correcto trae el
-     * snapshot del rol (permisos, interfaz e inicio) y la sesión opaca
-     * (`sesion_token`, `expira_en`, `sesion_horas`).
+     * El PIN identifica al empleado activo (ya no se envía el nombre desde la
+     * pantalla de login). Un PIN incorrecto o un bloqueo responden 200 con
+     * ok=false y `mensaje`: es un flujo normal del POS, no un error de red. Si
+     * es correcto trae el snapshot del rol (permisos, interfaz e inicio) y la
+     * sesión opaca (`sesion_token`, `expira_en`, `sesion_horas`).
      */
-    verificarEmpleado: (data: { empleado_id: string; pin: string }) =>
+    verificarEmpleado: (data: { pin: string; empleado_id?: string }) =>
         request<RespuestaVerificarEmpleado>("/empleados/verificar", {
             method: "POST",
             body: JSON.stringify(data),
