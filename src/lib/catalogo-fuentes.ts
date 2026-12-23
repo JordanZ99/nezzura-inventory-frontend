@@ -104,11 +104,27 @@ export const FUENTES_CATALOGO: Record<string, FuenteCatalogo> = {
         desc: "Artesanal chunky (torterías, dulces)",
         escala: 0.95,
     },
+    cinzel: {
+        key: "cinzel",
+        label: "Cinzel",
+        stack: "'Cinzel', Georgia, 'Times New Roman', serif",
+        googleCss: "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&display=swap",
+        desc: "Romana clásica de títulos (estilo Trajan)",
+        escala: 1.02,
+    },
+    jost: {
+        key: "jost",
+        label: "Jost",
+        stack: "'Jost', system-ui, -apple-system, sans-serif",
+        googleCss: "https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700;800&display=swap",
+        desc: "Geométrica moderna de carta (estilo Acier)",
+        escala: 1.02,
+    },
 }
 
 /** Orden de presentación en el selector del gestor */
 export const FUENTES_ORDEN = [
-    "sistema", "serif", "playfair", "cormorant", "poppins", "quicksand", "oswald", "baloo2",
+    "sistema", "serif", "playfair", "cormorant", "cinzel", "poppins", "jost", "quicksand", "oswald", "baloo2",
 ]
 
 /**

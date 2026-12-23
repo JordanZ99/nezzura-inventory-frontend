@@ -684,7 +684,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
 
     return (
         <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
-        <div style={{ minHeight: "100vh", background: fondoColor || tema.bg, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}>
+        <div className="cat-raiz" style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}>
             {/* ── FONDO con imagen (migración 045, con fade-in suave) ── */}
             {fondoUrl && (
                 <CapaFondoCatalogo url={fondoUrl} textura={fondoEsTextura} opacidad={fondoOpacidad} />
@@ -1083,7 +1083,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 /* Modo gradiente: solo header con degradado (el banner es exclusivo del modo imagen).
                    gradient-catalogo/on-gradient: wash pastel claro + tinta (definidos solo en
                    cottonCandy); los demás temas caen a su gradiente de marca con blanco. */
-                <header style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
+                <header className="cat-hero-gradiente" style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
                         {config.logo && (
                             /* Logo circular con borde blanco, igual que en el preview del link (WhatsApp) */
                             <img
@@ -1101,7 +1101,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                 }}
                             />
                         )}
-                        <h1 style={{ fontSize: "calc(1.8rem * var(--fd-scale, 1))", fontWeight: 800, margin: "0 0 4px", letterSpacing: -0.5, fontFamily: "var(--font-display, inherit)" }}>
+                        <h1 className="cat-hero-titulo" style={{ fontSize: "calc(1.8rem * var(--fd-scale, 1))", fontWeight: 800, margin: "0 0 4px", letterSpacing: -0.5, fontFamily: "var(--font-display, inherit)" }}>
                             {tituloVisible}
                         </h1>
                         {config.subtitulo && (
@@ -1109,7 +1109,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                 {config.subtitulo}
                             </p>
                         )}
-                        <p style={{ fontSize: "0.75rem", opacity: 0.6, margin: "12px 0 0", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1.5 }}>
+                        <p className="cat-hero-conteo" style={{ fontSize: "0.75rem", opacity: 0.6, margin: "12px 0 0", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1.5 }}>
                             {totalProductos} productos
                         </p>
                         {/* Iconos de redes del negocio (migración 059): al final del
@@ -1149,6 +1149,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 {/* Buscador */}
                 <input
                     type="text"
+                    className="cat-buscador"
                     placeholder="Buscar productos..."
                     value={busqueda}
                     onChange={e => setBusqueda(e.target.value)}

@@ -105,6 +105,8 @@ export interface CatalogoConfig {
     canasta_destino?: string;
     /** Apertura del mensaje del pedido (migración 084): vacío = '¡Hola {título}! Quiero hacer un pedido:' sin emoji */
     canasta_mensaje?: string;
+    /** Categoría que se dibuja en el panel marmoleado de la plantilla Menú (mig 100). Vacío = ninguna */
+    seccion_destacada?: string;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;

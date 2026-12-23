@@ -7,6 +7,7 @@
 import Icon from "@/components/ui/Icon"
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import { normalizarTema } from "@/lib/temas"
+import type { Categoria } from "@/lib/api"
 import type { PropsSeccionConfig } from "./tipos"
 
 const TEMPLATES_OPTS = [
@@ -23,9 +24,23 @@ const TEMAS_OPTS = [
     { key: "botanical", label: "Botanic Green", colors: ["#24a85b", "#5ec967"] },
     { key: "cottonCandy", label: "Cotton Candy", colors: ["#f472b6", "#7dd3fc"] },
     { key: "blackGrill", label: "Black Grill", colors: ["#1b1b1b", "#3b3b3b"] },
+    { key: "dorado-ladrillo", label: "Dorado sobre Ladrillo", colors: ["#0a0908", "#c9973f"] },
 ]
 
-export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguardar, renderGuardado }: PropsSeccionConfig) {
+interface Props extends PropsSeccionConfig {
+    /** Categorías del tenant: el selector de sección marmoleada usa sus nombres */
+    categoriasCatalogo?: Categoria[]
+}
+
+export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguardar, renderGuardado, categoriasCatalogo = [] }: Props) {
+    // El panel marmoleado solo existe en la plantilla Menú + tema Dorado sobre Ladrillo.
+    // Se ofrece un selector de categoría (una sola) en vez de un campo libre para
+    // evitar erratas que dejarían la sección sin destacar.
+    const esMenuDorado = catalogoConfig?.template === "menu" && normalizarTema(catalogoConfig?.tema) === "dorado-ladrillo"
+    // Si la sección guardada ya no existe en la lista (p. ej. renombrada), se
+    // conserva como opción visible para no perderla silenciosamente.
+    const seccionActual = catalogoConfig?.seccion_destacada || ""
+    const seccionEnLista = categoriasCatalogo.some(c => c.nombre === seccionActual)
     return (
         <>
             <SeccionHeader icono="LayoutTemplate" titulo="Plantilla" />
@@ -69,6 +84,43 @@ export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguarda
                     ))}
                 </div>
             </div>
+
+            {/* ── Sección destacada con panel marmoleado (mig 100) ── */}
+            {esMenuDorado && (
+                <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            Sección con panel marmoleado
+                        </span>
+                        {renderGuardado("seccion_destacada")}
+                    </div>
+                    <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0 0 10px", fontWeight: 500 }}>
+                        Elige la categoría que se dibuja dentro del bloque de mármol (ideal para bebidas o coctelería).
+                    </p>
+                    <select
+                        value={seccionActual}
+                        onChange={e => {
+                            const valor = e.target.value
+                            setCatalogoConfig(prev => prev ? { ...prev, seccion_destacada: valor } : null)
+                            autoguardar("seccion_destacada", { seccion_destacada: valor })
+                        }}
+                        style={{
+                            width: "100%", padding: "12px 14px", borderRadius: 12,
+                            border: "2px solid var(--border-primary)",
+                            background: "var(--bg-card2)", color: "var(--text-main)",
+                            fontSize: "0.85rem", fontWeight: 600, cursor: "pointer",
+                        }}
+                    >
+                        <option value="">Ninguna</option>
+                        {categoriasCatalogo.map(c => (
+                            <option key={c.id} value={c.nombre}>{c.nombre}</option>
+                        ))}
+                        {seccionActual && !seccionEnLista && (
+                            <option value={seccionActual}>{seccionActual} (no está en la lista)</option>
+                        )}
+                    </select>
+                </div>
+            )}
 
             {/* Tema de colores */}
             <div>

@@ -801,6 +801,91 @@
   --chart-color-6: zinc;
 }
 
+/* ============================================
+   DORADO SOBRE LADRILLO (catálogo público)
+   Paleta cálida sobre ladrillo negro: el tema
+   NO cambia el gestor. Títulos con degradado
+   dorado, nombres en marfil y precios claros.
+   ============================================ */
+[data-theme="dorado-ladrillo"] {
+  --primary-dark: hsl(42, 70%, 66%);
+  /* Dorado claro para precios e iconos sobre fondos oscuros */
+  --primary-mid: hsl(38, 58%, 42%);
+  /* Bronce/dorado de botones y pills activas */
+  --primary-light: hsl(42, 70%, 76%);
+  --primary-pale: hsl(44, 75%, 88%);
+  --primary-soft: hsl(34, 22%, 16%);
+  --primary-alter: hsl(37, 34%, 32%);
+  --text-label: hsl(40, 42%, 62%);
+
+  --success-main: hsl(152, 38%, 48%);
+  --success-text: hsl(152, 45%, 68%);
+  --success-bg: hsl(152, 25%, 15%);
+
+  --error-main: hsl(0, 62%, 60%);
+  --error-text: hsl(0, 70%, 72%);
+  --error-bg: hsl(0, 35%, 16%);
+
+  --warning-main: hsl(40, 85%, 58%);
+  --warning-text: hsl(42, 90%, 72%);
+  --warning-bg: hsl(38, 40%, 16%);
+
+  --on-primary: hsl(32, 30%, 8%);
+  /* Texto oscuro sobre el dorado de los botones */
+  --bg-app: hsl(24, 18%, 5%);
+  --bg-card: hsl(25, 14%, 10%);
+  --bg-card2: hsl(25, 14%, 14%);
+
+  --border-light: hsl(34, 14%, 22%);
+  --border-primary: hsl(34, 16%, 20%);
+
+  --text-main: hsl(40, 33%, 92%);
+  /* Marfil cálido, nunca blanco puro */
+  --text-muted: hsl(37, 14%, 68%);
+  --text-white: hsl(45, 40%, 95%);
+
+  --card-shadow: 0 4px 24px 0 hsl(0 0% 0% / 45%);
+  --btn-shadow: 0 4px 15px hsl(40 60% 45% / 22%);
+  --primary-glow: #3b2d17;
+
+  --gradient-1: linear-gradient(135deg, hsl(38, 42%, 30%) 0%, hsl(20, 25%, 12%) 100%);
+  --gradient-2: linear-gradient(135deg, hsl(35, 20%, 16%) 0%, hsl(22, 18%, 11%) 100%);
+  --gradient-3: linear-gradient(135deg, hsl(34, 22%, 28%) 0%, hsl(24, 16%, 14%) 100%);
+  --gradient-4: linear-gradient(135deg, hsl(37, 44%, 34%) 0%, hsl(22, 22%, 15%) 100%);
+  --gradient-5: linear-gradient(135deg, hsl(30, 35%, 26%) 0%, hsl(16, 24%, 12%) 100%);
+  --gradient-login: linear-gradient(135deg, hsl(28, 20%, 14%), hsl(38, 38%, 24%));
+  --gradient-bg-login: linear-gradient(180deg, hsl(24, 18%, 5%) 0%, hsl(24, 16%, 8%) 100%);
+
+  --ag-color-1: #a47e7e;
+  --ag-color-2: #b8984d;
+  --ag-color-3: #1f1b17;
+  --ag-color-4: #1f1b17;
+  --ag-color-5: #5a503f;
+
+  --overlay-bg: hsla(20, 18%, 5%, 0.65);
+  --gradient-layout: linear-gradient(180deg, hsl(24, 18%, 5%) 0%, hsl(24, 16%, 10%) 60%, hsl(28, 24%, 20%) 100%);
+  --primary-layout: linear-gradient(135deg, hsl(30, 3%, 25%), hsl(21, 13%, 21%));
+  --primary-icons: hsl(42, 50%, 64%);
+
+  /* Encabezado sobre ladrillo: el degradado se funde con el fondo */
+  --gradient-catalogo: linear-gradient(180deg, rgba(8, 6, 5, 0.08) 0%, rgba(8, 6, 5, 0.72) 100%);
+  --on-gradient: #efd9a6;
+
+  --chart-1: 184 93 81;
+  --chart-2: 207 165 94;
+  --chart-3: 166 143 116;
+  --chart-4: 224 130 86;
+  --chart-5: 164 126 126;
+  --chart-6: 138 128 120;
+
+  --chart-color-1: red;
+  --chart-color-2: amber;
+  --chart-color-3: stone;
+  --chart-color-4: orange;
+  --chart-color-5: rose;
+  --chart-color-6: zinc;
+}
+
 
 * {
   box-sizing: border-box;
@@ -3904,4 +3989,423 @@ select.pos-input {
 
 .turno-resumen-item.is-destacado > strong {
   color: var(--success-text);
+}
+
+/* ==========================================================================
+   CATÁLOGO PÚBLICO · PLANTILLA MENÚ (carta)
+   Las clases base conservan el aspecto del template para todos los temas.
+   El tema [data-theme="dorado-ladrillo"] agrega fondo de ladrillo, títulos
+   con degradado dorado y el panel de mármol para la sección destacada.
+   ========================================================================== */
+
+.cat-raiz {
+  background-color: var(--bg-app);
+}
+
+.cat-menu-main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 20px 60px;
+}
+
+.cat-menu-vacio {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+}
+
+.cat-menu-vacio p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.cat-menu-categorias {
+  display: flex;
+  flex-direction: column;
+}
+
+.cat-menu-seccion {
+  scroll-margin-top: 88px;
+}
+
+.cat-menu-lista {
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.cat-menu-item {
+  position: relative;
+}
+
+.cat-menu-boton {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 52px 14px 12px;
+  margin: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  transition: background 0.15s;
+}
+
+.cat-menu-boton:hover {
+  background: color-mix(in oklab, var(--text-main) 5%, transparent);
+}
+
+.cat-menu-renglon {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+}
+
+.cat-menu-nombre {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: calc(1.05rem * var(--fd-scale, 1));
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+.cat-menu-agotado {
+  margin-left: 8px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  font-family: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: #ef4444;
+}
+
+.cat-menu-puntos {
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 2px dotted color-mix(in oklab, var(--text-main) 30%, transparent);
+  transform: translateY(-4px);
+}
+
+.cat-menu-precio {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: calc(1.05rem * var(--fd-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+.cat-menu-desde {
+  font-size: 0.66rem;
+  font-weight: 600;
+  opacity: 0.65;
+  margin-right: 3px;
+}
+
+.cat-menu-sufijo {
+  margin: 2px 0 0;
+  font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--text-main) 35%, transparent);
+}
+
+.cat-menu-desc {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--text-main) 55%, transparent);
+}
+
+.cat-menu-variaciones {
+  padding: 0 12px 10px;
+}
+
+.cat-menu-canasta {
+  position: absolute;
+  right: 6px;
+  top: 12px;
+}
+
+.cat-menu-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 102px 0 30px;
+}
+
+.cat-menu-seccion-primera .cat-menu-cabecera {
+  margin-top: 20px;
+}
+
+.cat-menu-linea {
+  height: 1px;
+  flex: 1;
+  background: color-mix(in oklab, var(--text-main) 25%, transparent);
+}
+
+.cat-menu-titulo {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: calc(1.3rem * var(--fd-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+/* ── Tema Dorado sobre Ladrillo ─────────────────────────────────────────── */
+
+[data-theme="dorado-ladrillo"] .cat-raiz {
+  background-color: hsl(24, 18%, 5%);
+  /* Ladrillo extraído del menú impreso (mosaico sin costuras) + luz superior
+     tenue + velo oscuro para que el texto cruce con contraste AA. */
+  background-image:
+    radial-gradient(ellipse 70% 380px at 50% 0%, rgba(255, 219, 148, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(5, 4, 3, 0.35) 0%, rgba(5, 4, 3, 0.58) 45%, rgba(5, 4, 3, 0.74) 100%),
+    url("/fondos/ladrillo-negro.jpg");
+  background-image:
+    radial-gradient(ellipse 70% 380px at 50% 0%, rgba(255, 219, 148, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(5, 4, 3, 0.35) 0%, rgba(5, 4, 3, 0.58) 45%, rgba(5, 4, 3, 0.74) 100%),
+    image-set(
+      url("/fondos/ladrillo-negro.webp") type("image/webp") 1x,
+      url("/fondos/ladrillo-negro.jpg") type("image/jpeg") 1x
+    );
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: top center, top center, 0 0;
+  background-size: auto, auto, 1024px auto;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-main {
+  max-width: 780px;
+  padding: 4px 20px 72px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-lista {
+  border-bottom: none;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-seccion {
+  scroll-margin-top: 96px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-cabecera {
+  margin: 58px 0 24px;
+  gap: 18px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-seccion-primera .cat-menu-cabecera {
+  margin-top: 28px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-linea {
+  background: linear-gradient(90deg, transparent, rgba(213, 168, 87, 0.55));
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-linea:last-child {
+  background: linear-gradient(90deg, rgba(213, 168, 87, 0.55), transparent);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-titulo {
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-size: clamp(1.35rem, 2.7vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #e5bd67;
+  /* Respaldo sólido si el navegador no soporta background-clip: text */
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-boton {
+  padding: 9px 14px 11px;
+  border-radius: 10px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-boton:hover {
+  background: rgba(230, 190, 110, 0.07);
+}
+
+/* En la carta impresa no hay línea de puntos: nombre a la izquierda y precio
+   alineado a la derecha. */
+[data-theme="dorado-ladrillo"] .cat-menu-puntos {
+  display: none;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-renglon {
+  gap: 14px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-nombre {
+  flex: 1;
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-size: clamp(1rem, 1.9vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  line-height: 1.3;
+  color: #f8f3ea;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-precio {
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-size: clamp(1rem, 1.9vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f8f3ea;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-desc {
+  max-width: 62ch;
+  font-size: clamp(0.82rem, 1.5vw, 0.9rem);
+  line-height: 1.55;
+  color: #c9c0b3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-sufijo {
+  color: #b7a37f;
+}
+
+/* ── Panel de mármol: categoría destacada (seccion_destacada) ── */
+
+[data-theme="dorado-ladrillo"] .cat-menu-seccion-marmol {
+  margin-top: 44px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 18px 22px 40px;
+  /* Respaldo legible si la imagen no carga: el texto de la sección es tinta
+     oscura y sin este fondo quedaría sobre ladrillo. */
+  background-color: #f1eadf;
+  border-radius: 20px;
+  /* Mármol extraído del menú impreso: imagen con transparencia en los bordes
+     para que respire el ladrillo alrededor. */
+  background-image: url("/fondos/marmol-dorado.jpg");
+  background-image: image-set(
+    url("/fondos/marmol-dorado.webp") type("image/webp") 1x,
+    url("/fondos/marmol-dorado.jpg") type("image/jpeg") 1x
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-cabecera {
+  margin: 0 0 14px;
+  padding: 11px 16px;
+  gap: 0;
+  background: #0a0806;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(213, 168, 87, 0.28);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-linea {
+  display: none;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-titulo {
+  font-size: clamp(1.02rem, 2.2vw, 1.34rem);
+  letter-spacing: 0.045em;
+  line-height: 1.15;
+  white-space: normal;
+  text-align: center;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-boton {
+  padding: 5px 6px 7px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-boton:hover {
+  background: rgba(120, 88, 40, 0.1);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-renglon {
+  gap: 12px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-nombre {
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-size: clamp(0.92rem, 1.6vw, 1.02rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #1a130d;
+  text-shadow: none;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-precio {
+  font-size: clamp(0.92rem, 1.6vw, 1.02rem);
+  font-weight: 800;
+  color: #1a130d;
+  text-shadow: none;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-desc {
+  max-width: none;
+  color: #4b3b2b;
+  text-shadow: none;
+}
+
+/* ── Cabecera del catálogo en modo gradiente ── */
+
+[data-theme="dorado-ladrillo"] .cat-hero-gradiente {
+  color: var(--on-gradient, #efd9a6);
+}
+
+[data-theme="dorado-ladrillo"] .cat-hero-titulo {
+  color: #e5bd67;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+
+[data-theme="dorado-ladrillo"] .cat-hero-conteo {
+  display: none;
+}
+
+/* Degradado dorado con fallback: los navegadores sin background-clip: text
+   conservan el color sólido #e5bd67 de las reglas de arriba. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  [data-theme="dorado-ladrillo"] .cat-menu-titulo,
+  [data-theme="dorado-ladrillo"] .cat-hero-titulo {
+    background-image: linear-gradient(
+      180deg,
+      #fff3c4 0%,
+      #f0d183 26%,
+      #c68f38 50%,
+      #f6dd9a 72%,
+      #cfa043 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-theme="dorado-ladrillo"] .cat-raiz {
+    background-size: auto, auto, 560px auto;
+  }
+
+  [data-theme="dorado-ladrillo"] .cat-menu-main {
+    padding: 4px 14px 56px;
+  }
+
+  [data-theme="dorado-ladrillo"] .cat-menu-marmol {
+    padding: 16px 14px 30px;
+  }
+
+  [data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-cabecera {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
 }

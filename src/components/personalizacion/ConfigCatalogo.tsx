@@ -123,7 +123,7 @@ export function ConfigCatalogo(props: Props) {
                 {subTab === "general" && (
                     <>
                         <SeccionEstado {...seccion} />
-                        <SeccionPlantilla {...seccion} />
+                        <SeccionPlantilla {...seccion} categoriasCatalogo={categoriasCatalogo} />
                         <SeccionContenido {...seccion} />
                     </>
                 )}
