@@ -72,6 +72,7 @@ export default function NavCategorias({
                 fontSize="0.8rem"
                 buttonStyle={buttonStyle}
                 trackStyle={{ padding: "10px 20px 8px" }}
+                autoScrollActive
             />
         </div>
     )

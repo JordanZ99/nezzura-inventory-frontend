@@ -66,6 +66,8 @@ export interface SlidingPillsProps<T extends string = string> {
     wrap?: boolean
     /** Fuerza scroll horizontal (default true cuando wrap=false) */
     scrollable?: boolean
+    /** Mantener el botón activo visible dentro del scroll horizontal */
+    autoScrollActive?: boolean
 }
 
 interface IndicatorRect {
@@ -96,6 +98,7 @@ export default function SlidingPills<T extends string = string>({
     fontWeight = 700,
     wrap = false,
     scrollable,
+    autoScrollActive = false,
 }: SlidingPillsProps<T>) {
     const reducido = useMovimientoReducido()
     const scrollRef = useRef<HTMLDivElement>(null)
@@ -168,6 +171,37 @@ export default function SlidingPills<T extends string = string>({
             window.removeEventListener("resize", onResize)
         }
     }, [medir, value])
+
+    // Mantener visible la pill activa en la barra horizontal (nav de categorías):
+    // cuando la sección activa cambia por scrollspy, puede quedar fuera del
+    // viewport del teléfono. Solo se mueve la barra si el botón se acerca a un
+    // borde, y se centra; no se usa scrollIntoView para no alterar el scroll
+    // vertical de la página. No se reacciona al scroll manual del usuario.
+    useEffect(() => {
+        if (!autoScrollActive || !usarScroll) return
+        const scroller = scrollRef.current
+        const btn = buttonRefs.current.get(value)
+        if (!scroller || !btn) return
+        if (scroller.scrollWidth <= scroller.clientWidth + 1) return
+
+        const sRect = scroller.getBoundingClientRect()
+        const bRect = btn.getBoundingClientRect()
+        const margen = Math.min(48, Math.max(16, scroller.clientWidth * 0.14))
+        const fueraIzquierda = bRect.left < sRect.left + margen
+        const fueraDerecha = bRect.right > sRect.right - margen
+        if (!fueraIzquierda && !fueraDerecha) return
+
+        const botonCentroEnContenido = (bRect.left - sRect.left) + scroller.scrollLeft + bRect.width / 2
+        const destino = Math.max(
+            0,
+            Math.min(
+                scroller.scrollWidth - scroller.clientWidth,
+                botonCentroEnContenido - scroller.clientWidth / 2,
+            ),
+        )
+        if (Math.abs(destino - scroller.scrollLeft) < 1) return
+        scroller.scrollTo({ left: destino, behavior: reducido ? "auto" : "smooth" })
+    }, [autoScrollActive, usarScroll, value, rect.w, reducido])
 
     const radioCss = typeof radius === "number" ? `${radius}px` : radius
 
