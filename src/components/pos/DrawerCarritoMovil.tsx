@@ -83,18 +83,16 @@ export function DrawerCarritoMovil({ pago, productos, setCarritoAbierto }: Props
                     <ListaTicket pago={pago} productos={productos} variante="movil" />
                 </div>
 
-                {/* Mismo pie siempre visible que el riel de escritorio: con el
-                    ticket vacío muestra $0.00 y Cobrar deshabilitado. */}
-                <div className="ui-modal-foot">
-                    <div className="pos-ticket-total">
-                        <span className="pos-ticket-total-label">Total</span>
-                        <span className="pos-ticket-total-value">{fmtMoneda(pago.totalCarrito)}</span>
-                    </div>
-                    <button type="button" className="pos-btn-cobrar" onClick={irACobrar} disabled={!hayItems}>
-                        <Icon name="CreditCard" size={18} />
-                        Cobrar {fmtMoneda(pago.totalCarrito)}
-                    </button>
-                    {hayItems && (
+                {hayItems && (
+                    <div className="ui-modal-foot">
+                        <div className="pos-ticket-total">
+                            <span className="pos-ticket-total-label">Total</span>
+                            <span className="pos-ticket-total-value">{fmtMoneda(pago.totalCarrito)}</span>
+                        </div>
+                        <button type="button" className="pos-btn-cobrar" onClick={irACobrar}>
+                            <Icon name="CreditCard" size={18} />
+                            Cobrar {fmtMoneda(pago.totalCarrito)}
+                        </button>
                         <button
                             type="button"
                             className="pos-vaciar"
@@ -102,8 +100,8 @@ export function DrawerCarritoMovil({ pago, productos, setCarritoAbierto }: Props
                         >
                             Vaciar ticket
                         </button>
-                    )}
-                </div>
+                    </div>
+                )}
             </Modal>
 
             {confirmarVaciar && (

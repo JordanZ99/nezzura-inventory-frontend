@@ -86,6 +86,7 @@ function PosRestaurantePOS() {
     const { tenant } = useTenant()
     const { empleado, puede } = useEmpleado()
     const { mostrarMsg } = useToast()
+    const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
     const puedeMesas = puede("mesas")
     const puedePos = puede("pos")
@@ -226,43 +227,32 @@ function PosRestaurantePOS() {
     )
 
     return (
-        <div className="posr-shell">
+        <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
 
-            {/* ── Hero compacto: banda Antigravity detrás del título y los
-                controles de caja. Mismo lenguaje que el POS tienda y
-                Estadísticas (gradiente-4 + ag-color-2); .posr-content lo
-                remonta sobre su borde inferior para no robar altura a mesas
-                y menú. ── */}
+            {/* ── Hero ── */}
             <PageHeader
-                tono={4}
-                compacto
-                subtitulo={empresa}
-                subtituloClase="md:hidden"
-                subtituloStyle={{
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    letterSpacing: 1.1,
-                    textTransform: "uppercase",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                }}
-                titulo="Punto de venta"
+                gradiente="var(--gradient-1)"
+                agColor="var(--ag-color-1)"
+                paddingBottom="80px"
+                subtitulo="Te damos la bienvenida"
+                subtituloClase="hidden md:block"
+                subtituloStyle={{ color: "rgba(255,255,255,0.7)", fontSize: "0.8rem", fontWeight: 600, letterSpacing: 1, marginBottom: 4 }}
+                titulo="Punto de Venta"
                 icono="ShoppingCart"
-                acciones={(
+                iconoColor="#fff"
+                tituloClase="hidden md:flex"
+                tituloStyle={{ color: "#fff", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
+                extra={(
                     <>
-                        {/* Turno de caja también en el POS de restaurante: los cobros
-                            de mesa se adscriben al turno abierto igual que en el POS
-                            tienda. */}
-                        {(puedePos || puedeMesas) && (
-                            <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
-                        )}
-                        {empleado?.nombre && (
-                            <span className="pos-hero-meta" title={`Sesión de ${empleado.nombre}`}>
-                                <Icon name="UserRound" size={13} />
-                                <span className="pos-hero-meta-texto">{empleado.nombre}</span>
-                            </span>
-                        )}
+                        <h1 className="flex md:hidden" style={{ color: "#fff", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 12 }}>
+                            <img src={logoSrc} alt={empresa}
+                                style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover", background: "white", padding: 3 }} />
+                            Punto de Venta
+                        </h1>
+                        <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.875rem", margin: 0 }}>
+                            {empleado ? `${empleado.nombre} · ` : ""}
+                            {ocupadas > 0 ? `${ocupadas} mesa(s) con orden abierta` : "Todas las mesas libres"}
+                        </p>
                     </>
                 )}
             />
@@ -270,11 +260,19 @@ function PosRestaurantePOS() {
             {/* ── Contenido sobre el hero ── */}
             {/* position+Z-index: el hero es `position: relative`, y los elementos
                 posicionados pintan ENCIMA del contenido estático que sube con
-                margen negativo — sin esto, el hero tapa la mitad superior de
-                las pills de vista (Mesas/Cocina/Menú). */}
-            <div className="posr-content">
+                marginTop negativo — sin esto, el hero tapa la mitad superior de
+                las pills de vista (Mesas/Cocina/Menú) que se solapan 16px. */}
+            <div style={{ padding: "0 16px", marginTop: -16, position: "relative", zIndex: 2 }}>
 
                 <ToastBanner />
+
+                {/* Turno de caja también en el POS de restaurante: los cobros de
+                    mesa se adscriben al turno abierto igual que en el POS tienda. */}
+                {(puedePos || puedeMesas) && (
+                    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+                        <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || cobrandoMesa} />
+                    </div>
+                )}
 
                 {/* Banner de cobro de mesa (el carrito = el ticket de la mesa) */}
                 {cobrandoMesa && (
@@ -297,14 +295,6 @@ function PosRestaurantePOS() {
                             Cancelar cobro
                         </button>
                     </div>
-                )}
-
-                {/* Estado de mesas: sustituye la línea que antes vivía en el
-                    hero alto; se conserva como dato operativo discreto. */}
-                {!cobrandoMesa && !sinAccesoPos && (
-                    <p style={{ margin: "0 0 10px", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)" }}>
-                        {ocupadas > 0 ? `${ocupadas} mesa(s) con orden abierta` : "Todas las mesas libres"}
-                    </p>
                 )}
 
                 {/* Toggle de vista: Mesas · Cocina · Menú según permisos del rol

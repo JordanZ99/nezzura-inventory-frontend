@@ -31,26 +31,17 @@ interface AntigravityOpciones {
     fieldStrength?: number
 }
 
-/** Tono visual del hero: enlaza degradado, tinta y partículas del tema. */
-export type HeroTono = 1 | 2 | 4 | 5
-
 interface PageHeaderProps {
-    /**
-     * Tono del hero (1, 2, 4 o 5). Resuelve en CSS los tokens del tema:
-     * --hero-gradient-N, --hero-fg-N y --hero-fg-muted-N. El color de las
-     * partículas sale de --ag-hero-N. Así los 7 temas mantienen contraste AA
-     * y ninguna página necesita colores fijos.
-     */
-    tono: HeroTono
+    gradiente: string
+    agColor: string
     /** Overrides del Antigravity (default = configuración estándar de 400 partículas) */
     agOpciones?: AntigravityOpciones
     /** Padding inferior del hero (por defecto "90px"; el POS usa "80px") */
     paddingBottom?: string
     /**
-     * Versión baja: recorta el alto a una banda (~161 px en escritorio y
-     * ~126 px en móvil) y aligera las partículas para que los controles
-     * funcionales se superpongan al borde inferior sin que el hero ocupe
-     * media pantalla. Ignora paddingBottom.
+     * Versión baja: recorta el alto a una banda (~100 px) y aligera las
+     * partículas para que los controles funcionales se superpongan al borde
+     * inferior sin que el hero ocupe media pantalla. Ignora paddingBottom.
      */
     compacto?: boolean
     subtitulo?: string
@@ -60,18 +51,11 @@ interface PageHeaderProps {
     icono?: string
     /** Envuelve el ícono en un div con marginLeft -5px (patrón de gastos/personalización) */
     iconoEncerrado?: boolean
-    /** Por defecto hereda --hero-fg; solo se pasa si hace falta un acento puntual. */
     iconoColor?: string
     tituloClase?: string
     tituloStyle?: CSSProperties
     /** Contenido adicional bajo el título (p. ej. el h1 móvil y el párrafo del POS) */
     extra?: ReactNode
-    /**
-     * Controles a la derecha del título (p. ej. el chip de turno y la sesión del
-     * empleado en el POS). Se colocan en una fila flexible que se pasa debajo
-     * del título en pantallas estrechas para no comprimir el encabezado.
-     */
-    acciones?: ReactNode
 }
 
 /**
@@ -110,7 +94,8 @@ const ANTIGRAVITY_COMPACTO: AntigravityOpciones = {
 }
 
 export default function PageHeader({
-    tono,
+    gradiente,
+    agColor,
     agOpciones,
     paddingBottom = "90px",
     compacto = false,
@@ -121,10 +106,9 @@ export default function PageHeader({
     icono,
     iconoEncerrado,
     iconoColor,
-    tituloClase,
+    tituloClase = "hidden md:flex",
     tituloStyle,
     extra,
-    acciones,
 }: PageHeaderProps) {
     // Detección SSR-safe: en el servidor siempre es escritorio; al montar se
     // ajusta si el dispositivo es táctil (pointer: coarse) o ventana estrecha.
@@ -143,80 +127,39 @@ export default function PageHeader({
 
     // El tope aplica DESPUÉS de las opciones por página para que también
     // proteja los overrides (p. ej. Estadísticas pide 800 partículas).
-    const ag = {
-        ...(compacto ? ANTIGRAVITY_COMPACTO : ANTIGRAVITY_DEFAULT),
-        color: `var(--ag-hero-${tono})`,
-        ...agOpciones,
-    }
+    const ag = { ...(compacto ? ANTIGRAVITY_COMPACTO : ANTIGRAVITY_DEFAULT), color: agColor, ...agOpciones }
     if (esMovil) {
         ag.count = Math.min(ag.count ?? ANTIGRAVITY_DEFAULT.count ?? PARTICULAS_MAX_MOVIL, PARTICULAS_MAX_MOVIL)
         ag.particleSize = Math.max(ag.particleSize ?? ANTIGRAVITY_DEFAULT.particleSize ?? 1.5, PARTICULA_TAMANO_MIN_MOVIL)
     }
-
-    const claseSubtitulo = ["ui-pagehero-subtitulo", subtituloClase].filter(Boolean).join(" ")
-    const claseTitulo = ["ui-pagehero-titulo", tituloClase].filter(Boolean).join(" ")
-    const colorIcono = iconoColor ?? "var(--hero-fg)"
-
-    // El título ya no se oculta en móvil: el h1 debe existir siempre para que
-    // el usuario sepa en qué sección está (antes varias páginas lo escondían
-    // con `hidden md:flex` y el hero quedaba como una banda vacía).
-    const encabezado = (
-        <>
-            {subtitulo && (
-                <p className={claseSubtitulo} style={subtituloStyle}>{subtitulo}</p>
-            )}
-            <h1 className={claseTitulo} style={tituloStyle}>
-                {icono && (iconoEncerrado ? (
-                    <div style={{ marginLeft: -5 }}>
-                        <Icon name={icono as any} size={32} color={colorIcono} />
-                    </div>
-                ) : (
-                    <Icon name={icono as any} size={32} color={colorIcono} />
-                ))}
-                {titulo}
-            </h1>
-            {extra}
-        </>
-    )
-
-    const clasesHero = [
-        "ui-pagehero",
-        `ui-pagehero--tono-${tono}`,
-        compacto ? "ui-pagehero--compacto" : "",
-    ].filter(Boolean).join(" ")
-
     return (
         <div
-            className={clasesHero}
+            className={compacto ? "ui-pagehero--compacto" : undefined}
             style={{
-                // El fondo sale de --hero-bg (clase de tono); el padding se
-                // conserva inline porque cada página ajusta su corte inferior.
+                position: "relative",
+                overflow: "hidden",
+                background: gradiente,
                 ...(compacto ? {} : { padding: `32px 24px ${paddingBottom}` }),
             }}
         >
             <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "auto" }}>
                 <Antigravity {...ag} />
             </div>
-            <div
-                style={{
-                    position: "relative",
-                    zIndex: 1,
-                    pointerEvents: "none",
-                    ...(acciones ? {
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        flexWrap: "wrap",
-                        gap: "8px 16px",
-                    } : null),
-                }}
-            >
-                {acciones ? (
-                    <>
-                        <div style={{ minWidth: 0, flex: "1 1 auto" }}>{encabezado}</div>
-                        <div className="ui-pagehero-acciones">{acciones}</div>
-                    </>
-                ) : encabezado}
+            <div style={{ position: "relative", zIndex: 1, pointerEvents: "none" }}>
+                {subtitulo && (
+                    <p className={subtituloClase} style={subtituloStyle}>{subtitulo}</p>
+                )}
+                <h1 className={tituloClase || undefined} style={tituloStyle}>
+                    {icono && (iconoEncerrado ? (
+                        <div style={{ marginLeft: -5 }}>
+                            <Icon name={icono as any} size={32} color={iconoColor} />
+                        </div>
+                    ) : (
+                        <Icon name={icono as any} size={32} color={iconoColor} />
+                    ))}
+                    {titulo}
+                </h1>
+                {extra}
             </div>
         </div>
     )

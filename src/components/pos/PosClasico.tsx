@@ -33,6 +33,7 @@ import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 export default function PosClasico() {
     const { tenant } = useTenant()
     const { empleado } = useEmpleado()
+    const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
     // Modal de Venta libre (botón de la barra del catálogo): su lógica de
@@ -57,7 +58,7 @@ export default function PosClasico() {
         categoriaSeleccionada, setCategoriaSeleccionada,
         ordenamiento, setOrdenamiento,
         carritoAbierto, setCarritoAbierto,
-        categorias, conteosCategoria, productosFiltrados,
+        categorias, productosFiltrados,
     } = ui
     const {
         modalVariacion, setModalVariacion,
@@ -70,27 +71,25 @@ export default function PosClasico() {
 
     return (
         <div className="pos-shell">
-            {/* ── Cabecera compacta: sin hero ni partículas. En caja el catálogo
-                es el protagonista; título, turno y sesión viven en una banda
-                baja sobre fondo claro y liso. ── */}
-            <header className="pos-header">
-                <div className="pos-header-titulo">
-                    <Icon name="ShoppingCart" size={22} color="var(--pos-orange)" />
-                    <div className="pos-header-texto">
-                        <h1>Punto de venta</h1>
-                        <span className="pos-header-empresa" title={empresa}>{empresa}</span>
+            {/* ── Barra superior fina (reemplaza el hero decorativo) ── */}
+            <header className="pos-topbar">
+                <div className="pos-topbar-brand">
+                    <img src={logoSrc} alt="" className="pos-topbar-logo" />
+                    <div style={{ minWidth: 0 }}>
+                        <h1 className="pos-topbar-title">Punto de venta</h1>
+                        <p className="pos-topbar-sub">{empresa}</p>
                     </div>
                 </div>
-                <div className="pos-header-acciones">
+                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                     {/* Turno de caja visible y accesible desde el POS: evita que el
                         cajero olvide abrirlo al iniciar una venta. */}
                     <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
                     {empleado?.nombre && (
-                        <span className="pos-sesion" title={`Sesión de ${empleado.nombre}`}>
-                            <Icon name="UserRound" size={14} />
-                            <span className="pos-sesion-texto">{empleado.nombre}</span>
-                        </span>
-                    )}
+                    <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
+                        <Icon name="UserRound" size={13} />
+                        {empleado.nombre}
+                    </span>
+                )}
                 </div>
             </header>
 
@@ -102,7 +101,6 @@ export default function PosClasico() {
                 <main className="pos-catalogo">
                     <GridProductos
                         categorias={categorias}
-                        conteosCategoria={conteosCategoria}
                         categoriaSeleccionada={categoriaSeleccionada}
                         setCategoriaSeleccionada={setCategoriaSeleccionada}
                         busqueda={busqueda}

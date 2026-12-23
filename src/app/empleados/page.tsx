@@ -145,13 +145,19 @@ export default function EmpleadosPage() {
     return (
         <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
             <PageHeader
-                tono={1}
+                gradiente="var(--gradient-1)"
+                agColor="var(--ag-color-1)"
                 paddingBottom="80px"
                 subtitulo="EQUIPO Y ROLES DEL NEGOCIO"
+                subtituloClase="hidden md:block"
+                subtituloStyle={{ color: "rgba(255,255,255,0.7)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.2, marginBottom: 4 }}
                 titulo="Empleados"
                 icono="Users"
+                iconoColor="#fff"
+                tituloClase="hidden md:flex"
+                tituloStyle={{ color: "#fff", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
                 extra={(
-                    <p style={{ color: "var(--hero-fg-muted)", fontSize: "0.875rem", margin: 0 }}>
+                    <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.875rem", margin: 0 }}>
                         {activos} empleado(s) activo(s) de {empleados.length} · cada uno entra con su PIN y su rol decide qué ve
                     </p>
                 )}

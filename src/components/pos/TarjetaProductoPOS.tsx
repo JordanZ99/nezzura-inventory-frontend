@@ -43,23 +43,9 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
 
     const iconoMedia = esCompuesto ? "Hamburger" : esServicio ? "Scissors" : "Package"
     const stockBajo = esStock && prod.stock_total > 0 && prod.stock_total <= UMBRAL_STOCK_BAJO
-    // Agotado = no vendible en caja: stock en 0 o compuesto sin disponibilidad.
-    // El botón se deshabilita de verdad (no solo se atenúa) para que el clic
-    // no agregue al ticket un producto que no se puede entregar.
-    const sinDisponibilidadCompuesto = esCompuesto
-        && prod.disponibilidad_estimada !== undefined
-        && prod.disponibilidad_estimada !== null
-        && prod.disponibilidad_estimada <= 0
-    const agotado = (esStock && prod.stock_total <= 0) || sinDisponibilidadCompuesto
 
     return (
-        <button
-            type="button"
-            className={`pos-product${agotado ? " is-agotado" : ""}`}
-            onClick={() => { if (!agotado) onClick() }}
-            disabled={agotado}
-            aria-disabled={agotado || undefined}
-        >
+        <button type="button" className="pos-product" onClick={onClick}>
             {/* La casilla respeta la relación configurada (1:1 o 4:5) y la foto
                 la rellena con object-fit: cover (globals.css). */}
             <span
@@ -101,7 +87,7 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
                     <span className="pos-badge pos-badge--danger">Agotado</span>
                 )}
                 {stockBajo && (
-                    <span className="pos-badge pos-badge--warn">Quedan {prod.stock_total}</span>
+                    <span className="pos-badge">Quedan {prod.stock_total}</span>
                 )}
             </span>
         </button>

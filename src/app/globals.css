@@ -46,12 +46,6 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  /* Tinta de los héroes compactos: --gradient-4 (POS) y --gradient-5
-     (Estadísticas/Personalización). Van aparte de --on-primary porque ese
-     token cambia a tinta oscura en temas de marca clara (botones) y no
-     siempre contrasta con los degradados del hero. */
-  --on-hero-4: hsl(0, 0%, 100%);
-  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(215, 20%, 97%);
   /* Fondo app gris frío muy suave */
   --bg-card: hsl(210, 25%, 95%);
@@ -89,64 +83,12 @@
   --ag-color-4: #ffffff;
   --ag-color-5: #ffffff;
 
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     Cada tono (1/2/4/5) tiene su degradado, tinta y partículas. Los
-     degradados de hero ajustan el brillo del --gradient-N solo dentro del
-     hero para que título y subtítulo cumplan AA (4.5:1) en ambos extremos,
-     sin alterar los degradados que usan botones y el resto de la app. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(213, 38%, 32%) 0%, hsl(210, 32%, 42%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(210, 30%, 88%) 0%, hsl(213, 25%, 80%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(213, 35%, 29%) 0%, hsl(184, 32%, 35%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(212, 42%, 31%) 0%, hsl(184, 34%, 35%) 100%);
-  --hero-fg-1: #ffffff;
-  --hero-fg-muted-1: hsl(210, 20%, 95%);
-  --hero-fg-2: hsl(213, 40%, 20%);
-  --hero-fg-muted-2: hsl(213, 30%, 26%);
-  --hero-fg-4: #ffffff;
-  --hero-fg-muted-4: hsl(210, 20%, 95%);
-  --hero-fg-5: #ffffff;
-  --hero-fg-muted-5: hsl(210, 20%, 95%);
-  --ag-hero-1: #ffffff;
-  --ag-hero-2: #2c6aa8;
-  --ag-hero-4: #dff6f3;
-  --ag-hero-5: #c7efe8;
-
-  /* --- PUNTO DE VENTA (tokens propios del POS tienda) ---
-     El POS es una superficie de trabajo clara y lisa: la paleta cálida
-     blanco/crema/café con rojo y naranja solo como acento se aplica igual
-     en los temas claros; midnightSlate y blackGrill la oscurecen más abajo
-     para no romper el tema. */
-  --pos-bg: hsl(38, 45%, 97%);
-  --pos-surface: #ffffff;
-  --pos-surface-2: hsl(35, 45%, 94%);
-  --pos-border: #e6cfb8;
-  --pos-border-strong: #d8b794;
-  --pos-ink: #4a2e1f;
-  --pos-ink-muted: #735847;
-  --pos-accent: #c92a2a;
-  --pos-accent-hover: #b02121;
-  --pos-accent-ink: #ffffff;
-  --pos-orange: #c2410c;
-  --pos-orange-hover: #a8370a;
-  --pos-orange-ink: #ffffff;
-  --pos-warn-bg: #fff3d6;
-  --pos-warn-border: #e7b85a;
-  --pos-warn-ink: #7a4b00;
-  --pos-danger-bg: #fde8e8;
-  --pos-danger-ink: #9b1c1c;
-  --pos-focus-ring: rgba(201, 42, 42, 0.2);
-  --pos-shadow: 0 6px 18px rgba(74, 46, 31, 0.1);
-
   /* --- LAYOUT --- */
   --sidebar-w: 240px;
   --overlay-bg: hsl(0 0% 0% / 40%);
   --gradient-layout: linear-gradient(180deg, hsl(210, 30%, 91%) 0%, hsl(210, 20%, 97%) 60%, hsl(0, 0%, 100%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(212, 20%, 92%), hsl(210, 25%, 85%));
   --primary-icons: hsl(213, 38%, 32%);
-  /* Ink del sidebar: el fallback anterior (--primary-light) quedaba ~1.9:1
-     sobre el fondo claro; estos tonos sostienen AA en los ítems y etiquetas. */
-  --layout-text: hsl(213, 38%, 32%);
-  --layout-muted: hsl(213, 18%, 38%);
 
   /* --- COLORES PARA KPI's (RGB para mezclar con opacidad) --- */
   --chart-1: 58 125 191;
@@ -215,8 +157,6 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(212, 14%, 18%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(210, 20%, 92%);
-  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(214, 16%, 11%);
   /* Fondo principal — no negro puro, tiene calor */
   --bg-card: hsl(213, 17%, 15%);
@@ -254,55 +194,12 @@
   --ag-color-4: #1f2429;
   --ag-color-5: #1f2429;
 
-  /* --- HEROES DE PÁGINA (PageHeader) --- */
-  --hero-gradient-1: linear-gradient(135deg, hsl(194, 31%, 16%) 0%, hsl(170, 31%, 23%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(213, 18%, 20%) 0%, hsl(213, 16%, 28%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(171, 10%, 14%) 0%, hsl(42, 23%, 22%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(170, 38%, 28%) 0%, hsl(195, 35%, 34%) 100%);
-  --hero-fg-1: #ffffff;
-  --hero-fg-muted-1: hsl(210, 20%, 93%);
-  --hero-fg-2: #ffffff;
-  --hero-fg-muted-2: hsl(210, 20%, 93%);
-  --hero-fg-4: #ffffff;
-  --hero-fg-muted-4: hsl(210, 20%, 93%);
-  --hero-fg-5: #ffffff;
-  --hero-fg-muted-5: hsl(210, 20%, 93%);
-  --ag-hero-1: #9ccfc5;
-  --ag-hero-2: #5ed0bb;
-  --ag-hero-4: #5ed0bb;
-  --ag-hero-5: #9ccfc5;
-
-  /* --- PUNTO DE VENTA: equivalente oscuro de los tokens del POS --- */
-  --pos-bg: hsl(214, 18%, 12%);
-  --pos-surface: hsl(213, 17%, 16%);
-  --pos-surface-2: hsl(213, 14%, 21%);
-  --pos-border: hsl(211, 14%, 30%);
-  --pos-border-strong: hsl(211, 16%, 42%);
-  --pos-ink: hsl(210, 25%, 93%);
-  --pos-ink-muted: hsl(210, 14%, 74%);
-  --pos-accent: #c92a2a;
-  --pos-accent-hover: #b02121;
-  --pos-accent-ink: #ffffff;
-  --pos-orange: #f0a35e;
-  --pos-orange-hover: #ffb777;
-  --pos-orange-ink: #1f140a;
-  --pos-warn-bg: hsl(35, 45%, 20%);
-  --pos-warn-border: hsl(38, 60%, 45%);
-  --pos-warn-ink: hsl(38, 90%, 76%);
-  --pos-danger-bg: hsl(0, 40%, 22%);
-  --pos-danger-ink: hsl(0, 80%, 80%);
-  --pos-focus-ring: rgba(230, 90, 90, 0.28);
-  --pos-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 60%);
   --gradient-layout: linear-gradient(180deg, hsl(213, 18%, 14%) 0%, hsl(214, 16%, 11%) 60%, hsl(214, 16%, 11%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(213, 18%, 16%), hsl(213, 16%, 13%));
   --primary-icons: hsl(170, 38%, 55%);
   /* Teal más claro para iconos sobre fondo oscuro */
-  /* El tema oscuro no puede heredar el ink oscuro del :root. */
-  --layout-text: hsl(170, 38%, 55%);
-  --layout-muted: hsl(170, 22%, 70%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 77 184 164;
@@ -355,8 +252,6 @@
   /* Tinta oscura sobre el rosa de marca: blanco sobre hsl(329,83%,52%) daba 4.1:1 */
   --on-primary: hsl(330, 70%, 6%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(0, 0%, 100%);
-  --on-hero-5: hsl(330, 60%, 14%);
   --bg-app: hsl(230, 60%, 98%);
   --bg-card: hsl(326, 100%, 99%);
   /* Tarjeta principal */
@@ -395,34 +290,11 @@
   --ag-color-4: #ffffff;
   --ag-color-5: #ffffff;
 
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     Tema de marca clara: tintas oscuras sobre heroes aclarados; las
-     partículas usan profundos de la paleta rosa/violeta. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(329, 74%, 62%) 0%, hsl(339, 81%, 74%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(344, 100%, 81%) 0%, hsl(323, 76%, 85%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(256, 55%, 68%) 0%, hsl(339, 70%, 78%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(319, 99%, 61%) 0%, hsl(0, 100%, 78%) 100%);
-  --hero-fg-1: hsl(330, 60%, 14%);
-  --hero-fg-muted-1: hsl(330, 50%, 16%);
-  --hero-fg-2: hsl(330, 60%, 14%);
-  --hero-fg-muted-2: hsl(330, 50%, 16%);
-  --hero-fg-4: hsl(330, 60%, 14%);
-  --hero-fg-muted-4: hsl(330, 50%, 16%);
-  --hero-fg-5: hsl(330, 60%, 14%);
-  --hero-fg-muted-5: hsl(330, 50%, 16%);
-  --ag-hero-1: #6b1035;
-  --ag-hero-2: #ad1457;
-  --ag-hero-4: #5b1a70;
-  --ag-hero-5: #4a1235;
-
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
   --gradient-layout: linear-gradient(180deg, hsl(339, 100%, 89%) 0%, hsl(336, 50%, 98%) 60%, hsl(0, 0%, 100%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(343, 77%, 95%), hsl(344, 76%, 85%));
   --primary-icons: hsl(334, 79%, 37%);
-  /* El fallback --primary-light daba 1.8:1 sobre el sidebar rosa claro. */
-  --layout-text: hsl(334, 79%, 37%);
-  --layout-muted: hsl(334, 35%, 35%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 237 116 133;
@@ -480,8 +352,6 @@
   /* Sobre el dorado de marca el blanco daba 1.75:1; tinta marrón oscura da 7.5:1 */
   --on-primary: hsl(32, 70%, 16%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(24, 62%, 20%);
-  --on-hero-5: hsl(205, 50%, 25%);
   --bg-app: hsl(28, 67%, 92%);
   --bg-card: hsl(46, 100%, 95%);
   /* Tarjeta principal */
@@ -520,34 +390,11 @@
   --ag-color-4: #ef6351;
   --ag-color-5: #c1967a;
 
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     Tema cálido de marca clara: tintas marrón/azul oscuras sobre heroes
-     aclarados y partículas en rojo/oro/azul profundos. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(6, 83%, 78%) 0%, hsl(0, 68%, 72%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(48, 100%, 86%) 0%, hsl(24, 100%, 78%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(21, 78%, 64%) 0%, hsl(45, 90%, 62%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(205, 97%, 77%) 0%, hsl(185, 70%, 82%) 100%);
-  --hero-fg-1: hsl(24, 62%, 18%);
-  --hero-fg-muted-1: hsl(24, 55%, 20%);
-  --hero-fg-2: hsl(24, 62%, 18%);
-  --hero-fg-muted-2: hsl(24, 55%, 20%);
-  --hero-fg-4: hsl(24, 62%, 18%);
-  --hero-fg-muted-4: hsl(24, 55%, 20%);
-  --hero-fg-5: hsl(205, 50%, 22%);
-  --hero-fg-muted-5: hsl(205, 40%, 26%);
-  --ag-hero-1: #7a1f1f;
-  --ag-hero-2: #9a3412;
-  --ag-hero-4: #7c2d12;
-  --ag-hero-5: #1e40af;
-
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
   --gradient-layout: linear-gradient(180deg, hsl(47, 99%, 71%) 0%, hsl(50, 100%, 80%) 60%, hsl(53, 100%, 97%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(53, 100%, 98%), hsl(40, 100%, 89%));
   --primary-icons: hsl(14, 58%, 52%);
-  /* Naranja/amarillo claro no llegaba a AA sobre el sidebar crema. */
-  --layout-text: hsl(24, 55%, 24%);
-  --layout-muted: hsl(24, 40%, 34%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 217 63 58;
@@ -625,8 +472,6 @@
   /* Sobre el verde de marca el blanco daba 3.1:1; verde muy oscuro da 5.5:1 */
   --on-primary: hsl(145, 70%, 8%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(145, 65%, 10%);
-  --on-hero-5: hsl(145, 60%, 13%);
   --bg-app: hsl(80, 30%, 93%);
   /* Papel crema desaturado: antes hsl(74,59%,90%) competía con las fotos
      de producto por saturación; el color grande debe dejar que el verde
@@ -676,26 +521,6 @@
   /* Flor */
   --ag-color-5: #9cc069;
   /* Oliva */
-
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     El tono 1 mantiene el verde bosque profundo con tinta clara; los tonos
-     2/4/5 son verdes pastel con tinta verde oscura y partículas profundas. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(139, 28%, 28%) 0%, hsl(99, 42%, 33%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(105, 55%, 78%) 0%, hsl(90, 45%, 86%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(150, 55%, 50%) 0%, hsl(105, 55%, 66%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(73, 60%, 54%) 0%, hsl(97, 42%, 60%) 100%);
-  --hero-fg-1: #ffffff;
-  --hero-fg-muted-1: hsl(100, 30%, 92%);
-  --hero-fg-2: hsl(145, 60%, 13%);
-  --hero-fg-muted-2: hsl(145, 35%, 21%);
-  --hero-fg-4: hsl(145, 60%, 13%);
-  --hero-fg-muted-4: hsl(145, 35%, 21%);
-  --hero-fg-5: hsl(145, 60%, 13%);
-  --hero-fg-muted-5: hsl(145, 35%, 21%);
-  --ag-hero-1: #fafdeb;
-  --ag-hero-2: #1f5e3a;
-  --ag-hero-4: #1f5e3a;
-  --ag-hero-5: #2f4f1a;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
@@ -786,8 +611,6 @@
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(0, 0%, 100%);
-  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(270, 35%, 97%);
   /* Niebla lila: el blanco puro cortaba el sueño justo debajo del header */
   --bg-card: hsl(300, 40%, 99%);
@@ -834,26 +657,6 @@
   --ag-color-4: #e9a8cb;
   --ag-color-5: #b39ddb;
 
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     Tonos 1/4/5 profundos con tinta clara; tono 2 pastel con tinta ciruela.
-     Partículas claras sobre los profundos y azul profundo sobre el pastel. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(203, 52%, 38%) 0%, hsl(272, 38%, 46%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(196, 70%, 86%) 0%, hsl(280, 45%, 90%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(258, 45%, 40%) 0%, hsl(198, 55%, 36%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(255, 45%, 38%) 0%, hsl(310, 38%, 42%) 100%);
-  --hero-fg-1: #ffffff;
-  --hero-fg-muted-1: hsl(255, 30%, 96%);
-  --hero-fg-2: hsl(268, 45%, 24%);
-  --hero-fg-muted-2: hsl(268, 25%, 35%);
-  --hero-fg-4: #ffffff;
-  --hero-fg-muted-4: hsl(255, 30%, 96%);
-  --hero-fg-5: #ffffff;
-  --hero-fg-muted-5: hsl(255, 30%, 96%);
-  --ag-hero-1: #f4f0fb;
-  --ag-hero-2: #2b6b8f;
-  --ag-hero-4: #f4f0fb;
-  --ag-hero-5: #f4f0fb;
-
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
   /* El sidebar pastel ya funcionaba y se conserva tal cual */
@@ -862,8 +665,6 @@
   --primary-icons: hsl(292, 40%, 35%);
   /* Baya-lila: antes magenta 304 suelto; ahora pariente de la tinta y
      sigue pasando ~6:1 sobre el pastel del sidebar */
-  --layout-text: hsl(292, 40%, 35%);
-  --layout-muted: hsl(280, 25%, 40%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 74 144 180;
@@ -931,8 +732,6 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(32, 81%, 94%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --on-hero-4: hsl(32, 81%, 94%);
-  --on-hero-5: hsl(32, 81%, 94%);
   --bg-app: hsl(0, 0%, 15%);
   /* Fondo principal — no negro puro, tiene calor */
   --bg-card: hsl(0, 0%, 12%);
@@ -970,56 +769,12 @@
   --ag-color-4: #1f2429;
   --ag-color-5: #5a503f;
 
-  /* --- HEROES DE PÁGINA (PageHeader) ---
-     Tema oscuro cálido: tinta crema y partículas arena/oro sobre heroes
-     ligeramente oscurecidos para sostener AA en ambos extremos. */
-  --hero-gradient-1: linear-gradient(135deg, hsl(39, 38%, 34%) 0%, hsl(11, 42%, 26%) 100%);
-  --hero-gradient-2: linear-gradient(135deg, hsl(30, 18%, 20%) 0%, hsl(0, 16%, 28%) 100%);
-  --hero-gradient-4: linear-gradient(135deg, hsl(34, 14%, 38%) 0%, hsl(18, 35%, 30%) 100%);
-  --hero-gradient-5: linear-gradient(135deg, hsl(7, 42%, 40%) 0%, hsl(13, 12%, 28%) 100%);
-  --hero-fg-1: hsl(32, 81%, 94%);
-  --hero-fg-muted-1: hsl(32, 40%, 90%);
-  --hero-fg-2: hsl(32, 81%, 94%);
-  --hero-fg-muted-2: hsl(32, 40%, 90%);
-  --hero-fg-4: hsl(32, 81%, 94%);
-  --hero-fg-muted-4: hsl(32, 40%, 90%);
-  --hero-fg-5: hsl(32, 81%, 94%);
-  --hero-fg-muted-5: hsl(32, 40%, 90%);
-  --ag-hero-1: #e7c9a9;
-  --ag-hero-2: #d9b36a;
-  --ag-hero-4: #e7c9a9;
-  --ag-hero-5: #e7c9a9;
-
-  /* --- PUNTO DE VENTA: equivalente oscuro cálido de los tokens del POS --- */
-  --pos-bg: hsl(20, 10%, 12%);
-  --pos-surface: hsl(20, 10%, 16%);
-  --pos-surface-2: hsl(20, 8%, 21%);
-  --pos-border: hsl(25, 12%, 30%);
-  --pos-border-strong: hsl(25, 14%, 42%);
-  --pos-ink: hsl(32, 30%, 93%);
-  --pos-ink-muted: hsl(32, 16%, 75%);
-  --pos-accent: #c92a2a;
-  --pos-accent-hover: #b02121;
-  --pos-accent-ink: #ffffff;
-  --pos-orange: #e9a15c;
-  --pos-orange-hover: #f5b578;
-  --pos-orange-ink: #1f140a;
-  --pos-warn-bg: hsl(35, 40%, 20%);
-  --pos-warn-border: hsl(38, 50%, 46%);
-  --pos-warn-ink: hsl(38, 85%, 78%);
-  --pos-danger-bg: hsl(0, 35%, 22%);
-  --pos-danger-ink: hsl(0, 75%, 82%);
-  --pos-focus-ring: rgba(230, 110, 90, 0.28);
-  --pos-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
-
   /* --- LAYOUT --- */
   --overlay-bg: hsla(15, 6%, 13%, 0.6);
   --gradient-layout: linear-gradient(180deg, hsl(0, 0%, 8%) 0%, hsl(0, 0%, 16%) 60%, hsl(11, 21%, 30%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(30, 3%, 25%), hsl(21, 13%, 21%));
   --primary-icons: hsl(45, 45%, 62%);
   /* Dorado cálido para iconos sobre fondo oscuro */
-  --layout-text: hsl(32, 55%, 88%);
-  --layout-muted: hsl(32, 32%, 74%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   /* Paleta cálida propia de Black Grill (antes heredaba la de Midnight Slate):
@@ -1471,180 +1226,113 @@ input[type=number] {
   outline: none;
 }
 
-/* ── Shell del POS tienda ──
-   Superficie clara y lisa con tokens propios (--pos-*): el catálogo manda y
-   la identidad de color queda en acentos (naranja en iconos/CTA, rojo en la
-   pill activa y el cobro). Sin hero ni partículas en la caja. */
+/* ── Shell del POS ── */
 .pos-shell {
-  background: var(--pos-bg);
-  color: var(--pos-ink);
+  background: var(--bg-app);
+  color: var(--text-main);
   padding-bottom: 86px;
 }
 
-.pos-header {
+.pos-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  flex-wrap: wrap;
-  padding: 12px 16px 8px;
-  background: var(--pos-bg);
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
 }
 
-.pos-header-titulo {
+.pos-topbar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.pos-header-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
+.pos-topbar-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--bg-card2);
+  flex-shrink: 0;
 }
 
-.pos-header-texto h1 {
+.pos-topbar-title {
   margin: 0;
-  color: var(--pos-ink);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  color: var(--text-main);
 }
 
-.pos-header-empresa {
+.pos-topbar-sub {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-topbar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--bg-card2);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
   max-width: 46vw;
   overflow: hidden;
-  color: var(--pos-ink-muted);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.pos-header-acciones {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.pos-sesion {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
-  max-width: 240px;
-  overflow: hidden;
-}
-
-.pos-sesion-texto {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 520px) {
-  .pos-sesion {
-    padding: 6px 10px;
-    max-width: 34vw;
+/* En escritorio la sidebar ya muestra logo y negocio: la barra queda solo con
+   el nombre de la sección como etiqueta de área (mayúsculas + tracking) y un
+   acento vertical que aporta identidad sin repetir la marca. En móvil se
+   conserva el bloque completo logo + nombre + empresa. */
+@media (min-width: 1024px) {
+  .pos-topbar {
+    min-height: 50px;
+    padding: 6px 16px;
   }
-}
 
-/* ── POS: hero compacto (solo POS restaurante) ──
-   El POS tienda ya no usa PageHeader; mesas conserva su banda con gradiente. */
-.pos-hero-fg {
-  color: var(--hero-fg, var(--on-hero-4, var(--on-primary)));
-}
+  .pos-topbar-logo,
+  .pos-topbar-sub {
+    display: none;
+  }
 
-/* Sesión del empleado en el hero (mismo alto que el chip de turno) — POS restaurante. */
-.pos-hero-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
-  max-width: 240px;
-  overflow: hidden;
-}
+  .pos-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.8rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
 
-.pos-hero-meta-texto {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 520px) {
-  .pos-hero-meta {
-    padding: 6px 10px;
-    max-width: 34vw;
+  .pos-topbar-title::before {
+    content: "";
+    width: 3px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--primary-mid);
+    flex-shrink: 0;
   }
 }
 
 .pos-content {
-  position: relative;
-  z-index: 1;
-  padding: 0 16px;
-}
-
-@media (min-width: 1024px) {
-  .pos-header {
-    flex-shrink: 0;
-    padding: 14px 16px 8px;
-  }
-}
-
-@media (max-width: 767px) {
-  .pos-content {
-    padding-bottom: 16px;
-  }
-}
-
-/* ── Shell del POS restaurante (mesas/cocina/menú) ──
-   Mismo hero compacto que el POS tienda; el contenido sube sobre el borde
-   inferior del hero sin heredar el layout de altura fija del catálogo. */
-.posr-shell {
-  background: var(--bg-app);
-  color: var(--text-main);
-  min-height: 100vh;
-  padding-bottom: 86px;
-}
-
-.posr-content {
-  position: relative;
-  z-index: 2;
-  /* Mismo solapamiento que .pos-content: -80px escritorio / -46px móvil
-     (acompaña al padding inferior del hero compacto). */
-  margin-top: -80px;
-  padding: 0 16px 24px;
-}
-
-@media (max-width: 767px) {
-  .posr-content {
-    margin-top: -46px;
-  }
+  padding: 14px 16px 0;
 }
 
 .pos-catalogo {
@@ -1660,7 +1348,8 @@ input[type=number] {
     overflow: hidden;
   }
 
-  .pos-shell > .ui-pagehero--compacto {
+  .pos-topbar {
+    position: static;
     flex-shrink: 0;
   }
 
@@ -1670,7 +1359,7 @@ input[type=number] {
     display: flex;
     align-items: stretch;
     gap: 16px;
-    padding: 0 16px 16px;
+    padding: 14px 16px 16px;
   }
 
   .pos-catalogo {
@@ -1682,15 +1371,13 @@ input[type=number] {
   }
 }
 
-/* ── Toolbar del catálogo (POS tienda) ──
-   Todo sobre la superficie clara del POS, con altura contenida: el cajero
-   gana filas de productos visibles sin perder buscador, orden ni Venta libre. */
+/* ── Toolbar del catálogo ── */
 .pos-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .pos-search-wrap {
@@ -1698,45 +1385,44 @@ input[type=number] {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink-muted);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-card);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .pos-search-wrap:focus-within {
-  border-color: var(--pos-accent);
-  box-shadow: 0 0 0 3px var(--pos-focus-ring);
+  border-color: var(--primary-mid);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .pos-search-input {
   flex: 1;
   min-width: 0;
-  height: 40px;
+  height: 42px;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--pos-ink);
+  color: var(--text-main);
   font-size: 1rem;
   font-weight: 600;
   outline: none;
 }
 
 .pos-search-input::placeholder {
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
   font-weight: 500;
 }
 
 .pos-select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 12px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -1744,8 +1430,8 @@ input[type=number] {
 }
 
 .pos-select:focus {
-  border-color: var(--pos-accent);
-  box-shadow: 0 0 0 3px var(--pos-focus-ring);
+  border-color: var(--primary-mid);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .pos-btn-soft {
@@ -1753,106 +1439,43 @@ input[type=number] {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
-  min-width: 42px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
 .pos-btn-soft:hover {
-  background: var(--pos-surface-2);
-  border-color: var(--pos-accent);
+  background: var(--bg-card2);
+  border-color: var(--primary-mid);
 }
 
 .pos-btn-soft--icon {
   padding: 0;
 }
 
-/* "Venta libre" usa el naranja como acento, no como fondo de toda la barra. */
-.pos-btn-venta-libre {
-  color: var(--pos-orange);
-}
-
-.pos-btn-venta-libre:hover {
-  background: var(--pos-surface);
-  border-color: var(--pos-orange);
-  color: var(--pos-orange-hover);
-}
-
-/* ── Pills de categoría del POS ──
-   Base clara blanca con borde crema y texto café; activa en rojo sólido.
-   Cada pill muestra el conteo de productos de su categoría. */
 .pos-cat-pills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 2px 2px 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  margin-bottom: 12px;
 }
 
-.pos-cat-pill {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.pos-cat-pills button {
   min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-}
-
-.pos-cat-pill:hover {
-  border-color: var(--pos-accent);
-}
-
-.pos-cat-pill:focus-visible {
-  outline: 2px solid var(--pos-accent);
-  outline-offset: 2px;
-}
-
-.pos-cat-pill.is-active {
-  border-color: var(--pos-accent);
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
-  font-weight: 700;
-}
-
-.pos-cat-pill-count {
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.78;
-}
-
-.pos-cat-pill.is-active .pos-cat-pill-count {
-  opacity: 0.9;
 }
 
 @media (pointer: coarse) {
-  .pos-cat-pill {
+  .pos-cat-pills button {
     min-height: 44px;
   }
 }
 
-/* ── Grid y tarjeta de producto de caja ──
-   El tamaño y la proporción de la tarjeta NO se tocan: la foto respeta la
-   relación configurada por el negocio (1:1 o 4:5) vía style.aspectRatio. */
+/* ── Grid y tarjeta de producto de caja ── */
 .pos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1873,49 +1496,21 @@ input[type=number] {
   padding: 10px;
   text-align: left;
   border-radius: 14px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-main);
   cursor: pointer;
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .pos-product:hover {
   transform: translateY(-2px);
-  border-color: var(--pos-accent);
-  box-shadow: var(--pos-shadow);
+  border-color: var(--primary-mid);
+  box-shadow: 0 6px 18px var(--primary-glow);
 }
 
 .pos-product:active {
   transform: scale(0.98);
-}
-
-.pos-product:focus-visible {
-  outline: 2px solid var(--pos-accent);
-  outline-offset: 2px;
-}
-
-/* Agotado: foto atenuada y sin interacción; el badge sigue legible. */
-.pos-product.is-agotado,
-.pos-product:disabled {
-  cursor: not-allowed;
-}
-
-.pos-product.is-agotado:hover,
-.pos-product.is-agotado:active {
-  transform: none;
-  border-color: var(--pos-border);
-  box-shadow: none;
-}
-
-.pos-product.is-agotado .pos-product-media {
-  opacity: 0.5;
-  filter: grayscale(1);
-}
-
-.pos-product.is-agotado .pos-product-name,
-.pos-product.is-agotado .pos-product-price {
-  opacity: 0.6;
 }
 
 .pos-product-media {
@@ -1927,7 +1522,7 @@ input[type=number] {
   aspect-ratio: 1;
   margin-bottom: 8px;
   border-radius: 10px;
-  background: var(--pos-surface-2);
+  background: var(--bg-card2);
   overflow: hidden;
 }
 
@@ -1946,7 +1541,7 @@ input[type=number] {
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--pos-ink);
+  color: var(--text-main);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1957,7 +1552,7 @@ input[type=number] {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--pos-ink);
+  color: var(--primary-dark);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1976,27 +1571,20 @@ input[type=number] {
   gap: 3px;
   padding: 2px 6px;
   border-radius: 6px;
-  border: 1px solid transparent;
-  background: var(--pos-surface-2);
-  color: var(--pos-ink-muted);
+  background: var(--bg-card2);
+  color: var(--text-muted);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
-.pos-badge--warn {
-  background: var(--pos-warn-bg);
-  border-color: var(--pos-warn-border);
-  color: var(--pos-warn-ink);
-}
-
 .pos-badge--danger {
-  background: var(--pos-danger-bg);
-  color: var(--pos-danger-ink);
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 .pos-badge--accent {
-  color: var(--pos-orange);
+  color: var(--primary-alter);
 }
 
 .pos-empty {
@@ -2009,16 +1597,16 @@ input[type=number] {
   padding: 44px 20px;
   text-align: center;
   border-radius: 16px;
-  border: 1.5px dashed var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink-muted);
+  border: 1.5px dashed var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-muted);
 }
 
 .pos-empty h2 {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--pos-ink);
+  color: var(--text-main);
   text-transform: none;
 }
 
@@ -2030,19 +1618,9 @@ input[type=number] {
   line-height: 1.5;
 }
 
-.pos-empty .btn-primary {
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
-  box-shadow: none;
-}
-
 /* ── Ticket (riel desktop) ── */
 .pos-ticket-rail {
   display: none;
-  background: var(--pos-surface);
-  border: 1px solid var(--pos-border);
-  color: var(--pos-ink);
-  box-shadow: var(--pos-shadow);
 }
 
 @media (min-width: 1024px) {
@@ -2062,7 +1640,7 @@ input[type=number] {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px 12px 16px;
-  border-bottom: 1px solid var(--pos-border);
+  border-bottom: 1px solid var(--border-light);
   flex-shrink: 0;
 }
 
@@ -2073,11 +1651,7 @@ input[type=number] {
   gap: 8px;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--pos-ink);
-}
-
-.pos-ticket-title > svg {
-  color: var(--pos-orange);
+  color: var(--text-main);
 }
 
 .pos-ticket-count {
@@ -2088,8 +1662,8 @@ input[type=number] {
   height: 24px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
+  background: var(--primary-mid);
+  color: var(--on-primary);
   font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -2114,7 +1688,7 @@ input[type=number] {
   gap: 10px;
   padding: 28px 12px;
   text-align: center;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -2126,16 +1700,16 @@ input[type=number] {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--pos-surface-2);
-  color: var(--pos-ink-muted);
+  background: var(--bg-card2);
+  color: var(--primary-light);
 }
 
 .pos-ticket-foot {
   flex-shrink: 0;
   padding: 12px 16px 14px;
-  border-top: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  border-radius: 0 0 15px 15px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-card);
+  border-radius: 0 0 16px 16px;
 }
 
 .pos-ticket-total {
@@ -2149,13 +1723,13 @@ input[type=number] {
 .pos-ticket-total-label {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
 }
 
 .pos-ticket-total-value {
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--pos-ink);
+  color: var(--primary-dark);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -2168,39 +1742,29 @@ input[type=number] {
   width: 100%;
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 12px;
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
+  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  color: var(--on-primary);
   font-size: 0.95rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  box-shadow: none;
-  transition: background 150ms ease, transform 100ms ease;
+  box-shadow: var(--btn-shadow);
+  transition: opacity 150ms ease, transform 100ms ease;
 }
 
 .pos-btn-cobrar:hover {
-  background: var(--pos-accent-hover);
+  opacity: 0.9;
 }
 
 .pos-btn-cobrar:active {
   transform: scale(0.99);
 }
 
-.pos-btn-cobrar:focus-visible {
-  outline: 2px solid var(--pos-accent);
-  outline-offset: 2px;
-}
-
-/* Deshabilitado desde el ticket vacío: se lee como botón inactivo, no como
-   una versión translúcida que parece pulsable. */
 .pos-btn-cobrar:disabled {
-  background: var(--pos-surface-2);
-  border-color: var(--pos-border);
-  color: var(--pos-ink-muted);
+  opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
 }
 
 .pos-vaciar {
@@ -2210,7 +1774,7 @@ input[type=number] {
   min-height: 40px;
   border: none;
   background: transparent;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: underline;
@@ -2219,7 +1783,7 @@ input[type=number] {
 }
 
 .pos-vaciar:hover {
-  color: var(--pos-accent);
+  color: var(--error-text);
 }
 
 /* ── Renglón del ticket ── */
@@ -2229,8 +1793,8 @@ input[type=number] {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface-2);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card2);
 }
 
 .pos-item-head {
@@ -2252,7 +1816,7 @@ input[type=number] {
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--pos-ink);
+  color: var(--text-main);
   overflow-wrap: anywhere;
 }
 
@@ -2267,14 +1831,14 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
 
 .pos-item-remove:hover {
-  background: var(--pos-danger-bg);
-  color: var(--pos-danger-ink);
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 @media (pointer: coarse) {
@@ -2296,8 +1860,8 @@ input[type=number] {
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  border: 1.5px solid var(--pos-border);
-  background: var(--pos-surface);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-card);
 }
 
 .pos-stepper-btn {
@@ -2309,7 +1873,7 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--pos-ink);
+  color: var(--primary-dark);
   font-size: 1.15rem;
   font-weight: 800;
   line-height: 1;
@@ -2317,7 +1881,7 @@ input[type=number] {
 }
 
 .pos-stepper-btn:hover {
-  background: var(--pos-surface-2);
+  background: var(--bg-card2);
 }
 
 @media (pointer: coarse) {
@@ -2332,7 +1896,7 @@ input[type=number] {
   height: 34px;
   border: none;
   background: transparent;
-  color: var(--pos-ink);
+  color: var(--text-main);
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
@@ -2359,9 +1923,9 @@ input[type=number] {
   min-height: 40px;
   padding: 6px 10px;
   border-radius: 10px;
-  border: 1.5px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 1rem;
   font-weight: 700;
   text-align: right;
@@ -2370,8 +1934,8 @@ input[type=number] {
 }
 
 .pos-price-input:focus {
-  border-color: var(--pos-accent);
-  box-shadow: 0 0 0 3px var(--pos-focus-ring);
+  border-color: var(--primary-mid);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 @media (pointer: coarse) {
@@ -2392,18 +1956,18 @@ input[type=number] {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
 }
 
 .pos-item-subtotal-value {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--pos-ink);
+  color: var(--primary-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .pos-item-opts {
-  border-top: 1px solid var(--pos-border);
+  border-top: 1px solid var(--border-light);
   padding-top: 6px;
 }
 
@@ -2413,7 +1977,7 @@ input[type=number] {
   gap: 5px;
   min-height: 36px;
   padding: 4px 0;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2442,7 +2006,7 @@ input[type=number] {
   width: 58px;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--pos-ink-muted);
+  color: var(--text-muted);
 }
 
 .pos-item-opts select {
@@ -2467,11 +2031,11 @@ input[type=number] {
   padding: 0 16px;
   border: none;
   border-radius: 16px;
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
+  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  color: var(--on-primary);
   font-size: 0.92rem;
   font-weight: 800;
-  box-shadow: var(--pos-shadow);
+  box-shadow: 0 10px 28px var(--primary-glow);
   cursor: pointer;
 }
 
@@ -2483,7 +2047,7 @@ input[type=number] {
   height: 26px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(127, 127, 127, 0.28);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
@@ -2936,89 +2500,16 @@ select.pos-input {
     transition: none;
   }
 }
-/* ── PageHeader: tokens de hero ──
-   Cada tono enlaza su degradado, tinta y tinta atenuada con los tokens del
-   tema (--hero-*-N). Así el título y el subtítulo cumplen AA en los 7 temas
-   sin colores hardcodeados por página. El degradado de hero es propio para
-   no alterar los --gradient-N que usan botones y el resto de la app. */
-.ui-pagehero {
-  position: relative;
-  overflow: hidden;
-  background: var(--hero-bg);
-}
-.ui-pagehero--tono-1 {
-  --hero-bg: var(--hero-gradient-1, var(--gradient-1));
-  --hero-fg: var(--hero-fg-1);
-  --hero-fg-muted: var(--hero-fg-muted-1);
-}
-.ui-pagehero--tono-2 {
-  --hero-bg: var(--hero-gradient-2, var(--gradient-2));
-  --hero-fg: var(--hero-fg-2);
-  --hero-fg-muted: var(--hero-fg-muted-2);
-}
-.ui-pagehero--tono-4 {
-  --hero-bg: var(--hero-gradient-4, var(--gradient-4));
-  --hero-fg: var(--hero-fg-4);
-  --hero-fg-muted: var(--hero-fg-muted-4);
-}
-.ui-pagehero--tono-5 {
-  --hero-bg: var(--hero-gradient-5, var(--gradient-5));
-  --hero-fg: var(--hero-fg-5);
-  --hero-fg-muted: var(--hero-fg-muted-5);
-}
-.ui-pagehero-titulo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 6px;
-  color: var(--hero-fg);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.ui-pagehero-subtitulo {
-  margin: 0 0 4px;
-  color: var(--hero-fg-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-}
-
 /* ── Hero compacto (PageHeader compacto) ──
    Banda baja para páginas cuyos controles funcionales se superponen al borde
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
 .ui-pagehero--compacto {
-  /* El padding superior alinea el título con el top del logo de la sidebar
-     en escritorio (32px; en móvil 24px) y mantiene el fondo del hero nacido
-     en el top. El padding inferior de 100px se compensa con -80px en el
-     contenido: el hero llega como máximo a la mitad de las pills. */
-  padding: 32px 24px 100px;
-}
-.ui-pagehero--compacto .ui-pagehero-titulo {
-  margin: 0;
-  font-size: 1.5rem;
-}
-.ui-pagehero--compacto .ui-pagehero-subtitulo {
-  margin: 0;
-}
-
-/* Acciones a la derecha del título del hero (PageHeader). Si no caben,
-   bajan a una fila propia alineadas a la derecha en vez de desbordar. */
-.ui-pagehero-acciones {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex-shrink: 0;
-  max-width: 100%;
-  margin-left: auto;
-  pointer-events: auto;
+  padding: 16px 24px 52px;
 }
 
 @media (max-width: 767px) {
   .ui-pagehero--compacto {
-    padding: 24px 16px 60px;
+    padding: 12px 16px 40px;
   }
 }
 
@@ -3035,21 +2526,20 @@ select.pos-input {
 
 .est-content {
   /* Remonta los controles sobre el borde inferior del hero compacto: así el
-     Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío.
-     -80px acompaña al padding inferior de 100px del hero. */
+     Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío. */
   position: relative;
   z-index: 1;
-  margin: -80px auto 0;
+  margin: -32px auto 0;
   padding: 0 16px;
   max-width: 1400px;
   width: 100%;
 }
 
 /* Mismo corte que .ui-pagehero--compacto en móvil: el solapamiento debe
-   ajustarse al padding inferior móvil del hero (60px) en todo su rango. */
+   ajustarse al padding inferior móvil del hero (40px) en todo su rango. */
 @media (max-width: 767px) {
   .est-content {
-    margin-top: -46px;
+    margin-top: -26px;
     padding: 0 12px;
   }
 }
@@ -4262,42 +3752,31 @@ select.pos-input {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .pos-turno-chip:hover {
-  border-color: var(--pos-accent);
-  background: var(--pos-surface-2);
+  border-color: var(--primary-mid);
+  background: var(--primary-soft);
 }
 
 .pos-turno-chip.is-abierto {
-  border-color: var(--pos-border-strong);
-  background: var(--pos-surface);
-  color: var(--pos-ink);
+  border-color: var(--success-main);
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
-.pos-turno-chip.is-abierto:hover {
-  border-color: var(--pos-accent);
-}
-
-/* Sin turno es una acción principal ("Abrir turno"), no un estado apagado:
-   naranja sólido para que el cajero la reconozca como botón. */
 .pos-turno-chip.is-sin-turno {
-  border-color: var(--pos-orange);
-  background: var(--pos-orange);
-  color: var(--pos-orange-ink);
-}
-
-.pos-turno-chip.is-sin-turno:hover {
-  border-color: var(--pos-orange-hover);
-  background: var(--pos-orange-hover);
+  border-color: #e0a84a;
+  background: var(--bg-warning, #fff7e6);
+  color: #8a5a00;
 }
 
 .pos-turno-chip-texto {
@@ -4306,13 +3785,21 @@ select.pos-input {
   text-overflow: ellipsis;
 }
 
-/* Punto estático que conserva el estado de turno dentro del diálogo. */
 .pos-turno-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: currentColor;
   flex-shrink: 0;
+}
+
+.pos-turno-chip.is-sin-turno .pos-turno-dot {
+  animation: turno-pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes turno-pulso {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
 }
 
 @media (max-width: 520px) {
@@ -4383,4 +3870,10 @@ select.pos-input {
 
 .turno-resumen-item.is-destacado > strong {
   color: var(--success-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-turno-chip.is-sin-turno .pos-turno-dot {
+    animation: none;
+  }
 }
