@@ -14,8 +14,8 @@ import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
-import { nombreCatalogoMin } from "@/lib/nombre-catalogo"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
@@ -24,6 +24,7 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 type Props = CatalogoPlantillaProps
 
 export default function CatalogoGridCard({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, giro }: Props) {
+    const { t, tCategoria } = useCatalogoI18n()
     // ── Nav de categorías por anclas (sticky) ──
     const agrupados = agruparPorCategoria(productos)
     const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
@@ -92,7 +93,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                             background: "rgba(239,68,68,0.95)", color: "#fff",
                             fontSize: "0.7rem", fontWeight: 800,
                             padding: "4px 10px", borderRadius: 12,
-                        }}>Agotado</span>
+                        }}>{t("comun.agotado")}</span>
                     )}
                 </div>
 
@@ -153,7 +154,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                     textTransform: "uppercase",
                                     color: `color-mix(in srgb, ${tema.text} 35%, transparent)`,
                                 }}>
-                                    {p.sufijo_precio ? `Por ${p.sufijo_precio}` : "Precio"}
+                                    {p.sufijo_precio ? t("comun.por", { sufijo: p.sufijo_precio }) : t("comun.precio")}
                                 </p>
                                 {config.mostrar_precios && (
                                     <p style={{
@@ -165,7 +166,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                         fontVariantNumeric: "tabular-nums",
                                         color: tema.primaryDark,
                                     }}>
-                                        {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>desde </span>}
+                                        {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 600, opacity: 0.65, marginRight: 3 }}>{t("comun.desde")} </span>}
                                         {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
                                             ? <>{fmtMoneda(p.precio_min)} – {fmtMoneda(p.precio_max)}</>
                                             : fmtMoneda(min.precio)}
@@ -180,7 +181,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                     padding: "3px 8px", borderRadius: 10,
                                     border: `1px solid ${tema.border}`,
                                 }}>
-                                    {p.stock_total} en stock
+                                    {t("comun.en_stock", { n: p.stock_total })}
                                 </span>
                             )}
                         </div>
@@ -232,11 +233,14 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
             {nav.habilitada && (
                 <NavCategorias
                     categorias={categoriasOrdenadas}
+                    etiquetas={Object.fromEntries(categoriasOrdenadas.map(c => [c, tCategoria(c)]))}
                     activa={nav.catActiva}
                     pegada={nav.pegada}
                     topSticky={nav.topSticky}
                     onChange={nav.saltarA}
-                    ariaLabel={`Categorías del ${nombreCatalogoMin(giro)}`}
+                    ariaLabel={t("comun.categorias_catalogo", {
+                        nombre: giro === "restaurante" ? t("view.nombre_min_menu") : t("view.nombre_min_catalogo"),
+                    })}
                     conteos={conteosCategorias}
                     tema={tema}
                 />
@@ -245,7 +249,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
             <main style={{ maxWidth: 1100, margin: "0 auto", padding: "16px 20px 60px" }}>
                 {productos.length === 0 ? (
                     <div style={{ textAlign: "center", padding: 60, color: tema.textMuted }}>
-                        <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>No se encontraron productos.</p>
+                        <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>{t("comun.sin_resultados")}</p>
                     </div>
                 ) : !agrupado ? (
                     /* Modo plano: grid sin encabezados */
@@ -275,7 +279,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                             color: tema.text,
                                             textTransform: "none",
                                         }}>
-                                            {categoria}
+                                            {tCategoria(categoria)}
                                         </h2>
                                         <span style={{
                                             fontSize: "0.68rem",
@@ -285,7 +289,9 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                             color: `color-mix(in srgb, ${tema.text} 30%, transparent)`,
                                             whiteSpace: "nowrap",
                                         }}>
-                                            {items.length} {items.length === 1 ? "opción" : "opciones"}
+                                            {items.length === 1
+                                                ? t("comun.opcion", { n: 1 })
+                                                : t("comun.opciones", { n: items.length })}
                                         </span>
                                     </div>
 

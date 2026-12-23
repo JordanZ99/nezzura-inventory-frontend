@@ -228,6 +228,61 @@ export interface RespuestaCatalogo {
     contacto?: ContactoNegocio;
     /** Giro del negocio ('restaurante' | 'tienda' | 'servicios') para textos públicos. */
     giro?: string;
+    /** Idiomas activos además del español (migración 104). */
+    idiomas?: IdiomaDisponible[];
+}
+
+/** Idioma traducido disponible para el catálogo público. */
+export interface IdiomaDisponible {
+    codigo: string;
+    nombre: string;
+}
+
+/** Contenido traducible de la configuración (JSON de catalogo_traducciones). */
+export interface TraduccionConfigContenido {
+    titulo?: string;
+    subtitulo?: string;
+    anuncio_texto?: string;
+    mensaje_cierre?: string;
+    canasta_mensaje?: string;
+}
+
+export interface TraduccionHeroContenido {
+    texto?: string;
+}
+
+export interface TraduccionCategoriaContenido {
+    /** Nombre corto para etiquetas/tags (ej. Bebidas → Drinks). */
+    nombre?: string;
+    /** Título de la sección en el menú (catalogo_meta.titulo). */
+    titulo?: string;
+    nota?: string;
+}
+
+export interface TraduccionProductoContenido {
+    nombre?: string;
+    descripcion?: string;
+    sufijo_precio?: string;
+}
+
+/** JSON por idioma del contenido del negocio (migración 104). */
+export interface TraduccionCatalogo {
+    config?: TraduccionConfigContenido;
+    /** Textos del hero por id de elemento (el.muk…). */
+    hero?: Record<string, TraduccionHeroContenido>;
+    /** Clave = nombre interno original de la categoría. */
+    categorias?: Record<string, TraduccionCategoriaContenido>;
+    /** Clave = nombre original del producto en español. */
+    productos?: Record<string, TraduccionProductoContenido>;
+    /** Clave = id de la variación (string) → nombre traducido. */
+    variaciones?: Record<string, string>;
+}
+
+/** Respuesta de GET /public/catalogo/{slug}/traduccion/{idioma}. */
+export interface RespuestaTraduccionCatalogo {
+    idioma: string;
+    contenido: TraduccionCatalogo;
+    actualizado_en?: string | null;
 }
 
 /** Contrato que CatalogoView pasa a cada plantilla (mapa TEMPLATES). */

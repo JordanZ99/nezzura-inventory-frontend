@@ -16,7 +16,9 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
-import { nombreCatalogoMin } from "@/lib/nombre-catalogo"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
+import { esGiroRestaurante } from "@/lib/nombre-catalogo"
+import type { ClaveTextoCatalogo } from "@/lib/i18n/catalogo"
 import type { VariacionPublica } from "@/types"
 
 type VariacionCanasta = Pick<VariacionPublica, "id" | "nombre" | "precio" | "stock">
@@ -51,32 +53,43 @@ function resolverImagen(url: string): string {
 
 const fmt = (n: number) => fmtMoneda(n)
 
+type TraductorCanasta = (clave: ClaveTextoCatalogo, vars?: Record<string, string | number>) => string
+
 /** Cuerpo del mensaje del pedido (compartido por ambos destinos).
  *  apertura: texto del tenant o el saludo por defecto (sin emoji: emojis
  *  de saludo se ven mal en algunos dispositivos y quedaron fuera de marca). */
-function textoPedido(apertura: string, items: ItemCanasta[], total: number, nota: string, giro?: string): string {
+function textoPedido(
+    apertura: string,
+    items: ItemCanasta[],
+    total: number,
+    nota: string,
+    giro: string | undefined,
+    t: TraductorCanasta,
+): string {
     const lineas = items.map(i =>
         `• ${i.cantidad}x ${i.producto}${i.variacion ? ` (${i.variacion})` : ""} — ${fmt(i.cantidad * i.precio)}`
     )
+    const nombre = esGiroRestaurante(giro) ? t("canasta.nombre_menu") : t("canasta.nombre_catalogo")
     return (
         `${apertura}\n\n` +
         `${lineas.join("\n")}\n\n` +
-        `Total: ${fmt(total)}\n\n` +
+        `${t("canasta.pedido_total", { total: fmt(total) })}\n\n` +
         // La nota del cliente viaja en el mensaje (ambos destinos)
-        (nota.trim() ? `Nota: ${nota.trim()}\n\n` : "") +
-        `Pedido armado desde su ${nombreCatalogoMin(giro)} en línea.`
+        (nota.trim() ? `${t("canasta.pedido_nota", { nota: nota.trim() })}\n\n` : "") +
+        t("canasta.pedido_pie", { nombre })
     )
 }
 
 export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, variacionesPorProducto, giro, onClose }: Props) {
     const { items, cambiarCantidad, cambiarVariacion, quitar, vaciar, totalPrecio } = useCanasta()
+    const { t } = useCatalogoI18n()
     // Aviso inline para el flujo Instagram (el mensaje se copia, no viaja en el link)
     const [aviso, setAviso] = useState("")
     // Nota libre del cliente para el pedido (viaja en el mensaje de ambos destinos)
     const [nota, setNota] = useState("")
     // Apertura del pedido: el texto del tenant manda; vacío = saludo default
     // con el nombre del catálogo (sin emoji, mig 084).
-    const apertura = mensaje.trim() || `¡Hola ${titulo}! Quiero hacer un pedido:`
+    const apertura = mensaje.trim() || t("canasta.saludo", { titulo })
 
     // ── Bottom sheet SOLO en pantalla chica ──
     // En móvil el drawer ancla al borde inferior (patrón natural de canasta).
@@ -101,15 +114,15 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
     // sus datos llenos (sin teléfono no hay wa.me; sin usuario no hay DM).
     const puedeComprar = items.length > 0 && (destino === "instagram" ? instagramOk : telefonoOk)
     const sinDatos = destino === "instagram"
-        ? "Configura tu Instagram en Datos del negocio para recibir pedidos."
-        : "Configura tu teléfono en Datos del negocio para recibir pedidos."
+        ? t("canasta.sin_instagram")
+        : t("canasta.sin_telefono")
 
     /** WhatsApp: el mensaje viaja completo en el link (?text=) */
     const comprarWhatsApp = () => {
         const tel = normalizarTelefono(contacto.telefono)
         if (!tel) return
         window.open(
-            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(apertura, items, totalPrecio, nota, giro))}`,
+            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(apertura, items, totalPrecio, nota, giro, t))}`,
             "_blank", "noopener"
         )
     }
@@ -117,14 +130,14 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
     /** Instagram: NO acepta texto pre-cargado en DMs. Se copia el pedido al
      *  portapapeles y se abre el chat; el cliente pega y envía. */
     const comprarInstagram = async () => {
-        const texto = textoPedido(apertura, items, totalPrecio, nota, giro)
+        const texto = textoPedido(apertura, items, totalPrecio, nota, giro, t)
         try {
             await navigator.clipboard.writeText(texto)
-            setAviso("Copiamos tu pedido al portapapeles: pégalo en el chat de Instagram y envíalo.")
+            setAviso(t("canasta.aviso_instagram"))
         } catch {
             // Sin clipboard API (navegador viejo o permiso denegado): abrir de
             // todos modos el chat; el cliente puede copiar a mano del drawer.
-            setAviso("No pudimos copiar automáticamente. Abre el chat y escríbenos tu pedido.")
+            setAviso(t("canasta.aviso_sin_clipboard"))
         }
         // Si el tenant guardó una URL completa se respeta; si guardó @usuario
         // o usuario, se arma el deep link de DM oficial de Instagram.
@@ -176,7 +189,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                 }}>
                     <Icon name="ShoppingBasket" size={20} color="var(--primary-mid)" />
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", flex: 1 }}>
-                        Tu canasta
+                        {t("canasta.tu_canasta")}
                     </p>
                     {items.length > 0 && (
                         <button
@@ -187,12 +200,12 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                 padding: "4px 8px", borderRadius: 8,
                             }}
                         >
-                            Vaciar
+                            {t("comun.vaciar")}
                         </button>
                     )}
                     <button
                         onClick={onClose}
-                        aria-label="Cerrar"
+                        aria-label={t("comun.cerrar")}
                         style={{
                             width: 32, height: 32, borderRadius: "50%",
                             border: "none", background: "var(--bg)",
@@ -209,10 +222,10 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                     <div style={{ textAlign: "center", padding: "48px 24px", color: "var(--text-muted)" }}>
                         <Icon name="ShoppingBasket" size={44} color="var(--border-light)" />
                         <p style={{ margin: "12px 0 0", fontSize: "0.9rem", fontWeight: 600 }}>
-                            Tu canasta está vacía.
+                            {t("canasta.vacia")}
                         </p>
                         <p style={{ margin: "4px 0 0", fontSize: "0.8rem" }}>
-                            Toca la canasta en cualquier producto para agregarlo.
+                            {t("canasta.vacia_hint")}
                         </p>
                     </div>
                 ) : (
@@ -300,7 +313,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
                                         <button
                                             onClick={() => cambiarCantidad(clave, item.cantidad - 1)}
-                                            aria-label="Quitar uno"
+                                            aria-label={t("canasta.quitar_uno")}
                                             style={{
                                                 width: 28, height: 28, borderRadius: 8,
                                                 border: "1px solid var(--border-light)",
@@ -315,7 +328,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                         </span>
                                         <button
                                             onClick={() => cambiarCantidad(clave, item.cantidad + 1)}
-                                            aria-label="Agregar uno"
+                                            aria-label={t("canasta.agregar_uno")}
                                             style={{
                                                 width: 28, height: 28, borderRadius: 8,
                                                 border: "1px solid var(--border-light)",
@@ -327,7 +340,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                         </button>
                                         <button
                                             onClick={() => quitar(clave)}
-                                            aria-label="Eliminar de la canasta"
+                                            aria-label={t("canasta.eliminar")}
                                             style={{
                                                 width: 28, height: 28, borderRadius: 8,
                                                 border: "none", background: "transparent",
@@ -348,7 +361,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                             padding: "14px 0",
                         }}>
                             <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6 }}>
-                                Total
+                                {t("canasta.total")}
                             </span>
                             <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
                                 {fmt(totalPrecio)}
@@ -379,7 +392,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                         <textarea
                             value={nota}
                             onChange={e => setNota(e.target.value.slice(0, 500))}
-                            placeholder="Nota para tu pedido (opcional): colores, entrega a domicilio, hora preferida…"
+                            placeholder={t("canasta.nota_placeholder")}
                             rows={2}
                             maxLength={500}
                             style={{
@@ -408,7 +421,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                             }}
                         >
                             <Icon name={destino === "instagram" ? "Camera" : "MessageCircle"} size={18} />
-                            Pedir por {destino === "instagram" ? "Instagram" : "WhatsApp"}
+                            {t("canasta.pedir_por", { destino: destino === "instagram" ? "Instagram" : "WhatsApp" })}
                         </button>
                     </div>
                 )}

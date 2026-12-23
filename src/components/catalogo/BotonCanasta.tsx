@@ -14,6 +14,7 @@
 import { useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 
 interface Props {
     producto: string
@@ -29,6 +30,7 @@ interface Props {
 
 export default function BotonCanasta({ producto, precio, variacion, imagen, sufijo_precio, onElegirVariacion, tema, tamano = 40 }: Props) {
     const { habilitada, agregar } = useCanasta()
+    const { t } = useCatalogoI18n()
     // Feedback efímero: el ícono cambia a palomita un instante al agregar
     const [agregado, setAgregado] = useState(false)
 
@@ -48,8 +50,8 @@ export default function BotonCanasta({ producto, precio, variacion, imagen, sufi
     return (
         <button
             onClick={handleClick}
-            aria-label={`Agregar ${producto} a la canasta`}
-            title="Agregar a la canasta"
+            aria-label={t("comun.agregar_producto_canasta", { producto })}
+            title={t("comun.agregar_canasta")}
             style={{
                 width: tamano, height: tamano, borderRadius: "50%",
                 /* Relleno de marca (antes: bg-card + borde casi igual al

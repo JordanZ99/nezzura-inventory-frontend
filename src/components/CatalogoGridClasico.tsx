@@ -14,6 +14,7 @@ import { useState, useRef, useCallback, useEffect } from "react"
 import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
@@ -22,6 +23,7 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
 export default function CatalogoGridClasico({ productos, config, tema, agrupado = false, onAbrirProducto, ordenCategorias }: Props) {
+    const { t, tCategoria } = useCatalogoI18n()
     // ── Estado del modo agrupado ──
     const [expandidas, setExpandidas] = useState<Set<string>>(() => new Set())
     const [esMovil, setEsMovil] = useState<boolean>(() =>
@@ -124,7 +126,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                             fontSize: "0.7rem", fontWeight: 800,
                             padding: "4px 10px", borderRadius: 12,
                         }}>
-                            Agotado
+                            {t("comun.agotado")}
                         </span>
                     )}
                     {config.mostrar_stock && !esSinStock && !agotado && p.stock_total <= 5 && (
@@ -134,7 +136,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                             fontSize: "0.7rem", fontWeight: 800,
                             padding: "4px 10px", borderRadius: 12,
                         }}>
-                            ¡Últimas {p.stock_total}!
+                            {t("comun.ultimas", { n: p.stock_total })}
                         </span>
                     )}
                 </div>
@@ -147,7 +149,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                             fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase",
                             color: tema.primary, letterSpacing: 0.8,
                         }}>
-                            {(p.categoria || ["Otros"]).join(", ")}
+                            {(p.categoria || ["Otros"]).map(c => tCategoria(c === "Otros" ? "Otros" : c)).join(", ")}
                         </span>
                     )}
                     {/* Nombre */}
@@ -194,13 +196,13 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                             p.precio_max > p.precio_min
                                         return (
                                             <span>
-                                                {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 700, opacity: 0.7, marginRight: 2 }}>desde </span>}
+                                                {min.desde && <span style={{ fontSize: "0.7rem", fontWeight: 700, opacity: 0.7, marginRight: 2 }}>{t("comun.desde")} </span>}
                                                 {rango
                                                     ? <>{fmtMoneda(p.precio_min!)} – {fmtMoneda(p.precio_max!)}</>
                                                     : fmtMoneda(min.precio)}
                                                 {p.sufijo_precio && (
                                                     <span style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.75, marginLeft: 4 }}>
-                                                        Por {p.sufijo_precio}
+                                                        {t("comun.por", { sufijo: p.sufijo_precio })}
                                                     </span>
                                                 )}
                                             </span>
@@ -216,7 +218,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                     color: tema.textMuted,
                                     background: tema.bg, padding: "3px 8px", borderRadius: 8,
                                 }}>
-                                    {p.stock_total} en stock
+                                    {t("comun.en_stock", { n: p.stock_total })}
                                 </span>
                             )}
                         </div>
@@ -299,7 +301,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                 <style>{`.fila-categoria { -ms-overflow-style: none; scrollbar-width: none; } .fila-categoria::-webkit-scrollbar { display: none; }`}</style>
                 {productos.length === 0 ? (
                     <div style={{ textAlign: "center", padding: 60, color: tema.textMuted }}>
-                        <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>No se encontraron productos.</p>
+                        <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>{t("comun.sin_resultados")}</p>
                     </div>
                 ) : (
                     categorias.map(cat => {
@@ -319,7 +321,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                         textTransform: "uppercase",
                                         letterSpacing: 1.2,
                                     }}>
-                                        {cat}
+                                        {tCategoria(cat)}
                                     </h2>
                                     <div style={{ flex: 1, height: 1.5, background: tema.border, borderRadius: 1 }} />
                                 </div>
@@ -342,7 +344,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                                 onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
                                             >
                                                 <Icon name="ChevronUp" size={16} />
-                                                Ver menos
+                                                {t("comun.ver_menos")}
                                             </button>
                                         </div>
                                     </>
@@ -353,7 +355,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                             {esCarrusel && (
                                                 <button
                                                     onClick={() => scrollFila(cat, -1)}
-                                                    aria-label={`Ver anteriores de ${cat}`}
+                                                    aria-label={t("comun.ver_anteriores", { cat: tCategoria(cat) })}
                                                     style={{ ...estiloFlecha, left: -8 }}
                                                     onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
                                                     onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
@@ -381,7 +383,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                             {esCarrusel && (
                                                 <button
                                                     onClick={() => scrollFila(cat, 1)}
-                                                    aria-label={`Ver siguientes de ${cat}`}
+                                                    aria-label={t("comun.ver_siguientes", { cat: tCategoria(cat) })}
                                                     style={{ ...estiloFlecha, right: -8 }}
                                                     onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
                                                     onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
@@ -399,7 +401,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                                                     onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
                                                 >
                                                     <Icon name="ChevronDown" size={16} />
-                                                    Ver todos ({items.length})
+                                                    {t("comun.ver_todos", { n: items.length })}
                                                 </button>
                                             </div>
                                         )}
@@ -418,7 +420,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
         <main style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 20px 60px" }}>
             {productos.length === 0 ? (
                 <div style={{ textAlign: "center", padding: 60, color: tema.textMuted }}>
-                    <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>No se encontraron productos.</p>
+                    <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>{t("comun.sin_resultados")}</p>
                 </div>
             ) : (
                 <div style={{

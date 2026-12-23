@@ -16,6 +16,7 @@ import { useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { fmtMoneda } from "@/lib/formato"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 
 import type { VariacionPublica } from "@/types"
 
@@ -30,6 +31,7 @@ interface Props {
 
 export default function PillsVariacion({ producto, variaciones, imagen, tema }: Props) {
     const { habilitada, agregar } = useCanasta()
+    const { t } = useCatalogoI18n()
     // id de la variación recién agregada (feedback de palomita)
     const [agregada, setAgregada] = useState<number | null>(null)
 
@@ -76,7 +78,7 @@ export default function PillsVariacion({ producto, variaciones, imagen, tema }: 
                         </span>
                         {agotada && (
                             <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.66rem" }}>
-                                Agotado
+                                {t("comun.agotado")}
                             </span>
                         )}
                     </button>

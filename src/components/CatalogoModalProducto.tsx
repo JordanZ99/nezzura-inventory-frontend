@@ -14,9 +14,9 @@ import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { fmtMoneda } from "@/lib/formato"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
-import { nombreCatalogo } from "@/lib/nombre-catalogo"
 import type { CatalogoConfigPublico, PaletaTema, ProductoPublico } from "@/types"
 
 interface Props {
@@ -79,6 +79,7 @@ async function descargarImagen(url: string, nombre: string) {
 }
 
 export default function CatalogoModalProducto({ producto, config, tema, giro, onClose, listaNavegable, onNavegar }: Props) {
+    const { t, tCategoria } = useCatalogoI18n()
     const variaciones = producto.variaciones || []
     // Si el producto tiene variaciones, las agotadas no se pueden elegir (se
     // muestran deshabilitadas con su badge "Agotado"). Compuestos y servicios
@@ -343,8 +344,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 {idx > 0 && (
                                     <button
                                         onClick={e => { e.stopPropagation(); onNavegar?.(lista[idx - 1]) }}
-                                        aria-label="Platillo anterior"
-                                        title="Platillo anterior (Shift + ←)"
+                                        aria-label={t("modal.platillo_anterior")}
+                                        title={t("modal.platillo_anterior_title")}
                                         style={{
                                             position: "absolute", top: "50%", right: "calc(100% + 12px)",
                                             transform: "translateY(-50%)", zIndex: 30,
@@ -363,8 +364,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 {idx < lista.length - 1 && (
                                     <button
                                         onClick={e => { e.stopPropagation(); onNavegar?.(lista[idx + 1]) }}
-                                        aria-label="Platillo siguiente"
-                                        title="Platillo siguiente (Shift + →)"
+                                        aria-label={t("modal.platillo_siguiente")}
+                                        title={t("modal.platillo_siguiente_title")}
                                         style={{
                                             position: "absolute", top: "50%", left: "calc(100% + 12px)",
                                             transform: "translateY(-50%)", zIndex: 30,
@@ -482,7 +483,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         {/* Cerrar (sobre la foto, como SF) */}
                         <button
                             onClick={onClose}
-                            aria-label="Cerrar"
+                            aria-label={t("comun.cerrar")}
                             style={{
                                 position: "absolute", top: 8, right: 8, zIndex: 10,
                                 width: 34, height: 34, borderRadius: "50%",
@@ -501,8 +502,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         {config.permitir_descarga && fotoActual && (
                             <button
                                 onClick={e => { e.stopPropagation(); descargarImagen(fotoActual, nombreBase) }}
-                                aria-label="Descargar foto"
-                                title="Descargar foto"
+                                aria-label={t("modal.descargar_foto")}
+                                title={t("modal.descargar_foto")}
                                 style={{
                                     position: "absolute", top: 8, left: 8, zIndex: 10,
                                     width: 34, height: 34, borderRadius: "50%",
@@ -523,8 +524,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         {galeria.length > 1 && indiceSeguro > 0 && (
                             <button
                                 onClick={e => { e.stopPropagation(); anterior() }}
-                                aria-label="Foto anterior"
-                                title="Foto anterior (←)"
+                                aria-label={t("modal.foto_anterior")}
+                                title={t("modal.foto_anterior_title")}
                                 className="sfmc-btn-foto"
                                 style={{ ...estiloFlecha, left: 10 }}
                                 onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.7)" }}
@@ -536,8 +537,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         {galeria.length > 1 && indiceSeguro < galeria.length - 1 && (
                             <button
                                 onClick={e => { e.stopPropagation(); siguiente() }}
-                                aria-label="Foto siguiente"
-                                title="Foto siguiente (→)"
+                                aria-label={t("modal.foto_siguiente")}
+                                title={t("modal.foto_siguiente_title")}
                                 className="sfmc-btn-foto"
                                 style={{ ...estiloFlecha, right: 10 }}
                                 onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.7)" }}
@@ -556,7 +557,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             textTransform: "uppercase", letterSpacing: 1,
                             padding: "4px 12px", borderRadius: 999,
                         }}>
-                            {(producto.categoria && producto.categoria[0]) || config.titulo || nombreCatalogo(giro)}
+                            {(producto.categoria && tCategoria(producto.categoria[0])) || config.titulo || t(giro === "restaurante" ? "view.nombre_menu" : "view.nombre_catalogo")}
                         </span>
 
                         {/* Contador de fotos */}
@@ -603,7 +604,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 </p>
                                 {sufijoMostrado && (
                                     <p style={{ margin: 0, fontSize: "0.72rem", color: tema.textMuted }}>
-                                        Por {sufijoMostrado}
+                                        {t("comun.por", { sufijo: sufijoMostrado })}
                                     </p>
                                 )}
                             </div>
@@ -632,10 +633,10 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                                         </span>
                                                     )}
                                                     {stockPorVar && !agotada && (
-                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
+                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{t("comun.unidades", { n: v.stock ?? 0 })}</span>
                                                     )}
                                                     {agotada
-                                                        ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
+                                                        ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>{t("comun.agotado")}</span>
                                                         : (config.mostrar_precios && <span style={{ fontWeight: 800, opacity: 0.88 }}>{fmtMoneda(v.precio)}</span>)}
                                                 </>
                                             ),
@@ -643,7 +644,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     })}
                                     value={variacionSel}
                                     onChange={setVariacionSel}
-                                    ariaLabel="Variaciones del producto"
+                                    ariaLabel={t("modal.variaciones")}
                                     activeBackground={tema.primary}
                                     activeColor="var(--on-primary)"
                                     inactiveColor={tema.text}
@@ -680,7 +681,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                         textTransform: "uppercase",
                                         color: `color-mix(in srgb, ${tema.text} 35%, transparent)`,
                                     }}>
-                                        Precio
+                                        {t("comun.precio")}
                                     </p>
                                     <p style={{
                                         margin: "4px 0 0",
@@ -695,7 +696,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                             ? <>{fmtMoneda(minLote)} – {fmtMoneda(maxLote)}</>
                                             : (<>
                                                 {variaciones.length > 0 && !variacionActual && hayPreciosDistintos && (
-                                                    <span style={{ fontSize: "0.85rem", fontWeight: 600, opacity: 0.65, marginRight: 4 }}>desde </span>
+                                                    <span style={{ fontSize: "0.85rem", fontWeight: 600, opacity: 0.65, marginRight: 4 }}>{t("comun.desde")} </span>
                                                 )}
                                                 {fmtMoneda(precioMostrado)}
                                             </>)}
@@ -714,7 +715,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                         letterSpacing: "0.25em", textTransform: "uppercase",
                                         color: `color-mix(in srgb, ${tema.text} 35%, transparent)`,
                                     }}>
-                                        Disponible por precio
+                                        {t("modal.disponible_por_precio")}
                                     </p>
                                     <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6 }}>
                                         {preciosLote.slice(0, 5).map(x => (
@@ -724,7 +725,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                                 color: tema.textMuted,
                                                 padding: "4px 12px", fontSize: "0.72rem", fontWeight: 700,
                                             }}>
-                                                {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
+                                                {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {t("comun.unidades", { n: textoStock(x.stock) })}</>}
                                             </span>
                                         ))}
                                         {preciosLote.length > 5 && (
@@ -732,7 +733,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                                 alignSelf: "center", fontSize: "0.68rem",
                                                 fontWeight: 600, color: tema.textMuted, opacity: 0.8,
                                             }}>
-                                                + {preciosLote.length - 5} precios más
+                                                {t("modal.precios_mas", { n: preciosLote.length - 5 })}
                                             </span>
                                         )}
                                     </div>
@@ -742,22 +743,22 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             {/* Tags (port SF): categorías + nombre del negocio */}
                             {config.mostrar_categorias && (producto.categoria || []).length > 0 && (
                                 <div style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 8 }}>
-                                    {(producto.categoria || ["Otros"]).map(c => (
-                                        <span key={c} style={{
-                                            borderRadius: 999,
-                                            border: `1px solid ${tema.border}`,
-                                            background: `color-mix(in srgb, ${tema.text} 4%, transparent)`,
-                                            color: `color-mix(in srgb, ${tema.text} 50%, transparent)`,
-                                            padding: "4px 12px", fontSize: "0.68rem", fontWeight: 600,
-                                        }}>{c}</span>
-                                    ))}
+                                     {(producto.categoria || ["Otros"]).map(c => (
+                                         <span key={c} style={{
+                                             borderRadius: 999,
+                                             border: `1px solid ${tema.border}`,
+                                             background: `color-mix(in srgb, ${tema.text} 4%, transparent)`,
+                                             color: `color-mix(in srgb, ${tema.text} 50%, transparent)`,
+                                             padding: "4px 12px", fontSize: "0.68rem", fontWeight: 600,
+                                         }}>{tCategoria(c)}</span>
+                                     ))}
                                     <span style={{
                                         borderRadius: 999,
                                         border: `1px solid color-mix(in srgb, ${tema.primary} 20%, transparent)`,
                                         background: `color-mix(in srgb, ${tema.primary} 4%, transparent)`,
                                         color: `color-mix(in srgb, ${tema.primary} 70%, transparent)`,
                                         padding: "4px 12px", fontSize: "0.68rem", fontWeight: 600,
-                                    }}>{config.titulo || nombreCatalogo(giro)}</span>
+                                    }}>{config.titulo || t(giro === "restaurante" ? "view.nombre_menu" : "view.nombre_catalogo")}</span>
                                     {producto.tamano_cm != null && (
                                         <span style={{
                                             borderRadius: 999,
@@ -791,7 +792,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     background: agotado ? "rgba(239,68,68,0.12)" : tema.bgCard,
                                     padding: "5px 14px", borderRadius: 999,
                                 }}>
-                                    {agotado ? "Agotado" : `${producto.stock_total} en stock`}
+                                    {agotado ? t("comun.agotado") : t("comun.en_stock", { n: producto.stock_total })}
                                 </span>
                             ) : <span />}
                             {/* Canasta (migración 083): misma regla que el modal IG —
@@ -813,8 +814,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 >
                                     <Icon name={agregadoModal ? "Check" : "ShoppingBasket"} size={16} />
                                     {requiereEleccion
-                                        ? "Elige una opción"
-                                        : agregadoModal ? "¡Agregado!" : "Agregar a la canasta"}
+                                        ? t("comun.elige_opcion")
+                                        : agregadoModal ? t("comun.agregado") : t("comun.agregar_canasta")}
                                 </button>
                             )}
                             {/* Descargar todas las fotos (si el tenant lo permite) */}
@@ -831,7 +832,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     }}
                                 >
                                     <Icon name="Download" size={13} />
-                                    Descargar todas ({galeria.length})
+                                    {t("modal.descargar_todas", { n: galeria.length })}
                                 </button>
                             )}
                         </div>
@@ -905,12 +906,12 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             color: tema.text,
                             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                         }}>
-                            {config.titulo || nombreCatalogo(giro)}
+                            {config.titulo || t(giro === "restaurante" ? "view.nombre_menu" : "view.nombre_catalogo")}
                         </p>
                     </div>
                     <button
                         onClick={onClose}
-                        aria-label="Cerrar"
+                        aria-label={t("comun.cerrar")}
                         style={{
                             width: 32, height: 32, borderRadius: "50%",
                             border: "none", background: tema.bg,
@@ -1013,7 +1014,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             {indiceSeguro > 0 && (
                                 <button
                                     onClick={e => { e.stopPropagation(); anterior() }}
-                                    aria-label="Foto anterior"
+                                    aria-label={t("modal.foto_anterior")}
                                     style={{ ...estiloFlecha, left: 10 }}
                                     onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.7)" }}
                                     onMouseLeave={e => { e.currentTarget.style.background = "rgba(0,0,0,0.45)" }}
@@ -1024,7 +1025,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             {indiceSeguro < galeria.length - 1 && (
                                 <button
                                     onClick={e => { e.stopPropagation(); siguiente() }}
-                                    aria-label="Foto siguiente"
+                                    aria-label={t("modal.foto_siguiente")}
                                     style={{ ...estiloFlecha, right: 10 }}
                                     onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.7)" }}
                                     onMouseLeave={e => { e.currentTarget.style.background = "rgba(0,0,0,0.45)" }}
@@ -1051,8 +1052,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                     {config.permitir_descarga && fotoActual && (
                         <button
                             onClick={e => { e.stopPropagation(); descargarImagen(fotoActual, nombreBase) }}
-                            aria-label="Descargar foto"
-                            title="Descargar foto"
+                            aria-label={t("modal.descargar_foto")}
+                            title={t("modal.descargar_foto")}
                             style={{
                                 position: "absolute", top: 10, left: 10,
                                 width: 34, height: 34, borderRadius: "50%",
@@ -1107,7 +1108,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             onMouseLeave={e => { e.currentTarget.style.background = tema.bg }}
                         >
                             <Icon name="Download" size={14} />
-                            Descargar todas ({galeria.length})
+                            {t("modal.descargar_todas", { n: galeria.length })}
                         </button>
                     </div>
                 )}
@@ -1127,13 +1128,13 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     ? <>{fmtMoneda(minLote)} – {fmtMoneda(maxLote)}</>
                                     : (<>
                                         {variaciones.length > 0 && !variacionActual && hayPreciosDistintos && (
-                                            <span style={{ fontSize: "0.85rem", fontWeight: 700, opacity: 0.7, marginRight: 4 }}>desde </span>
+                                            <span style={{ fontSize: "0.85rem", fontWeight: 700, opacity: 0.7, marginRight: 4 }}>{t("comun.desde")} </span>
                                         )}
                                         {fmtMoneda(precioMostrado)}
                                     </>)}
                                 {sufijoMostrado && (
                                     <span style={{ fontSize: "1rem", fontWeight: 700, opacity: 0.75, marginLeft: 6 }}>
-                                        Por {sufijoMostrado}
+                                        {t("comun.por", { sufijo: sufijoMostrado })}
                                     </span>
                                 )}
                             </span>
@@ -1145,7 +1146,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 background: agotado ? "rgba(239,68,68,0.12)" : tema.bg,
                                 padding: "4px 12px", borderRadius: 12,
                             }}>
-                                {agotado ? "Agotado" : `${producto.stock_total} en stock`}
+                                {agotado ? t("comun.agotado") : t("comun.en_stock", { n: producto.stock_total })}
                             </span>
                         )}
                     </div>
@@ -1169,8 +1170,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         >
                             <Icon name={agregadoModal ? "Check" : "ShoppingBasket"} size={18} />
                             {requiereEleccion
-                                ? "Elige una opción para agregarla"
-                                : agregadoModal ? "¡Agregado a la canasta!" : "Agregar a la canasta"}
+                                ? t("comun.elige_opcion_agregar")
+                                : agregadoModal ? t("comun.agregado_canasta") : t("comun.agregar_canasta")}
                         </button>
                     )}
 
@@ -1184,7 +1185,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     color: tema.textMuted,
                                     padding: "5px 12px", fontSize: "0.75rem", fontWeight: 700,
                                 }}>
-                                    {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {textoStock(x.stock)} uds</>}
+                                    {fmtMoneda(x.precio)}{config.mostrar_stock && <> · {t("comun.unidades", { n: textoStock(x.stock) })}</>}
                                 </span>
                             ))}
                             {preciosLote.length > 5 && (
@@ -1192,7 +1193,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     alignSelf: "center", fontSize: "0.7rem",
                                     fontWeight: 600, color: tema.textMuted,
                                 }}>
-                                    + {preciosLote.length - 5} precios más
+                                    {t("modal.precios_mas", { n: preciosLote.length - 5 })}
                                 </span>
                             )}
                         </div>
@@ -1219,10 +1220,10 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                                 </span>
                                             )}
                                             {stockPorVar && !agotada && (
-                                                <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{v.stock} uds</span>
+                                                <span style={{ fontSize: "0.66rem", fontWeight: 600, opacity: 0.75 }}>{t("comun.unidades", { n: v.stock ?? 0 })}</span>
                                             )}
                                             {agotada
-                                                ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>Agotado</span>
+                                                ? <span style={{ color: "#ef4444", fontWeight: 800, fontSize: "0.7rem" }}>{t("comun.agotado")}</span>
                                                 : (config.mostrar_precios && <span style={{ fontWeight: 800, opacity: 0.88 }}>{fmtMoneda(v.precio)}</span>)}
                                         </>
                                     ),
@@ -1230,7 +1231,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             })}
                             value={variacionSel}
                             onChange={setVariacionSel}
-                            ariaLabel="Variaciones del producto"
+                            ariaLabel={t("modal.variaciones")}
                             activeBackground={tema.primary}
                             activeColor="var(--on-primary)"
                             inactiveColor={tema.text}
@@ -1251,7 +1252,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     background: `color-mix(in srgb, ${tema.primary} 8%, transparent)`,
                                     borderRadius: 8, padding: "3px 10px",
                                 }}>
-                                    {c}
+                                    {tCategoria(c)}
                                 </span>
                             ))}
                             {producto.tamano_cm != null && (

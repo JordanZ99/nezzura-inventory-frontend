@@ -20,6 +20,7 @@ import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
@@ -75,6 +76,7 @@ export default function CatalogoMenu({
     // Canasta (mig 083): solo decide si las pills de variación dejan su
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
     const { habilitada: canastaActiva } = useCanasta()
+    const { t } = useCatalogoI18n()
     // Menú con fotos (migración 103): la misma carta índice agrega miniatura
     // 3:4 blur-fill solo a los platillos que tienen foto.
     const conFotos = config.template === "menu-fotos"
@@ -154,13 +156,13 @@ export default function CatalogoMenu({
                     <span className="cat-menu-nombre">
                         {p.producto}
                         {config.mostrar_stock && agotado && (
-                            <span className="cat-menu-agotado">Agotado</span>
+                            <span className="cat-menu-agotado">{t("comun.agotado")}</span>
                         )}
                     </span>
                     <span className="cat-menu-puntos" aria-hidden="true" />
                     {config.mostrar_precios && (
                         <span className="cat-menu-precio">
-                            {mostrarDesde && <span className="cat-menu-desde">desde </span>}
+                            {mostrarDesde && <span className="cat-menu-desde">{t("comun.desde")} </span>}
                             {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
                                 ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
                                 : fmtPrecioMenu(min.precio)}
@@ -169,7 +171,7 @@ export default function CatalogoMenu({
                 </div>
                 {/* Debajo: sufijo del precio + descripción */}
                 {config.mostrar_precios && p.sufijo_precio && (
-                    <p className="cat-menu-sufijo">Por {p.sufijo_precio}</p>
+                    <p className="cat-menu-sufijo">{t("comun.por", { sufijo: p.sufijo_precio })}</p>
                 )}
                 {p.descripcion && (
                     <p className="cat-menu-desc">{p.descripcion}</p>
@@ -266,7 +268,7 @@ export default function CatalogoMenu({
                     pegada={nav.pegada}
                     topSticky={nav.topSticky}
                     onChange={nav.saltarA}
-                    ariaLabel="Categorías del menú"
+                    ariaLabel={t("comun.categorias_menu")}
                     buttonStyle={{ fontFamily: SERIF }}
                     tema={tema}
                 />
@@ -275,7 +277,7 @@ export default function CatalogoMenu({
             <main className="cat-menu-main">
                 {productos.length === 0 ? (
                     <div className="cat-menu-vacio">
-                        <p>No se encontraron platillos.</p>
+                        <p>{t("comun.sin_platillos")}</p>
                     </div>
                 ) : !agrupado ? (
                     /* Modo plano: renglones sin encabezados de sección */

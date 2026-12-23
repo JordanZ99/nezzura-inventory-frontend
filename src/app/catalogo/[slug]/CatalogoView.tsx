@@ -17,8 +17,8 @@
 // renderiza el componente correspondiente (grid-clasico, grid-card, menu, etc.)
 // ==============================================================================
 
-import { useState, useEffect, useCallback, useRef, Fragment } from "react"
-import { fetchCatalogoPublico } from "@/lib/api"
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from "react"
+import { fetchCatalogoPublico, fetchTraduccionCatalogo } from "@/lib/api"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarFuente, FUENTES_CATALOGO as FUENTES_HERO } from "@/lib/catalogo-fuentes"
 import { normalizarTema } from "@/lib/temas"
@@ -29,17 +29,29 @@ import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
+import BotonIdiomas from "@/components/catalogo/BotonIdiomas"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCierreConAtras } from "@/hooks/useCierreConAtras"
+import { ProveedorIdiomaCatalogo, useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
+import {
+    aplicarTraduccionCatalogo,
+    idiomasVisibles,
+    normalizarIdiomaCatalogo,
+    tCatalogo,
+    type ClaveTextoCatalogo,
+    type IdiomaCatalogo,
+} from "@/lib/i18n/catalogo"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
-import { esGiroRestaurante, nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
+import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type {
     CatalogoPlantillaProps,
     ContactoNegocio,
     PaletaTema,
     ProductoPublico,
     RespuestaCatalogo,
+    RespuestaTraduccionCatalogo,
+    TraduccionCatalogo,
 } from "@/types"
 
 // ── Paleta ligada a las variables CSS de globals.css ──
@@ -289,6 +301,7 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
     giro?: string
 }) {
     const { totalItems, abierta, setAbierta } = useCanasta()
+    const { t } = useCatalogoI18n()
     // El botón "atrás" del teléfono cierra el drawer antes de abandonar el menú.
     const cerrarCanasta = useCallback(() => setAbierta(false), [setAbierta])
     useCierreConAtras(abierta, cerrarCanasta)
@@ -300,7 +313,7 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
         <>
             <button
                 onClick={() => setAbierta(true)}
-                aria-label="Abrir canasta"
+                aria-label={t("canasta.abrir")}
                 style={{
                     position: "fixed", bottom: 20, right: 20, zIndex: 9000,
                     width: 56, height: 56, borderRadius: "50%",
@@ -346,11 +359,14 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
 
 export default function CatalogoView({ slug, giro }: { slug: string; giro?: string }) {
     const esRestaurante = esGiroRestaurante(giro)
-    const nombre = nombreCatalogo(giro)
-    const nombreMin = nombreCatalogoMin(giro)
-    const [datos, setDatos] = useState<RespuestaCatalogo | null>(null)
+    const [datosBase, setDatosBase] = useState<RespuestaCatalogo | null>(null)
     const [cargando, setCargando] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    // Idioma de la interfaz (es base; en se carga del JSON de traducciones).
+    const [idioma, setIdioma] = useState<IdiomaCatalogo>("es")
+    const [traduccion, setTraduccion] = useState<TraduccionCatalogo | null>(null)
+    const [cargandoIdioma, setCargandoIdioma] = useState(false)
+    const idiomaInicializado = useRef<string | null>(null)
     const [busqueda, setBusqueda] = useState("")
     const [catFiltro, setCatFiltro] = useState("Todas")
     const ITEMS_POR_PAGINA = 24
@@ -365,15 +381,101 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     const [esMovil, setEsMovil] = useState<boolean>(() =>
         typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches)
 
+    // ── Idioma y traducciones (migración 104) ──
+    // Los textos fijos salen del diccionario; el contenido del negocio se
+    // descarga bajo demanda y se superpone a datosBase sin mutar la respuesta.
+    const idiomasDisponibles = useMemo(() => idiomasVisibles(datosBase?.idiomas), [datosBase])
+    const datos = useMemo(
+        () => (datosBase ? aplicarTraduccionCatalogo(datosBase, idioma === "es" ? null : traduccion) : null),
+        [datosBase, traduccion, idioma],
+    )
+    const t = useCallback(
+        (clave: ClaveTextoCatalogo, vars?: Record<string, string | number>) => tCatalogo(idioma, clave, vars),
+        [idioma],
+    )
+    const tCategoria = useCallback(
+        (cat: string) => {
+            if (cat === "Otros") return t("comun.otros")
+            const tr = traduccion?.categorias?.[cat]
+            return tr?.nombre || tr?.titulo || datos?.categorias_meta?.[cat]?.titulo || cat
+        },
+        [traduccion, datos, t],
+    )
+    const nombre = esRestaurante ? t("view.nombre_menu") : t("view.nombre_catalogo")
+    const nombreMin = esRestaurante ? t("view.nombre_min_menu") : t("view.nombre_min_catalogo")
+
+    const cambiarIdioma = useCallback((codigo: string) => {
+        const normalizado = normalizarIdiomaCatalogo(codigo)
+        if (!idiomasDisponibles.some(i => i.codigo === normalizado)) return
+        setIdioma(normalizado)
+        try {
+            if (normalizado === "es") localStorage.removeItem(`catalogo_idioma:${slug}`)
+            else localStorage.setItem(`catalogo_idioma:${slug}`, normalizado)
+        } catch { /* almacenamiento deshabilitado: el idioma vive solo en memoria */ }
+    }, [idiomasDisponibles, slug])
+
+    // Restaurar la preferencia guardada de este catálogo (solo una vez cargada la data)
+    useEffect(() => {
+        if (!datosBase || idiomaInicializado.current === slug) return
+        idiomaInicializado.current = slug
+        try {
+            const guardado = localStorage.getItem(`catalogo_idioma:${slug}`)
+            if (!guardado) return
+            const normalizado = normalizarIdiomaCatalogo(guardado)
+            if (normalizado !== "es" && idiomasVisibles(datosBase.idiomas).some(i => i.codigo === normalizado)) {
+                setIdioma(normalizado)
+            }
+        } catch { /* sin localStorage: se queda en español */ }
+    }, [datosBase, slug])
+
+    // Descargar el JSON de contenido cuando el idioma no es español
+    useEffect(() => {
+        if (idioma === "es") {
+            setTraduccion(null)
+            setCargandoIdioma(false)
+            return
+        }
+        if (!datosBase) return
+        let cancelado = false
+        setCargandoIdioma(true)
+        fetchTraduccionCatalogo<RespuestaTraduccionCatalogo>(slug, idioma)
+            .then(res => {
+                if (cancelado) return
+                setTraduccion(res?.contenido || null)
+            })
+            .catch(() => {
+                if (cancelado) return
+                // Si la traducción no se pudo descargar, volver a español antes
+                // que mostrar una interfaz mezclada.
+                setTraduccion(null)
+                setIdioma("es")
+                try { localStorage.removeItem(`catalogo_idioma:${slug}`) } catch { /* ignore */ }
+            })
+            .finally(() => {
+                if (!cancelado) setCargandoIdioma(false)
+            })
+        return () => { cancelado = true }
+    }, [idioma, slug, datosBase])
+
+    // Reflejar el idioma activo en <html lang> (lectores de pantalla y fuentes)
+    useEffect(() => {
+        document.documentElement.lang = idioma
+    }, [idioma])
+
+    const valorIdioma = useMemo(() => ({
+        idioma,
+        idiomas: idiomasDisponibles,
+        cargandoIdioma,
+        cambiarIdioma,
+        t,
+        tCategoria,
+    }), [idioma, idiomasDisponibles, cargandoIdioma, cambiarIdioma, t, tCategoria])
+
     // ── Cargar datos del catálogo/menú ──
     useEffect(() => {
         fetchCatalogoPublico<RespuestaCatalogo>(slug)
-            .then(d => setDatos(d))
-            .catch(() => setError(
-                esRestaurante
-                    ? "Este menú no está disponible o no ha sido activado."
-                    : "Este catálogo no está disponible o no ha sido activado."
-            ))
+            .then(d => setDatosBase(d))
+            .catch(() => setError(esRestaurante ? "menu" : "catalogo"))
             .finally(() => setCargando(false))
     }, [slug, esRestaurante])
 
@@ -384,17 +486,17 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // previo del visitante (el que dejó el script inline del layout).
     const temaPrevio = useRef<string | null>(null)
     useEffect(() => {
-        if (!datos) return
+        if (!datosBase) return
         if (temaPrevio.current === null) {
             temaPrevio.current = document.documentElement.getAttribute("data-theme")
         }
-        document.documentElement.setAttribute("data-theme", normalizarTema(datos.config.tema))
+        document.documentElement.setAttribute("data-theme", normalizarTema(datosBase.config.tema))
         return () => {
             if (temaPrevio.current !== null) {
                 document.documentElement.setAttribute("data-theme", temaPrevio.current)
             }
         }
-    }, [datos])
+    }, [datosBase])
 
     // ── Fuente display (migración 044) ──
     // Publica la familia elegida en la variable --font-display (la consumen los
@@ -403,8 +505,8 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // La portada editorial usa Cinzel (tipo Trajan) aunque la fuente del menú
     // sea otra, así que su CSS se inyecta aparte cuando hero_estilo='portada'.
     useEffect(() => {
-        if (!datos) return
-        const f = normalizarFuente(datos.config.fuente)
+        if (!datosBase) return
+        const f = normalizarFuente(datosBase.config.fuente)
         document.documentElement.style.setProperty("--font-display", f.stack)
         // Compensación óptica: mismas tallas en px, percepción uniforme entre fuentes
         document.documentElement.style.setProperty("--fd-scale", String(f.escala ?? 1))
@@ -412,7 +514,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             { id: "catalogo-fuente-css", css: f.googleCss },
             {
                 id: "catalogo-fuente-portada-css",
-                css: datos.config.hero_estilo === "portada" ? FUENTES_HERO.cinzel?.googleCss : undefined,
+                css: datosBase.config.hero_estilo === "portada" ? FUENTES_HERO.cinzel?.googleCss : undefined,
             },
         ]
         for (const fuente of fuentes) {
@@ -426,16 +528,16 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             }
             link.href = fuente.css
         }
-    }, [datos?.config.fuente, datos?.config.hero_estilo])
+    }, [datosBase?.config.fuente, datosBase?.config.hero_estilo])
 
     // ── Fuentes de los ELEMENTOS del hero (mini canva, migración 049) ──
     // Cada caja de texto puede elegir su propia tipografía display: se inyecta
     // el CSS de Google Fonts de todas las usadas por los elementos.
     useEffect(() => {
-        if (!datos) return
+        if (!datosBase) return
         const sets = [
-            ...(datos.config.hero_layout?.elementos || []),
-            ...(datos.config.hero_layout?.elementos_movil || []),
+            ...(datosBase.config.hero_layout?.elementos || []),
+            ...(datosBase.config.hero_layout?.elementos_movil || []),
         ]
         const usadas = sets
             .map(e => e.fuente)
@@ -453,11 +555,11 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             link.href = url
             document.head.appendChild(link)
         }
-    }, [datos?.config.hero_layout?.elementos, datos?.config.hero_layout?.elementos_movil])
+    }, [datosBase?.config.hero_layout?.elementos, datosBase?.config.hero_layout?.elementos_movil])
 
     // ── Favicon dinámico: usa el logo del tenant ──
     useEffect(() => {
-        const logoUrl = datos?.config?.logo
+        const logoUrl = datosBase?.config?.logo
         if (!logoUrl) return
 
         // Buscar o crear el elemento link del favicon
@@ -468,7 +570,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             document.head.appendChild(link)
         }
         link.href = logoUrl
-    }, [datos?.config?.logo])
+    }, [datosBase?.config?.logo])
 
     // Reiniciar paginación cuando cambian los filtros
     useEffect(() => {
@@ -489,8 +591,8 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     if (cargando) {
         return (
             <CargandoPantalla
-                mensaje={esRestaurante ? "Cargando Menú…" : "Cargando catálogo…"}
-                detalle={esRestaurante ? "Estamos preparando el menú y los precios." : "Estamos preparando los productos y precios."}
+                mensaje={esRestaurante ? t("view.cargando_menu") : t("view.cargando_catalogo")}
+                detalle={esRestaurante ? t("view.preparando_menu") : t("view.preparando_catalogo")}
                 fondo="var(--bg-app)"
                 colorTexto="var(--text-main)"
             />
@@ -503,8 +605,10 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
                 <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
                     <Icon name="Store" size={48} color="var(--primary-dark)" />
-                    <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{nombre} no disponible</h1>
-                    <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>{error || `No se pudo cargar el ${nombreMin}.`}</p>
+                    <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{t("view.no_disponible", { nombre })}</h1>
+                    <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
+                        {t(error === "menu" ? "view.menu_no_disponible" : "view.catalogo_no_disponible")}
+                    </p>
                 </div>
             </div>
         )
@@ -644,7 +748,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             onMouseOver={e => { if (paginaSegura > 1) e.currentTarget.style.background = tema.border }}
             onMouseOut={e => { e.currentTarget.style.background = paginaSegura <= 1 ? tema.border : tema.bgCard }}
         >
-            ← Anterior
+            {t("comun.anterior")}
         </button>
     )
     const renderSiguiente = () => (
@@ -661,7 +765,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             onMouseOver={e => { if (paginaSegura < totalPaginas) e.currentTarget.style.background = tema.border }}
             onMouseOut={e => { e.currentTarget.style.background = paginaSegura >= totalPaginas ? tema.border : tema.bgCard }}
         >
-            Siguiente →
+            {t("comun.siguiente")}
         </button>
     )
 
@@ -694,8 +798,11 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     )
 
     return (
+        <ProveedorIdiomaCatalogo value={valorIdioma}>
         <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
         <div className="cat-raiz" style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}>
+            {/* Selector de idioma pegado al Hero (absolute: se va con el scroll) */}
+            <BotonIdiomas />
             {/* ── FONDO con imagen (migración 045, con fade-in suave) ── */}
             {fondoUrl && (
                 <CapaFondoCatalogo url={fondoUrl} textura={fondoEsTextura} opacidad={fondoOpacidad} />
@@ -764,7 +871,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                 <img
                                     key={el.id}
                                     src={optimizarImagenCloudinary(config.logo, 300)}
-                                    alt={`Logo del ${nombreMin}`}
+                                    alt={t("view.logo_del", { nombre: nombreMin })}
                                     style={{
                                         position: "absolute", left: `${el.x}%`, top: `${el.y}%`, zIndex: 2,
                                         width: `${el.w ?? 10}%`, aspectRatio: "1 / 1",
@@ -906,12 +1013,12 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                     href={heroRedes.maps}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label={el.texto || "Cómo llegar"}
+                                    aria-label={el.texto || t("view.ubicacion")}
                                     style={estiloBoton}
                                     onMouseEnter={hoverBoton}
                                     onMouseLeave={salirHover}
                                 >
-                                    {el.texto || (esRestaurante ? "Ver el menú" : "Ver el catálogo")}
+                                    {el.texto || (esRestaurante ? t("view.ver_el_menu") : t("view.ver_el_catalogo"))}
                                 </a>
                             )
                         }
@@ -923,7 +1030,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                 onMouseEnter={hoverBoton}
                                 onMouseLeave={salirHover}
                             >
-                                {el.texto || (esRestaurante ? "Ver el menú" : "Ver el catálogo")}
+                                {el.texto || (esRestaurante ? t("view.ver_el_menu") : t("view.ver_el_catalogo"))}
                             </button>
                         )
                     })}
@@ -1039,7 +1146,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                             onMouseLeave={e => { e.currentTarget.style.transform = esMovil ? "translateX(-50%)" : "none" }}
                         >
                             <Icon name="ArrowDown" size={18} />
-                            {esRestaurante ? "Ver el menú" : "Ver el catálogo"}
+                            {esRestaurante ? t("view.ver_el_menu") : t("view.ver_el_catalogo")}
                         </button>
                     )}
                 </header>
@@ -1097,7 +1204,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                 </p>
                             )}
                             <p style={{ fontSize: "0.75rem", opacity: 0.75, margin: "12px 0 0", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1.5,                                 textShadow: sombraTexto(config.banner_texto_color) }}>
-                                {totalProductos} productos
+                                {t("comun.productos", { n: totalProductos })}
                             </p>
                         </div>
                     )}
@@ -1141,7 +1248,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                             </p>
                         )}
                         <p className="cat-hero-conteo" style={{ fontSize: "0.75rem", opacity: 0.6, margin: "12px 0 0", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1.5 }}>
-                            {totalProductos} productos
+                            {t("comun.productos", { n: totalProductos })}
                         </p>
                         {/* Iconos de redes del negocio (migración 059): al final del
                             header de gradiente. Mismo toggle banner_mostrar_redes. */}
@@ -1181,7 +1288,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 <input
                     type="text"
                     className="cat-buscador"
-                    placeholder="Buscar productos..."
+                    placeholder={t("view.buscar_placeholder")}
                     value={busqueda}
                     onChange={e => setBusqueda(e.target.value)}
                     style={{
@@ -1198,10 +1305,10 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 {/* Filtros de categoría con Sliding Pill (una fila scrolleable sin flechas) */}
                 {config.mostrar_categorias && categorias.length > 2 && config.template === "grid-clasico" && (
                     <SlidingPills
-                        items={categorias.map(cat => ({ value: cat, label: cat }))}
+                        items={categorias.map(cat => ({ value: cat, label: cat === "Todas" ? t("comun.todas") : tCategoria(cat) }))}
                         value={catFiltro}
                         onChange={setCatFiltro}
-                        ariaLabel={`Categorías del ${nombreMin}`}
+                        ariaLabel={t("view.categorias_del", { nombre: nombreMin })}
                         activeBackground={tema.primary}
                         activeColor="var(--on-primary)"
                         inactiveColor={tema.textMuted}
@@ -1234,7 +1341,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                     {/* Fila 1: contador de productos en su propia línea */}
                     <div style={{ textAlign: "center" }}>
                         <span style={{ fontSize: "0.78rem", color: tema.textMuted, fontWeight: 600 }}>
-                            Mostrando {productosVisibles.length} de {productosFiltrados.length} productos
+                            {t("view.mostrando", { visibles: productosVisibles.length, total: productosFiltrados.length })}
                         </span>
                     </div>
 
@@ -1368,14 +1475,14 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                                         </a>
                                     )}
                                     {L.web && (
-                                        <a href={L.web} target="_blank" rel="noopener noreferrer" style={iconoLingote} aria-label="Sitio web"
+                                        <a href={L.web} target="_blank" rel="noopener noreferrer" style={iconoLingote} aria-label={t("view.sitio_web")}
                                             onMouseEnter={e => { e.currentTarget.style.background = tema.bg; e.currentTarget.style.borderColor = tema.textMuted }}
                                             onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard; e.currentTarget.style.borderColor = tema.border }}>
                                             <Icon name="Globe" size={19} color={tema.text} />
                                         </a>
                                     )}
                                     {L.maps && (
-                                        <a href={L.maps} target="_blank" rel="noopener noreferrer" style={iconoLingote} aria-label="Ubicación"
+                                        <a href={L.maps} target="_blank" rel="noopener noreferrer" style={iconoLingote} aria-label={t("view.ubicacion")}
                                             onMouseEnter={e => { e.currentTarget.style.background = tema.bg; e.currentTarget.style.borderColor = tema.textMuted }}
                                             onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard; e.currentTarget.style.borderColor = tema.border }}>
                                             <Icon name="MapPin" size={19} color={tema.text} />
@@ -1422,5 +1529,6 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             )}
         </div>
         </CanastaCatalogoProvider>
+        </ProveedorIdiomaCatalogo>
     )
 }

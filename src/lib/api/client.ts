@@ -203,6 +203,27 @@ export async function fetchCatalogoPublico<T = unknown>(slug: string): Promise<T
 }
 
 /**
+ * Descarga la traducción del contenido de un catálogo público (JSON por
+ * idioma). Público, sin JWT; el slug resuelve el tenant en el backend.
+ */
+export async function fetchTraduccionCatalogo<T = unknown>(slug: string, idioma: string): Promise<T> {
+    const res = await fetch(
+        `${BASE_URL}/public/catalogo/${encodeURIComponent(slug)}/traduccion/${encodeURIComponent(idioma)}`
+    )
+    if (!res.ok) {
+        let errStr = "Error al cargar la traducción"
+        try {
+            const err = await res.json()
+            errStr = detalleATexto(err.detail) || JSON.stringify(err)
+        } catch {
+            // ignore
+        }
+        throw new Error(errStr)
+    }
+    return res.json()
+}
+
+/**
  * Nombre de archivo que envía el servidor en Content-Disposition (con fallback).
  */
 function nombreArchivoDescarga(header: string | null, fallback: string): string {
