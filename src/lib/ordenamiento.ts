@@ -99,3 +99,43 @@ export function filtrarProductos<T extends {
 export function categoriasUnicas<T extends { categoria?: string[] }>(productos: T[]): string[] {
     return ["Todas", ...Array.from(new Set(productos.flatMap(p => (p.categoria || ["General"]).map(c => c.trim())))).sort()]
 }
+
+/** Quita acentos y pasa a minúsculas para comparar nombres de categoría. */
+function normalizarCategoria(nombre: string): string {
+    return (nombre || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+}
+
+/**
+ * ¿La categoría es de ingredientes/insumos? En el POS se muestran al final
+ * para que los platillos queden primero y nadie pierda tiempo buscándolos.
+ */
+export function esCategoriaIngrediente(nombre: string): boolean {
+    return /\b(insumos?|ingredientes?|materia prima)\b/.test(normalizarCategoria(nombre))
+}
+
+/**
+ * ¿El producto es solo insumo/ingrediente? Se evalúa por sus categorías:
+ * si pertenece a una categoría de platillos además de Insumos, cuenta como
+ * producto vendible y no se manda al final.
+ */
+export function esProductoIngrediente(p: { categoria?: string[] }): boolean {
+    const categorias = (p.categoria || []).map(c => (c || "").trim()).filter(Boolean)
+    return categorias.length > 0 && categorias.every(esCategoriaIngrediente)
+}
+
+/**
+ * Ordena categorías para el Menú del POS: "Todas" primero, luego las de
+ * productos y al final las de ingredientes (conserva el orden alfabético
+ * dentro de cada grupo).
+ */
+export function ordenarCategoriasMenu(categorias: string[]): string[] {
+    const primera = categorias[0]
+    const resto = categorias.slice(1)
+    const productos = resto.filter(c => !esCategoriaIngrediente(c))
+    const ingredientes = resto.filter(esCategoriaIngrediente)
+    return [primera, ...productos, ...ingredientes].filter(Boolean)
+}

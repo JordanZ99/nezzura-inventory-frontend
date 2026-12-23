@@ -8,7 +8,7 @@
 
 import { useState } from "react"
 import type { Producto } from "@/lib/api"
-import { categoriasUnicas, compararProductos, filtrarProductos } from "@/lib/ordenamiento"
+import { categoriasUnicas, compararProductos, esProductoIngrediente, filtrarProductos, ordenarCategoriasMenu } from "@/lib/ordenamiento"
 
 interface Args {
     productos: Producto[]
@@ -21,14 +21,21 @@ export function usePosUI({ productos }: Args) {
     const [ordenamiento, setOrdenamiento] = useState<string>("alfabetico")
     const [carritoAbierto, setCarritoAbierto] = useState(false)
 
-    const categorias = categoriasUnicas(productos)
+    const categorias = ordenarCategoriasMenu(categoriasUnicas(productos))
 
     // Filtrado (búsqueda + categoría) y ordenamiento compartidos con Inventario
     // y Estadísticas (src/lib/ordenamiento.ts). En el POS la búsqueda SÍ cubre
     // código interno y código de barras (el placeholder lo promete y en caja es
     // la forma más rápida de agregar un producto).
-    const productosFiltrados = filtrarProductos(productos, busqueda, categoriaSeleccionada, true)
+    const productosOrdenados = filtrarProductos(productos, busqueda, categoriaSeleccionada, true)
         .sort((a, b) => compararProductos(a, b, ordenamiento))
+    // En "Todas" (o al buscar) los insumos van al final: primero los platillos
+    // vendibles y luego los ingredientes, conservando el orden elegido en cada
+    // grupo. Con una categoría de insumos seleccionada no cambia nada.
+    const productosFiltrados = [
+        ...productosOrdenados.filter(p => !esProductoIngrediente(p)),
+        ...productosOrdenados.filter(esProductoIngrediente),
+    ]
 
     return {
         busqueda,
