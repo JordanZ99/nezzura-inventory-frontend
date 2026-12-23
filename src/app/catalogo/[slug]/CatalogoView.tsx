@@ -31,6 +31,7 @@ import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useCierreConAtras } from "@/hooks/useCierreConAtras"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
 import { esGiroRestaurante, nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type {
@@ -286,6 +287,9 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
     giro?: string
 }) {
     const { totalItems, abierta, setAbierta } = useCanasta()
+    // El botón "atrás" del teléfono cierra el drawer antes de abandonar el menú.
+    const cerrarCanasta = useCallback(() => setAbierta(false), [setAbierta])
+    useCierreConAtras(abierta, cerrarCanasta)
     // Mapa producto → sus variaciones disponibles (data pública viva): el
     // drawer lo usa para dejar al cliente CAMBIAR la variación de cada línea.
     const variacionesPorProducto: Record<string, { id: number; nombre: string; precio: number; stock?: number }[]> = {}
@@ -331,7 +335,7 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
                     mensaje={mensaje}
                     variacionesPorProducto={variacionesPorProducto}
                     giro={giro}
-                    onClose={() => setAbierta(false)}
+                    onClose={cerrarCanasta}
                 />
             )}
         </>
@@ -352,6 +356,9 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     const [productoActivo, setProductoActivo] = useState<ProductoPublico | null>(null)
     // Identidad estable para evitar que el efecto del modal (scroll-lock + Escape) se re-ejecute en cada render
     const cerrarProducto = useCallback(() => setProductoActivo(null), [])
+    // Enlaza la ficha/foto del producto con el historial: "atrás" la cierra y
+    // mantiene al visitante en el menú público (no abandona la página).
+    useCierreConAtras(productoActivo !== null, cerrarProducto)
     // Detecta móvil (<=899px) para usar la paginación compacta (Anterior/Página/Siguiente)
     const [esMovil, setEsMovil] = useState<boolean>(() =>
         typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches)
