@@ -337,17 +337,20 @@ export default function Personalizacion() {
                                     fondoInputRef={banners.fondoInputRef}
                                     heroInputRef={banners.heroInputRef}
                                     heroMovilInputRef={banners.heroMovilInputRef}
+                                    portadaLogoInputRef={banners.portadaLogoInputRef}
                                     subiendoBanner={banners.subiendoBanner}
                                     subiendoBannerMovil={banners.subiendoBannerMovil}
                                     subiendoFondo={banners.subiendoFondo}
                                     subiendoHero={banners.subiendoHero}
                                     subiendoHeroMovil={banners.subiendoHeroMovil}
+                                    subiendoPortadaLogo={banners.subiendoPortadaLogo}
                                     handleBannerFile={banners.handleBannerFile}
                                     quitarBanner={banners.quitarBanner}
                                     categoriasCatalogo={config.categoriasCatalogo}
                                     categoriaToggling={config.categoriaToggling}
                                     toggleCategoria={config.toggleCategoria}
                                     reordenarCategorias={config.reordenarCategorias}
+                                    actualizarMetaCategoria={config.actualizarMetaCategoria}
                                 />
                                 <CardCompartir
                                     catalogoConfig={config.catalogoConfig}

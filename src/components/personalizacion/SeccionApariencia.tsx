@@ -22,13 +22,15 @@ interface Props extends PropsSeccionConfig {
     fondoInputRef: React.RefObject<HTMLInputElement>
     heroInputRef: React.RefObject<HTMLInputElement>
     heroMovilInputRef: React.RefObject<HTMLInputElement>
+    portadaLogoInputRef: React.RefObject<HTMLInputElement>
     subiendoBanner: boolean
     subiendoBannerMovil: boolean
     subiendoFondo: boolean
     subiendoHero: boolean
     subiendoHeroMovil: boolean
-    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil") => void
-    quitarBanner: (target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil") => void
+    subiendoPortadaLogo: boolean
+    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
+    quitarBanner: (target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
 }
 
 export function SeccionApariencia({
@@ -43,11 +45,13 @@ export function SeccionApariencia({
     fondoInputRef,
     heroInputRef,
     heroMovilInputRef,
+    portadaLogoInputRef,
     subiendoBanner,
     subiendoBannerMovil,
     subiendoFondo,
     subiendoHero,
     subiendoHeroMovil,
+    subiendoPortadaLogo,
     handleBannerFile,
     quitarBanner,
 }: Props) {
@@ -173,6 +177,7 @@ export function SeccionApariencia({
                         { key: "gradiente", label: "Gradiente", desc: "Fondo con degradado del tema (recomendado)" },
                         { key: "imagen", label: "Imagen de fondo", desc: "El banner cubre toda la portada con el título encima" },
                         { key: "hero", label: "Hero", desc: `Imagen a pantalla completa con botón para bajar al ${nombreMin}` },
+                        { key: "portada", label: "Portada", desc: "Tapa editorial con logo centrado y título al pie sobre el fondo del tema (estilo carta impresa)" },
                     ].map(h => (
                         <button
                             key={h.key}
@@ -186,7 +191,7 @@ export function SeccionApariencia({
                                 width: "100%",
                             }}
                         >
-                            <Icon name={h.key === "imagen" ? "Image" : h.key === "hero" ? "MonitorPlay" : "Palette"} size={20} color={(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-mid)" : "var(--text-muted)"} />
+                            <Icon name={h.key === "imagen" ? "Image" : h.key === "hero" ? "MonitorPlay" : h.key === "portada" ? "BookOpen" : "Palette"} size={20} color={(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-mid)" : "var(--text-muted)"} />
                             <div>
                                 <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>{h.label}</span>
                                 <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>{h.desc}</p>
@@ -199,6 +204,30 @@ export function SeccionApariencia({
                         </button>
                     ))}
                 </div>
+
+                {/* ── Logo limpio de la portada editorial (migración 102) ── */}
+                {catalogoConfig?.hero_estilo === "portada" && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
+                            La portada usa el fondo del tema con el logo centrado y el título al pie.
+                            Sube aquí un logo con fondo transparente; si lo dejas vacío se usa el logo del negocio.
+                        </p>
+                        <BannerUploader
+                            target="portada_logo"
+                            inputRef={portadaLogoInputRef}
+                            url={catalogoConfig?.portada_logo_url || ""}
+                            subiendo={subiendoPortadaLogo}
+                            onFile={handleBannerFile}
+                            onQuitar={quitarBanner}
+                            renderGuardado={renderGuardado}
+                            campo="portada_logo_url"
+                            icono="Image"
+                            etiqueta="Logo de portada"
+                            alturaPreview={64}
+                            recomendacion="PNG o WebP con fondo transparente (ej. 900 × 630 px)"
+                        />
+                    </div>
+                )}
 
                 {/* ── Modo Hero (migración 047): 1 imagen con 2 crops
                     (escritorio 16:9 / móvil retrato), velo de color o

@@ -16,6 +16,9 @@ import {
 export interface CategoriaCatalogo {
     nombre: string
     orden: number
+    /** Título público y nota para el menú web (migración 101). */
+    titulo_publico?: string
+    nota?: string
 }
 
 export interface CargaCatalogo {
@@ -71,7 +74,12 @@ export async function getCargaCatalogo(): Promise<CargaCatalogo> {
         tiktok: perfil?.tiktok || "",
         sitio_web: perfil?.sitio_web || "",
         maps: perfil?.maps || "",
-        categorias: visibles.map(c => ({ nombre: c.nombre, orden: c.orden ?? 999 })),
+        categorias: visibles.map(c => ({
+            nombre: c.nombre,
+            orden: c.orden ?? 999,
+            titulo_publico: c.titulo_publico || "",
+            nota: c.nota || "",
+        })),
         productos,
     }
 }
@@ -129,7 +137,7 @@ async function dataUrlABlob(dataUrl: string): Promise<Blob> {
  * que el dueño cambió en perfil.catalogo_config + identidad del perfil. */
 async function filaConfigPublica(
     perfil: PerfilLocal | undefined,
-    ordenCategorias: { nombre: string; orden: number }[],
+    ordenCategorias: { nombre: string; orden: number; titulo_publico?: string; nota?: string }[],
     guardada: CatalogoPublicadoLocal | undefined,
 ): Promise<CatalogoPublicadoLocal> {
     const guardadoCfg = ((perfil?.catalogo_config || {}) as Record<string, unknown>) || {}
@@ -158,6 +166,11 @@ async function filaConfigPublica(
             maps: perfil?.maps || "",
         },
         orden_categorias: Object.fromEntries(ordenCategorias.map(c => [c.nombre, c.orden])),
+        categorias_meta: Object.fromEntries(
+            ordenCategorias
+                .filter(c => (c.titulo_publico || "") || (c.nota || ""))
+                .map(c => [c.nombre, { titulo: c.titulo_publico || "", nota: c.nota || "" }]),
+        ),
     }
 
     // Reutilización del logo ya publicado. El hash se calcula sobre el valor
@@ -310,7 +323,12 @@ export async function calcularDelta(): Promise<DeltaPendiente> {
         perfil ?? undefined,
         catFilas.filter(c => c.visible_en_catalogo !== false)
             .sort((a, b) => ((a.orden ?? 999) - (b.orden ?? 999)) || a.nombre.localeCompare(b.nombre))
-            .map(c => ({ nombre: c.nombre, orden: c.orden ?? 999 })),
+            .map(c => ({
+                nombre: c.nombre,
+                orden: c.orden ?? 999,
+                titulo_publico: c.titulo_publico || "",
+                nota: c.nota || "",
+            })),
         porClave.get("__config__"),
     )
     const gCfg = porClave.get("__config__")
@@ -369,7 +387,12 @@ export async function publicarCatalogo(
 
         const filaCfg = await filaConfigPublica(
             perfil ?? undefined,
-            visibles.map(c => ({ nombre: c.nombre, orden: c.orden ?? 999 })),
+            visibles.map(c => ({
+                nombre: c.nombre,
+                orden: c.orden ?? 999,
+                titulo_publico: c.titulo_publico || "",
+                nota: c.nota || "",
+            })),
             porClave.get("__config__"),
         )
 

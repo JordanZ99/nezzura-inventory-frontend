@@ -534,7 +534,10 @@ export async function getCategorias(): Promise<Categoria[]> {
     }))
 }
 
-function aCategoria(c: { id: string; nombre: string; slug: string; visible_en_catalogo?: boolean; orden?: number }): Categoria {
+function aCategoria(c: {
+    id: string; nombre: string; slug: string; visible_en_catalogo?: boolean;
+    orden?: number; titulo_publico?: string; nota?: string
+}): Categoria {
     return {
         id: c.id,
         nombre: c.nombre,
@@ -542,6 +545,8 @@ function aCategoria(c: { id: string; nombre: string; slug: string; visible_en_ca
         total_productos: 0,
         visible_en_catalogo: c.visible_en_catalogo ?? true,
         orden: c.orden ?? null,
+        titulo_publico: c.titulo_publico || "",
+        nota: c.nota || "",
     }
 }
 
@@ -606,6 +611,25 @@ export async function toggleVisibilidadCategoria(
     const nuevo = !(fila.visible_en_catalogo ?? true)
     await d.categorias.update(fila.id, { visible_en_catalogo: nuevo })
     return { ok: true, categoria, visible_en_catalogo: nuevo, mensaje: "Visibilidad actualizada." }
+}
+
+export async function actualizarCategoriaCatalogo(
+    categoria: string,
+    data: { titulo_publico?: string; nota?: string }
+): Promise<{ ok: boolean; categoria: { nombre: string; titulo_publico?: string; nota?: string }; mensaje?: string }> {
+    const d = abrirDB()
+    const fila = (await d.categorias.toArray()).find(c => c.nombre === categoria)
+    if (!fila) return { ok: false, categoria: { nombre: categoria }, mensaje: "Categoría no encontrada." }
+    const titulo = (data.titulo_publico ?? fila.titulo_publico ?? "").trim()
+    const nota = (data.nota ?? fila.nota ?? "").trim()
+    if (titulo.length > 80) return { ok: false, categoria: { nombre: categoria }, mensaje: "El título del menú no puede pasar de 80 caracteres." }
+    if (nota.length > 1200) return { ok: false, categoria: { nombre: categoria }, mensaje: "La nota de la categoría no puede pasar de 1200 caracteres." }
+    await d.categorias.update(fila.id, { titulo_publico: titulo, nota })
+    return {
+        ok: true,
+        categoria: { nombre: categoria, titulo_publico: titulo, nota },
+        mensaje: `Categoría '${categoria}' actualizada`,
+    }
 }
 
 export async function reordenarCategorias(

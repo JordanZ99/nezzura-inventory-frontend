@@ -382,6 +382,8 @@ async function aplicarBajada(
             slug,
             visible_en_catalogo: Boolean(cNube["visible_en_catalogo"] ?? true),
             orden: (cNube["orden"] as number | null) ?? undefined,
+            titulo_publico: String(cNube["titulo_publico"] ?? ""),
+            nota: String(cNube["nota"] ?? ""),
         })
         r.categorias++
     }

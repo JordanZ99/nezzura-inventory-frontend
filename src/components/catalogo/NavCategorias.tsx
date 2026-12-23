@@ -19,6 +19,8 @@ interface Props {
     ariaLabel: string
     /** Conteo de productos por categoría (Grid Card: "Café 4") */
     conteos?: Record<string, number>
+    /** Títulos públicos por categoría (Menú, migración 101): value -> etiqueta visible */
+    etiquetas?: Record<string, string>
     /** Estilo extra de las pills (Menú: tipografía display) */
     buttonStyle?: CSSProperties
     tema: { bg: string; border: string; textMuted: string; primary: string }
@@ -32,6 +34,7 @@ export default function NavCategorias({
     onChange,
     ariaLabel,
     conteos,
+    etiquetas,
     buttonStyle,
     tema,
 }: Props) {
@@ -51,12 +54,12 @@ export default function NavCategorias({
                     value: cat,
                     label: conteos ? (
                         <>
-                            {cat}
+                            {etiquetas?.[cat] ?? cat}
                             <span style={{ opacity: 0.65, marginLeft: 2, fontSize: "0.7rem", fontWeight: 600 }}>
                                 {conteos[cat]}
                             </span>
                         </>
-                    ) : cat,
+                    ) : (etiquetas?.[cat] ?? cat),
                 }))}
                 value={activa ?? ""}
                 onChange={onChange}

@@ -37,6 +37,10 @@ export const catalogoApi = {
         fondo_color?: string
         /** Categoría destacada con panel marmoleado en la plantilla Menú (mig 100) */
         seccion_destacada?: string
+        /** Mensaje de cierre del menú (mig 101) */
+        mensaje_cierre?: string
+        /** Logo transparente de la portada editorial (mig 102) */
+        portada_logo_url?: string
         /** Portada Hero (migración 047) */
         hero_url?: string
         hero_url_movil?: string

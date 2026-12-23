@@ -9,7 +9,7 @@
 import Icon from "@/components/ui/Icon"
 import type { ReactNode } from "react"
 
-type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil"
+type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo"
 
 interface Props {
     target: TargetBanner

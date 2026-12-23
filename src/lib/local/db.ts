@@ -65,6 +65,10 @@ export interface CategoriaLocal {
     slug: string
     visible_en_catalogo?: boolean
     orden?: number
+    /** Título visible en el menú (mig 101); vacío = usar nombre */
+    titulo_publico?: string
+    /** Nota de sección bajo el título en el menú (mig 101) */
+    nota?: string
 }
 
 export interface ProductoLocal {

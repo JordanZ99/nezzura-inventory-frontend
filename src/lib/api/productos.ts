@@ -85,6 +85,11 @@ export const productosApi = {
             `/inventario/categoria/${encodeURIComponent(categoria)}/visibilidad`,
             { method: "PATCH" }
         ),
+    actualizarCategoriaCatalogo: (categoria: string, data: { titulo_publico?: string; nota?: string }) =>
+        request<{ ok: boolean; categoria: { nombre: string; titulo_publico?: string; nota?: string }; mensaje?: string }>(
+            `/inventario/categoria/${encodeURIComponent(categoria)}/catalogo`,
+            { method: "PATCH", body: JSON.stringify(data) }
+        ),
     reordenarCategorias: (ordenes: { id: string; orden: number }[]) =>
         request<{ ok: boolean; mensaje?: string }>("/inventario/categorias/reordenar", {
             method: "PATCH",

@@ -114,6 +114,8 @@ const productosLocalAdapt = {
     editarCategoria: (viejo: string, nuevo: string) => invLocal.editarCategoria(viejo, nuevo),
     eliminarCategoria: (cat: string) => invLocal.eliminarCategoria(cat),
     toggleVisibilidadCategoria: (cat: string) => invLocal.toggleVisibilidadCategoria(cat),
+    actualizarCategoriaCatalogo: (cat: string, data: { titulo_publico?: string; nota?: string }) =>
+        invLocal.actualizarCategoriaCatalogo(cat, data),
     reordenarCategorias: (ordenes: { id: string; orden: number }[]) => invLocal.reordenarCategorias(ordenes),
 
     // Lotes

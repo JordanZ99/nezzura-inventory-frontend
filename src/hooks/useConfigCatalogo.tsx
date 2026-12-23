@@ -206,6 +206,35 @@ export function useConfigCatalogo(tab: string) {
         }
     }
 
+    // ── Textos públicos de una categoría (migración 101) ──
+    // Optimista como el reordenamiento: el editor de Personalización muestra
+    // el cambio al instante y vuelve atrás si el backend lo rechaza.
+    async function actualizarMetaCategoria(
+        categoria: string,
+        meta: { titulo_publico: string; nota: string },
+    ): Promise<boolean> {
+        const anterior = categoriasCatalogo
+        setCategoriasCatalogo(prev =>
+            prev.map(c => (c.nombre === categoria ? { ...c, ...meta } : c))
+        )
+        try {
+            const res = await api.actualizarCategoriaCatalogo(categoria, meta)
+            if (res && res.ok === false) throw new Error(res.mensaje || "Error al guardar la categoría")
+            if (tenant?.tenant_id) {
+                await queryClient.invalidateQueries({
+                    queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
+                    refetchType: "active",
+                })
+            }
+            mostrarMsg(true, res?.mensaje || "Categoría actualizada")
+            return true
+        } catch (err: any) {
+            setCategoriasCatalogo(anterior)
+            mostrarMsg(false, `${err.message || "Error al guardar la categoría"}`)
+            return false
+        }
+    }
+
     const CATALOGO_LINK = catalogoConfig?.slug
         ? `${typeof window !== "undefined" ? window.location.origin : ""}/catalogo/${catalogoConfig.slug}`
         : ""
@@ -308,6 +337,7 @@ export function useConfigCatalogo(tab: string) {
         toggleCategoria,
         reordenarCategorias,
         reordenandoCats,
+        actualizarMetaCategoria,
         // Compartir
         copiarLink,
         descargarQR,

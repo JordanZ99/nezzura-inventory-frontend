@@ -72,7 +72,8 @@ export interface CatalogoConfig {
     fuente?: string;
     banner_url?: string;
     banner_url_movil?: string;
-    hero_estilo?: string;      // 'gradiente' | 'imagen' | 'hero' (pantalla completa)
+    /** 'gradiente' | 'imagen' | 'hero' (pantalla completa) | 'portada' (tapa editorial con logo y título al pie) */
+    hero_estilo?: string;
     banner_texto_color?: string;
     banner_mostrar_texto?: boolean;
     banner_mostrar_logo?: boolean;
@@ -107,6 +108,10 @@ export interface CatalogoConfig {
     canasta_mensaje?: string;
     /** Categoría que se dibuja en el panel marmoleado de la plantilla Menú (mig 100). Vacío = ninguna */
     seccion_destacada?: string;
+    /** Mensaje grande al final del menú (mig 101). Vacío = no se muestra */
+    mensaje_cierre?: string;
+    /** Logo transparente de la portada editorial (mig 102). Vacío = logo normal */
+    portada_logo_url?: string;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;
@@ -126,6 +131,16 @@ export interface Categoria {
     visible_en_catalogo?: boolean;
     /** Posición manual (drag & drop en Personalización > Catálogo). NULL = alfabético al final. */
     orden?: number | null;
+    /** Título visible en el menú (mig 101); vacío = usar el nombre de la categoría */
+    titulo_publico?: string;
+    /** Nota de sección bajo el título en el menú (mig 101) */
+    nota?: string;
+}
+
+/** Textos públicos por categoría que acompañan GET /public/catalogo/{slug} (mig 101). */
+export interface CategoriaMetaPublica {
+    titulo: string;
+    nota: string;
 }
 
 // ── Contrato público del catálogo (GET /public/catalogo/{slug}) ──
@@ -208,6 +223,8 @@ export interface RespuestaCatalogo {
     productos: ProductoPublico[];
     /** Orden manual de categorías (drag & drop): {nombre: posición} */
     orden_categorias?: Record<string, number>;
+    /** Título público y nota por categoría (mig 101): {nombre: {titulo, nota}} */
+    categorias_meta?: Record<string, CategoriaMetaPublica>;
     contacto?: ContactoNegocio;
     /** Giro del negocio ('restaurante' | 'tienda' | 'servicios') para textos públicos. */
     giro?: string;
@@ -222,6 +239,8 @@ export interface CatalogoPlantillaProps {
     agrupado: boolean;
     onAbrirProducto?: (p: ProductoPublico) => void;
     ordenCategorias?: Record<string, number>;
+    /** Título público y nota por categoría (mig 101), solo usado por el template Menú */
+    categoriasMeta?: Record<string, CategoriaMetaPublica>;
     /** Giro del negocio para textos públicos ("Menú" en restaurante). */
     giro?: string;
 }

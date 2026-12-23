@@ -15,11 +15,12 @@ import { api, type CatalogoConfig } from "@/lib/api"
 import { comprimirBanner } from "@/lib/image-utils"
 import { useToast } from "@/components/ui/Toast"
 
-export type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil"
+export type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo"
 
 // Relación y etiqueta del crop por target (compartido con el modal de recorte
 // en personalizacion/page.tsx): los valores 'hero' son de la migración 047.
-export const RELACION_CROP: Record<Exclude<TargetBanner, "fondo">, { ratio: number; etiqueta: string }> = {
+// 'fondo' y 'portada_logo' no se recortan (subida directa).
+export const RELACION_CROP: Record<Exclude<TargetBanner, "fondo" | "portada_logo">, { ratio: number; etiqueta: string }> = {
     escritorio: { ratio: 1920 / 373, etiqueta: "1920 × 373" },
     movil: { ratio: 750 / 420, etiqueta: "750 × 420" },
     hero: { ratio: 1920 / 1080, etiqueta: "1920 × 1080" },
@@ -41,13 +42,15 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
     const fondoInputRef = useRef<HTMLInputElement>(null)
     const heroInputRef = useRef<HTMLInputElement>(null)
     const heroMovilInputRef = useRef<HTMLInputElement>(null)
+    const portadaLogoInputRef = useRef<HTMLInputElement>(null)
     const [subiendoBanner, setSubiendoBanner] = useState(false)
     const [subiendoBannerMovil, setSubiendoBannerMovil] = useState(false)
     const [subiendoFondo, setSubiendoFondo] = useState(false)
     const [subiendoHero, setSubiendoHero] = useState(false)
     const [subiendoHeroMovil, setSubiendoHeroMovil] = useState(false)
+    const [subiendoPortadaLogo, setSubiendoPortadaLogo] = useState(false)
     // Crop del banner: imagen seleccionada esperando recorte (escritorio, móvil o hero)
-    const [bannerCrop, setBannerCrop] = useState<{ url: string; target: Exclude<TargetBanner, "fondo"> } | null>(null)
+    const [bannerCrop, setBannerCrop] = useState<{ url: string; target: Exclude<TargetBanner, "fondo" | "portada_logo"> } | null>(null)
 
     // ── Subir banner/hero del catálogo (escritorio o móvil) ──
     // 1) Se elige el archivo → se abre el modal de recorte con la relación correcta.
@@ -57,6 +60,8 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         if (!file) return
         if (target === "fondo") {
             void subirFondo(file)
+        } else if (target === "portada_logo") {
+            void subirPortadaLogo(file)
         } else {
             setBannerCrop({ url: URL.createObjectURL(file), target })
         }
@@ -148,13 +153,42 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         }
     }
 
-    // ── Quitar banner (escritorio, móvil, hero) o el fondo ──
+    // ── Subir el logo transparente de la portada editorial (migración 102) ──
+    // Sin compresión ni recorte: se conserva el canal alfa (el .cat-portada
+    // lo muestra limpio sobre el ladrillo).
+    async function subirPortadaLogo(file: File) {
+        if (!tenant?.tenant_id) return
+        try {
+            setSubiendoPortadaLogo(true)
+            const nombreClave = `_portada_logo_${tenant.tenant_id.slice(0, 8)}`
+            const { ruta } = await api.subirFoto(nombreClave, file)
+            const viejaUrl = catalogoConfig?.portada_logo_url || ""
+            setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: ruta } : prev)
+            const ok = await ejecutarGuardado("portada_logo_url", { portada_logo_url: ruta })
+            if (ok && viejaUrl && viejaUrl !== ruta) {
+                api.borrarImagen(viejaUrl).catch(() => {})
+            } else if (!ok) {
+                api.borrarImagen(ruta).catch(() => {})
+                setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: viejaUrl } : prev)
+            } else {
+                mostrarMsg(true, "Logo de portada subido y aplicado")
+            }
+        } catch (err: any) {
+            mostrarMsg(false, `${err.message || "Error al subir el logo de portada"}`)
+        } finally {
+            setSubiendoPortadaLogo(false)
+        }
+    }
+
+    // ── Quitar banner (escritorio, móvil, hero) o imágenes de fondo/portada ──
     async function quitarBanner(target: TargetBanner) {
         const campo = target === "fondo" ? "fondo_url"
+            : target === "portada_logo" ? "portada_logo_url"
             : target === "hero" ? "hero_url"
             : target === "hero_movil" ? "hero_url_movil"
             : target === "escritorio" ? "banner_url" : "banner_url_movil"
         const viejaUrl = target === "fondo" ? (catalogoConfig?.fondo_url || "")
+            : target === "portada_logo" ? (catalogoConfig?.portada_logo_url || "")
             : target === "hero" ? (catalogoConfig?.hero_url || "")
             : target === "hero_movil" ? (catalogoConfig?.hero_url_movil || "")
             : target === "escritorio" ? (catalogoConfig?.banner_url || "") : (catalogoConfig?.banner_url_movil || "")
@@ -179,11 +213,13 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         fondoInputRef,
         heroInputRef,
         heroMovilInputRef,
+        portadaLogoInputRef,
         subiendoBanner,
         subiendoBannerMovil,
         subiendoFondo,
         subiendoHero,
         subiendoHeroMovil,
+        subiendoPortadaLogo,
         bannerCrop,
         handleBannerFile,
         handleBannerCropComplete,

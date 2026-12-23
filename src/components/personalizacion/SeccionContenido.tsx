@@ -63,6 +63,25 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                     Franja que aparece arriba del {nombreMin}. Vacío = oculta.
                 </p>
             </div>
+
+            {/* ── Mensaje de cierre (migración 101) ── */}
+            <div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Mensaje de cierre</span>
+                    {renderGuardado("mensaje_cierre")}
+                </div>
+                <input
+                    className="input-primary"
+                    placeholder="Ej: GRACIAS POR TU VISITA"
+                    value={catalogoConfig?.mensaje_cierre || ""}
+                    onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, mensaje_cierre: e.target.value } : null); autoguardarDebounce("mensaje_cierre", () => ({ mensaje_cierre: e.target.value })) }}
+                    maxLength={160}
+                    style={{ fontSize: "0.85rem" }}
+                />
+                <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    Texto grande al final del {nombreMin} en la plantilla Menú. Vacío = no se muestra.
+                </p>
+            </div>
         </>
     )
 }

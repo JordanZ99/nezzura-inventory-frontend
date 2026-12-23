@@ -4391,6 +4391,157 @@ select.pos-input {
   }
 }
 
+/* ── Nota de sección y cierre del menú (migración 101) ── */
+
+.cat-menu-nota {
+  max-width: 62ch;
+  margin: -12px auto 26px;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
+.cat-menu-cierre {
+  margin: 64px auto 8px;
+  text-align: center;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+/* ── Portada editorial (migración 101) ──
+   Tapa con el logo centrado sobre el fondo del tema y el título al pie,
+   sin botones ni conteo (réplica de la portada del menú impreso). */
+
+.cat-portada {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: clamp(40px, 12vh, 130px) 20px clamp(36px, 9vh, 90px);
+  text-align: center;
+  background: var(--gradient-catalogo, var(--gradient-1));
+  color: var(--on-gradient, var(--on-primary));
+  overflow: hidden;
+}
+
+.cat-portada-logo {
+  display: block;
+  width: min(62vw, 460px);
+  max-width: 100%;
+  height: auto;
+  max-height: 52vh;
+  object-fit: contain;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.cat-portada-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.55rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--on-gradient, var(--on-primary));
+  line-height: 1.15;
+}
+
+.cat-portada > .cat-portada-titulo:only-child {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+[data-theme="dorado-ladrillo"] .cat-portada {
+  /* El ladrillo del .cat-raiz se ve a través del centro; los bordes se oscurecen
+     con una viñeta como en la tapa del PDF. */
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, transparent 18%, transparent 78%, rgba(0, 0, 0, 0.4) 100%);
+  color: #f2ddb0;
+}
+
+[data-theme="dorado-ladrillo"] .cat-portada-logo:not(.cat-portada-logo-limpio) {
+  /* Sin logo transparente propio, el logo normal (JPG con fondo oscuro) se
+     funde con el ladrillo mediante screen. */
+  mix-blend-mode: screen;
+}
+
+[data-theme="dorado-ladrillo"] .cat-portada-logo-limpio {
+  mix-blend-mode: normal;
+}
+
+[data-theme="dorado-ladrillo"] .cat-portada-titulo {
+  color: #e5bd67;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-nota {
+  max-width: 62ch;
+  margin: -8px auto 24px;
+  padding: 0 12px;
+  font-size: clamp(0.78rem, 1.45vw, 0.86rem);
+  line-height: 1.55;
+  color: #c9c0b3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-nota {
+  max-width: none;
+  margin: -4px 0 16px;
+  padding: 0;
+  color: #4b3b2b;
+  text-shadow: none;
+  font-weight: 500;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-cierre {
+  color: #f8f3ea;
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  [data-theme="dorado-ladrillo"] .cat-portada-titulo {
+    background-image: linear-gradient(
+      180deg,
+      #fff3c4 0%,
+      #f0d183 26%,
+      #c68f38 50%,
+      #f6dd9a 72%,
+      #cfa043 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .cat-portada {
+    padding: clamp(32px, 10vh, 80px) 18px clamp(30px, 8vh, 64px);
+  }
+
+  .cat-portada-logo {
+    width: min(74vw, 340px);
+    max-height: 44vh;
+  }
+}
+
 @media (max-width: 640px) {
   [data-theme="dorado-ladrillo"] .cat-raiz {
     background-size: auto, auto, 560px auto;

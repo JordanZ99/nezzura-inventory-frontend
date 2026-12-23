@@ -33,17 +33,20 @@ interface Props extends PropsSeccionConfig {
     fondoInputRef: React.RefObject<HTMLInputElement>
     heroInputRef: React.RefObject<HTMLInputElement>
     heroMovilInputRef: React.RefObject<HTMLInputElement>
+    portadaLogoInputRef: React.RefObject<HTMLInputElement>
     subiendoBanner: boolean
     subiendoBannerMovil: boolean
     subiendoFondo: boolean
     subiendoHero: boolean
     subiendoHeroMovil: boolean
-    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil") => void
-    quitarBanner: (target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil") => void
+    subiendoPortadaLogo: boolean
+    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
+    quitarBanner: (target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
     categoriasCatalogo: Categoria[]
     categoriaToggling: string | null
     toggleCategoria: (categoria: string) => void
     reordenarCategorias: (nuevaLista: Categoria[]) => void
+    actualizarMetaCategoria: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
 }
 
 export function ConfigCatalogo(props: Props) {
@@ -59,17 +62,20 @@ export function ConfigCatalogo(props: Props) {
         fondoInputRef,
         heroInputRef,
         heroMovilInputRef,
+        portadaLogoInputRef,
         subiendoBanner,
         subiendoBannerMovil,
         subiendoFondo,
         subiendoHero,
         subiendoHeroMovil,
+        subiendoPortadaLogo,
         handleBannerFile,
         quitarBanner,
         categoriasCatalogo,
         categoriaToggling,
         toggleCategoria,
         reordenarCategorias,
+        actualizarMetaCategoria,
     } = props
 
     const [subTab, setSubTab] = useState<SubTab>("general")
@@ -135,11 +141,13 @@ export function ConfigCatalogo(props: Props) {
                         fondoInputRef={fondoInputRef}
                         heroInputRef={heroInputRef}
                         heroMovilInputRef={heroMovilInputRef}
+                        portadaLogoInputRef={portadaLogoInputRef}
                         subiendoBanner={subiendoBanner}
                         subiendoBannerMovil={subiendoBannerMovil}
                         subiendoFondo={subiendoFondo}
                         subiendoHero={subiendoHero}
                         subiendoHeroMovil={subiendoHeroMovil}
+                        subiendoPortadaLogo={subiendoPortadaLogo}
                         handleBannerFile={handleBannerFile}
                         quitarBanner={quitarBanner}
                     />
@@ -152,6 +160,7 @@ export function ConfigCatalogo(props: Props) {
                             categoriaToggling={categoriaToggling}
                             toggleCategoria={toggleCategoria}
                             reordenarCategorias={reordenarCategorias}
+                            actualizarMetaCategoria={actualizarMetaCategoria}
                         />
                         <SeccionComportamiento {...seccion} />
                         <SeccionCanasta {...seccion} />

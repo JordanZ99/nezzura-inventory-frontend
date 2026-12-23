@@ -8,8 +8,9 @@
 // - Nav sticky de categorías por anclas (igual que Grid Card).
 // - Tema "Dorado sobre Ladrillo" (globals.css): títulos dorados, ladrillo de
 //   fondo y UNA categoría configurable (seccion_destacada) sobre mármol.
-//   El color/tipografía se resuelve por CSS con el data-theme del documento;
-//   el componente solo agrega las clases semánticas y el panel de mármol.
+// - Categorías consecutivas con el mismo título público (migración 101) se
+//   agrupan en un solo panel marmoleado (Bebidas + Coctelería del PDF).
+// - El color/tipografía se resuelve por CSS con el data-theme del documento.
 // ==============================================================================
 
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
@@ -24,6 +25,16 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
+interface SeccionMenu {
+    /** Nombre de la categoría representante (clave del nav y del ref) */
+    clave: string
+    titulo: string
+    nota: string
+    categorias: string[]
+    items: ProductoPublico[]
+    marmol: boolean
+}
+
 /** Normaliza un nombre de categoría para comparar sin importar acentos/mayúsculas. */
 function normalizarCategoria(texto: string): string {
     return texto
@@ -33,19 +44,25 @@ function normalizarCategoria(texto: string): string {
         .toLowerCase()
 }
 
-export default function CatalogoMenu({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias }: Props) {
+/**
+ * Precio del menú sin centavos cuando es entero, como el impreso ($76 en vez
+ * de $76.00). Solo aplica a esta plantilla; el modal conserva fmtMoneda.
+ */
+function fmtPrecioMenu(valor: number): string {
+    const texto = fmtMoneda(valor)
+    return Number.isInteger(valor) ? texto.replace(/\.00$/, "") : texto
+}
+
+export default function CatalogoMenu({
+    productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, categoriasMeta = {},
+}: Props) {
     // Canasta (mig 083): solo decide si las pills de variación dejan su
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
     const { habilitada: canastaActiva } = useCanasta()
-    // ── Nav de categorías por anclas (sticky) ──
+
+    // ── Agrupación por categoría + textos públicos (migración 101) ──
     const agrupados = agruparPorCategoria(productos)
     const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
-    const conChips = agrupado && config.mostrar_categorias !== false && categoriasOrdenadas.length > 1
-    const nav = useNavCategorias({
-        categorias: categoriasOrdenadas,
-        habilitada: productos.length > 0 && conChips,
-        anuncioTexto: config.anuncio_texto,
-    })
 
     // Categorías que van dentro del panel de mármol (mig 100). El campo guarda
     // el nombre (o varios separados por coma); el render toma el nombre visible
@@ -56,6 +73,49 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
             .map(normalizarCategoria)
             .filter(Boolean)
     )
+
+    // Secciones visibles: cada categoría usa su título público (o su nombre) y
+    // su nota. Las categorías marmoleadas consecutivas con el MISMO título se
+    // funden en un solo panel (ej. Bebidas + Coctelería → "Para maridar tus
+    // alimentos"), igual que en el menú impreso.
+    const secciones: SeccionMenu[] = []
+    if (agrupado) {
+        for (const categoria of categoriasOrdenadas) {
+            const meta = categoriasMeta[categoria]
+            const titulo = (meta?.titulo || "").trim() || categoria
+            const nota = (meta?.nota || "").trim()
+            const marmol = marmolCategorias.has(normalizarCategoria(categoria))
+            const anterior = secciones[secciones.length - 1]
+            if (
+                marmol && anterior?.marmol &&
+                normalizarCategoria(anterior.titulo) === normalizarCategoria(titulo)
+            ) {
+                anterior.categorias.push(categoria)
+                anterior.items.push(...agrupados[categoria])
+                if (nota && !anterior.nota) anterior.nota = nota
+                else if (nota && !anterior.nota.split("\n\n").includes(nota)) anterior.nota = `${anterior.nota}\n\n${nota}`
+            } else {
+                secciones.push({
+                    clave: categoria,
+                    titulo,
+                    nota,
+                    categorias: [categoria],
+                    items: agrupados[categoria],
+                    marmol,
+                })
+            }
+        }
+    }
+    const clavesNav = secciones.map(s => s.clave)
+    const etiquetasNav = Object.fromEntries(secciones.map(s => [s.clave, s.titulo]))
+
+    // ── Nav de categorías por anclas (sticky) ──
+    const conChips = agrupado && config.mostrar_categorias !== false && secciones.length > 1
+    const nav = useNavCategorias({
+        categorias: clavesNav,
+        habilitada: productos.length > 0 && conChips,
+        anuncioTexto: config.anuncio_texto,
+    })
 
     // Renglón de platillo estilo carta
     const renderRenglon = (p: ProductoPublico, enMarmol = false) => {
@@ -83,8 +143,8 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                             <span className="cat-menu-precio">
                                 {min.desde && <span className="cat-menu-desde">desde </span>}
                                 {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                    ? <>{fmtMoneda(p.precio_min)} – {fmtMoneda(p.precio_max)}</>
-                                    : fmtMoneda(min.precio)}
+                                    ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
+                                    : fmtPrecioMenu(min.precio)}
                             </span>
                         )}
                     </div>
@@ -124,12 +184,15 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
         )
     }
 
-    const renderCabecera = (categoria: string) => (
-        /* Header de sección estilo carta: línea / TÍTULO / línea */
-        <div className="cat-menu-cabecera">
-            <span className="cat-menu-linea" aria-hidden="true" />
-            <h2 className="cat-menu-titulo">{categoria}</h2>
-            <span className="cat-menu-linea" aria-hidden="true" />
+    const renderCabecera = (titulo: string, nota: string) => (
+        <div className="cat-menu-cabecera-grupo">
+            {/* Header de sección estilo carta: línea / TÍTULO / línea */}
+            <div className="cat-menu-cabecera">
+                <span className="cat-menu-linea" aria-hidden="true" />
+                <h2 className="cat-menu-titulo">{titulo}</h2>
+                <span className="cat-menu-linea" aria-hidden="true" />
+            </div>
+            {nota && <p className="cat-menu-nota">{nota}</p>}
         </div>
     )
 
@@ -143,7 +206,8 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
             {/* Nav sticky de categorías a ancho completo del viewport */}
             {nav.habilitada && (
                 <NavCategorias
-                    categorias={categoriasOrdenadas}
+                    categorias={clavesNav}
+                    etiquetas={etiquetasNav}
                     activa={nav.catActiva}
                     pegada={nav.pegada}
                     topSticky={nav.topSticky}
@@ -166,29 +230,31 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                     </div>
                 ) : (
                     <div className="cat-menu-categorias">
-                        {categoriasOrdenadas.map((categoria, idx) => {
-                            const items = agrupados[categoria]
-                            const enMarmol = marmolCategorias.has(normalizarCategoria(categoria))
+                        {secciones.map((sec, idx) => {
                             return (
                                 <section
-                                    key={categoria}
-                                    ref={el => { nav.seccionesRef.current[categoria] = el }}
-                                    className={`cat-menu-seccion${idx === 0 ? " cat-menu-seccion-primera" : ""}${enMarmol ? " cat-menu-seccion-marmol" : ""}`}
+                                    key={sec.clave}
+                                    ref={el => {
+                                        // Todas las categorías fundidas apuntan al
+                                        // mismo nodo para que las anclas funcionen.
+                                        for (const c of sec.categorias) nav.seccionesRef.current[c] = el
+                                    }}
+                                    className={`cat-menu-seccion${idx === 0 ? " cat-menu-seccion-primera" : ""}${sec.marmol ? " cat-menu-seccion-marmol" : ""}`}
                                 >
-                                    {enMarmol ? (
+                                    {sec.marmol ? (
                                         /* Panel marmoleado: cabecera en barra negra + renglones
                                            en tinta oscura (el fondo lo pone el tema/CSS). */
                                         <div className="cat-menu-marmol">
-                                            {renderCabecera(categoria)}
+                                            {renderCabecera(sec.titulo, sec.nota)}
                                             <div className="cat-menu-lista">
-                                                {items.map(p => renderRenglon(p, true))}
+                                                {sec.items.map(p => renderRenglon(p, true))}
                                             </div>
                                         </div>
                                     ) : (
                                         <>
-                                            {renderCabecera(categoria)}
+                                            {renderCabecera(sec.titulo, sec.nota)}
                                             <div className="cat-menu-lista">
-                                                {items.map(p => renderRenglon(p))}
+                                                {sec.items.map(p => renderRenglon(p))}
                                             </div>
                                         </>
                                     )}
@@ -196,6 +262,11 @@ export default function CatalogoMenu({ productos, config, tema, agrupado = true,
                             )
                         })}
                     </div>
+                )}
+
+                {/* Mensaje de cierre del menú (migración 101) */}
+                {config.mensaje_cierre && (
+                    <p className="cat-menu-cierre">{config.mensaje_cierre}</p>
                 )}
             </main>
         </>

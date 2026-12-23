@@ -398,24 +398,33 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // Publica la familia elegida en la variable --font-display (la consumen los
     // templates y el hero); si la fuente es de Google Fonts, inyecta su CSS una
     // sola vez. 'sistema' usa inherit (la sans neutra del catálogo).
+    // La portada editorial usa Cinzel (tipo Trajan) aunque la fuente del menú
+    // sea otra, así que su CSS se inyecta aparte cuando hero_estilo='portada'.
     useEffect(() => {
         if (!datos) return
         const f = normalizarFuente(datos.config.fuente)
         document.documentElement.style.setProperty("--font-display", f.stack)
         // Compensación óptica: mismas tallas en px, percepción uniforme entre fuentes
         document.documentElement.style.setProperty("--fd-scale", String(f.escala ?? 1))
-        if (f.googleCss) {
-            const id = "catalogo-fuente-css"
-            let link = document.getElementById(id) as HTMLLinkElement | null
+        const fuentes: { id: string; css?: string }[] = [
+            { id: "catalogo-fuente-css", css: f.googleCss },
+            {
+                id: "catalogo-fuente-portada-css",
+                css: datos.config.hero_estilo === "portada" ? FUENTES_HERO.cinzel?.googleCss : undefined,
+            },
+        ]
+        for (const fuente of fuentes) {
+            if (!fuente.css) continue
+            let link = document.getElementById(fuente.id) as HTMLLinkElement | null
             if (!link) {
                 link = document.createElement("link")
-                link.id = id
+                link.id = fuente.id
                 link.rel = "stylesheet"
                 document.head.appendChild(link)
             }
-            link.href = f.googleCss
+            link.href = fuente.css
         }
-    }, [datos?.config.fuente])
+    }, [datos?.config.fuente, datos?.config.hero_estilo])
 
     // ── Fuentes de los ELEMENTOS del hero (mini canva, migración 049) ──
     // Cada caja de texto puede elegir su propia tipografía display: se inyecta
@@ -700,6 +709,26 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 const elementosCanva = esMovil
                     ? (layout.elementos_movil ?? layout.elementos)
                     : layout.elementos
+                // Portada editorial (migración 101): réplica de la tapa del
+                // menú impreso. Usa el fondo del tema (ladrillo en dorado) con
+                // el logo centrado y el título al pie; sin botones ni conteo.
+                if (config.hero_estilo === "portada") {
+                    const logoPortada = config.portada_logo_url || config.logo
+                    return (
+                        <header className="cat-portada">
+                            {logoPortada && (
+                                <img
+                                    className={`cat-portada-logo${config.portada_logo_url ? " cat-portada-logo-limpio" : ""}`}
+                                    src={optimizarImagenCloudinary(logoPortada, 900)}
+                                    alt={tituloVisible}
+                                />
+                            )}
+                            {config.banner_mostrar_texto !== false && (
+                                <h1 className="cat-portada-titulo">{tituloVisible}</h1>
+                            )}
+                        </header>
+                    )
+                }
                 if (config.hero_estilo === "hero" && heroUrl && (elementosCanva?.length ?? 0) > 0) return (
                 /* Modo HERO — MINI CANVA (migración 049, Fase 2): los elementos
                    del editor se dibujan en coordenadas % del viewport. La misma
@@ -1193,6 +1222,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 agrupado={agrupado}
                 onAbrirProducto={setProductoActivo}
                 ordenCategorias={datos.orden_categorias}
+                categoriasMeta={datos.categorias_meta}
                 giro={giro}
             />
 
