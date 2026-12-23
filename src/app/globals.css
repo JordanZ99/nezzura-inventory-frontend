@@ -4217,8 +4217,10 @@ select.pos-input {
   font-weight: 800;
   letter-spacing: 0.07em;
   color: #e5bd67;
-  /* Respaldo sólido si el navegador no soporta background-clip: text */
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+  /* Respaldo sólido si el navegador no soporta background-clip: text.
+     drop-shadow va por fuera del glifo; text-shadow se pintaría encima del
+     degradado recortado y lo ensuciaría. */
+  filter: drop-shadow(0 1px 0 rgba(45, 27, 8, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
 }
 
 [data-theme="dorado-ladrillo"] .cat-menu-boton {
@@ -4364,31 +4366,46 @@ select.pos-input {
   color: #e5bd67;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 0 rgba(45, 27, 8, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
 }
 
 [data-theme="dorado-ladrillo"] .cat-hero-conteo {
   display: none;
 }
 
-/* Degradado dorado con fallback: los navegadores sin background-clip: text
-   conservan el color sólido #e5bd67 de las reglas de arriba. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  [data-theme="dorado-ladrillo"] .cat-menu-titulo,
-  [data-theme="dorado-ladrillo"] .cat-hero-titulo {
-    background-image: linear-gradient(
-      180deg,
-      #fff3c4 0%,
-      #f0d183 26%,
-      #c68f38 50%,
-      #f6dd9a 72%,
-      #cfa043 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
+/* ── Oro pulido estático (migración 103) ──────────────────────────────────
+   Metal real = bandas de luz cerradas, no un degradado continuo:
+   - Capa superior: brillo diagonal suave (reflejo especular).
+   - Capa media: microcepillado horizontal del foil (líneas al 4% de blanco).
+   - Base: degradado con "horizonte" estrecho a ~45% (bronce legible) y
+     recuperación rápida a luz crema; todo el rango mantiene >= 4.5:1 sobre
+     el ladrillo (#14110f), sin usar los bronces oscuros de ejemplos web que
+     fallarían contraste. Estático a propósito: sin animación. */
+[data-theme="dorado-ladrillo"] {
+  --oro-brillo: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.36) 46%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 66%
+  );
+  --oro-cepillado: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0 2px,
+    rgba(255, 255, 255, 0.04) 2px 3px
+  );
+  --oro-metal: linear-gradient(
+    180deg,
+    #f7e2a4 0%,
+    #fff4c9 16%,
+    #e2b24f 34%,
+    #b07c20 44%,
+    #a67527 47%,
+    #e9c76b 53%,
+    #fff4c9 68%,
+    #d0a03c 82%,
+    #b8862a 100%
+  );
 }
 
 /* ── Nota de sección y cierre del menú (migración 101) ── */
@@ -4484,7 +4501,7 @@ select.pos-input {
 
 [data-theme="dorado-ladrillo"] .cat-portada-titulo {
   color: #e5bd67;
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 0 rgba(45, 27, 8, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
 }
 
 [data-theme="dorado-ladrillo"] .cat-menu-nota {
@@ -4514,20 +4531,31 @@ select.pos-input {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
+/* Degradado dorado con fallback: los navegadores sin background-clip: text
+   conservan el color sólido #e5bd67 de las reglas de arriba. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  [data-theme="dorado-ladrillo"] .cat-menu-titulo,
+  [data-theme="dorado-ladrillo"] .cat-hero-titulo,
   [data-theme="dorado-ladrillo"] .cat-portada-titulo {
-    background-image: linear-gradient(
-      180deg,
-      #fff3c4 0%,
-      #f0d183 26%,
-      #c68f38 50%,
-      #f6dd9a 72%,
-      #cfa043 100%
-    );
+    background-color: #e5bd67;
+    background-image: var(--oro-brillo), var(--oro-cepillado), var(--oro-metal);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: 0 0;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
+  }
+
+  /* Con el relleno transparente, la selección del texto necesita su propio
+     color para no quedar invisible. */
+  [data-theme="dorado-ladrillo"] .cat-menu-titulo::selection,
+  [data-theme="dorado-ladrillo"] .cat-hero-titulo::selection,
+  [data-theme="dorado-ladrillo"] .cat-portada-titulo::selection {
+    background-color: rgba(213, 168, 87, 0.9);
+    color: #17110b;
+    -webkit-text-fill-color: #17110b;
   }
 }
 
