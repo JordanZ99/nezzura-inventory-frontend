@@ -1283,16 +1283,18 @@ input[type=number] {
   position: relative;
   z-index: 1;
   /* Los controles (toolbar + riel del ticket) cabalgan el borde inferior
-     del hero compacto: se ve Antigravity detrás sin añadir altura muerta. */
-  margin-top: -32px;
+     del hero compacto: se ve Antigravity detrás sin añadir altura muerta.
+     El solapamiento (-60px) acompaña al padding inferior del hero (80px):
+     si cambia uno, cambia el otro para no mover el contenido. */
+  margin-top: -60px;
   padding: 0 16px;
 }
 
 @media (max-width: 767px) {
-  /* Mismo corte que .ui-pagehero--compacto en móvil (padding inferior 40px):
+  /* Mismo corte que .ui-pagehero--compacto en móvil (padding inferior 60px):
      el solapamiento se ajusta en todo el rango, como en Estadísticas. */
   .pos-content {
-    margin-top: -26px;
+    margin-top: -46px;
   }
 }
 
@@ -1309,13 +1311,15 @@ input[type=number] {
 .posr-content {
   position: relative;
   z-index: 2;
-  margin-top: -32px;
+  /* Mismo solapamiento que .pos-content: -60px escritorio / -46px móvil
+     (acompaña al padding inferior del hero compacto). */
+  margin-top: -60px;
   padding: 0 16px 24px;
 }
 
 @media (max-width: 767px) {
   .posr-content {
-    margin-top: -26px;
+    margin-top: -46px;
   }
 }
 
@@ -2487,7 +2491,10 @@ select.pos-input {
    Banda baja para páginas cuyos controles funcionales se superponen al borde
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
 .ui-pagehero--compacto {
-  padding: 16px 24px 52px;
+  /* Banda más alta que antes (80px abajo) para que el fondo Antigravity se
+     vea por detrás de los controles; el contenido compensa con margen
+     negativo igual (-60px) y no se desplaza. */
+  padding: 16px 24px 80px;
 }
 
 /* Acciones a la derecha del título del hero (PageHeader). Si no caben,
@@ -2506,7 +2513,7 @@ select.pos-input {
 
 @media (max-width: 767px) {
   .ui-pagehero--compacto {
-    padding: 12px 16px 40px;
+    padding: 12px 16px 60px;
   }
 }
 
@@ -2523,20 +2530,21 @@ select.pos-input {
 
 .est-content {
   /* Remonta los controles sobre el borde inferior del hero compacto: así el
-     Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío. */
+     Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío.
+     -60px acompaña al padding inferior de 80px del hero. */
   position: relative;
   z-index: 1;
-  margin: -32px auto 0;
+  margin: -60px auto 0;
   padding: 0 16px;
   max-width: 1400px;
   width: 100%;
 }
 
 /* Mismo corte que .ui-pagehero--compacto en móvil: el solapamiento debe
-   ajustarse al padding inferior móvil del hero (40px) en todo su rango. */
+   ajustarse al padding inferior móvil del hero (60px) en todo su rango. */
 @media (max-width: 767px) {
   .est-content {
-    margin-top: -26px;
+    margin-top: -46px;
     padding: 0 12px;
   }
 }
