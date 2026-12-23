@@ -60,7 +60,9 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   internos de barra para las recetas; ~1,500 tickets de 6 meses; gastos,
   clientes/puntos, turno abierto y terminales) de forma determinista. Los
   pedidos simulan varias unidades (p. ej. 2 bolsas de café molido o 3 panes).
-  Es todo inventado: sin datos, logos, fotos ni cifras de negocios reales.
+  Es todo inventado: sin datos, fotos ni cifras de negocios reales. Cada
+  producto tiene su propia ilustración ficticia y el negocio usa un emblema
+  de «Cumbre» como logo (ver Imágenes).
   Cada renglón de stock referencia el lote más antiguo de su
   producto/variación para que anular o editar una venta devuelva el stock al
   lote correcto. En nativo, el ledger (`movimientos`) usa clave TEXT desde la
@@ -80,8 +82,15 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   modo empleados no está disponible en demo (los PIN/roles se validan en el
   servidor). Se ocultan en modo demo el modo offline híbrido (sync),
   Conector IA/MCP, medidor de tráfico, almacenamiento y publicar catálogo.
-- **Imágenes**: SVG `data:` locales (logos y placeholders); no se sube nada a
-  Cloudinary. Los componentes resuelven `data:`/`blob:` como URL directa.
+- **Imágenes**: SVG `data:` locales generados en `demo/imagenes/`
+  (`bolsas.ts`, `molidos.ts`, `bebidas.ts`, `insumos.ts`, `accesorios.ts`,
+  `reposteria.ts` e `index.ts`). Cada uno de los 33 productos tiene su escena
+  propia; las variaciones reutilizan la escena del producto con una placa de
+  presentación (250 g, 500 g, 1 kg…) para que el catálogo muestre fotos
+  distintas por presentación, y el logo es un emblema circular de «Tostadora
+  Cumbre». Son ilustraciones ficticias: sin fotos reales, marcas ni
+  Cloudinary. Los componentes resuelven `data:`/`blob:` como URL directa, así
+  que las imágenes caben en IndexedDB y funcionan sin red.
 - La demo exige un navegador con IndexedDB (modo normal; no en privacidad
   estricta si el navegador lo bloquea).
 

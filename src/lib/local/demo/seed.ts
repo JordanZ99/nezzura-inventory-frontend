@@ -26,6 +26,7 @@ import type {
 } from "../db"
 import { redondear } from "../repos/utilidades"
 import { dosDigitos, fechaHora, restarDias } from "./fechas"
+import { imagenProductoDemo, imagenVariacionDemo, LOGO_DEMO } from "./imagenes"
 
 /**
  * Versión del CONTENIDO sembrado. Súbela cuando cambie el catálogo o la
@@ -34,8 +35,9 @@ import { dosDigitos, fechaHora, restarDias } from "./fechas"
  *   v1 = antigua «Tienda Aurora» (sin marca de versión)
  *   v2 = tostadora con cajas/kits, suscripción y servicios
  *   v3 = solo producto físico + cafés/frappes preparados con receta
+ *   v4 = ilustraciones SVG propias por producto, variación y logo
  */
-export const DEMO_SEED_VERSION = 3
+export const DEMO_SEED_VERSION = 4
 
 // ============================================================================
 // PRNG determinista (mulberry32)
@@ -49,20 +51,6 @@ function crearRng(semilla: number): () => number {
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
-}
-
-// ============================================================================
-// Imágenes placeholder (SVG dataURL local: nada de Cloudinary)
-// ============================================================================
-function svgPlaceholder(texto: string, color: string, redondo = false): string {
-    const rx = redondo ? "80" : "28"
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#ffffff" stop-opacity=".45"/></linearGradient></defs><rect width="160" height="160" rx="${rx}" fill="url(#g)"/><text x="80" y="98" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" fill="#ffffff">${texto}</text></svg>`
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-}
-
-function iniciales(nombre: string): string {
-    return nombre.split(/\s+/).filter(Boolean).slice(0, 2)
-        .map(p => p[0]?.toUpperCase() || "").join("")
 }
 
 // ============================================================================
@@ -111,15 +99,15 @@ interface DefProducto {
     visible?: boolean
 }
 
-const CATEGORIAS_DEF: { nombre: string; color: string }[] = [
-    { nombre: "Café de origen", color: "#6d4c41" },
-    { nombre: "Mezclas de la casa", color: "#8d6e63" },
-    { nombre: "Café molido", color: "#a1887f" },
-    { nombre: "Cafetería", color: "#bf360c" },
-    { nombre: "Insumos de barra", color: "#00897b" },
-    { nombre: "Métodos y accesorios", color: "#1565c0" },
-    { nombre: "Repostería", color: "#ef8f00" },
-    { nombre: "Promociones", color: "#d81b60" },
+const CATEGORIAS_DEF: string[] = [
+    "Café de origen",
+    "Mezclas de la casa",
+    "Café molido",
+    "Cafetería",
+    "Insumos de barra",
+    "Métodos y accesorios",
+    "Repostería",
+    "Promociones",
 ]
 
 const L = (costo: number, precio: number, stock: number, diasAtras: number): DefLote =>
@@ -442,7 +430,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     const perfil: PerfilLocal = {
         id: 1,
         empresa: "Tostadora Cumbre · Demo",
-        logo: svgPlaceholder("TC", "#4e342e", true),
+        logo: LOGO_DEMO,
         zona_horaria: "America/Mexico_City",
         metodo_pago_default: "efectivo",
         gasto_comision_automatico: false,
@@ -469,14 +457,13 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     }
 
     // ── Categorías ──
-    const categorias: CategoriaLocal[] = CATEGORIAS_DEF.map((c, i) => ({
+    const categorias: CategoriaLocal[] = CATEGORIAS_DEF.map((nombre, i) => ({
         id: `demo-cat-${i + 1}`,
-        nombre: c.nombre,
-        slug: c.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"),
+        nombre,
+        slug: nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"),
         visible_en_catalogo: true,
         orden: i,
     }))
-    const colorCategoria = new Map(CATEGORIAS_DEF.map(c => [c.nombre, c.color]))
 
     // ── Variaciones: ids explícitos para que lotes y recetas apunten bien ──
     const variacionIds = new Map<string, number>()
@@ -531,11 +518,10 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
 
     for (const def of DEF_PRODUCTOS) {
         const tipo: TipoProducto = def.tipo ?? "stock"
-        const color = colorCategoria.get(def.categorias[0]) || "#607d8b"
         productos.push({
             producto: def.producto,
             descripcion: def.descripcion,
-            imagen: svgPlaceholder(iniciales(def.producto), color),
+            imagen: imagenProductoDemo(def.producto),
             estado: "Activo",
             categorias: def.categorias,
             codigo_interno: def.codigo,
@@ -556,7 +542,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
                     producto: def.producto,
                     nombre: v.nombre,
                     precio: v.precio,
-                    foto: svgPlaceholder(iniciales(v.nombre) || v.nombre, color),
+                    foto: imagenVariacionDemo(def.producto, v.nombre),
                     tamano_cm: null,
                 })
                 for (const lote of v.lotes) agregarLote(def.producto, lote, { id, nombre: v.nombre })
