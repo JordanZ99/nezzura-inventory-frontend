@@ -23,6 +23,7 @@ import { CardCompartir } from "@/components/personalizacion/CardCompartir"
 import { CardCatalogoImpreso } from "@/components/personalizacion/CardCatalogoImpreso"
 import { CardPublicarCatalogo } from "@/components/personalizacion/CardPublicarCatalogo"
 import { obtenerModo } from "@/lib/local/modo"
+import { nombreCatalogo, nombreCatalogoMin } from "@/lib/nombre-catalogo"
 
 type Tab = "cuenta" | "negocio" | "catalogo"
 
@@ -67,6 +68,9 @@ const ESTILO_CIRCULO: React.CSSProperties = { width: 34, height: 34, borderRadiu
 
 export default function Personalizacion() {
     const { tenant, cargando: cargandoTenant, actualizar } = useTenant()
+    const etiquetaCatalogo = nombreCatalogo(tenant?.giro)
+    const etiquetaCatalogoMin = nombreCatalogoMin(tenant?.giro)
+    const tabs = TABS.map(t => t.id === "catalogo" ? { ...t, label: etiquetaCatalogo } : t)
     // El modo vive en localStorage/cookie: se lee tras montar para no romper
     // la hidratación (en el servidor siempre es "nube").
     const [modo, setModo] = useState<string>("nube")
@@ -175,7 +179,7 @@ export default function Personalizacion() {
 
                 {/* ── Selector de Pestañas (Tabs) ── */}
                 <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
-                    {TABS.map(t => (
+                    {tabs.map(t => (
                         <button
                             key={t.id}
                             onClick={() => setTab(t.id)}
@@ -283,7 +287,7 @@ export default function Personalizacion() {
                         ) : config.cargandoCatalogo ? (
                             <div className="card fade-up" style={{ padding: "40px 24px" }}>
                                 <CargandoBloque
-                                    mensaje="Cargando configuración del catálogo…"
+                                    mensaje={`Cargando configuración del ${etiquetaCatalogoMin}…`}
                                     detalle="Trayendo tema, plantilla y secciones."
                                     tamano="lg"
                                 />
@@ -292,7 +296,7 @@ export default function Personalizacion() {
                             <div className="card fade-up" style={{ padding: "32px", textAlign: "center", maxWidth: 560, margin: "0 auto" }}>
                                 <Icon name="Lock" size={30} color="var(--text-muted)" />
                                 <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
-                                    No se pudo cargar la configuración del catálogo
+                                    No se pudo cargar la configuración del {etiquetaCatalogoMin}
                                 </p>
                                 <p style={{ margin: "6px 0 14px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
                                     {config.errorCatalogo}

@@ -5,6 +5,7 @@ import type { FotoGaleria } from "@/components/ui/GaleriaProducto"
 import type { FormEditProd } from "@/hooks/useInventarioForm"
 import Input from "../Input"
 import SelectorSufijoPrecio from "../SelectorSufijoPrecio"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 
 export interface FormEditarInfoProps {
     prodEditar: string
@@ -35,6 +36,7 @@ export default function FormEditarInfo({
     relacionImagen,
     guardarProducto,
 }: FormEditarInfoProps) {
+    const { nombreMin } = useNombreCatalogo()
     return (
         <div className="card fade-up" style={{ padding: 20, maxWidth: 480, display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
@@ -255,7 +257,7 @@ export default function FormEditarInfo({
                         letterSpacing: 0.8,
                     }}
                 >
-                    Tamaño en cm (se muestra como pill en el catálogo)
+                    Tamaño en cm (se muestra como pill en el {nombreMin})
                 </label>
                 <input
                     type="number"
@@ -301,7 +303,7 @@ export default function FormEditarInfo({
                             letterSpacing: 0.8,
                         }}
                     >
-                        Visible en catálogo
+                        Visible en {nombreMin}
                     </label>
                     <select
                         className="input-primary"
@@ -309,8 +311,8 @@ export default function FormEditarInfo({
                         onChange={(e) => setEditProdVal((p) => ({ ...p, visible_en_catalogo: e.target.value === "true" }))}
                         title={
                             editProdVal.visible_en_catalogo
-                                ? "Este producto se muestra en tu catálogo público"
-                                : "Este producto está oculto en tu catálogo público"
+                                ? `Este producto se muestra en tu ${nombreMin} público`
+                                : `Este producto está oculto en tu ${nombreMin} público`
                         }
                     >
                         <option value="true">Visible</option>

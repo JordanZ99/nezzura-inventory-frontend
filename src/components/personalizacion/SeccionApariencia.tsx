@@ -12,6 +12,7 @@ import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
 import { BannerUploader } from "./BannerUploader"
 import { EditorHero } from "./EditorHero"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import { FUENTES_CATALOGO, FUENTES_ORDEN, CSS_GESTOR_FUENTES } from "@/lib/catalogo-fuentes"
 import type { PropsSeccionConfig } from "./tipos"
 
@@ -52,6 +53,7 @@ export function SeccionApariencia({
 }: Props) {
     // Estado del acordeón del selector de tipografía (cerrado por defecto).
     const [fuenteDesglosada, setFuenteDesglosada] = useState(false)
+    const { nombreMin } = useNombreCatalogo()
 
     // ── Carga del CSS combinado de Google Fonts (previsualización) ──
     // Igual que hace CatalogoView para el catálogo, pero con todas las
@@ -170,7 +172,7 @@ export function SeccionApariencia({
                     {[
                         { key: "gradiente", label: "Gradiente", desc: "Fondo con degradado del tema (recomendado)" },
                         { key: "imagen", label: "Imagen de fondo", desc: "El banner cubre toda la portada con el título encima" },
-                        { key: "hero", label: "Hero", desc: "Imagen a pantalla completa con botón para bajar al catálogo" },
+                        { key: "hero", label: "Hero", desc: `Imagen a pantalla completa con botón para bajar al ${nombreMin}` },
                     ].map(h => (
                         <button
                             key={h.key}
@@ -209,7 +211,7 @@ export function SeccionApariencia({
                             {renderGuardado("hero_url")}
                         </div>
                         <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
-                            Ocupa todo el viewport al abrir el catálogo. Sube el recorte de cada tamaño abajo.
+                            Ocupa todo el viewport al abrir el {nombreMin}. Sube el recorte de cada tamaño abajo.
                         </p>
 
                         <BannerUploader
@@ -389,7 +391,7 @@ export function SeccionApariencia({
                                     {[
                                         { clave: "mostrar_logo", label: "Mostrar logo", desc: "Logo circular sobre la imagen" },
                                         { clave: "mostrar_redes", label: "Mostrar redes sociales", desc: "Instagram, Facebook, TikTok y WhatsApp del negocio" },
-                                        { clave: "mostrar_boton", label: "Mostrar botón “Ver el catálogo”", desc: "Abajo del hero para bajar al catálogo" },
+                                        { clave: "mostrar_boton", label: `Mostrar botón “Ver el ${nombreMin}”`, desc: `Abajo del hero para bajar al ${nombreMin}` },
                                     ].map(item => {
                                         // Defaults: logo y botón visibles; redes ocultas.
                                         // La clave explícita en el layout SIEMPRE gana.
@@ -424,11 +426,11 @@ export function SeccionApariencia({
                     variable, para mezclarse con el color elegido. */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Fondo del catálogo</span>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Fondo del {nombreMin}</span>
                         {renderGuardado("fondo_url")}
                     </div>
                     <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
-                        Textura o imagen opcional detrás de todo el catálogo. Bájale la opacidad para mezclarla con el color de fondo.
+                        Textura o imagen opcional detrás de todo el {nombreMin}. Bájale la opacidad para mezclarla con el color de fondo.
                     </p>
 
                     <BannerUploader

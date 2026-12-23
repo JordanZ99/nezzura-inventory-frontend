@@ -16,12 +16,14 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { fmtMoneda } from "@/lib/formato"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
+import { nombreCatalogo } from "@/lib/nombre-catalogo"
 import type { CatalogoConfigPublico, PaletaTema, ProductoPublico } from "@/types"
 
 interface Props {
     producto: ProductoPublico
     config: CatalogoConfigPublico
     tema: PaletaTema
+    giro?: string
     onClose: () => void
     // Modo Grid Card: lista visible para navegar platillos con las flechas
     // laterales + callback para mostrar otro producto.
@@ -76,7 +78,7 @@ async function descargarImagen(url: string, nombre: string) {
     }
 }
 
-export default function CatalogoModalProducto({ producto, config, tema, onClose, listaNavegable, onNavegar }: Props) {
+export default function CatalogoModalProducto({ producto, config, tema, giro, onClose, listaNavegable, onNavegar }: Props) {
     const variaciones = producto.variaciones || []
     // Si el producto tiene variaciones, las agotadas no se pueden elegir (se
     // muestran deshabilitadas con su badge "Agotado").
@@ -552,7 +554,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                             textTransform: "uppercase", letterSpacing: 1,
                             padding: "4px 12px", borderRadius: 999,
                         }}>
-                            {(producto.categoria && producto.categoria[0]) || config.titulo || "Catálogo"}
+                            {(producto.categoria && producto.categoria[0]) || config.titulo || nombreCatalogo(giro)}
                         </span>
 
                         {/* Contador de fotos */}
@@ -753,7 +755,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                                         background: `color-mix(in srgb, ${tema.primary} 4%, transparent)`,
                                         color: `color-mix(in srgb, ${tema.primary} 70%, transparent)`,
                                         padding: "4px 12px", fontSize: "0.68rem", fontWeight: 600,
-                                    }}>{config.titulo || "Catálogo"}</span>
+                                    }}>{config.titulo || nombreCatalogo(giro)}</span>
                                     {producto.tamano_cm != null && (
                                         <span style={{
                                             borderRadius: 999,
@@ -901,7 +903,7 @@ export default function CatalogoModalProducto({ producto, config, tema, onClose,
                             color: tema.text,
                             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                         }}>
-                            {config.titulo || "Catálogo"}
+                            {config.titulo || nombreCatalogo(giro)}
                         </p>
                     </div>
                     <button

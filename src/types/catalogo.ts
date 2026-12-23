@@ -207,6 +207,8 @@ export interface RespuestaCatalogo {
     /** Orden manual de categorías (drag & drop): {nombre: posición} */
     orden_categorias?: Record<string, number>;
     contacto?: ContactoNegocio;
+    /** Giro del negocio ('restaurante' | 'tienda' | 'servicios') para textos públicos. */
+    giro?: string;
 }
 
 /** Contrato que CatalogoView pasa a cada plantilla (mapa TEMPLATES). */
@@ -218,4 +220,6 @@ export interface CatalogoPlantillaProps {
     agrupado: boolean;
     onAbrirProducto?: (p: ProductoPublico) => void;
     ordenCategorias?: Record<string, number>;
+    /** Giro del negocio para textos públicos ("Menú" en restaurante). */
+    giro?: string;
 }

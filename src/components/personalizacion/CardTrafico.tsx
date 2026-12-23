@@ -13,6 +13,7 @@
 
 import Icon from "@/components/ui/Icon"
 import { useTrafico } from "@/hooks/useTrafico"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { BloqueTrafico, BucketTrafico } from "@/types"
 
 const BUCKETS: { clave: BucketTrafico; nombre: string; descripcion: string; icono: string }[] = [
@@ -134,6 +135,7 @@ function BucketCard({ bucket, def }: { bucket: BloqueTrafico; def: typeof BUCKET
 
 export default function CardTrafico() {
     const { data, isError, isPending } = useTrafico()
+    const { Nombre, nombreMin } = useNombreCatalogo()
 
     if (isError || isPending || !data || !data.disponible) return null
 
@@ -153,13 +155,19 @@ export default function CardTrafico() {
             </div>
             <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 16px", lineHeight: 1.5 }}>
                 Límites uniformes para todos los negocios, sin importar el plan. Son tres cupos
-                independientes: un pico de visitantes o bots en tu catálogo público nunca te deja
+                independientes: un pico de visitantes o bots en tu {nombreMin} público nunca te deja
                 sin POS ni afecta al agente. Las ventanas se cuentan en UTC (minuto y día).
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {BUCKETS.map(def => (
-                    <BucketCard key={def.clave} bucket={data.buckets[def.clave]} def={def} />
+                    <BucketCard
+                        key={def.clave}
+                        bucket={data.buckets[def.clave]}
+                        def={def.clave === "catalogo"
+                            ? { ...def, nombre: `${Nombre} público`, descripcion: `Visitas a tu ${nombreMin} en línea; aislado del POS y del agente.` }
+                            : def}
+                    />
                 ))}
             </div>
 

@@ -15,6 +15,7 @@
 
 import type { Metadata } from "next"
 import CatalogoView from "./CatalogoView"
+import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type { CatalogoConfigPublico } from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
@@ -27,6 +28,7 @@ const ORIGEN_SITIO =
 
 interface CatalogoPublico {
     config: Pick<CatalogoConfigPublico, "titulo" | "subtitulo" | "logo">
+    giro?: string
 }
 
 /**
@@ -48,9 +50,10 @@ async function obtenerCatalogoPublico(slug: string): Promise<CatalogoPublico | n
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
     const datos = await obtenerCatalogoPublico(params.slug)
     const config = datos?.config
+    const esRestaurante = esGiroRestaurante(datos?.giro)
 
-    const titulo = config?.titulo?.trim() || "Catálogo"
-    const descripcion = config?.subtitulo?.trim() || "Descubre nuestros productos"
+    const titulo = tituloCatalogo(config?.titulo, datos?.giro)
+    const descripcion = config?.subtitulo?.trim() || (esRestaurante ? "Descubre nuestro menú" : "Descubre nuestros productos")
     const url = `${ORIGEN_SITIO}/catalogo/${params.slug}`
 
     return {
@@ -73,6 +76,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     }
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-    return <CatalogoView slug={params.slug} />
+export default async function Page({ params }: { params: { slug: string } }) {
+    // El giro viaja al Client Component para que el primer render ya diga
+    // "Cargando Menú" en restaurante, sin esperar al fetch del cliente.
+    const datos = await obtenerCatalogoPublico(params.slug)
+    return <CatalogoView slug={params.slug} giro={datos?.giro} />
 }

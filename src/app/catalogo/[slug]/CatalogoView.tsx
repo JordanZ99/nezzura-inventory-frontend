@@ -32,6 +32,7 @@ import CatalogoCanasta from "@/components/CatalogoCanasta"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
+import { esGiroRestaurante, nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type {
     CatalogoPlantillaProps,
     ContactoNegocio,
@@ -276,12 +277,13 @@ function construirLinksContacto(c: ContactoNegocio) {
 // Vive DENTRO del CanastaCatalogoProvider: lee el conteo para el badge y
 // monta el drawer al abrirse. El botón flotante se ve siempre que la canasta
 // esté activada (para descubrirla); el badge de items solo aparece con canasta llena.
-function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos }: {
+function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }: {
     titulo: string
     contacto: { telefono: string; instagram: string }
     destino: string
     mensaje: string
     productos: ProductoPublico[]
+    giro?: string
 }) {
     const { totalItems, abierta, setAbierta } = useCanasta()
     // Mapa producto → sus variaciones disponibles (data pública viva): el
@@ -328,6 +330,7 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos }: {
                     destino={destino}
                     mensaje={mensaje}
                     variacionesPorProducto={variacionesPorProducto}
+                    giro={giro}
                     onClose={() => setAbierta(false)}
                 />
             )}
@@ -335,7 +338,10 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos }: {
     )
 }
 
-export default function CatalogoView({ slug }: { slug: string }) {
+export default function CatalogoView({ slug, giro }: { slug: string; giro?: string }) {
+    const esRestaurante = esGiroRestaurante(giro)
+    const nombre = nombreCatalogo(giro)
+    const nombreMin = nombreCatalogoMin(giro)
     const [datos, setDatos] = useState<RespuestaCatalogo | null>(null)
     const [cargando, setCargando] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -350,13 +356,17 @@ export default function CatalogoView({ slug }: { slug: string }) {
     const [esMovil, setEsMovil] = useState<boolean>(() =>
         typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches)
 
-    // ── Cargar datos del catálogo ──
+    // ── Cargar datos del catálogo/menú ──
     useEffect(() => {
         fetchCatalogoPublico<RespuestaCatalogo>(slug)
             .then(d => setDatos(d))
-            .catch(() => setError("Este catálogo no está disponible o no ha sido activado."))
+            .catch(() => setError(
+                esRestaurante
+                    ? "Este menú no está disponible o no ha sido activado."
+                    : "Este catálogo no está disponible o no ha sido activado."
+            ))
             .finally(() => setCargando(false))
-    }, [slug])
+    }, [slug, esRestaurante])
 
     // ── Aplicar el tema del tenant al <html> ──
     // globals.css define los colores de cada tema bajo [data-theme="..."];
@@ -461,8 +471,8 @@ export default function CatalogoView({ slug }: { slug: string }) {
     if (cargando) {
         return (
             <CargandoPantalla
-                mensaje="Cargando catálogo…"
-                detalle="Estamos preparando los productos y precios."
+                mensaje={esRestaurante ? "Cargando Menú…" : "Cargando catálogo…"}
+                detalle={esRestaurante ? "Estamos preparando el menú y los precios." : "Estamos preparando los productos y precios."}
                 fondo="var(--bg-app)"
                 colorTexto="var(--text-main)"
             />
@@ -475,8 +485,8 @@ export default function CatalogoView({ slug }: { slug: string }) {
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
                 <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
                     <Icon name="Store" size={48} color="var(--primary-dark)" />
-                    <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>Catálogo no disponible</h1>
-                    <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>{error || "No se pudo cargar el catálogo."}</p>
+                    <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{nombre} no disponible</h1>
+                    <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>{error || `No se pudo cargar el ${nombreMin}.`}</p>
                 </div>
             </div>
         )
@@ -487,6 +497,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
     // aplicado como data-theme en <html> por el efecto de arriba.
     const tema = TEMA_VARIABLES
     const { config } = datos
+    const tituloVisible = tituloCatalogo(config.titulo, giro)
 
     // ── Banner según viewport: en móvil se prefiere banner_url_movil si existe ──
     // Se optimiza en Cloudinary (w_ + f_auto + q_auto) para no descargar el
@@ -715,7 +726,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                                 <img
                                     key={el.id}
                                     src={optimizarImagenCloudinary(config.logo, 300)}
-                                    alt={config.titulo || "Logo del catálogo"}
+                                    alt={`Logo del ${nombreMin}`}
                                     style={{
                                         position: "absolute", left: `${el.x}%`, top: `${el.y}%`, zIndex: 2,
                                         width: `${el.w ?? 10}%`, aspectRatio: "1 / 1",
@@ -862,7 +873,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                                     onMouseEnter={hoverBoton}
                                     onMouseLeave={salirHover}
                                 >
-                                    {el.texto || "Ver el catálogo"}
+                                    {el.texto || (esRestaurante ? "Ver el menú" : "Ver el catálogo")}
                                 </a>
                             )
                         }
@@ -874,7 +885,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                                 onMouseEnter={hoverBoton}
                                 onMouseLeave={salirHover}
                             >
-                                {el.texto || "Ver el catálogo"}
+                                {el.texto || (esRestaurante ? "Ver el menú" : "Ver el catálogo")}
                             </button>
                         )
                     })}
@@ -909,7 +920,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                         {heroMostrarLogo && config.banner_mostrar_logo !== false && config.logo && (
                             <img
                                 src={optimizarImagenCloudinary(config.logo, 200)}
-                                alt={config.titulo || "Logo del catálogo"}
+                                alt={`Logo del ${nombreMin}`}
                                 style={{
                                     width: esMovil ? 72 : 104,
                                     height: esMovil ? 72 : 104,
@@ -926,7 +937,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                         {config.banner_mostrar_texto !== false && (
                             <div>
                                 <h1 style={{ fontSize: esMovil ? "calc(1.5rem * var(--fd-scale, 1))" : "calc(2.1rem * var(--fd-scale, 1))", fontWeight: 800, margin: "0 0 4px", letterSpacing: -0.5, fontFamily: "var(--font-display, inherit)", textShadow: sombraTexto(config.banner_texto_color) }}>
-                                    {config.titulo || "Catálogo"}
+                                    {tituloVisible}
                                 </h1>
                                 {config.subtitulo && (
                                     <p style={{ fontSize: "1rem", opacity: 0.9, margin: 0, fontWeight: 500, textShadow: sombraTexto(config.banner_texto_color) }}>
@@ -990,7 +1001,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                             onMouseLeave={e => { e.currentTarget.style.transform = esMovil ? "translateX(-50%)" : "none" }}
                         >
                             <Icon name="ArrowDown" size={18} />
-                            Ver el catálogo
+                            {esRestaurante ? "Ver el menú" : "Ver el catálogo"}
                         </button>
                     )}
                 </header>
@@ -1023,7 +1034,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     {config.banner_mostrar_logo !== false && config.logo && (
                         <img
                             src={optimizarImagenCloudinary(config.logo, 200)}
-                            alt={config.titulo || "Logo del catálogo"}
+                            alt={`Logo del ${nombreMin}`}
                             style={{
                                 width: esMovil ? 64 : 88,
                                 height: esMovil ? 64 : 88,
@@ -1040,7 +1051,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     {config.banner_mostrar_texto !== false && (
                         <div>
                             <h1 style={{ fontSize: esMovil ? "calc(1.35rem * var(--fd-scale, 1))" : "calc(1.9rem * var(--fd-scale, 1))", fontWeight: 800, margin: "0 0 4px", letterSpacing: -0.5, fontFamily: "var(--font-display, inherit)", textShadow: sombraTexto(config.banner_texto_color) }}>
-                                {config.titulo || "Catálogo"}
+                                {tituloVisible}
                             </h1>
                             {config.subtitulo && (
                                 <p style={{ fontSize: "0.95rem", opacity: 0.9, margin: 0, fontWeight: 500, textShadow: sombraTexto(config.banner_texto_color) }}>
@@ -1070,7 +1081,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                             /* Logo circular con borde blanco, igual que en el preview del link (WhatsApp) */
                             <img
                                 src={optimizarImagenCloudinary(config.logo, 200)}
-                                alt={config.titulo || "Logo del catálogo"}
+                                alt={`Logo del ${nombreMin}`}
                                 style={{
                                     width: 96, height: 96,
                                     borderRadius: "50%",
@@ -1084,7 +1095,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                             />
                         )}
                         <h1 style={{ fontSize: "calc(1.8rem * var(--fd-scale, 1))", fontWeight: 800, margin: "0 0 4px", letterSpacing: -0.5, fontFamily: "var(--font-display, inherit)" }}>
-                            {config.titulo || "Catálogo"}
+                            {tituloVisible}
                         </h1>
                         {config.subtitulo && (
                             <p style={{ fontSize: "0.95rem", opacity: 0.85, margin: 0, fontWeight: 500 }}>
@@ -1151,7 +1162,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                         items={categorias.map(cat => ({ value: cat, label: cat }))}
                         value={catFiltro}
                         onChange={setCatFiltro}
-                        ariaLabel="Categorías del catálogo"
+                        ariaLabel={`Categorías del ${nombreMin}`}
                         activeBackground={tema.primary}
                         activeColor="var(--on-primary)"
                         inactiveColor={tema.textMuted}
@@ -1174,6 +1185,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                 agrupado={agrupado}
                 onAbrirProducto={setProductoActivo}
                 ordenCategorias={datos.orden_categorias}
+                giro={giro}
             />
 
             {/* ── Paginación (solo en modo plano) ── */}
@@ -1229,6 +1241,7 @@ export default function CatalogoView({ slug }: { slug: string }) {
                     producto={productoActivo}
                     config={config}
                     tema={tema}
+                    giro={giro}
                     onClose={cerrarProducto}
                     listaNavegable={listaNavegableModal}
                     onNavegar={setProductoActivo}
@@ -1353,17 +1366,18 @@ export default function CatalogoView({ slug }: { slug: string }) {
                         </div>
                     )
                 })()}
-                <p style={{ margin: "18px 0 0" }}>Catálogo digital · Nezzura Digital</p>
+                <p style={{ margin: "18px 0 0" }}>{nombre} digital · Nezzura Digital</p>
             </footer>
 
             {/* ── Canasta (migración 083): FAB + drawer, solo si el tenant la activó ── */}
             {config.canasta_activada === true && (
                 <FlotadorCanasta
-                    titulo={config.titulo || "Catálogo"}
+                    titulo={tituloVisible}
                     contacto={{ telefono: heroContacto.telefono, instagram: heroContacto.instagram }}
                     destino={config.canasta_destino || "whatsapp"}
                     mensaje={config.canasta_mensaje || ""}
                     productos={datos.productos}
+                    giro={giro}
                 />
             )}
         </div>

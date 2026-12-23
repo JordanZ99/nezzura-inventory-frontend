@@ -16,6 +16,7 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
+import { nombreCatalogoMin } from "@/lib/nombre-catalogo"
 import type { VariacionPublica } from "@/types"
 
 type VariacionCanasta = Pick<VariacionPublica, "id" | "nombre" | "precio" | "stock">
@@ -34,6 +35,8 @@ interface Props {
     /** Variaciones DISPONIBLES por producto (de la data pública del catálogo):
      *  permite cambiar la variación de una línea desde el drawer. */
     variacionesPorProducto: Record<string, VariacionCanasta[]>
+    /** Giro del negocio: "Menú" en restaurante para el texto del pedido. */
+    giro?: string
     onClose: () => void
 }
 
@@ -51,7 +54,7 @@ const fmt = (n: number) => fmtMoneda(n)
 /** Cuerpo del mensaje del pedido (compartido por ambos destinos).
  *  apertura: texto del tenant o el saludo por defecto (sin emoji: emojis
  *  de saludo se ven mal en algunos dispositivos y quedaron fuera de marca). */
-function textoPedido(apertura: string, items: ItemCanasta[], total: number, nota: string): string {
+function textoPedido(apertura: string, items: ItemCanasta[], total: number, nota: string, giro?: string): string {
     const lineas = items.map(i =>
         `• ${i.cantidad}x ${i.producto}${i.variacion ? ` (${i.variacion})` : ""} — ${fmt(i.cantidad * i.precio)}`
     )
@@ -61,11 +64,11 @@ function textoPedido(apertura: string, items: ItemCanasta[], total: number, nota
         `Total: ${fmt(total)}\n\n` +
         // La nota del cliente viaja en el mensaje (ambos destinos)
         (nota.trim() ? `Nota: ${nota.trim()}\n\n` : "") +
-        `Pedido armado desde su catálogo en línea.`
+        `Pedido armado desde su ${nombreCatalogoMin(giro)} en línea.`
     )
 }
 
-export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, variacionesPorProducto, onClose }: Props) {
+export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, variacionesPorProducto, giro, onClose }: Props) {
     const { items, cambiarCantidad, cambiarVariacion, quitar, vaciar, totalPrecio } = useCanasta()
     // Aviso inline para el flujo Instagram (el mensaje se copia, no viaja en el link)
     const [aviso, setAviso] = useState("")
@@ -106,7 +109,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
         const tel = normalizarTelefono(contacto.telefono)
         if (!tel) return
         window.open(
-            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(apertura, items, totalPrecio, nota))}`,
+            `https://wa.me/${tel}?text=${encodeURIComponent(textoPedido(apertura, items, totalPrecio, nota, giro))}`,
             "_blank", "noopener"
         )
     }
@@ -114,7 +117,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
     /** Instagram: NO acepta texto pre-cargado en DMs. Se copia el pedido al
      *  portapapeles y se abre el chat; el cliente pega y envía. */
     const comprarInstagram = async () => {
-        const texto = textoPedido(apertura, items, totalPrecio, nota)
+        const texto = textoPedido(apertura, items, totalPrecio, nota, giro)
         try {
             await navigator.clipboard.writeText(texto)
             setAviso("Copiamos tu pedido al portapapeles: pégalo en el chat de Instagram y envíalo.")

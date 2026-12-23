@@ -7,9 +7,11 @@
 import Icon from "@/components/ui/Icon"
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autoguardar, campoGuardando, renderGuardado }: PropsSeccionConfig) {
+    const { nombreMin } = useNombreCatalogo()
     return (
         <>
             <SeccionHeader icono="SlidersHorizontal" titulo="Comportamiento" />
@@ -42,7 +44,7 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
             }}>
                 <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Relación de las imágenes</span>
                 <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                    Se aplica a todas las fotos de producto: catálogo, punto de venta, gestor y al recortarlas.
+                    Se aplica a todas las fotos de producto: {nombreMin}, punto de venta, gestor y al recortarlas.
                 </p>
                 {renderGuardado("relacion_imagen")}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -83,7 +85,7 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
                 <div>
                     <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Descargar fotos</span>
                     <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                        Permite que tus clientes descarguen las fotos de los productos desde el catálogo.
+                        Permite que tus clientes descarguen las fotos de los productos desde el {nombreMin}.
                     </p>
                     {renderGuardado("permitir_descarga")}
                 </div>

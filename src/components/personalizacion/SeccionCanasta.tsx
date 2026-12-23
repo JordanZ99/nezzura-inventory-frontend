@@ -8,9 +8,11 @@
 import Icon from "@/components/ui/Icon"
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar, autoguardarDebounce, campoGuardando, renderGuardado }: PropsSeccionConfig) {
+    const { nombreMin } = useNombreCatalogo()
     const destino = catalogoConfig?.canasta_destino || "whatsapp"
     // Sin los datos del destino no hay a quién dirigir el chat: avisamos en la
     // sección (el catálogo igual muestra el botón deshabilitado con el mismo aviso).
@@ -29,7 +31,7 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
                 <div>
                     <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Activar canasta</span>
                     <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                        Tus clientes guardan productos en una canasta (se guarda en SU navegador, por catálogo) y te los piden por chat.
+                        Tus clientes guardan productos en una canasta (se guarda en SU navegador, por {nombreMin}) y te los piden por chat.
                     </p>
                     {renderGuardado("canasta_activada")}
                 </div>

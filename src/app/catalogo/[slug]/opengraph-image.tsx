@@ -8,9 +8,10 @@
 
 import { ImageResponse } from "next/og"
 import { normalizarTema } from "@/lib/temas"
+import { nombreCatalogo, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type { CatalogoConfigPublico } from "@/types"
 
-export const alt = "Catálogo"
+export const alt = "Vista previa del negocio"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -29,17 +30,18 @@ const TEMAS: Record<string, { from: string; to: string }> = {
 }
 
 type ConfigCatalogo = Pick<CatalogoConfigPublico, "titulo" | "subtitulo" | "logo" | "tema">
+type DatosPreview = { config: ConfigCatalogo | null; giro?: string }
 
-async function obtenerConfig(slug: string): Promise<ConfigCatalogo | null> {
+async function obtenerDatos(slug: string): Promise<DatosPreview> {
     try {
         const res = await fetch(`${API_URL}/public/catalogo/${encodeURIComponent(slug)}`, {
             cache: "no-store",
         })
-        if (!res.ok) return null
-        const data = (await res.json()) as { config: ConfigCatalogo }
-        return data?.config ?? null
+        if (!res.ok) return { config: null }
+        const data = (await res.json()) as { config?: ConfigCatalogo; giro?: string }
+        return { config: data?.config ?? null, giro: data?.giro }
     } catch {
-        return null
+        return { config: null }
     }
 }
 
@@ -68,9 +70,10 @@ function logoComoPng(url: string): string {
 }
 
 export default async function ImagenPreview({ params }: { params: { slug: string } }) {
-    const config = await obtenerConfig(params.slug)
+    const { config, giro } = await obtenerDatos(params.slug)
 
-    const titulo = config?.titulo?.trim() || "Catálogo"
+    const nombre = nombreCatalogo(giro)
+    const titulo = tituloCatalogo(config?.titulo, giro)
     const subtitulo = config?.subtitulo?.trim() || ""
     const gradiente = TEMAS[normalizarTema(config?.tema)] ?? TEMAS.default
     const logo = config?.logo || null
@@ -139,7 +142,7 @@ export default async function ImagenPreview({ params }: { params: { slug: string
                         color: "rgba(255,255,255,0.75)",
                     }}
                 >
-                    Catálogo digital · Nezzura Digital
+                    {nombre} digital · Nezzura Digital
                 </div>
             </div>
         ),

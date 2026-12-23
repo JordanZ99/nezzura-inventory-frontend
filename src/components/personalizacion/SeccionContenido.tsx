@@ -5,16 +5,18 @@
 // ==============================================================================
 
 import SeccionHeader from "@/components/ui/SeccionHeader"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguardarDebounce, renderGuardado }: PropsSeccionConfig) {
+    const { Nombre, nombreMin } = useNombreCatalogo()
     return (
         <>
             <SeccionHeader icono="FileText" titulo="Contenido" />
             {/* Título */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Título del Catálogo</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Título del {Nombre}</span>
                     {renderGuardado("titulo")}
                 </div>
                 <input
@@ -58,7 +60,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                     style={{ fontSize: "0.85rem" }}
                 />
                 <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                    Franja que aparece arriba del catálogo. Vacío = oculta.
+                    Franja que aparece arriba del {nombreMin}. Vacío = oculta.
                 </p>
             </div>
         </>

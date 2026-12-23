@@ -7,6 +7,7 @@
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
 import { ListaCategoriasVisibles } from "./ListaCategoriasVisibles"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { Categoria } from "@/lib/api"
 import type { PropsSeccionConfig } from "./tipos"
 
@@ -28,6 +29,7 @@ export function SeccionVisibilidad({
     toggleCategoria,
     reordenarCategorias,
 }: Props) {
+    const { nombreMin } = useNombreCatalogo()
     return (
         <>
             <SeccionHeader icono="Eye" titulo="Visibilidad" />
@@ -63,7 +65,7 @@ export function SeccionVisibilidad({
                 <div>
                     <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Ocultar productos agotados</span>
                     <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                        Los productos sin stock desaparecerán del catálogo.
+                        Los productos sin stock desaparecerán del {nombreMin}.
                     </p>
                     {renderGuardado("ocultar_agotados")}
                 </div>
@@ -85,7 +87,7 @@ export function SeccionVisibilidad({
                         Categorías visibles
                     </span>
                     <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0 0 12px", fontWeight: 500 }}>
-                        Las categorías que ocultes no se mostrarán en el catálogo público. Arrástralas para definir el orden del menú.
+                        Las categorías que ocultes no se mostrarán en el {nombreMin} público. Arrástralas para definir el orden del menú.
                     </p>
                     <ListaCategoriasVisibles
                         categoriasCatalogo={categoriasCatalogo}

@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import { QRCodeSVG, QRCodeCanvas } from "qrcode.react"
 import type { CatalogoConfig } from "@/lib/api"
 
@@ -30,11 +31,12 @@ export function CardCompartir({
     linkCopiado,
     copiarLink,
 }: Props) {
+    const { Nombre, nombreMin } = useNombreCatalogo()
     return (
         <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 300px", maxWidth: 380 }}>
             <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>Compartir</h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 20px" }}>
-                Comparte tu catálogo con tus clientes.
+                Comparte tu {nombreMin} con tus clientes.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
@@ -56,7 +58,7 @@ export function CardCompartir({
                         background: catalogoConfig?.activo ? "#4caf50" : "#f44336",
                         animation: catalogoConfig?.activo ? "pulse 2s infinite" : "none",
                     }} />
-                    {catalogoConfig?.activo ? "Catálogo activo" : "Catálogo inactivo"}
+                    {catalogoConfig?.activo ? `${Nombre} activo` : `${Nombre} inactivo`}
                     <style>{`@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.5 } }`}</style>
                 </div>
 
@@ -141,7 +143,7 @@ export function CardCompartir({
                             </button>
                         </div>
 
-                        {/* Abrir catálogo en nueva pestaña */}
+                        {/* Abrir catálogo/menú en nueva pestaña */}
                         <a
                             href={CATALOGO_LINK}
                             target="_blank"
@@ -159,7 +161,7 @@ export function CardCompartir({
                             }}
                         >
                             <Icon name="ExternalLink" size={16} />
-                            Abrir catálogo
+                            Abrir {nombreMin}
                         </a>
                     </>
                 )}
@@ -202,7 +204,7 @@ export function CardCompartir({
 
                 {!catalogoConfig?.slug && (
                     <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
-                        Guarda la configuración para generar el link de tu catálogo.
+                        Guarda la configuración para generar el link de tu {nombreMin}.
                     </p>
                 )}
             </div>

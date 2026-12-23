@@ -21,6 +21,7 @@ export interface CategoriaCatalogo {
 export interface CargaCatalogo {
     // Identidad del negocio (perfil local; logo/foto = dataURL)
     empresa: string
+    giro: string
     logo: string
     telefono: string
     correo: string
@@ -61,6 +62,7 @@ export async function getCargaCatalogo(): Promise<CargaCatalogo> {
 
     return {
         empresa: perfil?.empresa || "",
+        giro: perfil?.giro || "tienda",
         logo: perfil?.logo || "",
         telefono: perfil?.telefono || "",
         correo: perfil?.correo || "",

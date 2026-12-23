@@ -15,6 +15,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
+import { nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
 
 /**
  * Hook de configuración del catálogo. Recibe la tab activa para cargar la
@@ -24,6 +25,8 @@ export function useConfigCatalogo(tab: string) {
     const { mostrarMsg } = useToast()
     const { tenant } = useTenant()
     const queryClient = useQueryClient()
+    const etiquetaCatalogo = nombreCatalogo(tenant?.giro)
+    const etiquetaCatalogoMin = nombreCatalogoMin(tenant?.giro)
 
     // ── Configuración del catálogo público ──
     const [catalogoConfig, setCatalogoConfig] = useState<CatalogoConfig | null>(null)
@@ -129,8 +132,8 @@ export function useConfigCatalogo(tab: string) {
             } catch (e: unknown) {
                 // Se guarda el mensaje para mostrar un fallback en vez de
                 // renderizar la configuración con datos nulos.
-                console.error("Error cargando config del catálogo:", e)
-                setErrorCatalogo(e instanceof Error ? e.message : "No se pudo cargar la configuración del catálogo")
+                console.error(`Error cargando config del ${etiquetaCatalogoMin}:`, e)
+                setErrorCatalogo(e instanceof Error ? e.message : `No se pudo cargar la configuración del ${etiquetaCatalogoMin}`)
             } finally {
                 setCargandoCatalogo(false)
             }
@@ -261,8 +264,8 @@ export function useConfigCatalogo(tab: string) {
         if (!CATALOGO_LINK) return
 
         const shareData = {
-            title: catalogoConfig?.titulo || "Catálogo",
-            text: `¡Mira el catálogo de ${catalogoConfig?.titulo || "Nezzura Digital"}!`,
+            title: tituloCatalogo(catalogoConfig?.titulo, tenant?.giro) || etiquetaCatalogo,
+            text: `¡Mira el ${etiquetaCatalogoMin} de ${catalogoConfig?.titulo || "Nezzura Digital"}!`,
             url: CATALOGO_LINK,
         }
 

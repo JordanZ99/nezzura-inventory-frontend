@@ -15,6 +15,7 @@ import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { nombreCatalogoMin } from "@/lib/nombre-catalogo"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
@@ -22,7 +23,7 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = CatalogoPlantillaProps
 
-export default function CatalogoGridCard({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias }: Props) {
+export default function CatalogoGridCard({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, giro }: Props) {
     // ── Nav de categorías por anclas (sticky) ──
     const agrupados = agruparPorCategoria(productos)
     const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
@@ -235,7 +236,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                     pegada={nav.pegada}
                     topSticky={nav.topSticky}
                     onChange={nav.saltarA}
-                    ariaLabel="Categorías del catálogo"
+                    ariaLabel={`Categorías del ${nombreCatalogoMin(giro)}`}
                     conteos={conteosCategorias}
                     tema={tema}
                 />

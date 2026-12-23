@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useToast } from "@/components/ui/Toast"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import {
     getEstadoPublicacion, calcularDelta, publicarCatalogo,
     type ProgresoPublish,
@@ -43,6 +44,7 @@ function haceCuando(iso: string | null): string | null {
 
 export function CardPublicarCatalogo() {
     const { mostrarMsg } = useToast()
+    const { Nombre, nombreMin } = useNombreCatalogo()
     const [publicado_en, setPublicadoEn] = useState<string | null>(null)
     const [slug, setSlug] = useState<string | null>(null)
     const [delta, setDelta] = useState<{ cambios: number; borrados: number } | null>(null)
@@ -71,12 +73,12 @@ export function CardPublicarCatalogo() {
             mostrarMsg(
                 true,
                 r.aplicadas === 0
-                    ? "Tu catálogo ya estaba al día."
-                    : `Catálogo publicado: ${r.aplicadas} fila(s)` +
+                    ? `Tu ${nombreMin} ya estaba al día.`
+                    : `${Nombre} publicado: ${r.aplicadas} fila(s)` +
                       (r.fotos ? `, ${r.fotos} foto(s) nueva(s)` : "") + ".",
             )
         } catch (e) {
-            mostrarMsg(false, e instanceof Error ? e.message : "Error publicando el catálogo")
+            mostrarMsg(false, e instanceof Error ? e.message : `Error publicando el ${nombreMin}`)
         } finally {
             setOcupado(false)
             setProgreso(null)
@@ -101,10 +103,10 @@ export function CardPublicarCatalogo() {
     return (
         <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 380px", maxWidth: 560 }}>
             <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="Globe" size={20} color="var(--primary-dark)" /> Publicar catálogo online
+                <Icon name="Globe" size={20} color="var(--primary-dark)" /> Publicar {nombreMin} online
             </h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
-                Comparte tu tienda con un link: tus clientes ven los productos, precios y fotos en un catálogo
+                Comparte tu tienda con un link: tus clientes ven los productos, precios y fotos en un {nombreMin}
                 web elegante (con vista previa al compartirlo por WhatsApp). <strong>Solo se sube lo público</strong> —
                 tus costos y ganancias se quedan en tu teléfono. Si solo cambió un precio, solo ese cambio viaja.
             </p>
@@ -117,7 +119,7 @@ export function CardPublicarCatalogo() {
             }}>
                 {nunca ? (
                     <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
-                        Aún no has publicado tu catálogo.
+                        Aún no has publicado tu {nombreMin}.
                     </span>
                 ) : (
                     <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
@@ -127,7 +129,7 @@ export function CardPublicarCatalogo() {
                 {delta && !nunca && (
                     <span style={{ color: "var(--text-muted)" }}>
                         {alDia
-                            ? "Todo al día con tu catálogo local."
+                            ? `Todo al día con tu ${nombreMin} local.`
                             : `${delta.cambios > 0 ? `${delta.cambios} cambio(s)` : ""}` +
                               `${delta.cambios > 0 && delta.borrados > 0 ? ", " : ""}` +
                               `${delta.borrados > 0 ? `${delta.borrados} producto(s) retirado(s)` : ""} pendiente(s) de publicar.`}
@@ -140,7 +142,7 @@ export function CardPublicarCatalogo() {
                         rel="noopener noreferrer"
                         style={{ color: "var(--primary-dark)", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
                     >
-                        <Icon name="ExternalLink" size={13} /> Ver catálogo
+                        <Icon name="ExternalLink" size={13} /> Ver {nombreMin}
                     </a>
                 )}
             </div>
@@ -158,12 +160,12 @@ export function CardPublicarCatalogo() {
                 className="btn btn-primary"
                 style={{ width: "100%", opacity: ocupado || alDia ? 0.6 : 1, cursor: ocupado || alDia ? "not-allowed" : "pointer" }}
             >
-                <Icon name={nunca ? "Upload" : "RefreshCw"} size={16} /> {nunca ? "Publicar catálogo" : "Actualizar catálogo"}
+                <Icon name={nunca ? "Upload" : "RefreshCw"} size={16} /> {nunca ? `Publicar ${nombreMin}` : `Actualizar ${nombreMin}`}
             </button>
 
             {alDia && (
                 <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center" }}>
-                    Tu catálogo online refleja exactamente tu inventario local.
+                    Tu {nombreMin} online refleja exactamente tu inventario local.
                 </p>
             )}
         </div>

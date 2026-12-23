@@ -21,6 +21,7 @@ import { CargandoPantalla } from "@/components/ui/Loader"
 import { obtenerModo } from "@/lib/local/modo"
 import { obtenerTenantIdHibrido } from "@/lib/local/hibrido"
 import { getCargaCatalogo, type CargaCatalogo } from "@/lib/local/repos/catalogo"
+import { esGiroRestaurante, nombreCatalogo, nombreCatalogoMin } from "@/lib/nombre-catalogo"
 import { fmtMoneda } from "@/lib/formato"
 
 /** "$35.00"; vacío para montos no válidos o <= 0 (no se imprime "$0.00").
@@ -93,6 +94,9 @@ export default function CatalogoImpresion() {
     const [estado, setEstado] = useState<"cargando" | "no-local" | "listo" | "vacio">("cargando")
     const [conFotos, setConFotos] = useState(true)
     const [ocultarAgotados, setOcultarAgotados] = useState(false)
+    const esRestaurante = esGiroRestaurante(carga?.giro)
+    const Nombre = nombreCatalogo(carga?.giro)
+    const nombreMin = nombreCatalogoMin(carga?.giro)
 
     useEffect(() => {
         if (obtenerModo() === "nube" || !obtenerTenantIdHibrido()) {
@@ -131,10 +135,10 @@ export default function CatalogoImpresion() {
                 <div style={{ textAlign: "center", maxWidth: 420 }}>
                     <Icon name="Printer" size={44} color="var(--primary-dark)" />
                     <h1 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)", margin: "12px 0 8px" }}>
-                        Catálogo para imprimir
+                        {Nombre} para imprimir
                     </h1>
                     <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
-                        El catálogo para imprimir usa los datos guardados en este
+                        El {nombreMin} para imprimir usa los datos guardados en este
                         dispositivo. Activa el Modo Offline desde Ajustes para usarlo.
                     </p>
                     <Link href="/personalizacion" style={{ display: "inline-block", marginTop: 14, color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.85rem" }}>
@@ -148,7 +152,7 @@ export default function CatalogoImpresion() {
     if (estado === "cargando") {
         return (
             <CargandoPantalla
-                mensaje="Cargando catálogo…"
+                mensaje={esRestaurante ? "Cargando Menú…" : esRestaurante === false && carga ? "Cargando catálogo…" : "Cargando…"}
                 detalle="Leyendo los productos guardados en este dispositivo."
                 fondo="var(--bg-app)"
                 colorTexto="var(--text-main)"
@@ -166,7 +170,7 @@ export default function CatalogoImpresion() {
                     </h1>
                     <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
                         {estado === "vacio"
-                            ? "Marca productos como visibles en catálogo (Inventario → tarjeta del producto) y vuelve aquí."
+                            ? `Marca productos como visibles en ${nombreMin} (Inventario → tarjeta del producto) y vuelve aquí.`
                             : ""}
                     </p>
                     <Link href="/inventario" style={{ display: "inline-block", marginTop: 14, color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.85rem" }}>
@@ -247,7 +251,7 @@ export default function CatalogoImpresion() {
             <div className="cat-doc" style={{ marginBottom: 40 }}>
                 <header className="cat-cabecera">
                     {carga.logo && <img className="cat-logo" src={carga.logo} alt={carga.empresa || "Logo"} />}
-                    <h1>{carga.empresa || "Mi catálogo"}</h1>
+                    <h1>{carga.empresa || `Mi ${nombreMin}`}</h1>
                     {contacto.length > 0 && (
                         <div className="cat-contacto">{contacto.join("  ·  ")}</div>
                     )}
@@ -309,7 +313,7 @@ export default function CatalogoImpresion() {
                 <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", fontWeight: 600, lineHeight: 1.6 }}>
                     En el diálogo de impresión elige <strong>“Guardar como PDF”</strong> (o “Imprimir”)
                     y luego compártelo por WhatsApp. Cambia precios en el inventario y vuelve a
-                    generar este catálogo cuando quieras.
+                    generar este {nombreMin} cuando quieras.
                 </p>
             </div>
         </div>

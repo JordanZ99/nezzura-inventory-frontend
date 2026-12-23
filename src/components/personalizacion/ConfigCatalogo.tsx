@@ -15,6 +15,7 @@ import { SeccionApariencia } from "./SeccionApariencia"
 import { SeccionPlantilla } from "./SeccionPlantilla"
 import { SeccionVisibilidad } from "./SeccionVisibilidad"
 import { SeccionCanasta } from "./SeccionCanasta"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import type { Categoria } from "@/lib/api"
 import type { PropsSeccionConfig } from "./tipos"
 
@@ -72,6 +73,7 @@ export function ConfigCatalogo(props: Props) {
     } = props
 
     const [subTab, setSubTab] = useState<SubTab>("general")
+    const { Nombre, nombreMin } = useNombreCatalogo()
 
     const seccion: PropsSeccionConfig = {
         catalogoConfig,
@@ -84,9 +86,9 @@ export function ConfigCatalogo(props: Props) {
 
     return (
         <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 400px", maxWidth: 520 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>Configuración del Catálogo</h2>
+            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>Configuración del {Nombre}</h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
-                Personaliza la apariencia y el contenido de tu catálogo público.
+                Personaliza la apariencia y el contenido de tu {nombreMin} público.
             </p>
 
             <ToastBanner />

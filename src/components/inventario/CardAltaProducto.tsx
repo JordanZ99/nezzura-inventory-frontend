@@ -8,6 +8,7 @@ import Input from "./Input"
 import AltaVariaciones from "./AltaVariaciones"
 import AltaMateriales from "./AltaMateriales"
 import SelectorSufijoPrecio from "./SelectorSufijoPrecio"
+import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 
 interface Props {
     form: FormAltaProducto
@@ -44,6 +45,7 @@ export default function CardAltaProducto({
     nuevosMateriales, setNuevosMateriales,
     inv, guardarNuevo,
 }: Props) {
+    const { nombreMin } = useNombreCatalogo()
     return (
         <div className="card fade-up md:flex-1" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
             <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>Dar de alta producto</h2>
@@ -235,14 +237,14 @@ export default function CardAltaProducto({
             {/* Visible en catálogo: por defecto activo, para que un ingrediente
                 (material de compuestos) no aparezca accidentalmente en el catálogo */}
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>Visible en catálogo</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>Visible en {nombreMin}</label>
                 <select
                     className="input-primary"
                     value={form.visible_en_catalogo ? "true" : "false"}
                     onChange={e => setForm(p => ({ ...p, visible_en_catalogo: e.target.value === "true" }))}
                     title={form.visible_en_catalogo
-                        ? "Este producto se mostrará en tu catálogo público"
-                        : "Este producto quedará oculto en tu catálogo público (ideal para ingredientes)"}
+                        ? `Este producto se mostrará en tu ${nombreMin} público`
+                        : `Este producto quedará oculto en tu ${nombreMin} público (ideal para ingredientes)`}
                 >
                     <option value="true">Visible</option>
                     <option value="false">Oculto</option>
@@ -290,7 +292,7 @@ export default function CardAltaProducto({
                 <SelectorSufijoPrecio value={form.sufijo_precio} onChange={v => setForm(p => ({ ...p, sufijo_precio: v }))} fraccionable={form.fraccionable} onFraccionableChange={v => setForm(p => ({ ...p, fraccionable: v }))} />
             </div>
             <div>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tamaño en cm (opcional — se muestra como pill en el catálogo)</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tamaño en cm (opcional - se muestra como pill en el {nombreMin})</label>
                 <input
                     type="number"
                     min={0}
