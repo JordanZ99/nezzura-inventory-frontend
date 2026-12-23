@@ -2491,10 +2491,11 @@ select.pos-input {
    Banda baja para páginas cuyos controles funcionales se superponen al borde
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
 .ui-pagehero--compacto {
-  /* El padding superior reserva el aire sobre el título (48px escritorio /
-     24px móvil) y mantiene el fondo del hero nacido en el top. El padding
-     inferior de 68px se compensa con -48px en el contenido. */
-  padding: 48px 24px 68px;
+  /* El padding superior alinea el título con el top del logo de la sidebar
+     en escritorio (32px; en móvil 24px) y mantiene el fondo del hero nacido
+     en el top. El padding inferior de 68px se compensa con -48px en el
+     contenido. */
+  padding: 32px 24px 68px;
 }
 
 /* Acciones a la derecha del título del hero (PageHeader). Si no caben,
