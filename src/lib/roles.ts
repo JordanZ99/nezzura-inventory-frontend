@@ -22,6 +22,7 @@ export interface DefinicionSeccion {
 export const PERMISOS_ROL: DefinicionPermiso[] = [
     { clave: "pos", nombre: "Punto de venta", descripcion: "Cobrar y registrar ventas." },
     { clave: "mesas", nombre: "Mesas", descripcion: "Ver la parrilla y atender órdenes de mesa." },
+    { clave: "turnos", nombre: "Turnos de caja", descripcion: "Abrir, cerrar y corregir turnos de caja (arqueo)." },
     { clave: "cocina", nombre: "Cocina", descripcion: "Ver los pedidos abiertos que espera la cocina." },
     { clave: "cancelar_ordenes", nombre: "Cancelar órdenes", descripcion: "Cancelar una orden completa de una mesa." },
     { clave: "mesas_gestionar", nombre: "Gestionar mesas", descripcion: "Crear, editar, eliminar y reordenar mesas." },

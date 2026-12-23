@@ -17,6 +17,7 @@ import { Modal } from "@/components/ui/Modal"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { useTurnos } from "@/hooks/useTurnos"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
 
 interface Props {
@@ -24,7 +25,18 @@ interface Props {
     carritoActivo?: boolean
 }
 
-export default function TurnoPos({ carritoActivo = false }: Props) {
+/**
+ * Guardia de permiso `turnos`: sin él (p. ej. el Mesero) el componente no se
+ * monta, así no consulta /turnos, no muestra el chip ni ofrece "abrir turno"
+ * al agregar el primer artículo. El backend también exige el permiso.
+ */
+export default function TurnoPos(props: Props) {
+    const { puede } = useEmpleado()
+    if (!puede("turnos")) return null
+    return <TurnoPosContenido {...props} />
+}
+
+function TurnoPosContenido({ carritoActivo = false }: Props) {
     const { tenant } = useTenant()
     const zona = tenant?.zona_horaria
     const { turnoAbierto, historial, cargando, abrir, cerrar, editar } = useTurnos()

@@ -68,9 +68,9 @@ Cada rol guarda:
 
 - `nombre`, `descripcion`, `clave` (inmutable tras crear), `es_sistema`,
   `es_propietario`.
-- `permisos` (JSONB): `pos`, `mesas`, `cocina`, `cancelar_ordenes`,
-  `mesas_gestionar`, `inventario`, `estadisticas`, `gastos`, `clientes`,
-  `cobros`, `ordenes`, `empleados`, `ajustes`.
+- `permisos` (JSONB): `pos`, `mesas`, `turnos`, `cocina`, `cancelar_ordenes`,
+  `mesas_gestionar`, `inventario`, `estadisticas`, `gastos`, `clientes`, `cobros`,
+  `ordenes`, `empleados`, `ajustes`.
 - `interfaz` (JSONB, lista ordenada): `pos`, `inventario`, `estadisticas`,
   `gastos`, `cobros`, `ordenes`, `empleados`, `ajustes`. Define el orden del
   menú lateral y móvil.
@@ -137,7 +137,8 @@ contadores de intentos nunca salen del backend.
 >   `/almacenamiento/uso` → cualquier sesión activa; `POST /ventas/cobrar` →
 >   `pos`; cancelar/editar/borrar ventas → `cancelar_ordenes`; `gastos*` →
 >   `gastos`; `cobros`/`planes_clientes` → `cobros`; `ordenes` → `ordenes`;
->   `stats`/`analitica`/`actividad` → `estadisticas`; `/turnos` → `pos`.
+>   `stats`/`analitica`/`actividad` → `estadisticas`; `/turnos` → `turnos`
+>   (permiso explícito de arqueo: el Mesero no lo tiene y no ve el botón).
 >   El conector MCP (`muse/`) conserva su auth propia (API key/OAuth).
 > - **Nivel 2 — PostgREST cerrado (migración 095):** `anon` y `authenticated`
 >   ya no tienen DML sobre `public`; el frontend dejó de llamar
@@ -314,6 +315,14 @@ tenant) para sobrevivir reinicios y múltiples workers. Ventanas en **UTC**.
   `authenticated`, y lo mismo para objetos futuros con `ALTER DEFAULT
   PRIVILEGES`. Supabase Auth sigue funcionando (esquema `auth`); el backend
   conecta como dueño de las tablas. El catálogo público se sirve por FastAPI.
+
+### Migración 096 — `096_permiso_turnos.sql`
+
+- Nuevo permiso explícito `turnos` para el arqueo de caja. Backfill: Dueño y
+  roles de gestión (con `mesas_gestionar`, `empleados` o `ajustes`) lo reciben;
+  Mesero/Vendedor/Cobrador/Cocinero quedan con `turnos: false`.
+- Todos los endpoints `/turnos/*` exigen `turnos`; sin él no se ve ni el chip ni
+  el aviso de "Abrir turno" (el backend responde 403).
 
 ### Endpoints
 

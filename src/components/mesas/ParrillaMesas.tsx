@@ -38,25 +38,28 @@ const ESTILO_ESTADO: Record<Mesa["estado"], { color: string; bg: string }> = {
     "Cuenta": { color: "#6d28d9", bg: "#ede9fe" },
 }
 
-function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar }: {
+function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }: {
     mesa: Mesa
     onAbrir: (mesa: Mesa) => void
     onEditar: (mesa: Mesa) => void
     puedeGestionar: boolean
+    puedeArrastrar: boolean
 }) {
-    // El mesero no reordena mesas: se desactiva el drag en @dnd-kit y no se
-    // esparcen listeners para que el toque abra la mesa sin iniciar arrastre.
+    // Arrastrar solo con mouse en escritorio (puntero fino) y con permiso de
+    // gestión. En táctil el drag robaba el gesto de scroll vertical: la página
+    // no bajaba y sin querer se reordenaban las mesas. Sin listeners y con
+    // touch-action de manipulación el dedo hace scroll y el tap abre la mesa.
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: mesa.id,
-        disabled: !puedeGestionar,
+        disabled: !puedeArrastrar,
     })
     const estilo = ESTILO_ESTADO[mesa.estado] ?? ESTILO_ESTADO["Libre"]
 
     return (
         <div
             ref={setNodeRef}
-            {...(puedeGestionar ? attributes : {})}
-            {...(puedeGestionar ? listeners : {})}
+            {...(puedeArrastrar ? attributes : {})}
+            {...(puedeArrastrar ? listeners : {})}
             onClick={() => onAbrir(mesa)}
             className="card fade-up"
             style={{
@@ -65,8 +68,8 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar }: {
                 opacity: isDragging ? 0.55 : 1,
                 zIndex: isDragging ? 10 : 1,
                 padding: 12,
-                cursor: puedeGestionar ? "grab" : "pointer",
-                touchAction: puedeGestionar ? "none" : "manipulation",
+                cursor: puedeArrastrar ? "grab" : "pointer",
+                touchAction: puedeArrastrar ? "none" : "manipulation",
                 borderTop: `4px solid ${estilo.color}`,
                 position: "relative",
                 minHeight: 118,
@@ -118,16 +121,33 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar }: {
     )
 }
 
+/** true solo con mouse/trackpad (puntero fino con hover), nunca en teléfono/tablet táctil. */
+function usePunteroFino(): boolean {
+    const [fino, setFino] = useState(false)
+    useEffect(() => {
+        if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+        const mq = window.matchMedia("(hover: hover) and (pointer: fine)")
+        const actualizar = () => setFino(mq.matches)
+        actualizar()
+        mq.addEventListener("change", actualizar)
+        return () => mq.removeEventListener("change", actualizar)
+    }, [])
+    return fino
+}
+
 export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEditarMesa, onReordenar, puedeGestionar }: Props) {
     // Orden local (optimista) para que el drag no "salte" mientras llega el refetch
     const [ordenLocal, setOrdenLocal] = useState<Mesa[]>(mesas)
     useEffect(() => { setOrdenLocal(mesas) }, [mesas])
+    const punteroFino = usePunteroFino()
+    const puedeArrastrar = puedeGestionar && punteroFino
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
     )
 
     function alSoltar(e: DragEndEvent) {
+        if (!puedeArrastrar) return
         const { active, over } = e
         if (!over || active.id === over.id) return
         const vieja = ordenLocal.findIndex(m => m.id === active.id)
@@ -151,7 +171,8 @@ export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEdi
                     gap: 12,
                 }}>
                     {ordenLocal.map(m => (
-                        <TarjetaMesa key={m.id} mesa={m} onAbrir={onAbrirMesa} onEditar={onEditarMesa} puedeGestionar={puedeGestionar} />
+                        <TarjetaMesa key={m.id} mesa={m} onAbrir={onAbrirMesa} onEditar={onEditarMesa}
+                            puedeGestionar={puedeGestionar} puedeArrastrar={puedeArrastrar} />
                     ))}
                     {/* Tile para crear mesa (solo gerente/dueño) */}
                     {puedeGestionar && (

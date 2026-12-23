@@ -13,6 +13,7 @@
 export type PermisoRol =
     | "pos"
     | "mesas"
+    | "turnos"
     | "cocina"
     | "cancelar_ordenes"
     | "mesas_gestionar"

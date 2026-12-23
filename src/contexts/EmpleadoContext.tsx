@@ -127,6 +127,14 @@ function normalizarSesion(raw: unknown): SesionEmpleado | null {
             interfaz.push(item as SeccionInterfaz)
         }
     }
+    const permisos = normalizarPermisos(obj.permisos as Partial<PermisosRol>)
+    // Compatibilidad con snapshots guardados antes de la migración 096: no
+    // traen `turnos`. Se infiere con el mismo criterio del backfill (roles de
+    // gestión) para que Dueño/Gerente no pierdan el botón hasta reingresar su
+    // PIN; el servidor ya valida con el rol actual en cada request.
+    if (!Object.prototype.hasOwnProperty.call(obj.permisos, "turnos")) {
+        permisos.turnos = Boolean(permisos.mesas_gestionar || permisos.empleados || permisos.ajustes)
+    }
     return {
         id: typeof obj.id === "string" ? obj.id : null,
         nombre: obj.nombre,
@@ -134,7 +142,7 @@ function normalizarSesion(raw: unknown): SesionEmpleado | null {
         rol_clave: typeof obj.rol_clave === "string" ? obj.rol_clave : null,
         rol_nombre: typeof obj.rol_nombre === "string" ? obj.rol_nombre : null,
         es_propietario: Boolean(obj.es_propietario),
-        permisos: normalizarPermisos(obj.permisos as Partial<PermisosRol>),
+        permisos,
         interfaz,
         inicio: typeof obj.inicio === "string" && obj.inicio.startsWith("/") ? obj.inicio : "/",
         ...(typeof obj.expira_en === "string" ? { expira_en: obj.expira_en } : {}),
