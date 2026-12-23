@@ -31,9 +31,17 @@ interface AntigravityOpciones {
     fieldStrength?: number
 }
 
+/** Tono visual del hero: enlaza degradado, tinta y partículas del tema. */
+export type HeroTono = 1 | 2 | 4 | 5
+
 interface PageHeaderProps {
-    gradiente: string
-    agColor: string
+    /**
+     * Tono del hero (1, 2, 4 o 5). Resuelve en CSS los tokens del tema:
+     * --hero-gradient-N, --hero-fg-N y --hero-fg-muted-N. El color de las
+     * partículas sale de --ag-hero-N. Así los 7 temas mantienen contraste AA
+     * y ninguna página necesita colores fijos.
+     */
+    tono: HeroTono
     /** Overrides del Antigravity (default = configuración estándar de 400 partículas) */
     agOpciones?: AntigravityOpciones
     /** Padding inferior del hero (por defecto "90px"; el POS usa "80px") */
@@ -52,6 +60,7 @@ interface PageHeaderProps {
     icono?: string
     /** Envuelve el ícono en un div con marginLeft -5px (patrón de gastos/personalización) */
     iconoEncerrado?: boolean
+    /** Por defecto hereda --hero-fg; solo se pasa si hace falta un acento puntual. */
     iconoColor?: string
     tituloClase?: string
     tituloStyle?: CSSProperties
@@ -101,8 +110,7 @@ const ANTIGRAVITY_COMPACTO: AntigravityOpciones = {
 }
 
 export default function PageHeader({
-    gradiente,
-    agColor,
+    tono,
     agOpciones,
     paddingBottom = "90px",
     compacto = false,
@@ -113,7 +121,7 @@ export default function PageHeader({
     icono,
     iconoEncerrado,
     iconoColor,
-    tituloClase = "hidden md:flex",
+    tituloClase,
     tituloStyle,
     extra,
     acciones,
@@ -135,24 +143,35 @@ export default function PageHeader({
 
     // El tope aplica DESPUÉS de las opciones por página para que también
     // proteja los overrides (p. ej. Estadísticas pide 800 partículas).
-    const ag = { ...(compacto ? ANTIGRAVITY_COMPACTO : ANTIGRAVITY_DEFAULT), color: agColor, ...agOpciones }
+    const ag = {
+        ...(compacto ? ANTIGRAVITY_COMPACTO : ANTIGRAVITY_DEFAULT),
+        color: `var(--ag-hero-${tono})`,
+        ...agOpciones,
+    }
     if (esMovil) {
         ag.count = Math.min(ag.count ?? ANTIGRAVITY_DEFAULT.count ?? PARTICULAS_MAX_MOVIL, PARTICULAS_MAX_MOVIL)
         ag.particleSize = Math.max(ag.particleSize ?? ANTIGRAVITY_DEFAULT.particleSize ?? 1.5, PARTICULA_TAMANO_MIN_MOVIL)
     }
 
+    const claseSubtitulo = ["ui-pagehero-subtitulo", subtituloClase].filter(Boolean).join(" ")
+    const claseTitulo = ["ui-pagehero-titulo", tituloClase].filter(Boolean).join(" ")
+    const colorIcono = iconoColor ?? "var(--hero-fg)"
+
+    // El título ya no se oculta en móvil: el h1 debe existir siempre para que
+    // el usuario sepa en qué sección está (antes varias páginas lo escondían
+    // con `hidden md:flex` y el hero quedaba como una banda vacía).
     const encabezado = (
         <>
             {subtitulo && (
-                <p className={subtituloClase} style={subtituloStyle}>{subtitulo}</p>
+                <p className={claseSubtitulo} style={subtituloStyle}>{subtitulo}</p>
             )}
-            <h1 className={tituloClase || undefined} style={tituloStyle}>
+            <h1 className={claseTitulo} style={tituloStyle}>
                 {icono && (iconoEncerrado ? (
                     <div style={{ marginLeft: -5 }}>
-                        <Icon name={icono as any} size={32} color={iconoColor} />
+                        <Icon name={icono as any} size={32} color={colorIcono} />
                     </div>
                 ) : (
-                    <Icon name={icono as any} size={32} color={iconoColor} />
+                    <Icon name={icono as any} size={32} color={colorIcono} />
                 ))}
                 {titulo}
             </h1>
@@ -160,13 +179,18 @@ export default function PageHeader({
         </>
     )
 
+    const clasesHero = [
+        "ui-pagehero",
+        `ui-pagehero--tono-${tono}`,
+        compacto ? "ui-pagehero--compacto" : "",
+    ].filter(Boolean).join(" ")
+
     return (
         <div
-            className={compacto ? "ui-pagehero--compacto" : undefined}
+            className={clasesHero}
             style={{
-                position: "relative",
-                overflow: "hidden",
-                background: gradiente,
+                // El fondo sale de --hero-bg (clase de tono); el padding se
+                // conserva inline porque cada página ajusta su corte inferior.
                 ...(compacto ? {} : { padding: `32px 24px ${paddingBottom}` }),
             }}
         >

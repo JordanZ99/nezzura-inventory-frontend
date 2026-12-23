@@ -234,16 +234,14 @@ function PosRestaurantePOS() {
                 remonta sobre su borde inferior para no robar altura a mesas
                 y menú. ── */}
             <PageHeader
+                tono={4}
                 compacto
-                gradiente="var(--gradient-4)"
-                agColor="var(--ag-color-2)"
                 subtitulo={empresa}
-                subtituloClase="md:hidden pos-hero-fg"
+                subtituloClase="md:hidden"
                 subtituloStyle={{
                     fontSize: "0.72rem",
                     fontWeight: 700,
                     letterSpacing: 1.1,
-                    margin: 0,
                     textTransform: "uppercase",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
@@ -251,17 +249,6 @@ function PosRestaurantePOS() {
                 }}
                 titulo="Punto de venta"
                 icono="ShoppingCart"
-                iconoColor="currentColor"
-                tituloClase="pos-hero-fg"
-                tituloStyle={{
-                    fontSize: "1.5rem",
-                    fontWeight: 800,
-                    lineHeight: 1.2,
-                    margin: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                }}
                 acciones={(
                     <>
                         {/* Turno de caja también en el POS de restaurante: los cobros

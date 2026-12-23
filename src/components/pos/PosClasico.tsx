@@ -76,16 +76,14 @@ export default function PosClasico() {
                 gradiente-4 y partículas ag-color-2; .pos-content lo remonta
                 sobre su borde inferior para no robar altura al catálogo. ── */}
             <PageHeader
+                tono={4}
                 compacto
-                gradiente="var(--gradient-4)"
-                agColor="var(--ag-color-2)"
                 subtitulo={empresa}
-                subtituloClase="md:hidden pos-hero-fg"
+                subtituloClase="md:hidden"
                 subtituloStyle={{
                     fontSize: "0.72rem",
                     fontWeight: 700,
                     letterSpacing: 1.1,
-                    margin: 0,
                     textTransform: "uppercase",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
@@ -93,17 +91,6 @@ export default function PosClasico() {
                 }}
                 titulo="Punto de venta"
                 icono="ShoppingCart"
-                iconoColor="currentColor"
-                tituloClase="pos-hero-fg"
-                tituloStyle={{
-                    fontSize: "1.5rem",
-                    fontWeight: 800,
-                    lineHeight: 1.2,
-                    margin: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                }}
                 acciones={(
                     <>
                         {/* Turno de caja visible y accesible desde el POS: evita que el

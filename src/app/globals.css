@@ -89,6 +89,28 @@
   --ag-color-4: #ffffff;
   --ag-color-5: #ffffff;
 
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     Cada tono (1/2/4/5) tiene su degradado, tinta y partículas. Los
+     degradados de hero ajustan el brillo del --gradient-N solo dentro del
+     hero para que título y subtítulo cumplan AA (4.5:1) en ambos extremos,
+     sin alterar los degradados que usan botones y el resto de la app. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(213, 38%, 32%) 0%, hsl(210, 32%, 42%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(210, 30%, 88%) 0%, hsl(213, 25%, 80%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(213, 35%, 29%) 0%, hsl(184, 32%, 35%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(212, 42%, 31%) 0%, hsl(184, 34%, 35%) 100%);
+  --hero-fg-1: #ffffff;
+  --hero-fg-muted-1: hsl(210, 20%, 95%);
+  --hero-fg-2: hsl(213, 40%, 20%);
+  --hero-fg-muted-2: hsl(213, 30%, 26%);
+  --hero-fg-4: #ffffff;
+  --hero-fg-muted-4: hsl(210, 20%, 95%);
+  --hero-fg-5: #ffffff;
+  --hero-fg-muted-5: hsl(210, 20%, 95%);
+  --ag-hero-1: #ffffff;
+  --ag-hero-2: #2c6aa8;
+  --ag-hero-4: #dff6f3;
+  --ag-hero-5: #c7efe8;
+
   /* --- LAYOUT --- */
   --sidebar-w: 240px;
   --overlay-bg: hsl(0 0% 0% / 40%);
@@ -202,6 +224,24 @@
   --ag-color-4: #1f2429;
   --ag-color-5: #1f2429;
 
+  /* --- HEROES DE PÁGINA (PageHeader) --- */
+  --hero-gradient-1: linear-gradient(135deg, hsl(194, 31%, 16%) 0%, hsl(170, 31%, 23%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(213, 18%, 20%) 0%, hsl(213, 16%, 28%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(171, 10%, 14%) 0%, hsl(42, 23%, 22%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(170, 38%, 28%) 0%, hsl(195, 35%, 34%) 100%);
+  --hero-fg-1: #ffffff;
+  --hero-fg-muted-1: hsl(210, 20%, 93%);
+  --hero-fg-2: #ffffff;
+  --hero-fg-muted-2: hsl(210, 20%, 93%);
+  --hero-fg-4: #ffffff;
+  --hero-fg-muted-4: hsl(210, 20%, 93%);
+  --hero-fg-5: #ffffff;
+  --hero-fg-muted-5: hsl(210, 20%, 93%);
+  --ag-hero-1: #9ccfc5;
+  --ag-hero-2: #5ed0bb;
+  --ag-hero-4: #5ed0bb;
+  --ag-hero-5: #9ccfc5;
+
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 60%);
   --gradient-layout: linear-gradient(180deg, hsl(213, 18%, 14%) 0%, hsl(214, 16%, 11%) 60%, hsl(214, 16%, 11%) 100%);
@@ -299,6 +339,26 @@
   --ag-color-3: #ffffff;
   --ag-color-4: #ffffff;
   --ag-color-5: #ffffff;
+
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     Tema de marca clara: tintas oscuras sobre heroes aclarados; las
+     partículas usan profundos de la paleta rosa/violeta. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(329, 74%, 62%) 0%, hsl(339, 81%, 74%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(344, 100%, 81%) 0%, hsl(323, 76%, 85%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(256, 55%, 68%) 0%, hsl(339, 70%, 78%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(319, 99%, 61%) 0%, hsl(0, 100%, 78%) 100%);
+  --hero-fg-1: hsl(330, 60%, 14%);
+  --hero-fg-muted-1: hsl(330, 50%, 16%);
+  --hero-fg-2: hsl(330, 60%, 14%);
+  --hero-fg-muted-2: hsl(330, 50%, 16%);
+  --hero-fg-4: hsl(330, 60%, 14%);
+  --hero-fg-muted-4: hsl(330, 50%, 16%);
+  --hero-fg-5: hsl(330, 60%, 14%);
+  --hero-fg-muted-5: hsl(330, 50%, 16%);
+  --ag-hero-1: #6b1035;
+  --ag-hero-2: #ad1457;
+  --ag-hero-4: #5b1a70;
+  --ag-hero-5: #4a1235;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
@@ -401,6 +461,26 @@
   --ag-color-3: #ffb703;
   --ag-color-4: #ef6351;
   --ag-color-5: #c1967a;
+
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     Tema cálido de marca clara: tintas marrón/azul oscuras sobre heroes
+     aclarados y partículas en rojo/oro/azul profundos. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(6, 83%, 78%) 0%, hsl(0, 68%, 72%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(48, 100%, 86%) 0%, hsl(24, 100%, 78%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(21, 78%, 64%) 0%, hsl(45, 90%, 62%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(205, 97%, 77%) 0%, hsl(185, 70%, 82%) 100%);
+  --hero-fg-1: hsl(24, 62%, 18%);
+  --hero-fg-muted-1: hsl(24, 55%, 20%);
+  --hero-fg-2: hsl(24, 62%, 18%);
+  --hero-fg-muted-2: hsl(24, 55%, 20%);
+  --hero-fg-4: hsl(24, 62%, 18%);
+  --hero-fg-muted-4: hsl(24, 55%, 20%);
+  --hero-fg-5: hsl(205, 50%, 22%);
+  --hero-fg-muted-5: hsl(205, 40%, 26%);
+  --ag-hero-1: #7a1f1f;
+  --ag-hero-2: #9a3412;
+  --ag-hero-4: #7c2d12;
+  --ag-hero-5: #1e40af;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
@@ -535,6 +615,26 @@
   /* Flor */
   --ag-color-5: #9cc069;
   /* Oliva */
+
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     El tono 1 mantiene el verde bosque profundo con tinta clara; los tonos
+     2/4/5 son verdes pastel con tinta verde oscura y partículas profundas. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(139, 28%, 28%) 0%, hsl(99, 42%, 33%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(105, 55%, 78%) 0%, hsl(90, 45%, 86%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(150, 55%, 50%) 0%, hsl(105, 55%, 66%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(73, 60%, 54%) 0%, hsl(97, 42%, 60%) 100%);
+  --hero-fg-1: #ffffff;
+  --hero-fg-muted-1: hsl(100, 30%, 92%);
+  --hero-fg-2: hsl(145, 60%, 13%);
+  --hero-fg-muted-2: hsl(145, 35%, 21%);
+  --hero-fg-4: hsl(145, 60%, 13%);
+  --hero-fg-muted-4: hsl(145, 35%, 21%);
+  --hero-fg-5: hsl(145, 60%, 13%);
+  --hero-fg-muted-5: hsl(145, 35%, 21%);
+  --ag-hero-1: #fafdeb;
+  --ag-hero-2: #1f5e3a;
+  --ag-hero-4: #1f5e3a;
+  --ag-hero-5: #2f4f1a;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
@@ -673,6 +773,26 @@
   --ag-color-4: #e9a8cb;
   --ag-color-5: #b39ddb;
 
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     Tonos 1/4/5 profundos con tinta clara; tono 2 pastel con tinta ciruela.
+     Partículas claras sobre los profundos y azul profundo sobre el pastel. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(203, 52%, 38%) 0%, hsl(272, 38%, 46%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(196, 70%, 86%) 0%, hsl(280, 45%, 90%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(258, 45%, 40%) 0%, hsl(198, 55%, 36%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(255, 45%, 38%) 0%, hsl(310, 38%, 42%) 100%);
+  --hero-fg-1: #ffffff;
+  --hero-fg-muted-1: hsl(255, 30%, 96%);
+  --hero-fg-2: hsl(268, 45%, 24%);
+  --hero-fg-muted-2: hsl(268, 25%, 35%);
+  --hero-fg-4: #ffffff;
+  --hero-fg-muted-4: hsl(255, 30%, 96%);
+  --hero-fg-5: #ffffff;
+  --hero-fg-muted-5: hsl(255, 30%, 96%);
+  --ag-hero-1: #f4f0fb;
+  --ag-hero-2: #2b6b8f;
+  --ag-hero-4: #f4f0fb;
+  --ag-hero-5: #f4f0fb;
+
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
   /* El sidebar pastel ya funcionaba y se conserva tal cual */
@@ -786,6 +906,26 @@
   --ag-color-3: #1f2429;
   --ag-color-4: #1f2429;
   --ag-color-5: #5a503f;
+
+  /* --- HEROES DE PÁGINA (PageHeader) ---
+     Tema oscuro cálido: tinta crema y partículas arena/oro sobre heroes
+     ligeramente oscurecidos para sostener AA en ambos extremos. */
+  --hero-gradient-1: linear-gradient(135deg, hsl(39, 38%, 34%) 0%, hsl(11, 42%, 26%) 100%);
+  --hero-gradient-2: linear-gradient(135deg, hsl(30, 18%, 20%) 0%, hsl(0, 16%, 28%) 100%);
+  --hero-gradient-4: linear-gradient(135deg, hsl(34, 14%, 38%) 0%, hsl(18, 35%, 30%) 100%);
+  --hero-gradient-5: linear-gradient(135deg, hsl(7, 42%, 40%) 0%, hsl(13, 12%, 28%) 100%);
+  --hero-fg-1: hsl(32, 81%, 94%);
+  --hero-fg-muted-1: hsl(32, 40%, 90%);
+  --hero-fg-2: hsl(32, 81%, 94%);
+  --hero-fg-muted-2: hsl(32, 40%, 90%);
+  --hero-fg-4: hsl(32, 81%, 94%);
+  --hero-fg-muted-4: hsl(32, 40%, 90%);
+  --hero-fg-5: hsl(32, 81%, 94%);
+  --hero-fg-muted-5: hsl(32, 40%, 90%);
+  --ag-hero-1: #e7c9a9;
+  --ag-hero-2: #d9b36a;
+  --ag-hero-4: #e7c9a9;
+  --ag-hero-5: #e7c9a9;
 
   /* --- LAYOUT --- */
   --overlay-bg: hsla(15, 6%, 13%, 0.6);
@@ -1255,7 +1395,7 @@ input[type=number] {
    Misma banda que Estadísticas pero con gradiente-4 + partículas ag-color-2;
    .pos-content la remonta sobre su borde inferior (como .est-content). */
 .pos-hero-fg {
-  color: var(--on-hero-4, var(--on-primary));
+  color: var(--hero-fg, var(--on-hero-4, var(--on-primary)));
 }
 
 /* Sesión del empleado en el hero (mismo alto que el chip de turno). */
@@ -2499,6 +2639,54 @@ select.pos-input {
     transition: none;
   }
 }
+/* ── PageHeader: tokens de hero ──
+   Cada tono enlaza su degradado, tinta y tinta atenuada con los tokens del
+   tema (--hero-*-N). Así el título y el subtítulo cumplen AA en los 7 temas
+   sin colores hardcodeados por página. El degradado de hero es propio para
+   no alterar los --gradient-N que usan botones y el resto de la app. */
+.ui-pagehero {
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-bg);
+}
+.ui-pagehero--tono-1 {
+  --hero-bg: var(--hero-gradient-1, var(--gradient-1));
+  --hero-fg: var(--hero-fg-1);
+  --hero-fg-muted: var(--hero-fg-muted-1);
+}
+.ui-pagehero--tono-2 {
+  --hero-bg: var(--hero-gradient-2, var(--gradient-2));
+  --hero-fg: var(--hero-fg-2);
+  --hero-fg-muted: var(--hero-fg-muted-2);
+}
+.ui-pagehero--tono-4 {
+  --hero-bg: var(--hero-gradient-4, var(--gradient-4));
+  --hero-fg: var(--hero-fg-4);
+  --hero-fg-muted: var(--hero-fg-muted-4);
+}
+.ui-pagehero--tono-5 {
+  --hero-bg: var(--hero-gradient-5, var(--gradient-5));
+  --hero-fg: var(--hero-fg-5);
+  --hero-fg-muted: var(--hero-fg-muted-5);
+}
+.ui-pagehero-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: var(--hero-fg);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ui-pagehero-subtitulo {
+  margin: 0 0 4px;
+  color: var(--hero-fg-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
 /* ── Hero compacto (PageHeader compacto) ──
    Banda baja para páginas cuyos controles funcionales se superponen al borde
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
@@ -2508,6 +2696,13 @@ select.pos-input {
      en el top. El padding inferior de 100px se compensa con -80px en el
      contenido: el hero llega como máximo a la mitad de las pills. */
   padding: 32px 24px 100px;
+}
+.ui-pagehero--compacto .ui-pagehero-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.ui-pagehero--compacto .ui-pagehero-subtitulo {
+  margin: 0;
 }
 
 /* Acciones a la derecha del título del hero (PageHeader). Si no caben,

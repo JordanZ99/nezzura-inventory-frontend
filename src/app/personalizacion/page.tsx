@@ -119,17 +119,13 @@ export default function Personalizacion() {
         <div style={{ minHeight: "100vh" }}>
             {/* ── Hero ── */}
             <PageHeader
-                gradiente="var(--gradient-5)"
-                agColor="var(--ag-color-5)"
+                tono={5}
                 // Mostramos el nombre del tema actual en lugar de un texto fijo
                 subtitulo={temaActual}
-                subtituloStyle={{ color: "var(--on-hero-5)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.2, marginBottom: 4, textTransform: "uppercase" }}
+                subtituloStyle={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase" }}
                 titulo="Personalización"
                 icono="UserRoundPen"
                 iconoEncerrado
-                iconoColor="var(--on-hero-5)"
-                tituloClase="hidden md:flex"
-                tituloStyle={{ color: "var(--on-hero-5)", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
             />
 
             <div style={{ width: "100%", padding: "0 24px", marginTop: -47 }}>

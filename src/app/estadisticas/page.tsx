@@ -173,17 +173,14 @@ export default function Estadisticas() {
                 bajo; .est-content lo remonta para que período y pestañas
                 floten sobre su borde sin robar espacio a los datos. */}
             <PageHeader
+                tono={5}
                 compacto
-                gradiente="var(--gradient-5)"
-                agColor="var(--ag-color-5)"
                 subtitulo={empresa}
                 subtituloClase="md:hidden"
                 subtituloStyle={{
-                    color: "var(--on-hero-5)",
                     fontSize: "0.72rem",
                     fontWeight: 700,
                     letterSpacing: 1.1,
-                    margin: 0,
                     textTransform: "uppercase",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
@@ -191,18 +188,6 @@ export default function Estadisticas() {
                 }}
                 titulo="Estadísticas"
                 icono="ChartPie"
-                iconoColor="var(--on-hero-5)"
-                tituloClase=""
-                tituloStyle={{
-                    color: "var(--on-hero-5)",
-                    fontSize: "1.5rem",
-                    fontWeight: 800,
-                    lineHeight: 1.2,
-                    margin: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                }}
             />
 
             <div className="est-content">

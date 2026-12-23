@@ -178,15 +178,10 @@ export default function Inventario() {
         <div style={{ minHeight: "100vh" }}>
             {/* ── Hero ── */}
             <PageHeader
-                gradiente="var(--gradient-2)"
-                agColor="var(--ag-color-2)"
+                tono={2}
                 subtitulo="GESTIÓN"
-                subtituloStyle={{ color: "var(--text-label)", fontSize: "0.8rem", fontWeight: 600, letterSpacing: 1, marginBottom: 4 }}
                 titulo="Inventario"
                 icono="Package"
-                iconoColor="var(--primary-dark)"
-                tituloClase=""
-                tituloStyle={{ color: "var(--primary-dark)", fontSize: "1.7rem", fontWeight: 800, margin: 0, display: "flex", alignItems: "center", gap: "12px" }}
             />
 
             <div style={{ padding: "0 24px", marginTop: -60, overflowX: "hidden" }}>

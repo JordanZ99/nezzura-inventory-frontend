@@ -429,16 +429,11 @@ function Cobros() {
     return (
         <div style={{ minHeight: "100vh" }}>
             <PageHeader
-                gradiente="var(--gradient-1)"
-                agColor="var(--ag-color-1)"
+                tono={1}
                 subtitulo="SERVICIOS · CARTERA POR COBRAR"
-                subtituloStyle={{ color: "rgba(255,255,255,0.7)", fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.2, marginBottom: 4 }}
                 titulo="Cobros"
                 icono="Wallet"
                 iconoEncerrado
-                iconoColor="var(--primary-soft)"
-                tituloClase="hidden md:flex"
-                tituloStyle={{ color: "var(--primary-soft)", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
             />
 
             <div style={{ padding: "0 16px", marginTop: -60, position: "relative", zIndex: 1 }}>
