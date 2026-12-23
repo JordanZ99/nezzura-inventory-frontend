@@ -56,9 +56,19 @@ export function ordenarCategorias(categorias: string[], ordenPersonalizado?: Rec
  *
  * Du valor: { desde: true } indica que se muestra el prefijo "desde".
  */
-export function minPrecioDisponible(p: { variaciones?: { precio: number; stock?: number }[]; precio_venta: number }): { desde: boolean; precio: number } {
+export function minPrecioDisponible(p: {
+    tipo_producto?: string
+    variaciones?: { precio: number; stock?: number }[]
+    precio_venta: number
+}): { desde: boolean; precio: number } {
     const vars = p.variaciones || []
-    const disponibles = vars.length > 0 ? vars.filter(v => (v.stock ?? 0) > 0) : vars
+    // Compuestos y servicios no manejan inventario: sus variaciones (ej. las
+    // preparaciones de un pescado) nunca se agotan por stock.
+    const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+    const stockPorVar = vars.length > 0 && !esSinStock && vars.some(v => v.stock !== undefined)
+    const disponibles = vars.length > 0
+        ? (stockPorVar ? vars.filter(v => (v.stock ?? 0) > 0) : vars)
+        : vars
     if (disponibles.length > 0) return { desde: true, precio: Math.min(...disponibles.map(v => v.precio)) }
     return { desde: false, precio: p.precio_venta }
 }

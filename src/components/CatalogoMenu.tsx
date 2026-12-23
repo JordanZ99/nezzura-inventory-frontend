@@ -1,9 +1,11 @@
 "use client"
 // ==============================================================================
 // src/components/CatalogoMenu.tsx
-// Template Menú — carta SIN imágenes: secciones divididas por categoría,
-// platillos con nombre, descripción y precio (así como una carta impresa).
-// - Sin fotos, sin badges de stock (salvo "Agotado" si mostrar_stock).
+// Template Menú — carta índice: secciones divididas por categoría, platillos
+// con nombre, descripción y precio (así como una carta impresa).
+// - Variante `menu-fotos` (migración 103): la misma carta agrega miniatura 3:4
+//   blur-fill solo en los platillos con foto; sin foto quedan solo texto.
+// - Sin badges de stock (salvo "Agotado" si mostrar_stock).
 // - Renglón estilo carta: nombre + línea punteada + precio.
 // - Nav sticky de categorías por anclas (igual que Grid Card).
 // - Tema "Dorado sobre Ladrillo" (globals.css): títulos dorados, ladrillo de
@@ -20,6 +22,7 @@ import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { FUENTE_DISPLAY as SERIF } from "@/lib/catalogo-fuentes"
 import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
@@ -45,6 +48,19 @@ function normalizarCategoria(texto: string): string {
 }
 
 /**
+ * Foto visible de un platillo en el índice: su foto principal o, si solo tiene
+ * fotos en variaciones (ej. preparaciones del Filete de Pescado), la primera
+ * de ellas. Sin foto devuelve '' y el renglón queda solo texto.
+ */
+function fotoPrincipalMenu(p: ProductoPublico): string {
+    const principal = (p.imagen || "").trim()
+    if (principal && principal !== "No hay foto") return principal
+    return (p.variaciones || [])
+        .map(v => (v.foto || "").trim())
+        .find(f => f && f !== "No hay foto") || ""
+}
+
+/**
  * Precio del menú sin centavos cuando es entero, como el impreso ($76 en vez
  * de $76.00). Solo aplica a esta plantilla; el modal conserva fmtMoneda.
  */
@@ -59,6 +75,9 @@ export default function CatalogoMenu({
     // Canasta (mig 083): solo decide si las pills de variación dejan su
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
     const { habilitada: canastaActiva } = useCanasta()
+    // Menú con fotos (migración 103): la misma carta índice agrega miniatura
+    // 3:4 blur-fill solo a los platillos que tienen foto.
+    const conFotos = config.template === "menu-fotos"
 
     // ── Agrupación por categoría + textos públicos (migración 101) ──
     const agrupados = agruparPorCategoria(productos)
@@ -123,38 +142,73 @@ export default function CatalogoMenu({
         const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
         const agotado = !esSinStock && p.stock_total <= 0
         const min = minPrecioDisponible(p)
+        const foto = conFotos ? fotoPrincipalMenu(p) : ""
+        // "desde" solo aporta si las variaciones tienen precios distintos
+        // (el Filete tiene 3 preparaciones al mismo precio: muestra $165).
+        const preciosVar = (p.variaciones || []).map(v => v.precio)
+        const mostrarDesde = min.desde && new Set(preciosVar).size > 1
+        const contenido = (
+            <>
+                {/* Renglón: nombre .... precio */}
+                <div className="cat-menu-renglon">
+                    <span className="cat-menu-nombre">
+                        {p.producto}
+                        {config.mostrar_stock && agotado && (
+                            <span className="cat-menu-agotado">Agotado</span>
+                        )}
+                    </span>
+                    <span className="cat-menu-puntos" aria-hidden="true" />
+                    {config.mostrar_precios && (
+                        <span className="cat-menu-precio">
+                            {mostrarDesde && <span className="cat-menu-desde">desde </span>}
+                            {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
+                                ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
+                                : fmtPrecioMenu(min.precio)}
+                        </span>
+                    )}
+                </div>
+                {/* Debajo: sufijo del precio + descripción */}
+                {config.mostrar_precios && p.sufijo_precio && (
+                    <p className="cat-menu-sufijo">Por {p.sufijo_precio}</p>
+                )}
+                {p.descripcion && (
+                    <p className="cat-menu-desc">{p.descripcion}</p>
+                )}
+            </>
+        )
         return (
             <div key={p.producto} className={`cat-menu-item${enMarmol ? " cat-menu-item-marmol" : ""}`}>
                 <button
                     type="button"
-                    className="cat-menu-boton"
+                    className={`cat-menu-boton${foto ? " cat-menu-boton-con-foto" : ""}`}
                     onClick={() => onAbrirProducto?.(p)}
                 >
-                    {/* Renglón: nombre .... precio */}
-                    <div className="cat-menu-renglon">
-                        <span className="cat-menu-nombre">
-                            {p.producto}
-                            {config.mostrar_stock && agotado && (
-                                <span className="cat-menu-agotado">Agotado</span>
-                            )}
-                        </span>
-                        <span className="cat-menu-puntos" aria-hidden="true" />
-                        {config.mostrar_precios && (
-                            <span className="cat-menu-precio">
-                                {min.desde && <span className="cat-menu-desde">desde </span>}
-                                {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                    ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
-                                    : fmtPrecioMenu(min.precio)}
+                    {foto ? (
+                        <div className="cat-menu-fila">
+                            {/* Miniatura 3:4 blur-fill: la foto completa (contain) sobre
+                                una copia difuminada que rellena el marco. Así entran
+                                ratios 9:16, 3:4, 4:5 y 16:9 sin recortar platillos. */}
+                            <span className="cat-menu-thumb" aria-hidden="true">
+                                <img
+                                    className="cat-menu-thumb-bg"
+                                    src={optimizarImagenCloudinary(foto, 80)}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                                <img
+                                    className="cat-menu-thumb-fg"
+                                    src={optimizarImagenCloudinary(foto, 240)}
+                                    srcSet={`${optimizarImagenCloudinary(foto, 120)} 120w, ${optimizarImagenCloudinary(foto, 240)} 240w, ${optimizarImagenCloudinary(foto, 360)} 360w`}
+                                    sizes="(max-width: 640px) 56px, 72px"
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                />
                             </span>
-                        )}
-                    </div>
-                    {/* Debajo: sufijo del precio + descripción */}
-                    {config.mostrar_precios && p.sufijo_precio && (
-                        <p className="cat-menu-sufijo">Por {p.sufijo_precio}</p>
-                    )}
-                    {p.descripcion && (
-                        <p className="cat-menu-desc">{p.descripcion}</p>
-                    )}
+                            <div className="cat-menu-fila-texto">{contenido}</div>
+                        </div>
+                    ) : contenido}
                 </button>
                 {/* Variaciones presionables (mig 083): debajo del renglón,
                     FUERA del button (HTML no permite botones anidados).

@@ -81,8 +81,10 @@ async function descargarImagen(url: string, nombre: string) {
 export default function CatalogoModalProducto({ producto, config, tema, giro, onClose, listaNavegable, onNavegar }: Props) {
     const variaciones = producto.variaciones || []
     // Si el producto tiene variaciones, las agotadas no se pueden elegir (se
-    // muestran deshabilitadas con su badge "Agotado").
-    const stockPorVar = variaciones.length > 0
+    // muestran deshabilitadas con su badge "Agotado"). Compuestos y servicios
+    // no tienen inventario propio: sus variaciones siempre están disponibles.
+    const esSinStockVar = producto.tipo_producto !== undefined && producto.tipo_producto !== "stock"
+    const stockPorVar = variaciones.length > 0 && !esSinStockVar
     // Estilo AliExpress: NINGUNA variación seleccionada por defecto. Se ven las
     // fotos base primero; al elegir una variación, el precio cambia y el
     // carrusel salta a la foto de esa variación (si tiene).
@@ -930,8 +932,13 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                     className="cata-modal-carrusel"
                     style={{
                         position: "relative",
-                        aspectRatio: config.relacion_imagen === "4:5" ? "4 / 5" : "1",
-                        background: "#000",
+                        // Menú con fotos: la ficha móvil usa el mismo marco 3:4
+                        // con blur-fill que la miniatura del índice; el resto de
+                        // plantillas conserva su relación global 1:1 / 4:5.
+                        aspectRatio: config.template === "menu-fotos"
+                            ? "3 / 4"
+                            : (config.relacion_imagen === "4:5" ? "4 / 5" : "1"),
+                        background: config.template === "menu-fotos" ? tema.bgCard : "#000",
                         overflow: "hidden",
                         touchAction: "pan-y",
                     }}
@@ -945,6 +952,23 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                 >
                     {fotoActual ? (
                         <div style={{ position: "absolute", inset: 0 }}>
+                            {/* Menú con fotos: fondo blur-fill de la misma foto
+                                para que la imagen completa (contain) no quede
+                                sobre bandas negras en el marco 3:4. */}
+                            {config.template === "menu-fotos" && (
+                                <img
+                                    src={optimizarImagenCloudinary(fotoActual, 80)}
+                                    alt=""
+                                    aria-hidden
+                                    style={{
+                                        position: "absolute", inset: 0,
+                                        width: "100%", height: "100%",
+                                        objectFit: "cover",
+                                        filter: "blur(16px) brightness(0.72) saturate(1.05)",
+                                        transform: "scale(1.25)",
+                                    }}
+                                />
+                            )}
                             {/* Primer stage: w_600 (la misma del grid, en caché) → instantáneo.
                                 Se reemplaza al instante (sin fundido) cuando la w_1200 está lista. */}
                             <img

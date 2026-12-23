@@ -14,6 +14,7 @@ const TEMPLATES_OPTS = [
     { value: "grid-clasico", label: "Grid Clásico", icon: "LayoutGrid", desc: "Tarjetas con imagen, nombre y precio. Ideal para tiendas." },
     { value: "grid-card", label: "Grid Card", icon: "NotebookText", desc: "Cards agrupadas por categorías. Ideal para restaurantes." },
     { value: "menu", label: "Menú", icon: "BookOpen", desc: "Carta sin imágenes: secciones, descripción y precio." },
+    { value: "menu-fotos", label: "Menú con fotos", icon: "Images", desc: "Carta índice con miniaturas 3:4 en los platillos que tienen foto." },
 ]
 
 const TEMAS_OPTS = [
@@ -36,7 +37,7 @@ export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguarda
     // El panel marmoleado solo existe en la plantilla Menú + tema Dorado sobre Ladrillo.
     // Se ofrece un selector de categoría (una sola) en vez de un campo libre para
     // evitar erratas que dejarían la sección sin destacar.
-    const esMenuDorado = catalogoConfig?.template === "menu" && normalizarTema(catalogoConfig?.tema) === "dorado-ladrillo"
+    const esMenuDorado = (catalogoConfig?.template === "menu" || catalogoConfig?.template === "menu-fotos") && normalizarTema(catalogoConfig?.tema) === "dorado-ladrillo"
     // Si la sección guardada ya no existe en la lista (p. ej. renombrada), se
     // conserva como opción visible para no perderla silenciosamente.
     const seccionActual = catalogoConfig?.seccion_destacada || ""

@@ -4130,6 +4130,62 @@ select.pos-input {
   top: 12px;
 }
 
+/* ── Menú con fotos (migración 103) ──
+   Miniatura 3:4 con blur-fill: fondo = copia difuminada de la misma foto
+   (rellena el marco) y encima la foto completa con contain. Así 9:16, 3:4,
+   4:5 y 16:9 conviven sin recortar el platillo ni dejar bandas negras. */
+
+.cat-menu-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.cat-menu-fila-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-menu-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 56px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e0c0a;
+  border: 1px solid rgba(213, 168, 87, 0.38);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  isolation: isolate;
+}
+
+.cat-menu-thumb-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.68) saturate(1.05);
+  transform: scale(1.28);
+}
+
+.cat-menu-thumb-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+@media (min-width: 641px) {
+  .cat-menu-thumb {
+    width: 72px;
+    border-radius: 12px;
+  }
+}
+
 .cat-menu-cabecera {
   display: flex;
   align-items: center;

@@ -111,6 +111,8 @@ const TEMPLATES: Record<string, React.FC<CatalogoPlantillaProps>> = {
     "grid-clasico": CatalogoGridClasico,
     "grid-card": CatalogoGridCard,
     "menu": CatalogoMenu,
+    // Menú índice con miniaturas 3:4 blur-fill en platillos con foto.
+    "menu-fotos": CatalogoMenu,
 }
 
 /**
@@ -592,7 +594,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // Con agrupación activa se muestran TODOS los productos por secciones (sin paginar).
     // NULL = el tenant no ha tocado el toggle: preserva el comportamiento previo por template
     // (grid-card y menu agrupaban siempre; grid-clasico mostraba lista plana)
-    const agrupado = config.agrupar_por_categoria ?? (config.template === "grid-card" || config.template === "menu")
+    const agrupado = config.agrupar_por_categoria ?? (config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos")
     const totalPaginas = Math.max(1, Math.ceil(productosFiltrados.length / ITEMS_POR_PAGINA))
     const paginaSegura = Math.min(paginaActual, totalPaginas)
     const inicio = (paginaSegura - 1) * ITEMS_POR_PAGINA
@@ -1112,7 +1114,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 /* Modo gradiente: solo header con degradado (el banner es exclusivo del modo imagen).
                    gradient-catalogo/on-gradient: wash pastel claro + tinta (definidos solo en
                    cottonCandy); los demás temas caen a su gradiente de marca con blanco. */
-                <header className="cat-hero-gradiente" style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
+                <header className="cat-hero-gradiente" style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
                         {config.logo && (
                             /* Logo circular con borde blanco, igual que en el preview del link (WhatsApp) */
                             <img
@@ -1174,7 +1176,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             )}
 
             {/* ── Buscador + filtros ── */}
-            <div id="catalogo-contenido" style={{ maxWidth: 1200, margin: "0 auto", padding: config.template === "grid-card" || config.template === "menu" ? "16px 20px 0" : "24px 20px 0" }}>
+            <div id="catalogo-contenido" style={{ maxWidth: 1200, margin: "0 auto", padding: config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos" ? "16px 20px 0" : "24px 20px 0" }}>
                 {/* Buscador */}
                 <input
                     type="text"
