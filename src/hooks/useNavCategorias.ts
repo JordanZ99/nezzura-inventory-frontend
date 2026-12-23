@@ -53,6 +53,13 @@ export function useNavCategorias({ categorias, habilitada, anuncioTexto }: UseNa
                 const el = seccionesRef.current[cat]
                 if (el && el.getBoundingClientRect().top <= offsetAnclas + 20) activa = cat
             }
+            // Al tope del final de la página, la última sección puede ser más
+            // corta que el viewport y nunca alcanzar el umbral superior; aun así
+            // es la que se está viendo → debe quedar iluminada en la pill.
+            const alFinal = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+            if (alFinal && categoriasRef.current.length > 0) {
+                activa = categoriasRef.current[categoriasRef.current.length - 1]
+            }
             setCatActiva(prev => (prev !== activa ? activa : prev))
         }
         window.addEventListener("scroll", onScroll, { passive: true })
@@ -62,11 +69,13 @@ export function useNavCategorias({ categorias, habilitada, anuncioTexto }: UseNa
 
     const saltarA = useCallback((cat: string) => {
         const el = seccionesRef.current[cat]
-        setCatActiva(cat)
-        if (el) {
-            const top = el.getBoundingClientRect().top + window.scrollY - offsetAnclas
-            window.scrollTo({ top, behavior: "smooth" })
-        }
+        if (!el) return
+        // Sin salto optimista de catActiva: durante el scroll suave, onScroll es
+        // la única fuente de verdad y la pill recorre las secciones conforme se
+        // van viendo. Antes se fijaba el destino aquí y el primer evento de
+        // scroll la devolvía a la sección actual antes de iniciar el recorrido.
+        const top = el.getBoundingClientRect().top + window.scrollY - offsetAnclas
+        window.scrollTo({ top, behavior: "smooth" })
     }, [offsetAnclas])
 
     return { habilitada, seccionesRef, sentinelRef, catActiva, pegada, topSticky, saltarA }
