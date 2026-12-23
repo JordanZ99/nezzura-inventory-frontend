@@ -13,6 +13,7 @@
 import { useState } from "react"
 import { ToastBanner } from "@/components/ui/Toast"
 import Icon from "@/components/ui/Icon"
+import PageHeader from "@/components/ui/PageHeader"
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { usePosDatos } from "@/hooks/usePosDatos"
@@ -33,7 +34,6 @@ import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 export default function PosClasico() {
     const { tenant } = useTenant()
     const { empleado } = useEmpleado()
-    const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
     // Modal de Venta libre (botón de la barra del catálogo): su lógica de
@@ -71,27 +71,53 @@ export default function PosClasico() {
 
     return (
         <div className="pos-shell">
-            {/* ── Barra superior fina (reemplaza el hero decorativo) ── */}
-            <header className="pos-topbar">
-                <div className="pos-topbar-brand">
-                    <img src={logoSrc} alt="" className="pos-topbar-logo" />
-                    <div style={{ minWidth: 0 }}>
-                        <h1 className="pos-topbar-title">Punto de venta</h1>
-                        <p className="pos-topbar-sub">{empresa}</p>
-                    </div>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                    {/* Turno de caja visible y accesible desde el POS: evita que el
-                        cajero olvide abrirlo al iniciar una venta. */}
-                    <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
-                    {empleado?.nombre && (
-                    <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
-                        <Icon name="UserRound" size={13} />
-                        {empleado.nombre}
-                    </span>
+            {/* ── Hero compacto: banda Antigravity detrás del título y los
+                controles de caja. Mismo lenguaje que Estadísticas pero con
+                gradiente-4 y partículas ag-color-2; .pos-content lo remonta
+                sobre su borde inferior para no robar altura al catálogo. ── */}
+            <PageHeader
+                compacto
+                gradiente="var(--gradient-4)"
+                agColor="var(--ag-color-2)"
+                subtitulo={empresa}
+                subtituloClase="md:hidden pos-hero-fg"
+                subtituloStyle={{
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    letterSpacing: 1.1,
+                    margin: 0,
+                    textTransform: "uppercase",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                }}
+                titulo="Punto de venta"
+                icono="ShoppingCart"
+                iconoColor="currentColor"
+                tituloClase="pos-hero-fg"
+                tituloStyle={{
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    lineHeight: 1.2,
+                    margin: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                }}
+                acciones={(
+                    <>
+                        {/* Turno de caja visible y accesible desde el POS: evita que el
+                            cajero olvide abrirlo al iniciar una venta. */}
+                        <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
+                        {empleado?.nombre && (
+                            <span className="pos-hero-meta" title={`Sesión de ${empleado.nombre}`}>
+                                <Icon name="UserRound" size={13} />
+                                <span className="pos-hero-meta-texto">{empleado.nombre}</span>
+                            </span>
+                        )}
+                    </>
                 )}
-                </div>
-            </header>
+            />
 
             {/* Mensaje de resultado (toast global) */}
             <ToastBanner />

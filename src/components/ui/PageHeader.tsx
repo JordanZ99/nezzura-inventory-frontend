@@ -56,6 +56,12 @@ interface PageHeaderProps {
     tituloStyle?: CSSProperties
     /** Contenido adicional bajo el título (p. ej. el h1 móvil y el párrafo del POS) */
     extra?: ReactNode
+    /**
+     * Controles a la derecha del título (p. ej. el chip de turno y la sesión del
+     * empleado en el POS). Se colocan en una fila flexible que se pasa debajo
+     * del título en pantallas estrechas para no comprimir el encabezado.
+     */
+    acciones?: ReactNode
 }
 
 /**
@@ -109,6 +115,7 @@ export default function PageHeader({
     tituloClase = "hidden md:flex",
     tituloStyle,
     extra,
+    acciones,
 }: PageHeaderProps) {
     // Detección SSR-safe: en el servidor siempre es escritorio; al montar se
     // ajusta si el dispositivo es táctil (pointer: coarse) o ventana estrecha.
@@ -132,6 +139,26 @@ export default function PageHeader({
         ag.count = Math.min(ag.count ?? ANTIGRAVITY_DEFAULT.count ?? PARTICULAS_MAX_MOVIL, PARTICULAS_MAX_MOVIL)
         ag.particleSize = Math.max(ag.particleSize ?? ANTIGRAVITY_DEFAULT.particleSize ?? 1.5, PARTICULA_TAMANO_MIN_MOVIL)
     }
+
+    const encabezado = (
+        <>
+            {subtitulo && (
+                <p className={subtituloClase} style={subtituloStyle}>{subtitulo}</p>
+            )}
+            <h1 className={tituloClase || undefined} style={tituloStyle}>
+                {icono && (iconoEncerrado ? (
+                    <div style={{ marginLeft: -5 }}>
+                        <Icon name={icono as any} size={32} color={iconoColor} />
+                    </div>
+                ) : (
+                    <Icon name={icono as any} size={32} color={iconoColor} />
+                ))}
+                {titulo}
+            </h1>
+            {extra}
+        </>
+    )
+
     return (
         <div
             className={compacto ? "ui-pagehero--compacto" : undefined}
@@ -145,21 +172,26 @@ export default function PageHeader({
             <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "auto" }}>
                 <Antigravity {...ag} />
             </div>
-            <div style={{ position: "relative", zIndex: 1, pointerEvents: "none" }}>
-                {subtitulo && (
-                    <p className={subtituloClase} style={subtituloStyle}>{subtitulo}</p>
-                )}
-                <h1 className={tituloClase || undefined} style={tituloStyle}>
-                    {icono && (iconoEncerrado ? (
-                        <div style={{ marginLeft: -5 }}>
-                            <Icon name={icono as any} size={32} color={iconoColor} />
-                        </div>
-                    ) : (
-                        <Icon name={icono as any} size={32} color={iconoColor} />
-                    ))}
-                    {titulo}
-                </h1>
-                {extra}
+            <div
+                style={{
+                    position: "relative",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                    ...(acciones ? {
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        flexWrap: "wrap",
+                        gap: "8px 16px",
+                    } : null),
+                }}
+            >
+                {acciones ? (
+                    <>
+                        <div style={{ minWidth: 0, flex: "1 1 auto" }}>{encabezado}</div>
+                        <div className="ui-pagehero-acciones">{acciones}</div>
+                    </>
+                ) : encabezado}
             </div>
         </div>
     )

@@ -1233,106 +1233,90 @@ input[type=number] {
   padding-bottom: 86px;
 }
 
-.pos-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 16px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-light);
+/* ── POS: hero compacto (PageHeader) ──
+   Misma banda que Estadísticas pero con gradiente-4 + partículas ag-color-2;
+   .pos-content la remonta sobre su borde inferior (como .est-content). */
+.pos-hero-fg {
+  color: var(--on-primary);
 }
 
-.pos-topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+/* Temas donde --on-primary es oscuro o queda por debajo de 3:1 sobre el
+   arranque de gradiente-4: el hero usa el blanco de la paleta. */
+[data-theme="midnightSlate"] .pos-hero-fg,
+[data-theme="strawberry"] .pos-hero-fg {
+  color: var(--text-white);
 }
 
-.pos-topbar-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: var(--bg-card2);
-  flex-shrink: 0;
-}
-
-.pos-topbar-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--text-main);
-}
-
-.pos-topbar-sub {
-  margin: 0;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pos-topbar-meta {
+/* Sesión del empleado en el hero (mismo alto que el chip de turno). */
+.pos-hero-meta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: var(--bg-card2);
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
-  max-width: 46vw;
+  max-width: 240px;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* En escritorio la sidebar ya muestra logo y negocio: la barra queda solo con
-   el nombre de la sección como etiqueta de área (mayúsculas + tracking) y un
-   acento vertical que aporta identidad sin repetir la marca. En móvil se
-   conserva el bloque completo logo + nombre + empresa. */
-@media (min-width: 1024px) {
-  .pos-topbar {
-    min-height: 50px;
-    padding: 6px 16px;
-  }
+.pos-hero-meta-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .pos-topbar-logo,
-  .pos-topbar-sub {
-    display: none;
-  }
-
-  .pos-topbar-title {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 0.8rem;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
-  .pos-topbar-title::before {
-    content: "";
-    width: 3px;
-    height: 16px;
-    border-radius: 999px;
-    background: var(--primary-mid);
-    flex-shrink: 0;
+@media (max-width: 520px) {
+  .pos-hero-meta {
+    padding: 6px 10px;
+    max-width: 34vw;
   }
 }
 
 .pos-content {
-  padding: 14px 16px 0;
+  position: relative;
+  z-index: 1;
+  /* Los controles (toolbar + riel del ticket) cabalgan el borde inferior
+     del hero compacto: se ve Antigravity detrás sin añadir altura muerta. */
+  margin-top: -32px;
+  padding: 0 16px;
+}
+
+@media (max-width: 767px) {
+  /* Mismo corte que .ui-pagehero--compacto en móvil (padding inferior 40px):
+     el solapamiento se ajusta en todo el rango, como en Estadísticas. */
+  .pos-content {
+    margin-top: -26px;
+  }
+}
+
+/* ── Shell del POS restaurante (mesas/cocina/menú) ──
+   Mismo hero compacto que el POS tienda; el contenido sube sobre el borde
+   inferior del hero sin heredar el layout de altura fija del catálogo. */
+.posr-shell {
+  background: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding-bottom: 86px;
+}
+
+.posr-content {
+  position: relative;
+  z-index: 2;
+  margin-top: -32px;
+  padding: 0 16px 24px;
+}
+
+@media (max-width: 767px) {
+  .posr-content {
+    margin-top: -26px;
+  }
 }
 
 .pos-catalogo {
@@ -1348,8 +1332,7 @@ input[type=number] {
     overflow: hidden;
   }
 
-  .pos-topbar {
-    position: static;
+  .pos-shell > .ui-pagehero--compacto {
     flex-shrink: 0;
   }
 
@@ -1359,7 +1342,7 @@ input[type=number] {
     display: flex;
     align-items: stretch;
     gap: 16px;
-    padding: 14px 16px 16px;
+    padding: 0 16px 16px;
   }
 
   .pos-catalogo {
@@ -2505,6 +2488,20 @@ select.pos-input {
    inferior (Estadísticas). El padding vive en CSS para ajustarse por breakpoint. */
 .ui-pagehero--compacto {
   padding: 16px 24px 52px;
+}
+
+/* Acciones a la derecha del título del hero (PageHeader). Si no caben,
+   bajan a una fila propia alineadas a la derecha en vez de desbordar. */
+.ui-pagehero-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+  max-width: 100%;
+  margin-left: auto;
+  pointer-events: auto;
 }
 
 @media (max-width: 767px) {
