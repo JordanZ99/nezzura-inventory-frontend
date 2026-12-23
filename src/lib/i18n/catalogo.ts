@@ -12,6 +12,7 @@
 import es from "./catalogo/es.json"
 import en from "./catalogo/en.json"
 import fr from "./catalogo/fr.json"
+import pt from "./catalogo/pt.json"
 import type {
     CatalogoConfigPublico,
     CategoriaMetaPublica,
@@ -22,11 +23,11 @@ import type {
 } from "@/types"
 
 export type ClaveTextoCatalogo = keyof typeof es
-export type IdiomaCatalogo = "es" | "en" | "fr"
+export type IdiomaCatalogo = "es" | "en" | "fr" | "pt"
 
-export const IDIOMAS_SOPORTADOS: IdiomaCatalogo[] = ["es", "en", "fr"]
+export const IDIOMAS_SOPORTADOS: IdiomaCatalogo[] = ["es", "en", "fr", "pt"]
 
-const DICCIONARIOS: Record<IdiomaCatalogo, Record<string, string>> = { es, en, fr }
+const DICCIONARIOS: Record<IdiomaCatalogo, Record<string, string>> = { es, en, fr, pt }
 
 /** Nombres nativos para el selector (el backend manda su propio nombre para
  *  los idiomas activos; estos son el respaldo). */
@@ -34,12 +35,14 @@ export const NOMBRES_IDIOMAS: Record<IdiomaCatalogo, string> = {
     es: "Español",
     en: "English",
     fr: "Français",
+    pt: "Português",
 }
 
 export function normalizarIdiomaCatalogo(codigo?: string | null): IdiomaCatalogo {
     const base = (codigo || "").trim().toLowerCase().split("-")[0]
     if (base === "en") return "en"
     if (base === "fr") return "fr"
+    if (base === "pt") return "pt"
     return "es"
 }
 
