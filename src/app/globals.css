@@ -4203,6 +4203,8 @@ select.pos-input {
 .cat-menu-linea {
   height: 1px;
   flex: 1;
+  /* Conserva un tramo visible cuando el título ocupa dos líneas en móvil */
+  min-width: 12px;
   background: color-mix(in oklab, var(--text-main) 25%, transparent);
 }
 
@@ -4214,7 +4216,15 @@ select.pos-input {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-main);
-  white-space: nowrap;
+  /* Un título largo (p. ej. francés "Pour accompagner vos plats") no cabe en
+     una línea en teléfono: si no envuelve, desborda centrado y el overflow-x
+     del body recorta la primera y la última letra. Envuelve balanceado. */
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* ── Tema Dorado sobre Ladrillo ─────────────────────────────────────────── */
