@@ -3,8 +3,10 @@
 // src/components/CatalogoMenu.tsx
 // Template Menú — carta índice: secciones divididas por categoría, platillos
 // con nombre, descripción y precio (así como una carta impresa).
-// - Variante `menu-fotos` (migración 103): la misma carta agrega miniatura 3:4
-//   blur-fill solo en los platillos con foto; sin foto quedan solo texto.
+// - Variante `menu-fotos` (migración 103): la misma carta agrega miniatura
+//   cuadrada 1:1 (relación global) a la derecha, recortada al platillo, solo
+//   en los platillos con foto; el precio va debajo del nombre y los demás
+//   renglones quedan solo texto sin desalinearse.
 // - Sin badges de stock (salvo "Agotado" si mostrar_stock).
 // - Renglón estilo carta: nombre + línea punteada + precio.
 // - Nav sticky de categorías por anclas (igual que Grid Card).
@@ -78,7 +80,7 @@ export default function CatalogoMenu({
     const { habilitada: canastaActiva } = useCanasta()
     const { t } = useCatalogoI18n()
     // Menú con fotos (migración 103): la misma carta índice agrega miniatura
-    // 3:4 blur-fill solo a los platillos que tienen foto.
+    // 1:1 (relación global) a la derecha solo a los platillos que tienen foto.
     const conFotos = config.template === "menu-fotos"
 
     // ── Agrupación por categoría + textos públicos (migración 101) ──
@@ -149,66 +151,81 @@ export default function CatalogoMenu({
         // (el Filete tiene 3 preparaciones al mismo precio: muestra $165).
         const preciosVar = (p.variaciones || []).map(v => v.precio)
         const mostrarDesde = min.desde && new Set(preciosVar).size > 1
-        const contenido = (
+        const nombreNodo = (
+            <span className="cat-menu-nombre">
+                {p.producto}
+                {config.mostrar_stock && agotado && (
+                    <span className="cat-menu-agotado">{t("comun.agotado")}</span>
+                )}
+            </span>
+        )
+        const precioNodo = config.mostrar_precios && (
+            <span className="cat-menu-precio">
+                {mostrarDesde && <span className="cat-menu-desde">{t("comun.desde")} </span>}
+                {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
+                    ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
+                    : fmtPrecioMenu(min.precio)}
+            </span>
+        )
+        const sufijoNodo = config.mostrar_precios && p.sufijo_precio && (
+            <p className="cat-menu-sufijo">{t("comun.por", { sufijo: p.sufijo_precio })}</p>
+        )
+        const descripcionNodo = p.descripcion && (
+            <p className="cat-menu-desc">{p.descripcion}</p>
+        )
+        // En Menú con fotos el precio va debajo del nombre para que todo el
+        // texto quede alineado a la izquierda aunque solo algunos renglones
+        // tengan miniatura a la derecha. En `menu` se conserva el renglón clásico.
+        const contenido = conFotos ? (
+            <>
+                <div className="cat-menu-renglon cat-menu-renglon-fotos">{nombreNodo}</div>
+                {precioNodo && <div className="cat-menu-precio-fila">{precioNodo}</div>}
+                {sufijoNodo}
+                {descripcionNodo}
+            </>
+        ) : (
             <>
                 {/* Renglón: nombre .... precio */}
                 <div className="cat-menu-renglon">
-                    <span className="cat-menu-nombre">
-                        {p.producto}
-                        {config.mostrar_stock && agotado && (
-                            <span className="cat-menu-agotado">{t("comun.agotado")}</span>
-                        )}
-                    </span>
+                    {nombreNodo}
                     <span className="cat-menu-puntos" aria-hidden="true" />
-                    {config.mostrar_precios && (
-                        <span className="cat-menu-precio">
-                            {mostrarDesde && <span className="cat-menu-desde">{t("comun.desde")} </span>}
-                            {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                                ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
-                                : fmtPrecioMenu(min.precio)}
-                        </span>
-                    )}
+                    {precioNodo}
                 </div>
                 {/* Debajo: sufijo del precio + descripción */}
-                {config.mostrar_precios && p.sufijo_precio && (
-                    <p className="cat-menu-sufijo">{t("comun.por", { sufijo: p.sufijo_precio })}</p>
-                )}
-                {p.descripcion && (
-                    <p className="cat-menu-desc">{p.descripcion}</p>
-                )}
+                {sufijoNodo}
+                {descripcionNodo}
             </>
         )
         return (
             <div key={p.producto} className={`cat-menu-item${enMarmol ? " cat-menu-item-marmol" : ""}`}>
                 <button
                     type="button"
-                    className={`cat-menu-boton${foto ? " cat-menu-boton-con-foto" : ""}`}
+                    className={`cat-menu-boton${conFotos ? " cat-menu-boton-fotos" : ""}`}
                     onClick={() => onAbrirProducto?.(p)}
                 >
-                    {foto ? (
+                    {conFotos ? (
                         <div className="cat-menu-fila">
-                            {/* Miniatura 3:4 blur-fill: la foto completa (contain) sobre
-                                una copia difuminada que rellena el marco. Así entran
-                                ratios 9:16, 3:4, 4:5 y 16:9 sin recortar platillos. */}
-                            <span className="cat-menu-thumb" aria-hidden="true">
-                                <img
-                                    className="cat-menu-thumb-bg"
-                                    src={optimizarImagenCloudinary(foto, 80)}
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                                <img
-                                    className="cat-menu-thumb-fg"
-                                    src={optimizarImagenCloudinary(foto, 240)}
-                                    srcSet={`${optimizarImagenCloudinary(foto, 120)} 120w, ${optimizarImagenCloudinary(foto, 240)} 240w, ${optimizarImagenCloudinary(foto, 360)} 360w`}
-                                    sizes="(max-width: 640px) 56px, 72px"
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            </span>
                             <div className="cat-menu-fila-texto">{contenido}</div>
+                            {foto && (
+                                /* Miniatura cuadrada (relación global 1:1 / 4:5) a la
+                                   derecha, recortada con cover al platillo: sin blur y
+                                   sin desalinear los renglones que no tienen foto. */
+                                <span
+                                    className="cat-menu-thumb"
+                                    aria-hidden="true"
+                                    style={{ aspectRatio: config.relacion_imagen === "4:5" ? "4 / 5" : "1 / 1" }}
+                                >
+                                    <img
+                                        className="cat-menu-thumb-fg"
+                                        src={optimizarImagenCloudinary(foto, 240)}
+                                        srcSet={`${optimizarImagenCloudinary(foto, 120)} 120w, ${optimizarImagenCloudinary(foto, 240)} 240w, ${optimizarImagenCloudinary(foto, 360)} 360w`}
+                                        sizes="(max-width: 640px) 88px, 104px"
+                                        alt=""
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </span>
+                            )}
                         </div>
                     ) : contenido}
                 </button>

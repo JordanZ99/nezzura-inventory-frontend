@@ -933,11 +933,11 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                     className="cata-modal-carrusel"
                     style={{
                         position: "relative",
-                        // Menú con fotos: la ficha móvil usa el mismo marco 3:4
-                        // con blur-fill que la miniatura del índice; el resto de
-                        // plantillas conserva su relación global 1:1 / 4:5.
+                        // Menú con fotos: la ficha móvil muestra la foto completa
+                        // a su proporción natural (ej. picaña horizontal o vertical
+                        // 9:16); el resto conserva la relación global 1:1 / 4:5.
                         aspectRatio: config.template === "menu-fotos"
-                            ? "3 / 4"
+                            ? (dimFoto ? `${dimFoto.w} / ${dimFoto.h}` : "3 / 4")
                             : (config.relacion_imagen === "4:5" ? "4 / 5" : "1"),
                         background: config.template === "menu-fotos" ? tema.bgCard : "#000",
                         overflow: "hidden",
@@ -953,29 +953,13 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                 >
                     {fotoActual ? (
                         <div style={{ position: "absolute", inset: 0 }}>
-                            {/* Menú con fotos: fondo blur-fill de la misma foto
-                                para que la imagen completa (contain) no quede
-                                sobre bandas negras en el marco 3:4. */}
-                            {config.template === "menu-fotos" && (
-                                <img
-                                    src={optimizarImagenCloudinary(fotoActual, 80)}
-                                    alt=""
-                                    aria-hidden
-                                    style={{
-                                        position: "absolute", inset: 0,
-                                        width: "100%", height: "100%",
-                                        objectFit: "cover",
-                                        filter: "blur(16px) brightness(0.72) saturate(1.05)",
-                                        transform: "scale(1.25)",
-                                    }}
-                                />
-                            )}
                             {/* Primer stage: w_600 (la misma del grid, en caché) → instantáneo.
                                 Se reemplaza al instante (sin fundido) cuando la w_1200 está lista. */}
                             <img
                                 src={fotoRapida}
                                 alt=""
                                 aria-hidden
+                                onLoad={medirRapida}
                                 style={{
                                     position: "absolute", inset: 0,
                                     width: "100%", height: "100%",
@@ -989,7 +973,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             <img
                                 src={fotoActualOptimizada}
                                 alt={producto.producto}
-                                onLoad={() => setImagenLista(true)}
+                                onLoad={medirFoto}
                                 style={{
                                     position: "absolute", inset: 0,
                                     width: "100%", height: "100%",
