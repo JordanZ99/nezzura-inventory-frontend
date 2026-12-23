@@ -111,12 +111,42 @@
   --ag-hero-4: #dff6f3;
   --ag-hero-5: #c7efe8;
 
+  /* --- PUNTO DE VENTA (tokens propios del POS tienda) ---
+     El POS es una superficie de trabajo clara y lisa: la paleta cálida
+     blanco/crema/café con rojo y naranja solo como acento se aplica igual
+     en los temas claros; midnightSlate y blackGrill la oscurecen más abajo
+     para no romper el tema. */
+  --pos-bg: hsl(38, 45%, 97%);
+  --pos-surface: #ffffff;
+  --pos-surface-2: hsl(35, 45%, 94%);
+  --pos-border: #e6cfb8;
+  --pos-border-strong: #d8b794;
+  --pos-ink: #4a2e1f;
+  --pos-ink-muted: #735847;
+  --pos-accent: #c92a2a;
+  --pos-accent-hover: #b02121;
+  --pos-accent-ink: #ffffff;
+  --pos-orange: #c2410c;
+  --pos-orange-hover: #a8370a;
+  --pos-orange-ink: #ffffff;
+  --pos-warn-bg: #fff3d6;
+  --pos-warn-border: #e7b85a;
+  --pos-warn-ink: #7a4b00;
+  --pos-danger-bg: #fde8e8;
+  --pos-danger-ink: #9b1c1c;
+  --pos-focus-ring: rgba(201, 42, 42, 0.2);
+  --pos-shadow: 0 6px 18px rgba(74, 46, 31, 0.1);
+
   /* --- LAYOUT --- */
   --sidebar-w: 240px;
   --overlay-bg: hsl(0 0% 0% / 40%);
   --gradient-layout: linear-gradient(180deg, hsl(210, 30%, 91%) 0%, hsl(210, 20%, 97%) 60%, hsl(0, 0%, 100%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(212, 20%, 92%), hsl(210, 25%, 85%));
   --primary-icons: hsl(213, 38%, 32%);
+  /* Ink del sidebar: el fallback anterior (--primary-light) quedaba ~1.9:1
+     sobre el fondo claro; estos tonos sostienen AA en los ítems y etiquetas. */
+  --layout-text: hsl(213, 38%, 32%);
+  --layout-muted: hsl(213, 18%, 38%);
 
   /* --- COLORES PARA KPI's (RGB para mezclar con opacidad) --- */
   --chart-1: 58 125 191;
@@ -242,12 +272,37 @@
   --ag-hero-4: #5ed0bb;
   --ag-hero-5: #9ccfc5;
 
+  /* --- PUNTO DE VENTA: equivalente oscuro de los tokens del POS --- */
+  --pos-bg: hsl(214, 18%, 12%);
+  --pos-surface: hsl(213, 17%, 16%);
+  --pos-surface-2: hsl(213, 14%, 21%);
+  --pos-border: hsl(211, 14%, 30%);
+  --pos-border-strong: hsl(211, 16%, 42%);
+  --pos-ink: hsl(210, 25%, 93%);
+  --pos-ink-muted: hsl(210, 14%, 74%);
+  --pos-accent: #c92a2a;
+  --pos-accent-hover: #b02121;
+  --pos-accent-ink: #ffffff;
+  --pos-orange: #f0a35e;
+  --pos-orange-hover: #ffb777;
+  --pos-orange-ink: #1f140a;
+  --pos-warn-bg: hsl(35, 45%, 20%);
+  --pos-warn-border: hsl(38, 60%, 45%);
+  --pos-warn-ink: hsl(38, 90%, 76%);
+  --pos-danger-bg: hsl(0, 40%, 22%);
+  --pos-danger-ink: hsl(0, 80%, 80%);
+  --pos-focus-ring: rgba(230, 90, 90, 0.28);
+  --pos-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+
   /* --- LAYOUT --- */
   --overlay-bg: hsl(0 0% 0% / 60%);
   --gradient-layout: linear-gradient(180deg, hsl(213, 18%, 14%) 0%, hsl(214, 16%, 11%) 60%, hsl(214, 16%, 11%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(213, 18%, 16%), hsl(213, 16%, 13%));
   --primary-icons: hsl(170, 38%, 55%);
   /* Teal más claro para iconos sobre fondo oscuro */
+  /* El tema oscuro no puede heredar el ink oscuro del :root. */
+  --layout-text: hsl(170, 38%, 55%);
+  --layout-muted: hsl(170, 22%, 70%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 77 184 164;
@@ -365,6 +420,9 @@
   --gradient-layout: linear-gradient(180deg, hsl(339, 100%, 89%) 0%, hsl(336, 50%, 98%) 60%, hsl(0, 0%, 100%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(343, 77%, 95%), hsl(344, 76%, 85%));
   --primary-icons: hsl(334, 79%, 37%);
+  /* El fallback --primary-light daba 1.8:1 sobre el sidebar rosa claro. */
+  --layout-text: hsl(334, 79%, 37%);
+  --layout-muted: hsl(334, 35%, 35%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 237 116 133;
@@ -487,6 +545,9 @@
   --gradient-layout: linear-gradient(180deg, hsl(47, 99%, 71%) 0%, hsl(50, 100%, 80%) 60%, hsl(53, 100%, 97%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(53, 100%, 98%), hsl(40, 100%, 89%));
   --primary-icons: hsl(14, 58%, 52%);
+  /* Naranja/amarillo claro no llegaba a AA sobre el sidebar crema. */
+  --layout-text: hsl(24, 55%, 24%);
+  --layout-muted: hsl(24, 40%, 34%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 217 63 58;
@@ -801,6 +862,8 @@
   --primary-icons: hsl(292, 40%, 35%);
   /* Baya-lila: antes magenta 304 suelto; ahora pariente de la tinta y
      sigue pasando ~6:1 sobre el pastel del sidebar */
+  --layout-text: hsl(292, 40%, 35%);
+  --layout-muted: hsl(280, 25%, 40%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 74 144 180;
@@ -927,12 +990,36 @@
   --ag-hero-4: #e7c9a9;
   --ag-hero-5: #e7c9a9;
 
+  /* --- PUNTO DE VENTA: equivalente oscuro cálido de los tokens del POS --- */
+  --pos-bg: hsl(20, 10%, 12%);
+  --pos-surface: hsl(20, 10%, 16%);
+  --pos-surface-2: hsl(20, 8%, 21%);
+  --pos-border: hsl(25, 12%, 30%);
+  --pos-border-strong: hsl(25, 14%, 42%);
+  --pos-ink: hsl(32, 30%, 93%);
+  --pos-ink-muted: hsl(32, 16%, 75%);
+  --pos-accent: #c92a2a;
+  --pos-accent-hover: #b02121;
+  --pos-accent-ink: #ffffff;
+  --pos-orange: #e9a15c;
+  --pos-orange-hover: #f5b578;
+  --pos-orange-ink: #1f140a;
+  --pos-warn-bg: hsl(35, 40%, 20%);
+  --pos-warn-border: hsl(38, 50%, 46%);
+  --pos-warn-ink: hsl(38, 85%, 78%);
+  --pos-danger-bg: hsl(0, 35%, 22%);
+  --pos-danger-ink: hsl(0, 75%, 82%);
+  --pos-focus-ring: rgba(230, 110, 90, 0.28);
+  --pos-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+
   /* --- LAYOUT --- */
   --overlay-bg: hsla(15, 6%, 13%, 0.6);
   --gradient-layout: linear-gradient(180deg, hsl(0, 0%, 8%) 0%, hsl(0, 0%, 16%) 60%, hsl(11, 21%, 30%) 100%);
   --primary-layout: linear-gradient(135deg, hsl(30, 3%, 25%), hsl(21, 13%, 21%));
   --primary-icons: hsl(45, 45%, 62%);
   /* Dorado cálido para iconos sobre fondo oscuro */
+  --layout-text: hsl(32, 55%, 88%);
+  --layout-muted: hsl(32, 32%, 74%);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   /* Paleta cálida propia de Black Grill (antes heredaba la de Midnight Slate):
@@ -1384,21 +1471,107 @@ input[type=number] {
   outline: none;
 }
 
-/* ── Shell del POS ── */
+/* ── Shell del POS tienda ──
+   Superficie clara y lisa con tokens propios (--pos-*): el catálogo manda y
+   la identidad de color queda en acentos (naranja en iconos/CTA, rojo en la
+   pill activa y el cobro). Sin hero ni partículas en la caja. */
 .pos-shell {
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--pos-bg);
+  color: var(--pos-ink);
   padding-bottom: 86px;
 }
 
-/* ── POS: hero compacto (PageHeader) ──
-   Misma banda que Estadísticas pero con gradiente-4 + partículas ag-color-2;
-   .pos-content la remonta sobre su borde inferior (como .est-content). */
+.pos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px 8px;
+  background: var(--pos-bg);
+}
+
+.pos-header-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pos-header-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pos-header-texto h1 {
+  margin: 0;
+  color: var(--pos-ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.pos-header-empresa {
+  max-width: 46vw;
+  overflow: hidden;
+  color: var(--pos-ink-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pos-header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pos-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+}
+
+.pos-sesion-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .pos-sesion {
+    padding: 6px 10px;
+    max-width: 34vw;
+  }
+}
+
+/* ── POS: hero compacto (solo POS restaurante) ──
+   El POS tienda ya no usa PageHeader; mesas conserva su banda con gradiente. */
 .pos-hero-fg {
   color: var(--hero-fg, var(--on-hero-4, var(--on-primary)));
 }
 
-/* Sesión del empleado en el hero (mismo alto que el chip de turno). */
+/* Sesión del empleado en el hero (mismo alto que el chip de turno) — POS restaurante. */
 .pos-hero-meta {
   display: inline-flex;
   align-items: center;
@@ -1433,20 +1606,19 @@ input[type=number] {
 .pos-content {
   position: relative;
   z-index: 1;
-  /* Los controles (toolbar + riel del ticket) cabalgan el borde inferior
-     del hero compacto: se ve Antigravity detrás sin añadir altura muerta.
-     El solapamiento (-80px) acompaña al padding inferior del hero (100px)
-     y deja su borde justo a la mitad de las pills de categorías; si cambia
-     uno, cambia el otro para no mover el contenido. */
-  margin-top: -80px;
   padding: 0 16px;
 }
 
+@media (min-width: 1024px) {
+  .pos-header {
+    flex-shrink: 0;
+    padding: 14px 16px 8px;
+  }
+}
+
 @media (max-width: 767px) {
-  /* Mismo corte que .ui-pagehero--compacto en móvil (padding inferior 60px):
-     el solapamiento se ajusta en todo el rango, como en Estadísticas. */
   .pos-content {
-    margin-top: -46px;
+    padding-bottom: 16px;
   }
 }
 
@@ -1510,13 +1682,15 @@ input[type=number] {
   }
 }
 
-/* ── Toolbar del catálogo ── */
+/* ── Toolbar del catálogo (POS tienda) ──
+   Todo sobre la superficie clara del POS, con altura contenida: el cajero
+   gana filas de productos visibles sin perder buscador, orden ni Venta libre. */
 .pos-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .pos-search-wrap {
@@ -1524,44 +1698,45 @@ input[type=number] {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink-muted);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .pos-search-wrap:focus-within {
-  border-color: var(--primary-mid);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  border-color: var(--pos-accent);
+  box-shadow: 0 0 0 3px var(--pos-focus-ring);
 }
 
 .pos-search-input {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 40px;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-main);
+  color: var(--pos-ink);
   font-size: 1rem;
   font-weight: 600;
   outline: none;
 }
 
 .pos-search-input::placeholder {
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
   font-weight: 500;
 }
 
 .pos-select {
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 10px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -1569,8 +1744,8 @@ input[type=number] {
 }
 
 .pos-select:focus {
-  border-color: var(--primary-mid);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  border-color: var(--pos-accent);
+  box-shadow: 0 0 0 3px var(--pos-focus-ring);
 }
 
 .pos-btn-soft {
@@ -1578,43 +1753,106 @@ input[type=number] {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 42px;
+  min-width: 42px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .pos-btn-soft:hover {
-  background: var(--bg-card2);
-  border-color: var(--primary-mid);
+  background: var(--pos-surface-2);
+  border-color: var(--pos-accent);
 }
 
 .pos-btn-soft--icon {
   padding: 0;
 }
 
-.pos-cat-pills {
-  margin-bottom: 12px;
+/* "Venta libre" usa el naranja como acento, no como fondo de toda la barra. */
+.pos-btn-venta-libre {
+  color: var(--pos-orange);
 }
 
-.pos-cat-pills button {
+.pos-btn-venta-libre:hover {
+  background: var(--pos-surface);
+  border-color: var(--pos-orange);
+  color: var(--pos-orange-hover);
+}
+
+/* ── Pills de categoría del POS ──
+   Base clara blanca con borde crema y texto café; activa en rojo sólido.
+   Cada pill muestra el conteo de productos de su categoría. */
+.pos-cat-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.pos-cat-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.pos-cat-pill:hover {
+  border-color: var(--pos-accent);
+}
+
+.pos-cat-pill:focus-visible {
+  outline: 2px solid var(--pos-accent);
+  outline-offset: 2px;
+}
+
+.pos-cat-pill.is-active {
+  border-color: var(--pos-accent);
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
+  font-weight: 700;
+}
+
+.pos-cat-pill-count {
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.pos-cat-pill.is-active .pos-cat-pill-count {
+  opacity: 0.9;
 }
 
 @media (pointer: coarse) {
-  .pos-cat-pills button {
+  .pos-cat-pill {
     min-height: 44px;
   }
 }
 
-/* ── Grid y tarjeta de producto de caja ── */
+/* ── Grid y tarjeta de producto de caja ──
+   El tamaño y la proporción de la tarjeta NO se tocan: la foto respeta la
+   relación configurada por el negocio (1:1 o 4:5) vía style.aspectRatio. */
 .pos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1635,21 +1873,49 @@ input[type=number] {
   padding: 10px;
   text-align: left;
   border-radius: 14px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   cursor: pointer;
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .pos-product:hover {
   transform: translateY(-2px);
-  border-color: var(--primary-mid);
-  box-shadow: 0 6px 18px var(--primary-glow);
+  border-color: var(--pos-accent);
+  box-shadow: var(--pos-shadow);
 }
 
 .pos-product:active {
   transform: scale(0.98);
+}
+
+.pos-product:focus-visible {
+  outline: 2px solid var(--pos-accent);
+  outline-offset: 2px;
+}
+
+/* Agotado: foto atenuada y sin interacción; el badge sigue legible. */
+.pos-product.is-agotado,
+.pos-product:disabled {
+  cursor: not-allowed;
+}
+
+.pos-product.is-agotado:hover,
+.pos-product.is-agotado:active {
+  transform: none;
+  border-color: var(--pos-border);
+  box-shadow: none;
+}
+
+.pos-product.is-agotado .pos-product-media {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.pos-product.is-agotado .pos-product-name,
+.pos-product.is-agotado .pos-product-price {
+  opacity: 0.6;
 }
 
 .pos-product-media {
@@ -1661,7 +1927,7 @@ input[type=number] {
   aspect-ratio: 1;
   margin-bottom: 8px;
   border-radius: 10px;
-  background: var(--bg-card2);
+  background: var(--pos-surface-2);
   overflow: hidden;
 }
 
@@ -1680,7 +1946,7 @@ input[type=number] {
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--text-main);
+  color: var(--pos-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1691,7 +1957,7 @@ input[type=number] {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--pos-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1710,20 +1976,27 @@ input[type=number] {
   gap: 3px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  border: 1px solid transparent;
+  background: var(--pos-surface-2);
+  color: var(--pos-ink-muted);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
+.pos-badge--warn {
+  background: var(--pos-warn-bg);
+  border-color: var(--pos-warn-border);
+  color: var(--pos-warn-ink);
+}
+
 .pos-badge--danger {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--pos-danger-bg);
+  color: var(--pos-danger-ink);
 }
 
 .pos-badge--accent {
-  color: var(--primary-alter);
+  color: var(--pos-orange);
 }
 
 .pos-empty {
@@ -1736,16 +2009,16 @@ input[type=number] {
   padding: 44px 20px;
   text-align: center;
   border-radius: 16px;
-  border: 1.5px dashed var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-muted);
+  border: 1.5px dashed var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink-muted);
 }
 
 .pos-empty h2 {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--pos-ink);
   text-transform: none;
 }
 
@@ -1757,9 +2030,19 @@ input[type=number] {
   line-height: 1.5;
 }
 
+.pos-empty .btn-primary {
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
+  box-shadow: none;
+}
+
 /* ── Ticket (riel desktop) ── */
 .pos-ticket-rail {
   display: none;
+  background: var(--pos-surface);
+  border: 1px solid var(--pos-border);
+  color: var(--pos-ink);
+  box-shadow: var(--pos-shadow);
 }
 
 @media (min-width: 1024px) {
@@ -1779,7 +2062,7 @@ input[type=number] {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px 12px 16px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--pos-border);
   flex-shrink: 0;
 }
 
@@ -1790,7 +2073,11 @@ input[type=number] {
   gap: 8px;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--pos-ink);
+}
+
+.pos-ticket-title > svg {
+  color: var(--pos-orange);
 }
 
 .pos-ticket-count {
@@ -1801,8 +2088,8 @@ input[type=number] {
   height: 24px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
   font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -1827,7 +2114,7 @@ input[type=number] {
   gap: 10px;
   padding: 28px 12px;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -1839,16 +2126,16 @@ input[type=number] {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--bg-card2);
-  color: var(--primary-light);
+  background: var(--pos-surface-2);
+  color: var(--pos-ink-muted);
 }
 
 .pos-ticket-foot {
   flex-shrink: 0;
   padding: 12px 16px 14px;
-  border-top: 1px solid var(--border-light);
-  background: var(--bg-card);
-  border-radius: 0 0 16px 16px;
+  border-top: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  border-radius: 0 0 15px 15px;
 }
 
 .pos-ticket-total {
@@ -1862,13 +2149,13 @@ input[type=number] {
 .pos-ticket-total-label {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
 }
 
 .pos-ticket-total-value {
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--pos-ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -1881,29 +2168,39 @@ input[type=number] {
   width: 100%;
   min-height: 48px;
   padding: 0 18px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
   font-size: 0.95rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  box-shadow: var(--btn-shadow);
-  transition: opacity 150ms ease, transform 100ms ease;
+  box-shadow: none;
+  transition: background 150ms ease, transform 100ms ease;
 }
 
 .pos-btn-cobrar:hover {
-  opacity: 0.9;
+  background: var(--pos-accent-hover);
 }
 
 .pos-btn-cobrar:active {
   transform: scale(0.99);
 }
 
+.pos-btn-cobrar:focus-visible {
+  outline: 2px solid var(--pos-accent);
+  outline-offset: 2px;
+}
+
+/* Deshabilitado desde el ticket vacío: se lee como botón inactivo, no como
+   una versión translúcida que parece pulsable. */
 .pos-btn-cobrar:disabled {
-  opacity: 0.5;
+  background: var(--pos-surface-2);
+  border-color: var(--pos-border);
+  color: var(--pos-ink-muted);
   cursor: not-allowed;
+  transform: none;
 }
 
 .pos-vaciar {
@@ -1913,7 +2210,7 @@ input[type=number] {
   min-height: 40px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: underline;
@@ -1922,7 +2219,7 @@ input[type=number] {
 }
 
 .pos-vaciar:hover {
-  color: var(--error-text);
+  color: var(--pos-accent);
 }
 
 /* ── Renglón del ticket ── */
@@ -1932,8 +2229,8 @@ input[type=number] {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface-2);
 }
 
 .pos-item-head {
@@ -1955,7 +2252,7 @@ input[type=number] {
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--text-main);
+  color: var(--pos-ink);
   overflow-wrap: anywhere;
 }
 
@@ -1970,14 +2267,14 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
 
 .pos-item-remove:hover {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--pos-danger-bg);
+  color: var(--pos-danger-ink);
 }
 
 @media (pointer: coarse) {
@@ -1999,8 +2296,8 @@ input[type=number] {
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
+  border: 1.5px solid var(--pos-border);
+  background: var(--pos-surface);
 }
 
 .pos-stepper-btn {
@@ -2012,7 +2309,7 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--primary-dark);
+  color: var(--pos-ink);
   font-size: 1.15rem;
   font-weight: 800;
   line-height: 1;
@@ -2020,7 +2317,7 @@ input[type=number] {
 }
 
 .pos-stepper-btn:hover {
-  background: var(--bg-card2);
+  background: var(--pos-surface-2);
 }
 
 @media (pointer: coarse) {
@@ -2035,7 +2332,7 @@ input[type=number] {
   height: 34px;
   border: none;
   background: transparent;
-  color: var(--text-main);
+  color: var(--pos-ink);
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
@@ -2062,9 +2359,9 @@ input[type=number] {
   min-height: 40px;
   padding: 6px 10px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1.5px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font-size: 1rem;
   font-weight: 700;
   text-align: right;
@@ -2073,8 +2370,8 @@ input[type=number] {
 }
 
 .pos-price-input:focus {
-  border-color: var(--primary-mid);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  border-color: var(--pos-accent);
+  box-shadow: 0 0 0 3px var(--pos-focus-ring);
 }
 
 @media (pointer: coarse) {
@@ -2095,18 +2392,18 @@ input[type=number] {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
 }
 
 .pos-item-subtotal-value {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--pos-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .pos-item-opts {
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--pos-border);
   padding-top: 6px;
 }
 
@@ -2116,7 +2413,7 @@ input[type=number] {
   gap: 5px;
   min-height: 36px;
   padding: 4px 0;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2145,7 +2442,7 @@ input[type=number] {
   width: 58px;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--pos-ink-muted);
 }
 
 .pos-item-opts select {
@@ -2170,11 +2467,11 @@ input[type=number] {
   padding: 0 16px;
   border: none;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
   font-size: 0.92rem;
   font-weight: 800;
-  box-shadow: 0 10px 28px var(--primary-glow);
+  box-shadow: var(--pos-shadow);
   cursor: pointer;
 }
 
@@ -2186,7 +2483,7 @@ input[type=number] {
   height: 26px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(127, 127, 127, 0.28);
+  background: rgba(255, 255, 255, 0.24);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
@@ -3965,31 +4262,42 @@ select.pos-input {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
 .pos-turno-chip:hover {
-  border-color: var(--primary-mid);
-  background: var(--primary-soft);
+  border-color: var(--pos-accent);
+  background: var(--pos-surface-2);
 }
 
 .pos-turno-chip.is-abierto {
-  border-color: var(--success-main);
-  background: var(--success-bg);
-  color: var(--success-text);
+  border-color: var(--pos-border-strong);
+  background: var(--pos-surface);
+  color: var(--pos-ink);
 }
 
+.pos-turno-chip.is-abierto:hover {
+  border-color: var(--pos-accent);
+}
+
+/* Sin turno es una acción principal ("Abrir turno"), no un estado apagado:
+   naranja sólido para que el cajero la reconozca como botón. */
 .pos-turno-chip.is-sin-turno {
-  border-color: #e0a84a;
-  background: var(--bg-warning, #fff7e6);
-  color: #8a5a00;
+  border-color: var(--pos-orange);
+  background: var(--pos-orange);
+  color: var(--pos-orange-ink);
+}
+
+.pos-turno-chip.is-sin-turno:hover {
+  border-color: var(--pos-orange-hover);
+  background: var(--pos-orange-hover);
 }
 
 .pos-turno-chip-texto {
@@ -3998,21 +4306,13 @@ select.pos-input {
   text-overflow: ellipsis;
 }
 
+/* Punto estático que conserva el estado de turno dentro del diálogo. */
 .pos-turno-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: currentColor;
   flex-shrink: 0;
-}
-
-.pos-turno-chip.is-sin-turno .pos-turno-dot {
-  animation: turno-pulso 1.6s ease-in-out infinite;
-}
-
-@keyframes turno-pulso {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.8); }
 }
 
 @media (max-width: 520px) {
@@ -4083,10 +4383,4 @@ select.pos-input {
 
 .turno-resumen-item.is-destacado > strong {
   color: var(--success-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pos-turno-chip.is-sin-turno .pos-turno-dot {
-    animation: none;
-  }
 }

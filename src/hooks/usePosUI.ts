@@ -30,6 +30,16 @@ export function usePosUI({ productos }: Args) {
     const productosFiltrados = filtrarProductos(productos, busqueda, categoriaSeleccionada, true)
         .sort((a, b) => compararProductos(a, b, ordenamiento))
 
+    // Conteo por categoría para las pills del POS: respeta la búsqueda actual
+    // pero no la categoría seleccionada, para que el número de cada pill no
+    // cambie al cambiar de filtro y el cajero pueda comparar de un vistazo.
+    const productosPorBusqueda = filtrarProductos(productos, busqueda, "Todas", true)
+    const conteosCategoria: Record<string, number> = { Todas: productosPorBusqueda.length }
+    for (const cat of categorias) {
+        if (cat === "Todas") continue
+        conteosCategoria[cat] = productosPorBusqueda.filter(p => (p.categoria || ["General"]).includes(cat)).length
+    }
+
     return {
         busqueda,
         setBusqueda,
@@ -40,6 +50,7 @@ export function usePosUI({ productos }: Args) {
         carritoAbierto,
         setCarritoAbierto,
         categorias,
+        conteosCategoria,
         productosFiltrados,
     }
 }

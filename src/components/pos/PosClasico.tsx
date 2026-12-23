@@ -13,7 +13,6 @@
 import { useState } from "react"
 import { ToastBanner } from "@/components/ui/Toast"
 import Icon from "@/components/ui/Icon"
-import PageHeader from "@/components/ui/PageHeader"
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { usePosDatos } from "@/hooks/usePosDatos"
@@ -58,7 +57,7 @@ export default function PosClasico() {
         categoriaSeleccionada, setCategoriaSeleccionada,
         ordenamiento, setOrdenamiento,
         carritoAbierto, setCarritoAbierto,
-        categorias, productosFiltrados,
+        categorias, conteosCategoria, productosFiltrados,
     } = ui
     const {
         modalVariacion, setModalVariacion,
@@ -71,40 +70,29 @@ export default function PosClasico() {
 
     return (
         <div className="pos-shell">
-            {/* ── Hero compacto: banda Antigravity detrás del título y los
-                controles de caja. Mismo lenguaje que Estadísticas pero con
-                gradiente-4 y partículas ag-color-2; .pos-content lo remonta
-                sobre su borde inferior para no robar altura al catálogo. ── */}
-            <PageHeader
-                tono={4}
-                compacto
-                subtitulo={empresa}
-                subtituloClase="md:hidden"
-                subtituloStyle={{
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    letterSpacing: 1.1,
-                    textTransform: "uppercase",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                }}
-                titulo="Punto de venta"
-                icono="ShoppingCart"
-                acciones={(
-                    <>
-                        {/* Turno de caja visible y accesible desde el POS: evita que el
-                            cajero olvide abrirlo al iniciar una venta. */}
-                        <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
-                        {empleado?.nombre && (
-                            <span className="pos-hero-meta" title={`Sesión de ${empleado.nombre}`}>
-                                <Icon name="UserRound" size={13} />
-                                <span className="pos-hero-meta-texto">{empleado.nombre}</span>
-                            </span>
-                        )}
-                    </>
-                )}
-            />
+            {/* ── Cabecera compacta: sin hero ni partículas. En caja el catálogo
+                es el protagonista; título, turno y sesión viven en una banda
+                baja sobre fondo claro y liso. ── */}
+            <header className="pos-header">
+                <div className="pos-header-titulo">
+                    <Icon name="ShoppingCart" size={22} color="var(--pos-orange)" />
+                    <div className="pos-header-texto">
+                        <h1>Punto de venta</h1>
+                        <span className="pos-header-empresa" title={empresa}>{empresa}</span>
+                    </div>
+                </div>
+                <div className="pos-header-acciones">
+                    {/* Turno de caja visible y accesible desde el POS: evita que el
+                        cajero olvide abrirlo al iniciar una venta. */}
+                    <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
+                    {empleado?.nombre && (
+                        <span className="pos-sesion" title={`Sesión de ${empleado.nombre}`}>
+                            <Icon name="UserRound" size={14} />
+                            <span className="pos-sesion-texto">{empleado.nombre}</span>
+                        </span>
+                    )}
+                </div>
+            </header>
 
             {/* Mensaje de resultado (toast global) */}
             <ToastBanner />
@@ -114,6 +102,7 @@ export default function PosClasico() {
                 <main className="pos-catalogo">
                     <GridProductos
                         categorias={categorias}
+                        conteosCategoria={conteosCategoria}
                         categoriaSeleccionada={categoriaSeleccionada}
                         setCategoriaSeleccionada={setCategoriaSeleccionada}
                         busqueda={busqueda}

@@ -289,7 +289,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         />
                     </div>
                     <span style={{
-                        color: "var(--primary-icons)",
+                        color: "var(--layout-text, var(--primary-icons))",
                         fontWeight: 800,
                         fontSize: "1.05rem",
                         letterSpacing: 0.3,
@@ -361,15 +361,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     ))}
                 </nav>
 
-                {/* Medidores (tráfico 093 + almacenamiento 071): anclados al fondo
-                    junto al footer, con aire respecto al menú */}
+                {/* Almacenamiento: solo la barra de espacio disponible en el
+                    sidebar. Al hacer clic abre /almacenamiento con el detalle
+                    completo (uso, plan y limpieza). Tráfico salió del sidebar:
+                    su información vive en Ajustes (CardTrafico). */}
                 <div style={{ marginTop: "auto", paddingTop: 20 }}>
-                    {!esDemo && (
-                        <>
-                            <TrafficMeter modo="completo" />
-                            <StorageMeter />
-                        </>
-                    )}
+                    {!esDemo && <StorageMeter />}
                 </div>
 
                 {/* Footer con logout */}

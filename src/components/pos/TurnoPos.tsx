@@ -3,8 +3,9 @@
 // src/components/pos/TurnoPos.tsx
 // Corte de caja por turnos DENTRO del POS (antes vivía en Estadísticas, donde
 // el cajero lo olvidaba al iniciar una venta):
-//  - Chip de estado en la barra superior: "Sin turno" (alerta) o
-//    "Turno abierto · $esperado". Abre el diálogo de detalle.
+//  - Botón de turno en la cabecera: "Abrir turno" cuando no hay turno, o
+//    "Turno abierto · $esperado" cuando ya está abierto. Abre el diálogo de
+//    detalle en ambos casos.
 //  - Diálogo: abrir turno con fondo, cerrar con arqueo (contado vs esperado),
 //    editar fondo y corregir arqueos del historial.
 //  - Aviso automático al agregar el primer artículo si no hay turno abierto:
@@ -102,22 +103,24 @@ export default function TurnoPos({ carritoActivo = false }: Props) {
 
     return (
         <>
-            {/* ── Chip de estado en la barra superior ── */}
+            {/* ── Botón de turno en la cabecera ──
+                Sin turno es una acción ("Abrir turno"), no un estado pasivo:
+                el cajero debe poder iniciar la venta sin adivinar qué hacer.
+                Se quitó el punto pulsante que se leía como una mota de render. */}
             <button
                 type="button"
                 className={`pos-turno-chip${chipAbierto ? " is-abierto" : " is-sin-turno"}`}
                 onClick={() => setDetalleAbierto(true)}
                 title={chipAbierto ? "Ver turno de caja abierto" : "Abrir turno de caja"}
-                aria-label={chipAbierto ? "Turno de caja abierto. Ver detalle" : "Sin turno de caja. Abrir turno"}
+                aria-label={chipAbierto ? "Turno de caja abierto. Ver detalle" : "Abrir turno de caja"}
             >
-                <span className="pos-turno-dot" aria-hidden />
-                <Icon name={chipAbierto ? "Lock" : "LockOpen"} size={13} />
+                <Icon name={chipAbierto ? "Lock" : "LockOpen"} size={14} />
                 <span className="pos-turno-chip-texto">
                     {cargando
                         ? "Turno…"
                         : turnoAbierto
                             ? `Turno abierto · ${fmtMoneda(Number(turnoAbierto.efectivo_esperado ?? 0))}`
-                            : "Sin turno"}
+                            : "Abrir turno"}
                 </span>
             </button>
 

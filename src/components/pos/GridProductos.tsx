@@ -6,7 +6,6 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
-import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
 import { TarjetaProductoPOS } from "./TarjetaProductoPOS"
@@ -15,6 +14,8 @@ import type { Producto } from "@/lib/api"
 
 interface Props {
     categorias: string[]
+    /** Productos por categoría que coinciden con la búsqueda actual. */
+    conteosCategoria?: Record<string, number>
     categoriaSeleccionada: string
     setCategoriaSeleccionada: (cat: string) => void
     busqueda: string
@@ -37,6 +38,7 @@ interface Props {
 
 export function GridProductos({
     categorias,
+    conteosCategoria,
     categoriaSeleccionada,
     setCategoriaSeleccionada,
     busqueda,
@@ -89,7 +91,7 @@ export function GridProductos({
                 </button>
                 <button
                     type="button"
-                    className="pos-btn-soft"
+                    className="pos-btn-soft pos-btn-venta-libre"
                     title="Cobrar algo que no está registrado en inventario"
                     onClick={onVentaLibre}
                 >
@@ -97,17 +99,25 @@ export function GridProductos({
                 </button>
             </div>
 
-            {/* ── Filtro de categorías con Sliding Pill ── */}
-            <div className="pos-cat-pills">
-                <SlidingPills
-                    items={categorias.map(cat => ({ value: cat, label: cat }))}
-                    value={categoriaSeleccionada}
-                    onChange={setCategoriaSeleccionada}
-                    ariaLabel="Categorías de productos"
-                    fontSize="0.82rem"
-                    inactiveBackground="var(--bg-card2)"
-                    trackStyle={{ padding: "4px 4px 6px" }}
-                />
+            {/* ── Filtro de categorías: pills propias del POS con conteo ── */}
+            <div className="pos-cat-pills" role="group" aria-label="Categorías de productos">
+                {categorias.map(cat => {
+                    const activa = cat === categoriaSeleccionada
+                    return (
+                        <button
+                            key={cat}
+                            type="button"
+                            className={`pos-cat-pill${activa ? " is-active" : ""}`}
+                            aria-pressed={activa}
+                            onClick={() => setCategoriaSeleccionada(cat)}
+                        >
+                            <span>{cat}</span>
+                            {conteosCategoria && (
+                                <span className="pos-cat-pill-count">{conteosCategoria[cat] ?? 0}</span>
+                            )}
+                        </button>
+                    )
+                })}
             </div>
 
             {cargando ? (
@@ -125,19 +135,19 @@ export function GridProductos({
                     {productosFiltrados.length === 0 && (
                         catalogoVacio ? (
                             <div className="pos-empty">
-                                <Icon name="Ghost" size={44} color="var(--primary-light)" />
+                                <Icon name="Ghost" size={44} color="var(--pos-ink-muted)" />
                                 <h2>Todavía no tienes productos aquí</h2>
                                 <p>Agrega tu primer producto en <strong>Inventario</strong> y aparecerá aquí listo para cobrar.</p>
                                 <a href="/inventario" className="btn-primary" style={{
                                     display: "inline-flex", alignItems: "center", gap: 8,
-                                    textDecoration: "none", color: "var(--on-primary)",
+                                    textDecoration: "none", color: "var(--pos-accent-ink)",
                                 }}>
                                     <Icon name="PackagePlus" size={17} /> Ir al Inventario
                                 </a>
                             </div>
                         ) : (
                             <div className="pos-empty">
-                                <Icon name="SearchX" size={44} color="var(--primary-light)" />
+                                <Icon name="SearchX" size={44} color="var(--pos-ink-muted)" />
                                 <h2>Sin resultados</h2>
                                 <p>Prueba con otro nombre, código o categoría.</p>
                             </div>

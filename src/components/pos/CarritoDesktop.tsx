@@ -40,20 +40,24 @@ export function CarritoDesktop({ pago, productos }: Props) {
                 <ListaTicket pago={pago} productos={productos} variante="desktop" />
             </div>
 
-            {hayItems && (
-                <div className="pos-ticket-foot">
-                    <div className="pos-ticket-total">
-                        <span className="pos-ticket-total-label">Total</span>
-                        <span className="pos-ticket-total-value">{fmtMoneda(pago.totalCarrito)}</span>
-                    </div>
-                    <button
-                        type="button"
-                        className="pos-btn-cobrar"
-                        onClick={pago.togglePanelCobro}
-                    >
-                        <Icon name="CreditCard" size={18} />
-                        Cobrar {fmtMoneda(pago.totalCarrito)}
-                    </button>
+            {/* El pie queda visible desde el inicio: total en $0.00 y Cobrar
+                deshabilitado dejan claro el estado del ticket sin que el
+                cajero tenga que agregar un artículo para descubrir el botón. */}
+            <div className="pos-ticket-foot">
+                <div className="pos-ticket-total">
+                    <span className="pos-ticket-total-label">Total</span>
+                    <span className="pos-ticket-total-value">{fmtMoneda(pago.totalCarrito)}</span>
+                </div>
+                <button
+                    type="button"
+                    className="pos-btn-cobrar"
+                    onClick={pago.togglePanelCobro}
+                    disabled={!hayItems}
+                >
+                    <Icon name="CreditCard" size={18} />
+                    Cobrar {fmtMoneda(pago.totalCarrito)}
+                </button>
+                {hayItems && (
                     <button
                         type="button"
                         className="pos-vaciar"
@@ -61,8 +65,8 @@ export function CarritoDesktop({ pago, productos }: Props) {
                     >
                         Vaciar ticket
                     </button>
-                </div>
-            )}
+                )}
+            </div>
 
             {confirmarVaciar && (
                 <ModalConfirmar
