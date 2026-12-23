@@ -1231,6 +1231,9 @@ input[type=number] {
   background: var(--bg-app);
   color: var(--text-main);
   padding-bottom: 86px;
+  /* Aire sobre el hero compacto para despegarlo del top (en escritorio se
+     alinea con el borde superior del logo de la sidebar, 32px). */
+  padding-top: 12px;
 }
 
 /* ── POS: hero compacto (PageHeader) ──
@@ -1306,6 +1309,8 @@ input[type=number] {
   color: var(--text-main);
   min-height: 100vh;
   padding-bottom: 86px;
+  /* Mismo respiro superior que el POS tienda para despegar el hero del top. */
+  padding-top: 12px;
 }
 
 .posr-content {
@@ -2523,9 +2528,22 @@ select.pos-input {
   color: var(--text-main);
   min-height: 100dvh;
   padding-bottom: 16px;
+  /* Mismo respiro superior que el POS para despegar el hero del top. */
+  padding-top: 12px;
   /* Texto de apoyo con contraste AA en todos los temas: el --text-muted de
      cozyYellow sobre bg-card daba ~3.2:1. Mezcla 72% text-main con la tarjeta. */
   --text-muted: color-mix(in srgb, var(--text-main) 72%, var(--bg-card));
+}
+
+/* En escritorio (la sidebar aparece desde 768px) el hero arranca a la altura
+   del top del logo de la sidebar: 32px de padding superior en los tres shells
+   que usan el hero compacto (POS tienda, POS restaurante y Estadísticas). */
+@media (min-width: 768px) {
+  .pos-shell,
+  .posr-shell,
+  .est-shell {
+    padding-top: 32px;
+  }
 }
 
 .est-content {
