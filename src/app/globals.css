@@ -1284,9 +1284,10 @@ input[type=number] {
   z-index: 1;
   /* Los controles (toolbar + riel del ticket) cabalgan el borde inferior
      del hero compacto: se ve Antigravity detrás sin añadir altura muerta.
-     El solapamiento (-48px) acompaña al padding inferior del hero (68px):
+     El solapamiento (-80px) acompaña al padding inferior del hero (100px)
+     y alinea su borde con la mitad de las pills de categorías del catálogo;
      si cambia uno, cambia el otro para no mover el contenido. */
-  margin-top: -48px;
+  margin-top: -80px;
   padding: 0 16px;
 }
 
@@ -1311,9 +1312,9 @@ input[type=number] {
 .posr-content {
   position: relative;
   z-index: 2;
-  /* Mismo solapamiento que .pos-content: -48px escritorio / -46px móvil
+  /* Mismo solapamiento que .pos-content: -80px escritorio / -46px móvil
      (acompaña al padding inferior del hero compacto). */
-  margin-top: -48px;
+  margin-top: -80px;
   padding: 0 16px 24px;
 }
 
@@ -2493,9 +2494,9 @@ select.pos-input {
 .ui-pagehero--compacto {
   /* El padding superior alinea el título con el top del logo de la sidebar
      en escritorio (32px; en móvil 24px) y mantiene el fondo del hero nacido
-     en el top. El padding inferior de 68px se compensa con -48px en el
-     contenido. */
-  padding: 32px 24px 68px;
+     en el top. El padding inferior de 100px se compensa con -80px en el
+     contenido, de modo que su borde cae a la mitad de las categorías. */
+  padding: 32px 24px 100px;
 }
 
 /* Acciones a la derecha del título del hero (PageHeader). Si no caben,
@@ -2532,10 +2533,10 @@ select.pos-input {
 .est-content {
   /* Remonta los controles sobre el borde inferior del hero compacto: así el
      Antigravity se ve detrás de período/pestañas sin ocupar espacio vacío.
-     -48px acompaña al padding inferior de 68px del hero. */
+     -80px acompaña al padding inferior de 100px del hero. */
   position: relative;
   z-index: 1;
-  margin: -48px auto 0;
+  margin: -80px auto 0;
   padding: 0 16px;
   max-width: 1400px;
   width: 100%;
