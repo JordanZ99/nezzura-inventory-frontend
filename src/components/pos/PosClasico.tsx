@@ -84,6 +84,16 @@ export default function PosClasico() {
                     {/* Turno de caja visible y accesible desde el POS: evita que el
                         cajero olvide abrirlo al iniciar una venta. */}
                     <TurnoPos carritoActivo={posCarrito.carrito.length > 0 || posCarrito.panelCobro} />
+                    {/* En escritorio Venta libre vive junto al turno; en móvil
+                        se conserva en la toolbar del catálogo. */}
+                    <button
+                        type="button"
+                        className="pos-venta-libre-topbar"
+                        title="Cobrar algo que no está registrado en inventario"
+                        onClick={() => setModalVentaLibre(true)}
+                    >
+                        <Icon name="Plus" size={15} /> Venta libre
+                    </button>
                     {empleado?.nombre && (
                     <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
                         <Icon name="UserRound" size={13} />

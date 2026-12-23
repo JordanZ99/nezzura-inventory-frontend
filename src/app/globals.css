@@ -3773,10 +3773,18 @@ select.pos-input {
   color: var(--success-text);
 }
 
+/* Sin turno es una acción principal ("Abrir turno"): usa el mismo tratamiento
+   que los botones primarios de la app en vez de un chip de advertencia. */
 .pos-turno-chip.is-sin-turno {
-  border-color: #e0a84a;
-  background: var(--bg-warning, #fff7e6);
-  color: #8a5a00;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  color: var(--on-primary);
+}
+
+.pos-turno-chip.is-sin-turno:hover {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  opacity: 0.9;
 }
 
 .pos-turno-chip-texto {
@@ -3793,21 +3801,47 @@ select.pos-input {
   flex-shrink: 0;
 }
 
-.pos-turno-chip.is-sin-turno .pos-turno-dot {
-  animation: turno-pulso 1.6s ease-in-out infinite;
-}
-
-@keyframes turno-pulso {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.8); }
-}
-
 @media (max-width: 520px) {
   .pos-turno-chip {
     padding: 6px 10px;
   }
   .pos-turno-chip-texto {
     max-width: 34vw;
+  }
+}
+
+/* Venta libre junto al turno en la barra superior (solo escritorio ≥1024px);
+   en móvil/tablet sigue en la toolbar del catálogo. */
+.pos-venta-libre-topbar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pos-venta-libre-topbar:hover {
+  border-color: var(--primary-mid);
+  background: var(--primary-soft);
+}
+
+@media (min-width: 1024px) {
+  .pos-venta-libre-topbar {
+    display: inline-flex;
+  }
+
+  .pos-btn-soft.pos-venta-libre-toolbar {
+    display: none;
   }
 }
 
@@ -3872,8 +3906,3 @@ select.pos-input {
   color: var(--success-text);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pos-turno-chip.is-sin-turno .pos-turno-dot {
-    animation: none;
-  }
-}

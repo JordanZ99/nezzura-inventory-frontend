@@ -89,7 +89,7 @@ export function GridProductos({
                 </button>
                 <button
                     type="button"
-                    className="pos-btn-soft"
+                    className="pos-btn-soft pos-venta-libre-toolbar"
                     title="Cobrar algo que no está registrado en inventario"
                     onClick={onVentaLibre}
                 >

@@ -102,22 +102,22 @@ export default function TurnoPos({ carritoActivo = false }: Props) {
 
     return (
         <>
-            {/* ── Chip de estado en la barra superior ── */}
+            {/* ── Botón de turno en la barra superior ──
+                Sin turno es una acción ("Abrir turno"), no un estado pasivo. */}
             <button
                 type="button"
                 className={`pos-turno-chip${chipAbierto ? " is-abierto" : " is-sin-turno"}`}
                 onClick={() => setDetalleAbierto(true)}
                 title={chipAbierto ? "Ver turno de caja abierto" : "Abrir turno de caja"}
-                aria-label={chipAbierto ? "Turno de caja abierto. Ver detalle" : "Sin turno de caja. Abrir turno"}
+                aria-label={chipAbierto ? "Turno de caja abierto. Ver detalle" : "Abrir turno de caja"}
             >
-                <span className="pos-turno-dot" aria-hidden />
                 <Icon name={chipAbierto ? "Lock" : "LockOpen"} size={13} />
                 <span className="pos-turno-chip-texto">
                     {cargando
                         ? "Turno…"
                         : turnoAbierto
                             ? `Turno abierto · ${fmtMoneda(Number(turnoAbierto.efectivo_esperado ?? 0))}`
-                            : "Sin turno"}
+                            : "Abrir turno"}
                 </span>
             </button>
 
