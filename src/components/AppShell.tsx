@@ -361,15 +361,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     ))}
                 </nav>
 
-                {/* Medidores (tráfico 093 + almacenamiento 071): anclados al fondo
-                    junto al footer, con aire respecto al menú */}
+                {/* Almacenamiento en el sidebar; el tráfico del negocio se
+                    consulta en la página de Almacenamiento junto al uso de
+                    espacio, no en la barra lateral. */}
                 <div style={{ marginTop: "auto", paddingTop: 20 }}>
-                    {!esDemo && (
-                        <>
-                            <TrafficMeter modo="completo" />
-                            <StorageMeter />
-                        </>
-                    )}
+                    {!esDemo && <StorageMeter />}
                 </div>
 
                 {/* Footer con logout */}

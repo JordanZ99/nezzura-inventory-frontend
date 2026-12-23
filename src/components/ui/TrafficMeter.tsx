@@ -58,7 +58,7 @@ export default function TrafficMeter({ modo = "completo" }: { modo?: "completo" 
         const detalleMinuto = `${fmtNumero(totales.minuto_actual)}/${fmtNumero(totales.minuto_limite)} por min`
         const detalleDia = `${fmtNumero(totales.dia_actual)}/${fmtNumero(totales.dia_limite)} hoy`
         return (
-            <Link href="/personalizacion" style={{
+            <Link href="/almacenamiento" style={{
                 position: "fixed",
                 bottom: "calc(128px + env(safe-area-inset-bottom, 0px))",
                 left: 12,

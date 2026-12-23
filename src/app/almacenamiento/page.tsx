@@ -25,6 +25,7 @@ import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
+import CardTrafico from "@/components/personalizacion/CardTrafico"
 import {
     almacenamientoApi,
     fmtPeso,
@@ -296,6 +297,13 @@ function Almacenamiento() {
                             </a>
                         )}
                     </div>
+                </div>
+
+                {/* ── Tráfico del negocio: se consulta aquí junto con el uso
+                    de espacio (antes vivía como tarjeta en Ajustes y como
+                    resumen permanente en el sidebar). ── */}
+                <div style={{ marginTop: 14 }}>
+                    <CardTrafico />
                 </div>
 
                 {/* ── Mensaje de resultado ── */}

@@ -2,7 +2,7 @@
 // ==============================================================================
 // src/components/personalizacion/CardTrafico.tsx
 // Tarjeta de "Tráfico del negocio" (migración 093): desglose por bucket
-// (API autenticada, conector MCP y catálogo público) con ventana de minuto y
+// (Almacenamiento, junto al uso de espacio) con ventana de minuto y
 // de día UTC. Los límites son uniformes para todos los planes y cada bucket
 // es independiente: un pico de visitantes/bots en el catálogo no consume el
 // cupo del POS ni del agente.
