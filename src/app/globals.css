@@ -46,6 +46,12 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  /* Tinta de los héroes compactos: --gradient-4 (POS) y --gradient-5
+     (Estadísticas/Personalización). Van aparte de --on-primary porque ese
+     token cambia a tinta oscura en temas de marca clara (botones) y no
+     siempre contrasta con los degradados del hero. */
+  --on-hero-4: hsl(0, 0%, 100%);
+  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(215, 20%, 97%);
   /* Fondo app gris frío muy suave */
   --bg-card: hsl(210, 25%, 95%);
@@ -157,6 +163,8 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(212, 14%, 18%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(210, 20%, 92%);
+  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(214, 16%, 11%);
   /* Fondo principal — no negro puro, tiene calor */
   --bg-card: hsl(213, 17%, 15%);
@@ -252,6 +260,8 @@
   /* Tinta oscura sobre el rosa de marca: blanco sobre hsl(329,83%,52%) daba 4.1:1 */
   --on-primary: hsl(330, 70%, 6%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(0, 0%, 100%);
+  --on-hero-5: hsl(330, 60%, 14%);
   --bg-app: hsl(230, 60%, 98%);
   --bg-card: hsl(326, 100%, 99%);
   /* Tarjeta principal */
@@ -352,6 +362,8 @@
   /* Sobre el dorado de marca el blanco daba 1.75:1; tinta marrón oscura da 7.5:1 */
   --on-primary: hsl(32, 70%, 16%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(24, 62%, 20%);
+  --on-hero-5: hsl(205, 50%, 25%);
   --bg-app: hsl(28, 67%, 92%);
   --bg-card: hsl(46, 100%, 95%);
   /* Tarjeta principal */
@@ -472,6 +484,8 @@
   /* Sobre el verde de marca el blanco daba 3.1:1; verde muy oscuro da 5.5:1 */
   --on-primary: hsl(145, 70%, 8%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(145, 65%, 10%);
+  --on-hero-5: hsl(145, 60%, 13%);
   --bg-app: hsl(80, 30%, 93%);
   /* Papel crema desaturado: antes hsl(74,59%,90%) competía con las fotos
      de producto por saturación; el color grande debe dejar que el verde
@@ -611,6 +625,8 @@
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   --on-primary: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(0, 0%, 100%);
+  --on-hero-5: hsl(0, 0%, 100%);
   --bg-app: hsl(270, 35%, 97%);
   /* Niebla lila: el blanco puro cortaba el sueño justo debajo del header */
   --bg-card: hsl(300, 40%, 99%);
@@ -732,6 +748,8 @@
   /* --- UI / NEUTRALS --- */
   --on-primary: hsl(32, 81%, 94%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --on-hero-4: hsl(32, 81%, 94%);
+  --on-hero-5: hsl(32, 81%, 94%);
   --bg-app: hsl(0, 0%, 15%);
   /* Fondo principal — no negro puro, tiene calor */
   --bg-card: hsl(0, 0%, 12%);
@@ -1237,14 +1255,7 @@ input[type=number] {
    Misma banda que Estadísticas pero con gradiente-4 + partículas ag-color-2;
    .pos-content la remonta sobre su borde inferior (como .est-content). */
 .pos-hero-fg {
-  color: var(--on-primary);
-}
-
-/* Temas donde --on-primary es oscuro o queda por debajo de 3:1 sobre el
-   arranque de gradiente-4: el hero usa el blanco de la paleta. */
-[data-theme="midnightSlate"] .pos-hero-fg,
-[data-theme="strawberry"] .pos-hero-fg {
-  color: var(--text-white);
+  color: var(--on-hero-4, var(--on-primary));
 }
 
 /* Sesión del empleado en el hero (mismo alto que el chip de turno). */
