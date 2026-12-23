@@ -105,6 +105,7 @@ export function GridProductos({
                     onChange={setCategoriaSeleccionada}
                     ariaLabel="Categorías de productos"
                     fontSize="0.82rem"
+                    inactiveBackground="var(--bg-card2)"
                     trackStyle={{ padding: "4px 4px 6px" }}
                 />
             </div>

@@ -53,6 +53,12 @@ export interface SlidingPillsProps<T extends string = string> {
     activeColor?: string
     /** Color del texto inactivo (default var(--text-muted)) */
     inactiveColor?: string
+    /**
+     * Fondo de las pills inactivas (default transparent). El POS lo usa con
+     * var(--bg-card2) para que las categorías no seleccionadas conserven su
+     * pastilla visible sobre el hero.
+     */
+    inactiveBackground?: string
     /** Radio de las pills en px o string CSS (default 20) */
     radius?: number | string
     /** Padding de cada botón (default "6px 14px") */
@@ -89,6 +95,7 @@ export default function SlidingPills<T extends string = string>({
     activeBackground = "var(--gradient-1)",
     activeColor = "#fff",
     inactiveColor = "var(--text-muted)",
+    inactiveBackground = "transparent",
     radius = 20,
     padding = "6px 14px",
     gap = 8,
@@ -235,7 +242,7 @@ export default function SlidingPills<T extends string = string>({
                                 padding,
                                 border: "none",
                                 borderRadius: radioCss,
-                                background: "transparent",
+                                background: activo ? "transparent" : inactiveBackground,
                                 color: activo ? activeColor : inactiveColor,
                                 fontWeight,
                                 fontSize,
