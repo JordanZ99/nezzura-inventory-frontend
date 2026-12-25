@@ -17,6 +17,7 @@ import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
+import { urlSitio } from "@/lib/config"
 
 /**
  * Hook de configuración del catálogo. Recibe la tab activa para cargar la
@@ -291,12 +292,12 @@ export function useConfigCatalogo(tab: string) {
     }
 
     const CATALOGO_LINK = catalogoConfig?.slug
-        ? `${typeof window !== "undefined" ? window.location.origin : ""}/catalogo/${catalogoConfig.slug}`
+        ? urlSitio(`/catalogo/${catalogoConfig.slug}`)
         : ""
 
     // ── Copiar link del catálogo ──
     async function copiarLink(slug: string) {
-        const url = `${window.location.origin}/catalogo/${slug}`
+        const url = urlSitio(`/catalogo/${slug}`)
         try {
             await navigator.clipboard.writeText(url)
             setLinkCopiado(true)

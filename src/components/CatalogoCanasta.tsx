@@ -15,6 +15,7 @@ import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
+import { API_URL } from "@/lib/config"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { esGiroRestaurante } from "@/lib/nombre-catalogo"
@@ -41,8 +42,6 @@ interface Props {
     giro?: string
     onClose: () => void
 }
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
 /** Las imágenes guardadas pueden ser rutas relativas del backend: se resuelven
  *  igual que en el modal de producto (y se pide la miniatura w_100). */

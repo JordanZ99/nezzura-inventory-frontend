@@ -8,6 +8,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Capacitor } from "@capacitor/core"
 import { supabase } from "@/lib/supabase"
+import { urlActualDesarrollo } from "@/lib/config"
 import { entrarDemo } from "@/lib/local/demo"
 import Icon from "@/components/ui/Icon"
 import { LoaderInline } from "@/components/ui/Loader"
@@ -57,7 +58,7 @@ export default function LoginPage() {
         // Supabase manda al usuario al default del proyecto y el flujo muere
         // en el login (bug del 2-11-2026: Jared jamás llegó al formulario).
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-            redirectTo: `${window.location.origin}/restablecer`,
+            redirectTo: urlActualDesarrollo("/restablecer"),
         })
 
         if (resetErr) {

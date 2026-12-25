@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { API_URL } from "@/lib/config"
 import type { RangoFechas } from "@/types"
 import { obtenerModo } from "@/lib/local/modo"
 import {
@@ -9,7 +10,8 @@ import {
     tenantIdDelJwt,
 } from "@/lib/sesion-empleado"
 
-export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+// Alias histórico para los módulos que ya importan BASE_URL desde la API.
+export const BASE_URL = API_URL
 
 /**
  * Obtiene el JWT de Supabase y, si hay una sesión de empleado guardada para

@@ -15,6 +15,7 @@ import type { ConteoItem, Producto } from "@/lib/api"
 import { claveConteo } from "@/hooks/useConteoData"
 import { categoriasUnicas, filtrarProductos } from "@/lib/ordenamiento"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
+import { API_URL } from "@/lib/config"
 
 /** Ordenamientos propios del conteo (el "stock" relevante es el esperado del renglón). */
 const OPCIONES_ORDEN_CONTEO: { valor: string; etiqueta: string }[] = [
@@ -268,7 +269,7 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                                         <img
                                             /* Thumbnail pequeño: Cloudinary entrega w_200 optimizado */
                                             src={optimizarImagenCloudinary(
-                                                /^(https?:|data:|blob:)/.test(fila.imagen) ? fila.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${fila.imagen}`,
+                                                /^(https?:|data:|blob:)/.test(fila.imagen) ? fila.imagen : `${API_URL}/${fila.imagen}`,
                                                 200
                                             )}
                                             alt={fila.producto}

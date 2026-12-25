@@ -9,7 +9,8 @@
     "cap:sync": "npm run build:nativo && npx cap sync android",
     "android:open": "npx cap open android",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:config": "node --test scripts/test-config.mjs"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.1",

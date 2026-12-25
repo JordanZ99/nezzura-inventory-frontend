@@ -9,6 +9,7 @@
 import { ImageResponse } from "next/og"
 import { normalizarTema } from "@/lib/temas"
 import { nombreCatalogo, tituloCatalogo } from "@/lib/nombre-catalogo"
+import { API_URL } from "@/lib/config"
 import type { CatalogoConfigPublico } from "@/types"
 
 export const alt = "Vista previa del negocio"
@@ -16,8 +17,6 @@ export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
 export const runtime = "edge" // edge: evita el bug de @vercel/og con rutas de archivo en Windows (Node runtime)
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
 // Mismas paletas que los temas del catálogo (CatalogoView.tsx)
 const TEMAS: Record<string, { from: string; to: string }> = {

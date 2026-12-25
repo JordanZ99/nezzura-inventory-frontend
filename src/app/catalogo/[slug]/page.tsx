@@ -16,15 +16,8 @@
 import type { Metadata } from "next"
 import CatalogoView from "./CatalogoView"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
+import { API_URL, urlSitio } from "@/lib/config"
 import type { CatalogoConfigPublico } from "@/types"
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
-
-const ORIGEN_SITIO =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.NEXT_PUBLIC_VERCEL_URL
-        ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
-        : "https://productos.nezzura.digital")
 
 interface CatalogoPublico {
     config: Pick<CatalogoConfigPublico, "titulo" | "subtitulo" | "logo">
@@ -54,7 +47,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
     const titulo = tituloCatalogo(config?.titulo, datos?.giro)
     const descripcion = config?.subtitulo?.trim() || (esRestaurante ? "Descubre nuestro menú" : "Descubre nuestros productos")
-    const url = `${ORIGEN_SITIO}/catalogo/${params.slug}`
+    const url = urlSitio(`/catalogo/${encodeURIComponent(params.slug)}`)
 
     return {
         title: titulo,

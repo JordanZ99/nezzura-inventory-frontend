@@ -25,16 +25,14 @@ Crea un archivo `.env.local` en la raiz con estas variables:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<tu-proyecto>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<clave anon de supabase>
-NEXT_PUBLIC_API_URL=<url del backend, por defecto http://127.0.0.1:8000>
+NEXT_PUBLIC_API_URL=https://<url-publica-del-backend>
+NEXT_PUBLIC_SITE_URL=https://productos.nezzura.digital
 ```
 
-Opcional:
+- `NEXT_PUBLIC_API_URL`: URL del backend. En desarrollo su valor por defecto es `http://127.0.0.1:8000`; en producción debe apuntar al backend público.
+- `NEXT_PUBLIC_SITE_URL`: URL pública canónica del gestor, sin barra final. Por defecto `https://productos.nezzura.digital`. Se usa en `metadataBase`, canonical, Open Graph, enlaces de catálogo (copiar/compartir/QR) y en el `redirectTo` de recuperación de contraseña. En producción y previews mantiene el dominio canónico; en desarrollo, si no se define, la recuperación conserva `window.location.origin` para poder probar en localhost.
 
-```env
-NEXT_PUBLIC_SITE_URL=https://<tu-dominio>   # para URLs absolutas en metadata y OG image
-```
-
-`NEXT_PUBLIC_API_URL` es la unica URL de uso general con default local; `NEXT_PUBLIC_SITE_URL` solo mejoran la generacion de metadatos.
+Ambas URLs se validan al importar (`src/lib/config.ts`): deben ser orígenes `http(s)` sin ruta, credenciales, query, fragmento ni comodines. Consulta `.env.example` para una plantilla.
 
 ## Ejecucion
 
@@ -85,3 +83,10 @@ Detalles de arquitectura, motor dual y pendientes en `MODO_NATIVO.md`.
 ## Deploy
 
 El proyecto esta pensado para Vercel. Configura las variables `NEXT_PUBLIC_*` en el panel del proyecto y el deploy se ejecuta automaticamente en cada push a `main`.
+
+Configuracion recomendada en Vercel (Production):
+- `NEXT_PUBLIC_SITE_URL=https://productos.nezzura.digital`
+- `NEXT_PUBLIC_API_URL=https://<url-publica-del-backend>`
+- `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` del proyecto.
+
+En Supabase Auth, define Site URL `https://productos.nezzura.digital` y agrega `https://productos.nezzura.digital/restablecer` a Redirect URLs (y `http://localhost:3000/restablecer` si pruebas recuperacion en local).

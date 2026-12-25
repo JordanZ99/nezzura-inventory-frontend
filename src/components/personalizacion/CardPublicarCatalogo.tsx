@@ -16,16 +16,11 @@ import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useToast } from "@/components/ui/Toast"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
+import { urlSitio } from "@/lib/config"
 import {
     getEstadoPublicacion, calcularDelta, publicarCatalogo,
     type ProgresoPublish,
 } from "@/lib/local/repos/catalogo"
-
-const ORIGEN_SITIO =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.NEXT_PUBLIC_VERCEL_URL
-        ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
-        : "https://productos.nezzura.digital")
 
 /** "hace 3 días" a partir de un ISO local (YYYY-MM-DDTHH:MM). */
 function haceCuando(iso: string | null): string | null {
@@ -90,7 +85,7 @@ export function CardPublicarCatalogo() {
     const pendientes = delta ? delta.cambios + delta.borrados : 0
     const nunca = publicado_en === null
     const alDia = !ocupado && delta !== null && pendientes === 0 && !nunca
-    const urlCatalogo = slug ? `${ORIGEN_SITIO}/catalogo/${slug}` : null
+    const urlCatalogo = slug ? urlSitio(`/catalogo/${slug}`) : null
 
     const etiquetaFase = progreso
         ? progreso.fase === "fotos"

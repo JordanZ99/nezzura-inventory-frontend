@@ -11,6 +11,7 @@ import Icon from "@/components/ui/Icon"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
+import { API_URL } from "@/lib/config"
 
 interface Props {
     prod: Producto
@@ -36,7 +37,7 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
     const esUrlDirecta = tieneFoto && /^(https?:|data:|blob:)/.test(prod.imagen)
     const imagenSrc = tieneFoto
         ? optimizarImagenCloudinary(
-            esUrlDirecta ? prod.imagen : `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/${prod.imagen}`,
+            esUrlDirecta ? prod.imagen : `${API_URL}/${prod.imagen}`,
             400
         )
         : null
