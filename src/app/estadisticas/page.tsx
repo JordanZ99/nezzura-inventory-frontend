@@ -23,7 +23,6 @@ import VentasTab from "@/components/estadisticas/VentasTab"
 import TabCRM from "@/components/estadisticas/TabCRM"
 import TabHistorialCambios from "@/components/estadisticas/TabHistorialCambios"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
 import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
 import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
@@ -52,9 +51,10 @@ const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
 
 export default function Estadisticas() {
     const { tenant } = useTenant()
-    const { puede } = useEmpleado()
-    const puedeEstadisticas = puede("estadisticas")
-    const puedeGastos = puede("gastos")
+    // El sistema de roles se retiró (migración 106): el dueño ve todas las
+    // pestañas; se conservan los flags para no reescribir los consumidores.
+    const puedeEstadisticas = true
+    const puedeGastos = true
     const empresa = tenant?.empresa || "..."
 
     // El Registro de actividad es del backend (solo-nube): se oculta en modo
@@ -62,8 +62,7 @@ export default function Estadisticas() {
     const [esNube, setEsNube] = useState(false)
     useEffect(() => { setEsNube(obtenerModo() === "nube") }, [])
 
-    // Solo se muestran las pestañas permitidas por el rol. Un empleado que
-    // únicamente registra gastos entra directo a la pestaña Gastos.
+    // Todas las pestañas visibles en la nube (el Registro solo existe ahí).
     const tabsDisponibles = useMemo(
         () => TABS_PANEL.filter(t => {
             if (t.id === "historial") return esNube

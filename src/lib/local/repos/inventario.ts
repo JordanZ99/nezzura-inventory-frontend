@@ -847,10 +847,6 @@ export interface PerfilNegocio {
     puntos_gasto_monto: number
     puntos_gasto_pts: number
     puntos_fijos: number | null
-    /** Interruptor del modo empleados (migración 092), editable en cualquier giro/plan. */
-    modo_empleados: boolean
-    /** Duración de la sesión de empleado en servidor (migración 094), 1–24 h. */
-    empleado_sesion_horas: number
     // Identidad del negocio (misma forma que GET /inventario/me)
     empresa: string
     logo: string
@@ -882,8 +878,6 @@ export async function asegurarPerfil(): Promise<PerfilLocal> {
             clientes_activos: false,
             giro: "tienda",
             modulos: null,
-            modo_empleados: false,
-            empleado_sesion_horas: 12,
         }
         await d.perfil.put(p)
     }
@@ -911,8 +905,6 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
         puntos_gasto_monto: p.puntos_gasto_monto ?? 10,
         puntos_gasto_pts: p.puntos_gasto_pts ?? 1,
         puntos_fijos: p.puntos_fijos ?? null,
-        modo_empleados: p.modo_empleados ?? false,
-        empleado_sesion_horas: p.empleado_sesion_horas ?? 12,
         empresa: p.empresa || obtenerEmpresaHibrida(),
         logo: p.logo || "",
         giro: p.giro || "tienda",
@@ -932,7 +924,7 @@ const CLAVES_PERFIL: string[] = [
     "gasto_comision_automatico", "dias_cerrados", "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
-    "modo_precio_sugerido", "modo_empleados", "empleado_sesion_horas",
+    "modo_precio_sugerido",
     // Contacto (migración 043)
     "telefono", "correo", "instagram", "facebook", "tiktok", "sitio_web", "maps",
 ]

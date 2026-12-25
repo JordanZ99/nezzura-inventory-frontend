@@ -11,14 +11,9 @@
 //     clásico (usePosCarrito.mesaCobrando).
 //   - preset 'tienda' (todos los demás) → PosClasico: la misma interfaz de
 //     siempre, sin ningún cambio de comportamiento.
-//
-// El contenido elegido pasa por EmpleadoGate: si el tenant encendió
-// `modo_empleados` (migración 092), cualquier giro exige empleado/PIN antes
-// de mostrar el home; apagado, el home queda exactamente igual que siempre.
 // ==============================================================================
 
 import { useModulo } from "@/hooks/useModulo"
-import EmpleadoGate from "@/components/EmpleadoGate"
 import PosClasico from "@/components/pos/PosClasico"
 import PosRestaurante from "@/components/mesas/PosRestaurante"
 import DashboardServicios from "@/components/servicios/DashboardServicios"
@@ -33,5 +28,5 @@ export default function Home() {
     else if (esRestaurante) contenido = <PosRestaurante />
     else contenido = <PosClasico />
 
-    return <EmpleadoGate>{contenido}</EmpleadoGate>
+    return <>{contenido}</>
 }

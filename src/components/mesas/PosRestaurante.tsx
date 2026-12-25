@@ -18,7 +18,6 @@ import Icon from "@/components/ui/Icon"
 import PageHeader from "@/components/ui/PageHeader"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
@@ -39,8 +38,6 @@ import { ParrillaMesas } from "./ParrillaMesas"
 import { PanelMesa } from "./PanelMesa"
 import { VistaCocina } from "./VistaCocina"
 import { ModalNuevaMesa } from "./ModalNuevaMesa"
-import { LoginEmpleado } from "./LoginEmpleado"
-import { CargandoPantalla } from "@/components/ui/Loader"
 
 type Vista = "mesas" | "cocina" | "menu"
 
@@ -56,43 +53,22 @@ function lineasDeMesa(mesa: Mesa): LineaTicket[] {
     }))
 }
 
-/**
- * Puerta del POS restaurante (migraciones 091/092): si el negocio activó
- * `modo_empleados`, sin empleado elegido en esta tablet se muestra el login
- * con PIN. Con el modo apagado se entra directo al POS clásico. Los hooks de
- * dominio viven en el hijo para no cargar productos/mesas antes de que
- * alguien entre a atender.
- */
 export default function PosRestaurante() {
-    const { empleado, cargando, modoEmpleados } = useEmpleado()
-
-    if (!modoEmpleados) return <PosRestaurantePOS />
-    if (cargando) {
-        return (
-            <CargandoPantalla
-                mensaje="Cargando sesión de empleado…"
-                fondo="var(--gradient-1)"
-                colorTexto="#fff"
-                colorBarra="#fff"
-                fondoBarra="rgba(255,255,255,0.25)"
-            />
-        )
-    }
-    if (!empleado) return <LoginEmpleado />
     return <PosRestaurantePOS />
 }
 
 function PosRestaurantePOS() {
     const { tenant } = useTenant()
-    const { empleado, puede, salir } = useEmpleado()
     const { mostrarMsg } = useToast()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
-    const puedeMesas = puede("mesas")
-    const puedePos = puede("pos")
-    const puedeCocina = puede("cocina")
-    const puedeCancelarOrdenes = puede("cancelar_ordenes")
-    const puedeGestionarMesas = puede("mesas_gestionar")
+    // El sistema de empleados/roles se retiró (migración 106): el dueño tiene
+    // acceso completo a todas las vistas del giro.
+    const puedeMesas = true
+    const puedePos = true
+    const puedeCocina = true
+    const puedeCancelarOrdenes = true
+    const puedeGestionarMesas = true
 
     // ── Hooks de dominio (mismos que el POS clásico) ──
     const datos = usePosDatos()
@@ -118,7 +94,6 @@ function PosRestaurantePOS() {
     ]
     const vistaPorDefecto: Vista = puedeMesas ? "mesas" : mostrarCocina ? "cocina" : puedePos ? "menu" : "mesas"
     const [vista, setVista] = useState<Vista>(vistaPorDefecto)
-    const sinAccesoPos = vistasDisponibles.length === 0
     const [modalVentaLibre, setModalVentaLibre] = useState(false)
     const [modalMesa, setModalMesa] = useState<{ visible: boolean; mesaId: string | null }>({ visible: false, mesaId: null })
 
@@ -161,7 +136,7 @@ function PosRestaurantePOS() {
         imprimirComanda({
             negocio: empresa,
             mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            mesero: mesaActual.mesero_nombre || undefined,
             items: enviados.map(it => ({
                 nombre: it.descripcion || it.producto,
                 variacion: it.variacion,
@@ -182,7 +157,7 @@ function PosRestaurantePOS() {
         imprimirComanda({
             negocio: empresa,
             mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            mesero: mesaActual.mesero_nombre || undefined,
             items: lineasDeMesa(mesaActual),
             zonaHoraria: tenant?.zona_horaria,
             reimpresion: true,
@@ -195,7 +170,7 @@ function PosRestaurantePOS() {
         imprimirCuenta({
             negocio: empresa,
             mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
+            mesero: mesaActual.mesero_nombre || undefined,
             items: lineasDeMesa(mesaActual),
             zonaHoraria: tenant?.zona_horaria,
         })
@@ -250,7 +225,6 @@ function PosRestaurantePOS() {
                             Punto de Venta
                         </h1>
                         <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.875rem", margin: 0 }}>
-                            {empleado ? `${empleado.nombre} · ` : ""}
                             {ocupadas > 0 ? `${ocupadas} mesa(s) con orden abierta` : "Todas las mesas libres"}
                         </p>
                     </>
@@ -267,29 +241,10 @@ function PosRestaurantePOS() {
                 <ToastBanner />
 
                 {/* Turno de caja también en el POS de restaurante: los cobros de
-                    mesa se adscriben al turno abierto igual que en el POS tienda.
-                    "Cerrar sesión" revoca la sesión del empleado en la tablet y
-                    vuelve al teclado de PIN (no cierra la sesión del negocio):
-                    indispensable en móvil/tablet, donde la sidebar no se ve. */}
-                {(empleado || puedePos || puedeMesas) && (
-                    <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-                        {empleado && (
-                            <button
-                                type="button"
-                                className="pos-turno-chip"
-                                onClick={() => void salir()}
-                                title="Cerrar sesión de empleado en esta tablet"
-                                aria-label="Cerrar sesión"
-                            >
-                                <Icon name="LogOut" size={14} />
-                                <span>Cerrar sesión</span>
-                            </button>
-                        )}
-                        {(puedePos || puedeMesas) && (
-                            <TurnoPos />
-                        )}
-                    </div>
-                )}
+                    mesa se adscriben al turno abierto igual que en el POS tienda. */}
+                <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+                    <TurnoPos />
+                </div>
 
                 {/* Banner de cobro de mesa (el carrito = el ticket de la mesa) */}
                 {cobrandoMesa && (
@@ -314,8 +269,8 @@ function PosRestaurantePOS() {
                     </div>
                 )}
 
-                {/* Toggle de vista: Mesas · Cocina · Menú según permisos del rol
-                    (solo se dibuja si hay más de una vista disponible) */}
+                {/* Toggle de vista: Mesas · Cocina · Menú según los módulos del
+                    giro (solo se dibuja si hay más de una vista disponible) */}
                 {!cobrandoMesa && vistasDisponibles.length > 1 && (
                     <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                         {vistasDisponibles.map(v => (
@@ -338,17 +293,7 @@ function PosRestaurantePOS() {
                 )}
 
                 {/* ── Cuerpo por vista ── */}
-                {sinAccesoPos ? (
-                    <div className="card fade-up" style={{ padding: 28, textAlign: "center" }}>
-                        <Icon name="ShieldCheck" size={32} color="var(--text-muted)" />
-                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
-                            Tu rol no tiene acceso al punto de venta
-                        </p>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                            Pide al dueño que active el permiso de Punto de Venta o Mesas en tu rol.
-                        </p>
-                    </div>
-                ) : cobrandoMesa
+                {cobrandoMesa
                     ? cuerpoMenu
                     : vistaEfectiva === "cocina"
                         ? (

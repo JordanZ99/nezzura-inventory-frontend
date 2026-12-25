@@ -16,10 +16,10 @@ invalidaciones y hacer mas dificil olvidar una query relacionada.
 
 ## Control de concurrencia para ediciones
 
-Cuando se habiliten varios empleados por negocio, conviene agregar al backend
+Cuando existan varios usuarios o dispositivos por negocio, conviene agregar al backend
 un `updated_at` o numero de version en productos y lotes. Asi una edicion
 basada en datos viejos puede rechazarse en lugar de sobrescribir cambios de
-otro empleado.
+otro usuario.
 
 ## Estadísticas y Gastos
 

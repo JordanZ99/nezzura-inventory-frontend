@@ -35,10 +35,6 @@ interface TenantInfo {
     dias_cerrados: string[]  // días de la semana en que el negocio NO abre (migración 051)
     giro: string  // 'tienda' | 'restaurante' | 'servicios' — preset de módulos del negocio (migs 035/061)
     modulos: Record<string, boolean> | null  // override de módulos; null = preset del giro
-    /** Modo empleados (migración 092): exige empleado/PIN al abrir la tablet. */
-    modo_empleados: boolean
-    /** Duración de la sesión de empleado en servidor (migración 094): 1–24 h. */
-    empleado_sesion_horas: number
     // ── Cartera de clientes (migración 038) ──
     clientes_activos: boolean
     cliente_campos: ClienteCampos
@@ -81,9 +77,6 @@ export interface ActualizarTenant {
     puntos_gasto_monto?: number
     puntos_gasto_pts?: number
     puntos_fijos?: number | null
-    // Modo empleados (migración 092) y duración de su sesión (094)
-    modo_empleados?: boolean
-    empleado_sesion_horas?: number
     // Datos de contacto (migración 043)
     telefono?: string
     correo?: string
@@ -107,12 +100,10 @@ const CLAVES_API: (keyof ActualizarTenant)[] = [
     "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
-    "modo_empleados", "empleado_sesion_horas",
     ...CLAVES_CONTACTO,
 ]
 
 const ZONA_DEFAULT = "America/Cancun"
-const HORAS_SESION_DEFAULT = 12
 
 const CAMPOS_DEFAULT: ClienteCampos = {
     email: { activo: true, requerido: true },
@@ -190,8 +181,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 clientes_activos: false,
                 giro: "tienda",
                 modulos: null,
-                modo_empleados: false,
-                empleado_sesion_horas: HORAS_SESION_DEFAULT,
                 telefono: "", correo: "", instagram: "", facebook: "",
                 tiktok: "", sitio_web: "", maps: "",
             }
@@ -208,11 +197,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             dias_cerrados: p.dias_cerrados || [],
             giro: p.giro || "tienda",
             modulos: p.modulos ?? null,
-            // La demo no tiene backend de empleados/PIN: el modo empleados no
-            // aplica y sería una trampa activarlo (dejaría el home sin forma
-            // de volver a apagarlo desde la UI).
-            modo_empleados: tenantId === DEMO_TENANT_ID ? false : (p.modo_empleados ?? false),
-            empleado_sesion_horas: p.empleado_sesion_horas ?? HORAS_SESION_DEFAULT,
             clientes_activos: p.clientes_activos ?? false,
             cliente_campos: p.cliente_campos ?? CAMPOS_DEFAULT,
             puntos_activos: p.puntos_activos ?? false,
@@ -243,7 +227,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             const perfil = await api.getPerfil()
             if (!perfil?.tenant_id) { setCargando(false); return }
 
-            const horas = Number(perfil.empleado_sesion_horas)
             setTenant({
                 tenant_id: perfil.tenant_id,
                 empresa: perfil.empresa || "",
@@ -257,10 +240,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 // columna poblada, 'tienda' = comportamiento actual.
                 giro: perfil.giro || "tienda",
                 modulos: (perfil.modulos as Record<string, boolean> | null) ?? null,
-                modo_empleados: perfil.modo_empleados ?? false,
-                empleado_sesion_horas: Number.isInteger(horas) && horas >= 1 && horas <= 24
-                    ? horas
-                    : HORAS_SESION_DEFAULT,
                 // Cartera de clientes + puntos (migraciones 038/039) — config del backend
                 clientes_activos: perfil.clientes_activos ?? false,
                 cliente_campos: perfil.cliente_campos ?? CAMPOS_DEFAULT,
@@ -314,9 +293,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
         // ── MODO LOCAL / DEMO: escribir perfil en IndexedDB ──
         if (obtenerModo() !== "nube") {
-            // Defensa extra aunque la UI oculte el interruptor en demo: nunca
-            // dejar activar el modo empleados sin backend que valide PIN/roles.
-            if (obtenerModo() === "demo") data = { ...data, modo_empleados: false }
             const d = abrirDB()
             await d.perfil.update(1, data as Partial<PerfilLocal>)
             setTenant(prev => prev ? { ...prev, ...data } as TenantInfo : null)

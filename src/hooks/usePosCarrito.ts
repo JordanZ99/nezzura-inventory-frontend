@@ -16,7 +16,6 @@ import { fmtMoneda, fmtFecha } from "@/lib/formato"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { imprimirRecibo, type LineaTicket } from "@/lib/ticket"
 
 /** Cliente de la cartera ligado al ticket del POS (Fase B del sistema de puntos). */
@@ -53,7 +52,6 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     const { mostrarMsg } = useToast()
     // Config del negocio: activación de la cartera, puntos y su regla de ganancia
     const { tenant } = useTenant()
-    const { empleado } = useEmpleado()
 
     // ── Claves de localStorage SCOPED POR TENANT ──
     // Antes las claves eran globales ("pos_carrito"), así que al cambiar de
@@ -746,7 +744,6 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                     fecha: new Date().toISOString(),
                     zonaHoraria: tenant?.zona_horaria,
                     mesaNombre: res.mesa_nombre,
-                    mesero: empleado?.nombre,
                     clienteNombre: res.cliente_nombre ?? clientePos?.nombre ?? null,
                     items: itemsRecibo,
                     total: Number(res.total_cobrado) || 0,

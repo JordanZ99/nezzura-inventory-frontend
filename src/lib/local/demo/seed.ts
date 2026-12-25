@@ -445,8 +445,6 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         modo_precio_sugerido: "antiguo",
         giro: "tienda",
         modulos: null,
-        modo_empleados: false,
-        empleado_sesion_horas: 12,
         telefono: "999 000 0000",
         correo: "hola@tostadoracumbre.demo",
         instagram: "tostadora.cumbre.demo",

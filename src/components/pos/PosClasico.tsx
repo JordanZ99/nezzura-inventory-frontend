@@ -14,7 +14,6 @@ import { useState } from "react"
 import { ToastBanner } from "@/components/ui/Toast"
 import Icon from "@/components/ui/Icon"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
 import { usePosCarrito } from "@/hooks/usePosCarrito"
@@ -32,7 +31,6 @@ import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 
 export default function PosClasico() {
     const { tenant } = useTenant()
-    const { empleado } = useEmpleado()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
@@ -94,12 +92,6 @@ export default function PosClasico() {
                     >
                         <Icon name="Plus" size={15} /> Venta libre
                     </button>
-                    {empleado?.nombre && (
-                    <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
-                        <Icon name="UserRound" size={13} />
-                        {empleado.nombre}
-                    </span>
-                )}
                 </div>
             </header>
 

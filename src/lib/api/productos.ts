@@ -219,10 +219,6 @@ export const productosApi = {
             gasto_comision_automatico: boolean
             // Días de descanso del negocio (migración 051)
             dias_cerrados: string[]
-            // Modo empleados (migración 092): exige empleado/PIN al abrir la tablet
-            modo_empleados: boolean
-            // Duración de la sesión de empleado en servidor (migración 094): 1–24 h
-            empleado_sesion_horas: number
             // Identidad del negocio (antes leída directo de Supabase)
             empresa: string
             logo: string

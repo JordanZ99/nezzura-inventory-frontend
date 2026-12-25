@@ -7,7 +7,6 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Icon from "@/components/ui/Icon"
-import Switch from "@/components/ui/Switch"
 
 interface Props {
     zonaHoraria: string
@@ -22,18 +21,6 @@ interface Props {
     diasCerrados: string[]
     toggleDiaCerrado: (dia: string) => void
     guardandoDias: boolean
-    // Modo empleados (migración 092): PIN/empleado al abrir la tablet.
-    modoEmpleados: boolean
-    toggleModoEmpleados: (v: boolean) => void
-    guardandoModoEmpleados: boolean
-    // En la cuenta demo no hay backend que valide empleados/roles/PIN: el
-    // interruptor se oculta para no dejar el home atrapado en un login sin salida.
-    esDemo?: boolean
-    // Sesión de empleado en servidor (migración 094): duración en horas 1–24.
-    horasSesion: string
-    setHorasSesion: (v: string) => void
-    guardarHorasSesion: () => void
-    guardandoHorasSesion: boolean
 }
 
 /** Días de la semana en orden natural; sin acento (mismas claves del backend). */
@@ -124,14 +111,6 @@ export function CardMiNegocio({
     diasCerrados,
     toggleDiaCerrado,
     guardandoDias,
-    modoEmpleados,
-    toggleModoEmpleados,
-    guardandoModoEmpleados,
-    esDemo = false,
-    horasSesion,
-    setHorasSesion,
-    guardarHorasSesion,
-    guardandoHorasSesion,
 }: Props) {
     const [reloj, setReloj] = useState(() => horaEnZona(zonaHoraria))
 
@@ -280,88 +259,6 @@ export function CardMiNegocio({
                     </p>
                 </div>
 
-                {/* Modo empleados (migración 092): disponible en cualquier giro y plan.
-                    Apagado = POS clásico; encendido = la tablet pide empleado/PIN.
-                    En la demo no aplica: sin backend no hay PIN ni roles que validar. */}
-                {esDemo ? (
-                    <div style={{ marginTop: 20 }}>
-                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 2 }}>
-                            Modo empleados
-                        </span>
-                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0", fontWeight: 500, lineHeight: 1.45 }}>
-                            No disponible en la cuenta demo: los empleados, roles y PIN se validan en el servidor.
-                        </p>
-                    </div>
-                ) : (
-                <div style={{ marginTop: 20 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                        <div>
-                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 2 }}>
-                                Modo empleados
-                            </span>
-                            <p style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-main)", margin: 0 }}>
-                                {modoEmpleados ? "Activado: la tablet pide empleado y PIN" : "Desactivado: POS clásico sin PIN"}
-                            </p>
-                        </div>
-                        <Switch
-                            checked={modoEmpleados}
-                            onChange={() => !guardandoModoEmpleados && toggleModoEmpleados(!modoEmpleados)}
-                            disabled={guardandoModoEmpleados || cargandoTenant}
-                        />
-                    </div>
-                    <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "8px 0 0", fontWeight: 500, lineHeight: 1.45 }}>
-                        Funciona en cualquier giro y plan. Encendido, cada persona entra con su PIN de 6 dígitos
-                        y el servidor autoriza cada acción según su rol: no solo se ocultan secciones, los permisos
-                        se validan en el backend en cada petición. El dueño y los gerentes administran la nómina y
-                        los roles desde <strong>Mi negocio → Empleados y roles</strong>. Apagarlo oculta el flujo y deja el POS clásico,
-                        pero <strong> conserva empleados y roles</strong> para cuando lo vuelvas a activar.
-                    </p>
-                    <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: "6px 0 0", fontWeight: 600, lineHeight: 1.45 }}>
-                        La sesión de cada empleado expira a las horas configuradas (sin renovación automática):
-                        al vencer se pedirá el PIN otra vez. Cinco PIN incorrectos bloquean el acceso 1 minuto;
-                        10 fallos, 5 minutos; 15 o más, 15 minutos.
-                    </p>
-
-                    {/* Duración de la sesión de empleado en servidor (migración 094) */}
-                    <div style={{ marginTop: 14 }}>
-                        <label
-                            htmlFor="empleado-sesion-horas"
-                            style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}
-                        >
-                            Duración de la sesión de empleado (horas)
-                        </label>
-                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0 0 8px", fontWeight: 500, lineHeight: 1.45 }}>
-                            Entre 1 y 24 horas (por defecto 12). Aplica a las sesiones nuevas: las ya abiertas
-                            conservan su vencimiento actual. Se guarda y revoca en el servidor, no en la tablet.
-                        </p>
-                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                            <input
-                                id="empleado-sesion-horas"
-                                type="number"
-                                min={1}
-                                max={24}
-                                step={1}
-                                inputMode="numeric"
-                                value={horasSesion}
-                                onChange={e => setHorasSesion(e.target.value)}
-                                onKeyDown={e => e.key === "Enter" && guardarHorasSesion()}
-                                className="input-primary"
-                                style={{ width: 96, fontSize: "0.85rem" }}
-                            />
-                            <button
-                                type="button"
-                                className="btn-primary"
-                                onClick={guardarHorasSesion}
-                                disabled={guardandoHorasSesion || cargandoTenant}
-                                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: "0.75rem", padding: "8px 14px" }}
-                            >
-                                <Icon name="Save" size={14} />
-                                {guardandoHorasSesion ? "Guardando..." : "Guardar duración"}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                )}
             </div>
         </div>
     )

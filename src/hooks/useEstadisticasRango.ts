@@ -40,9 +40,9 @@ interface Opciones {
     orden: string
     productoDetalle: string | null
     /**
-     * Permite apagar las consultas de ventas cuando el empleado solo tiene
-     * permiso "gastos" y abre Estadísticas directo en la pestaña Gastos: sin
-     * esto dispararía 403 contra /stats/resumen y /stats/serie.
+     * Permite apagar las consultas de ventas cuando la vista no necesita datos
+     * de resumen/serie (p. ej. una pestaña que solo consume gastos): sin esto
+     * dispararía peticiones adicionales contra /stats/resumen y /stats/serie.
      */
     habilitado?: boolean
 }

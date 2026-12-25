@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
@@ -23,7 +22,6 @@ import { ConfigCatalogo } from "@/components/personalizacion/ConfigCatalogo"
 import { CardCompartir } from "@/components/personalizacion/CardCompartir"
 import { CardCatalogoImpreso } from "@/components/personalizacion/CardCatalogoImpreso"
 import { CardPublicarCatalogo } from "@/components/personalizacion/CardPublicarCatalogo"
-import { CardEmpleados } from "@/components/personalizacion/CardEmpleados"
 import { obtenerModo } from "@/lib/local/modo"
 import { nombreCatalogo, nombreCatalogoMin } from "@/lib/nombre-catalogo"
 
@@ -70,16 +68,9 @@ const ESTILO_CIRCULO: React.CSSProperties = { width: 34, height: 34, borderRadiu
 
 export default function Personalizacion() {
     const { tenant, cargando: cargandoTenant, actualizar } = useTenant()
-    const { puede } = useEmpleado()
-    // El permiso `ajustes` controla la configuración general; un rol que solo
-    // tiene `empleados` (p. ej. Gerente) entra a Ajustes únicamente para ver la
-    // tarjeta Empleados y roles dentro de Negocio.
-    const puedeAjustes = puede("ajustes")
     const etiquetaCatalogo = nombreCatalogo(tenant?.giro)
     const etiquetaCatalogoMin = nombreCatalogoMin(tenant?.giro)
-    const tabs = TABS
-        .filter(t => puedeAjustes || t.id === "negocio")
-        .map(t => t.id === "catalogo" ? { ...t, label: etiquetaCatalogo } : t)
+    const tabs = TABS.map(t => t.id === "catalogo" ? { ...t, label: etiquetaCatalogo } : t)
     // El modo vive en localStorage/cookie: se lee tras montar para no romper
     // la hidratación (en el servidor siempre es "nube").
     const [modo, setModo] = useState<string>("nube")
@@ -88,8 +79,8 @@ export default function Personalizacion() {
     const esDemo = modo === "demo"
 
     // Tab activa + nombre del tema actual (estado de UI del contenedor)
-    const [tab, setTab] = useState<Tab>(puedeAjustes ? "cuenta" : "negocio")
-    const tabEfectiva: Tab = puedeAjustes ? tab : "negocio"
+    const [tab, setTab] = useState<Tab>("cuenta")
+    const tabEfectiva: Tab = tab
     const [temaActual, setTemaActual] = useState<string>("Steel Slate")
     // En móvil solo se muestran 3 temas + un botón con flecha para expandir el resto
     const [mostrarTodosTemas, setMostrarTodosTemas] = useState(false)
@@ -234,8 +225,6 @@ export default function Personalizacion() {
 
                 {tabEfectiva === "negocio" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
-                        {puedeAjustes ? (
-                            <>
                         <CardIdentidadNegocio
                             inputFileRef={cuenta.inputFileRef}
                             logoUrl={cuenta.logoUrl}
@@ -264,16 +253,7 @@ export default function Personalizacion() {
                             diasCerrados={cuenta.diasCerrados}
                             toggleDiaCerrado={cuenta.toggleDiaCerrado}
                             guardandoDias={cuenta.guardandoDias}
-                            modoEmpleados={cuenta.modoEmpleados}
-                            toggleModoEmpleados={cuenta.toggleModoEmpleados}
-                            guardandoModoEmpleados={cuenta.guardandoModoEmpleados}
-                            esDemo={esDemo}
-                            horasSesion={cuenta.horasSesion}
-                            setHorasSesion={cuenta.setHorasSesion}
-                            guardarHorasSesion={cuenta.guardarHorasSesion}
-                            guardandoHorasSesion={cuenta.guardandoHorasSesion}
                         />
-                        <CardEmpleados />
                         {/* Cartera de clientes + sistema de puntos (migraciones 038/039) */}
                         <CardClientesConfig cargandoTenant={cargandoTenant} />
                         <CardPuntosConfig cargandoTenant={cargandoTenant} />
@@ -283,10 +263,6 @@ export default function Personalizacion() {
                         {/* Conector IA (servidor MCP): claves de solo lectura del catálogo.
                             Solo en la nube: el servidor MCP vive en el backend. */}
                         {!modoLocal && <CardConectarMuse />}
-                            </>
-                        ) : (
-                            <CardEmpleados />
-                        )}
                     </div>
                 )}
 

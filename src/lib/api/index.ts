@@ -22,8 +22,6 @@ import { turnosApi } from "./turnos"
 import { terminalesApi } from "./terminales"
 import { statsApi } from "./stats"
 import { mesasApi } from "./mesas"
-import { empleadosApi } from "./empleados"
-import { rolesApi } from "./roles"
 import { traficoApi } from "./trafico"
 import { clientesApi } from "./clientes"
 import { conteosApi } from "./conteos"
@@ -37,7 +35,6 @@ import * as gastosLocal from "@/lib/local/repos/gastos"
 import * as terminalesLocal from "@/lib/local/repos/terminales"
 import * as turnosLocal from "@/lib/local/repos/turnos"
 import * as mesasLocal from "@/lib/local/repos/mesas"
-import * as empleadosLocal from "@/lib/local/repos/empleados"
 import * as clientesLocal from "@/lib/local/repos/clientes"
 import * as conteosLocal from "@/lib/local/repos/conteos"
 import { obtenerModo } from "@/lib/local/modo"
@@ -55,8 +52,6 @@ export * from "./turnos"
 export * from "./terminales"
 export * from "./stats"
 export * from "./mesas"
-export * from "./empleados"
-export * from "./roles"
 export * from "./trafico"
 export * from "./clientes"
 export * from "./conteos"
@@ -257,24 +252,6 @@ const mesasLocalAdapt = {
     enviarCocina: mesasLocal.enviarCocina,
 }
 
-const empleadosLocalAdapt = {
-    getEmpleados: empleadosLocal.getEmpleados,
-    getEmpleadosLogin: empleadosLocal.getEmpleadosLogin,
-    crearEmpleado: empleadosLocal.crearEmpleado,
-    actualizarEmpleado: empleadosLocal.actualizarEmpleado,
-    eliminarEmpleado: empleadosLocal.eliminarEmpleado,
-    verificarEmpleado: empleadosLocal.verificarEmpleado,
-    salirEmpleado: empleadosLocal.salirEmpleado,
-}
-
-const rolesLocalAdapt = {
-    getRoles: () => empleadosLocal.getRoles(),
-    crearRol: (data: import("@/types").NuevoRol) => empleadosLocal.crearRol(data),
-    actualizarRol: (id: string, data: import("@/types").ActualizarRol) =>
-        empleadosLocal.actualizarRol(id, data),
-    eliminarRol: (id: string) => empleadosLocal.eliminarRol(id),
-}
-
 const clientesLocalAdapt = {
     getClientes: clientesLocal.getClientes,
     crearCliente: clientesLocal.crearCliente,
@@ -332,8 +309,6 @@ export const api = {
     ...conModoDoble(terminalesApi, terminalesLocalAdapt),
     ...conModoDoble(statsApi, statsLocalAdapt),
     ...conModoDoble(mesasApi, mesasLocalAdapt),
-    ...conModoDoble(empleadosApi, empleadosLocalAdapt),
-    ...conModoDoble(rolesApi, rolesLocalAdapt),
     // Tráfico: contadores durables del servidor; en Modo Local no existe
     // medidor (responde pendiente y la UI lo oculta).
     ...conModoDoble(traficoApi),

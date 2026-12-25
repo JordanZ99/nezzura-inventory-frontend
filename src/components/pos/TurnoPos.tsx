@@ -17,17 +17,10 @@ import { Modal } from "@/components/ui/Modal"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { useTurnos } from "@/hooks/useTurnos"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
 
-/**
- * Guardia de permiso `turnos`: sin él (p. ej. el Mesero) el componente no se
- * monta, así no consulta /turnos ni muestra el chip. El backend también exige
- * el permiso.
- */
+/** Corte de caja dentro del POS (abrir/cerrar turno y corregir arqueos). */
 export default function TurnoPos() {
-    const { puede } = useEmpleado()
-    if (!puede("turnos")) return null
     return <TurnoPosContenido />
 }
 

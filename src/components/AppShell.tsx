@@ -3,48 +3,36 @@
 // src/components/AppShell.tsx
 // Shell del layout: sidebar, bottom-nav, medidores y botón logout.
 //
-// Con `tenant.modo_empleados` apagado (default) se comporta como siempre: sin
-// PIN, sin restricciones de rol y el menú clásico por giro.
-// Encendido (migración 092):
-//   - Exige una sesión de empleado en la tablet; si no la hay, el home muestra
-//     LoginEmpleado y cualquier otra ruta regresa a "/".
-//   - El menú se arma EXACTAMENTE en el orden de `empleado.interfaz`.
-//   - Si el rol no incluye la sección de la ruta actual, redirige a su
-//     `inicio` (si está permitido) o a la primera sección permitida.
-//   - Tras iniciar sesión en "/", si su inicio es otra ruta, aterriza ahí una
-//     sola vez (después puede navegar libremente por sus secciones).
+// La sesión de empleado/PIN anterior se retiró (migración 106): el menú es el
+// clásico por giro y el único cierre de sesión es el de Supabase.
 //
-// Se oculta completamente en /login y en el catálogo público.
+// Se oculta completamente en /login, /demo y en el catálogo público.
 // ==============================================================================
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
 import { supabase } from "@/lib/supabase"
 import { obtenerTemaGestor } from "@/lib/temas"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
 import { salirDemo } from "@/lib/local/demo"
-import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
 import MobileBottomNav from "@/components/MobileBottomNav"
-import { CargandoPantalla } from "@/components/ui/Loader"
-import type { SeccionInterfaz } from "@/types"
 
-interface NavItem {
+type NavItem = {
     href: string
     icon: string
     label: string
-    seccion: SeccionInterfaz
+    seccion: string
 }
 
 /** Construye los ítems de menú disponibles para las secciones del sistema. */
-function navsPorSeccion(esServicios: boolean): Record<SeccionInterfaz, NavItem> {
+function navsPorSeccion(esServicios: boolean): Record<string, NavItem> {
     return {
         pos: {
             href: "/",
@@ -58,7 +46,6 @@ function navsPorSeccion(esServicios: boolean): Record<SeccionInterfaz, NavItem> 
         gastos: { href: "/estadisticas?tab=gastos", icon: "DollarSign", label: "Gastos", seccion: "gastos" },
         cobros: { href: "/cobros", icon: "Wallet", label: "Cobros", seccion: "cobros" },
         ordenes: { href: "/ordenes", icon: "Wrench", label: "Órdenes", seccion: "ordenes" },
-        empleados: { href: "/empleados", icon: "Users", label: "Empleados", seccion: "empleados" },
         ajustes: { href: "/personalizacion", icon: "UserRoundPen", label: "Ajustes", seccion: "ajustes" },
     }
 }
@@ -79,7 +66,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const isDemoPage = pathname === "/demo"
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
-    const { empleado, cargando: cargandoEmpleado, modoEmpleados, salir } = useEmpleado()
 
     // El modo demo vive en localStorage/cookie: se lee tras montar para no
     // romper la hidratación (en el servidor siempre no hay demo).
@@ -88,88 +74,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         setEsDemo(!isLoginPage && !isCatalogo && !isDemoPage && obtenerModo() === "demo")
     }, [pathname, isLoginPage, isCatalogo, isDemoPage])
 
-    // Sin empleado con el modo encendido: el home muestra LoginEmpleado a
-    // pantalla completa y cualquier otra ruta se regresa a "/".
-    const sinEmpleado = modoEmpleados && !cargandoEmpleado && !empleado
-
-    // Destino válido para el rol: su pantalla de inicio si está en su interfaz;
-    // si no, la primera sección permitida; si no hay interfaz, "/".
-    // En giros que no son de servicios, Cobros no existe en el menú aunque el
-    // rol lo tuviera guardado de antes (el módulo solo se activa en servicios).
-    // "Empleados" dejó de ser sección de menú: vive como configuración dentro
-    // de Ajustes → Negocio. Un rol con permiso `empleados` (Gerente) necesita
-    // Ajustes en su interfaz para llegar a esa tarjeta, aunque no tenga `ajustes`.
-    const interfazRolBase: SeccionInterfaz[] = (empleado?.interfaz ?? []).filter(s => s !== "empleados")
-    const puedeEmpleados = Boolean(empleado?.es_propietario || empleado?.permisos?.empleados)
-    const interfazConAjustes: SeccionInterfaz[] = puedeEmpleados && !interfazRolBase.includes("ajustes")
-        ? [...interfazRolBase, "ajustes"]
-        : interfazRolBase
-    const interfaz: SeccionInterfaz[] = esServicios ? interfazConAjustes : interfazConAjustes.filter(s => s !== "cobros")
-    // "gastos" ahora es una pestaña dentro de Estadísticas: un rol con permiso
-    // de gastos entra a /estadisticas (la página abre directo esa pestaña).
-    const permiteEstadisticas = interfaz.includes("estadisticas") || interfaz.includes("gastos")
-    const seccionPermitida = (seccion: SeccionInterfaz): boolean => {
-        if (seccion === "empleados") return puedeEmpleados
-        return seccion === "estadisticas" ? permiteEstadisticas : interfaz.includes(seccion)
-    }
-    let destinoInicio = "/"
-    if (empleado && interfaz.length > 0) {
-        let inicio = empleado.inicio || "/"
-        if (inicio === "/gastos" || inicio.startsWith("/gastos/")) inicio = "/estadisticas?tab=gastos"
-        const seccionInicio = seccionDeRuta(inicio.split("?")[0])
-        if (seccionInicio && seccionPermitida(seccionInicio)) {
-            destinoInicio = inicio
-        } else {
-            destinoInicio = rutaDeSeccion(interfaz[0])
-        }
-    }
-
-    // Clave de la sesión para el aterrizaje único en la pantalla de inicio.
-    const claveSesion = empleado
-        ? `${empleado.id ?? "sin-id"}:${empleado.nombre}:${empleado.inicio}`
-        : ""
-    const ultimoInicioAplicado = useRef<string | null>(null)
-
-    useEffect(() => {
-        if (!empleado) ultimoInicioAplicado.current = null
-    }, [empleado])
-
-    useEffect(() => {
-        if (isLoginPage || isCatalogo) return
-        if (sinEmpleado && pathname !== "/") router.replace("/")
-    }, [sinEmpleado, pathname, router, isLoginPage, isCatalogo])
-
-    useEffect(() => {
-        if (isLoginPage || isCatalogo) return
-        if (!modoEmpleados || cargandoEmpleado || !empleado) return
-        if (interfaz.length === 0) return
-
-        // 1) Aterrizar en la pantalla de inicio del rol UNA vez tras el login.
-        if (pathname === "/" && destinoInicio !== "/" && ultimoInicioAplicado.current !== claveSesion) {
-            ultimoInicioAplicado.current = claveSesion
-            router.replace(destinoInicio)
-            return
-        }
-
-        // 2) Ruta de una sección no incluida en la interfaz del rol → a su inicio.
-        const seccionActual = seccionDeRuta(pathname)
-        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
-            router.replace(destinoInicio)
-        }
-    }, [pathname, empleado, modoEmpleados, cargandoEmpleado, destinoInicio, claveSesion, router, isLoginPage, isCatalogo])
-
-    // ── Menú: clásico por giro con el modo apagado; por rol con el modo encendido ──
+    // ── Menú clásico por giro ──
     const mapaNav = navsPorSeccion(esServicios)
-    // Gastos vive dentro de Estadísticas: fuera del menú como sección aparte.
-    const navClasico: SeccionInterfaz[] = esServicios
+    const navClasico: string[] = esServicios
         ? ["pos", "inventario", "estadisticas", "ordenes", "cobros", "ajustes"]
         : ["pos", "inventario", "estadisticas", "ajustes"]
-    const seccionesNav: SeccionInterfaz[] = []
-    const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? interfaz : navClasico
-    for (const s of seccionesBrutas) {
-        // Empleados ya no es una sección del menú: se administra en Ajustes → Negocio.
-        if (s === "empleados") continue
-        const destino: SeccionInterfaz = s === "gastos" ? "estadisticas" : s
+    const seccionesNav: string[] = []
+    for (const s of navClasico) {
+        // "gastos" ahora es una pestaña dentro de Estadísticas.
+        const destino = s === "gastos" ? "estadisticas" : s
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
     }
     const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
@@ -178,10 +91,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const empresa = tenant?.empresa || "..."
 
     async function handleLogout() {
-        // Cerrar sesión del EMPLEADO en esta tablet (no solo la de Supabase):
-        // revoca la sesión en el servidor y limpia token/snapshot. Sin esto, la
-        // siguiente persona entraría directo con el rol anterior.
-        await salir()
         // ── DEMO: sin sesión que cerrar; se sale del modo demo (los datos
         // ficticios de este navegador se conservan para la próxima visita). ──
         if (obtenerModo() === "demo") {
@@ -201,61 +110,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         router.replace("/login")
     }
 
-    function cambiarEmpleado() {
-        void salir()
-        if (pathname !== "/") router.replace("/")
+    function isActive(href: string): boolean {
+        if (href === "/") return pathname === "/"
+        return pathname === href || pathname.startsWith(`${href}/`)
     }
 
     // En login, demo y catálogo público: solo children (sin sidebar)
     if (isLoginPage || isCatalogo || isDemoPage) {
         return <>{children}</>
-    }
-    // Mientras se lee la sesión con el modo encendido no se pinta el shell.
-    // En el home el loader lo muestra EmpleadoGate; en rutas internas se usa
-    // el loader neutro para no dejar un hueco en blanco durante la espera.
-    if (modoEmpleados && cargandoEmpleado) {
-        return pathname === "/" ? <>{children}</> : (
-            <CargandoPantalla
-                mensaje="Cargando…"
-                fondo="var(--gradient-1)"
-                colorTexto="#fff"
-                colorBarra="#fff"
-                fondoBarra="rgba(255,255,255,0.25)"
-            />
-        )
-    }
-    // Sin empleado en el modo encendido: el home muestra el login a pantalla
-    // completa; si se estaba en otra ruta, el effect ya está redirigiendo.
-    if (sinEmpleado) {
-        return pathname === "/" ? <>{children}</> : (
-            <CargandoPantalla
-                mensaje="Redirigiendo…"
-                fondo="var(--gradient-1)"
-                colorTexto="#fff"
-                colorBarra="#fff"
-                fondoBarra="rgba(255,255,255,0.25)"
-            />
-        )
-    }
-    // Ruta de una sección no permitida para el rol: loader mientras redirige.
-    if (modoEmpleados && empleado && interfaz.length > 0) {
-        const seccionActual = seccionDeRuta(pathname)
-        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
-            return (
-                <CargandoPantalla
-                    mensaje="Redirigiendo…"
-                    fondo="var(--gradient-1)"
-                    colorTexto="#fff"
-                    colorBarra="#fff"
-                    fondoBarra="rgba(255,255,255,0.25)"
-                />
-            )
-        }
-    }
-
-    function isActive(href: string): boolean {
-        if (href === "/") return pathname === "/"
-        return pathname === href || pathname.startsWith(`${href}/`)
     }
 
     return (
@@ -339,7 +201,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     Menú principal
                 </div>
 
-                {/* Links de navegación (orden del rol cuando modo_empleados está activo) */}
+                {/* Links de navegación */}
                 <nav style={{
                     display: "flex",
                     flexDirection: "column",
@@ -390,48 +252,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     flexDirection: "column",
                     gap: 8,
                 }}>
-                    {/* Empleado activo en la tablet + cambio rápido de turno */}
-                    {modoEmpleados && empleado && (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 2 }}>
-                            <div style={{
-                                display: "flex", alignItems: "center", gap: 8,
-                                padding: "8px 10px", borderRadius: 10,
-                                background: "var(--layout-hover, var(--primary-soft))",
-                            }}>
-                                <Icon name="UserRound" size={15} color="var(--layout-text, var(--primary-icons))" />
-                                <div style={{ minWidth: 0 }}>
-                                    <p style={{
-                                        margin: 0, fontSize: "0.78rem", fontWeight: 800,
-                                        color: "var(--layout-text, var(--primary-icons))",
-                                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                                    }}>
-                                        {empleado.nombre}
-                                    </p>
-                                    <p style={{
-                                        margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
-                                        color: "var(--layout-muted, var(--primary-light))",
-                                    }}>
-                                        {empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")}
-                                    </p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={cambiarEmpleado}
-                                style={{
-                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                                    width: "100%", padding: "9px 12px",
-                                    background: "none",
-                                    border: "1.5px dashed var(--layout-border, var(--border-primary))",
-                                    borderRadius: 12,
-                                    color: "var(--layout-text, var(--primary-icons))",
-                                    fontSize: "0.75rem", fontWeight: 700, cursor: "pointer",
-                                }}
-                            >
-                                <Icon name="ArrowLeftRight" size={14} />
-                                Cambiar empleado
-                            </button>
-                        </div>
-                    )}
                     <button
                         id="btn-logout"
                         onClick={handleLogout}
