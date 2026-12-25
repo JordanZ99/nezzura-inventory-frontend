@@ -29,7 +29,7 @@ NEXT_PUBLIC_API_URL=https://<url-publica-del-backend>
 NEXT_PUBLIC_SITE_URL=https://productos.nezzura.digital
 ```
 
-- `NEXT_PUBLIC_API_URL`: URL del backend. En desarrollo su valor por defecto es `http://127.0.0.1:8000`; en producción debe apuntar al backend público.
+- `NEXT_PUBLIC_API_URL`: URL del backend. En desarrollo su valor por defecto es `http://127.0.0.1:8000`; para probar el login de empleados con passkey en local usa `http://localhost:8000` (misma site que `localhost:3000` para que el navegador envíe la cookie HttpOnly de sesión). En producción debe apuntar al backend público `https://api.nezzura.digital`.
 - `NEXT_PUBLIC_SITE_URL`: URL pública canónica del gestor, sin barra final. Por defecto `https://productos.nezzura.digital`. Se usa en `metadataBase`, canonical, Open Graph, enlaces de catálogo (copiar/compartir/QR) y en el `redirectTo` de recuperación de contraseña. En producción y previews mantiene el dominio canónico; en desarrollo, si no se define, la recuperación conserva `window.location.origin` para poder probar en localhost.
 
 Ambas URLs se validan al importar (`src/lib/config.ts`): deben ser orígenes `http(s)` sin ruta, credenciales, query, fragmento ni comodines. Consulta `.env.example` para una plantilla.

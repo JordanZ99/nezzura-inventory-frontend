@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 // ==============================================================================
 // src/app/login/page.tsx
 // Pantalla de acceso con glassmorphism sobre el gradiente --gradient-login.
@@ -10,6 +10,7 @@ import { Capacitor } from "@capacitor/core"
 import { supabase } from "@/lib/supabase"
 import { urlActualDesarrollo } from "@/lib/config"
 import { entrarDemo } from "@/lib/local/demo"
+import { limpiarBanderaEmpleado } from "@/lib/sesion-empleado"
 import Icon from "@/components/ui/Icon"
 import { LoaderInline } from "@/components/ui/Loader"
 import BorderGlow from "@/components/ui/BorderGlow"
@@ -96,6 +97,10 @@ export default function LoginPage() {
             // El token igual se usa, pero el usuario debe reloguearse al volver
         }
 
+        // Si el navegador venía del flujo de empleado, el dueño manda: se
+        // limpia la bandera para que EmpleadoProvider resuelva la sesión
+        // Supabase recién creada.
+        limpiarBanderaEmpleado()
         // ?next=... vuelve al consentimiento OAuth (u otra ruta interna) tras
         // iniciar sesión; solo rutas relativas seguras.
         let destino = "/"
@@ -381,6 +386,35 @@ export default function LoginPage() {
                             )}
                         </button>
                     </form>
+
+                    {/* Acceso de empleados con passkey (migración 107): no usa la
+                        cuenta del dueño ni contraseña; el teléfono se vincula por QR. */}
+                    {!esNativo && (
+                        <a
+                            id="btn-soy-empleado"
+                            href="/empleado"
+                            style={{
+                                marginTop: 12,
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 8,
+                                background: "rgba(255,255,255,0.12)",
+                                color: "#fff",
+                                border: "1.5px solid rgba(255,255,255,0.45)",
+                                borderRadius: 12,
+                                padding: "12px 18px",
+                                fontWeight: 800,
+                                fontSize: "0.88rem",
+                                textDecoration: "none",
+                                transition: "background 0.2s, border-color 0.2s",
+                            }}
+                        >
+                            <Icon name="ScanFace" size={17} color="#fff" />
+                            Soy empleado
+                        </a>
+                    )}
 
                     {/* Acceso a la cuenta de ejemplo (100 % local, sin sesión; solo web) */}
                     {!esNativo && (

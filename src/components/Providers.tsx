@@ -2,15 +2,15 @@
 // ==============================================================================
 // src/components/Providers.tsx
 // Wrapper client-side para los proveedores de contexto globales.
-// Necesario porque layout.tsx es un Server Component y no puede tener contextos.
+// Orden: Auth (Supabase o passkey de empleado) → Tenant → app.
 //
-// La sesión de empleado/PIN anterior se retiró (migración 106). Al montar se
-// limpian una sola vez las claves locales que hubieran dejado versiones
-// previas del gestor (tokens opacos y snapshot de rol), para no conservar
-// credenciales muertas en los dispositivos.
+// Al montar se limpian una sola vez las claves locales que hubieran dejado
+// versiones previas del gestor (sesión/PIN anterior); las nuevas credenciales
+// de empleado viven en cookie HttpOnly, no en localStorage.
 // ==============================================================================
 
 import { useEffect } from "react"
+import { EmpleadoProvider } from "@/contexts/EmpleadoContext"
 import { TenantProvider } from "@/contexts/TenantContext"
 import QueryProvider from "@/components/QueryProvider"
 
@@ -39,9 +39,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
     return (
         <QueryProvider>
-            <TenantProvider>
-                {children}
-            </TenantProvider>
+            <EmpleadoProvider>
+                <TenantProvider>
+                    {children}
+                </TenantProvider>
+            </EmpleadoProvider>
         </QueryProvider>
     )
 }

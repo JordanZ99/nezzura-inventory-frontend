@@ -17,9 +17,8 @@ import { supabase } from "@/lib/supabase"
 import { api } from "@/lib/api"
 import { obtenerModo, ponerModo, DEMO_TENANT_ID } from "@/lib/local/modo"
 import { asegurarDemo } from "@/lib/local/demo"
-import {
-    obtenerTenantIdHibrido, obtenerEmpresaHibrida, obtenerPlanHibrido,
-} from "@/lib/local/hibrido"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
+import { obtenerTenantIdHibrido, obtenerEmpresaHibrida, obtenerPlanHibrido } from "@/lib/local/hibrido"
 import { abrirDB, type PerfilLocal } from "@/lib/local/db"
 import { sincronizarProgramados } from "@/lib/local/repos/gastos"
 import type { ClienteCampos, ModoPuntos } from "@/types"
@@ -120,6 +119,9 @@ const TenantContext = createContext<TenantContextValue>({
 })
 
 export function TenantProvider({ children }: { children: React.ReactNode }) {
+    // Auth ya resuelta por EmpleadoProvider: dueño (Supabase), empleado (cookie
+    // HttpOnly de passkey) o anónimo. El perfil se pide al backend en ambos.
+    const { modo, cargando: cargandoAuth } = useEmpleado()
     const [tenant, setTenant] = useState<TenantInfo | null>(null)
     const [cargando, setCargando] = useState(true)
 
@@ -216,14 +218,15 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         setCargando(false)
     }
 
-    async function cargar() {
+    async function cargar(modoActual: string) {
         try {
-            const { data: sessionData } = await supabase.auth.getSession()
-            if (!sessionData.session?.user) { setCargando(false); return }
+            if (modoActual !== "empleado") {
+                const { data: sessionData } = await supabase.auth.getSession()
+                if (!sessionData.session?.user) { setCargando(false); return }
+            }
 
-            // El backend resuelve el tenant desde el JWT y devuelve perfil,
-            // identidad (empresa/logo/plan/giro/módulos) y contacto en una
-            // sola lectura (sin PostgREST: migración 095).
+            // El backend resuelve el tenant desde el JWT (dueño) o la cookie de
+            // empleado y devuelve perfil, identidad y contacto en una lectura.
             const perfil = await api.getPerfil()
             if (!perfil?.tenant_id) { setCargando(false); return }
 
@@ -266,26 +269,34 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
+        // Espera a que EmpleadoProvider determine la identidad (passkey/Supabase).
+        if (cargandoAuth) return
         // Demo → perfil ficticio en IndexedDB; local → perfil del negocio en
-        // IndexedDB; nube → backend con el JWT de Supabase.
-        const modo = obtenerModo()
-        if (modo === "demo") {
+        // IndexedDB; nube → backend con el JWT o la cookie de empleado.
+        const modoApp = obtenerModo()
+        if (modoApp === "demo") {
             void cargarDemo()
             return
         }
-        if (modo === "local") {
+        if (modoApp === "local") {
             void cargarLocal()
             return
         }
-        cargar()
+        if (modo === "anonimo" || modo === "cargando") {
+            setTenant(null)
+            setCargando(false)
+            return
+        }
+        void cargar(modo)
 
-        const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-            if (event === "SIGNED_IN") cargar()
-            if (event === "SIGNED_OUT") { setTenant(null); setCargando(false) }
-        })
-
-        return () => listener.subscription.unsubscribe()
-    }, [])
+        if (modo === "dueno") {
+            const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+                if (event === "SIGNED_IN") void cargar("dueno")
+                if (event === "SIGNED_OUT") { setTenant(null); setCargando(false) }
+            })
+            return () => listener.subscription.unsubscribe()
+        }
+    }, [cargandoAuth, modo])
 
     const actualizar = useCallback(async (data: Partial<ActualizarTenant>) => {
         if (!tenant?.tenant_id) throw new Error("No hay tenant activo")

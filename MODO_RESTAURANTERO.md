@@ -1,12 +1,37 @@
 # Modo restaurantero — comandas, impresión y límites de tráfico
 
-> **Estado actual:** el sistema anterior de empleados con PIN, roles por tenant
-> y sesiones de empleado se retiró por completo en la migración
-> `106_eliminar_empleados_actuales.sql`. Hoy el gestor autentica únicamente la
-> cuenta del dueño (JWT de Supabase) y el acceso nuevo de empleados con passkeys
-> y dispositivos vinculados se construirá en una fase posterior. Este documento
-> conserva lo vigente del modo restaurantero (comandas, cocina, impresión,
-> tráfico y modo offline).
+> **Estado actual:** el sistema anterior de empleados con PIN y sesión del
+> dueño en cada teléfono se retiró en la migración 106. El acceso vigente de
+> empleados usa **passkeys (WebAuthn) + vinculación por QR** y sesión cookie
+> HttpOnly de 30 días deslizantes (migración 107). Cada empleado tiene su propia
+> identidad y rol; la cuenta Supabase del dueño nunca se comparte con el
+> teléfono del empleado. Este documento resume el acceso y lo vigente del modo
+> restaurantero (comandas, cocina, impresión y tráfico).
+
+## 0. Acceso de empleados con passkeys (migración 107)
+
+- **Alta**: el dueño/gerente crea al empleado en Ajustes → Negocio → Empleados
+  (nombre + rol). No hay PIN ni contraseña.
+- **Vinculación (una vez por teléfono)**: desde la tarjeta del empleado se genera
+  un QR de un solo uso (10 min, token de 256 bits guardado como SHA-256). El
+  empleado lo abre en su teléfono (`/vincular#t=...`) y activa Face ID / huella:
+  el navegador crea una passkey WebAuthn y el backend guarda solo su clave
+  pública (`empleado_credenciales`).
+- **Login diario**: `/login` → “Soy empleado” → `/empleado` → un toque y Face ID.
+  La passkey es descubrible (sin escribir negocio, usuario ni PIN); el backend
+  emite la cookie HttpOnly `nezzura_empleado_sesion` (SameSite=Lax; Secure en
+  producción; `api.nezzura.digital` y `productos.nezzura.digital` comparten
+  sitio). Duración: 30 días deslizantes (`EMPLEADO_SESION_DIAS`).
+- **Roles y permisos**: `roles_tenant` restaurado; los permisos se exigen en
+  cada request (`dependencies.py`). Cambiar el rol aplica al siguiente request;
+  desactivar/eliminar al empleado o revocar un dispositivo invalida sus sesiones
+  al instante.
+- **Dispositivos**: el dueño/gerente ve los teléfonos vinculados de cada
+  empleado y puede revocarlos. Si el empleado cambia de teléfono, se revoca el
+  anterior y se genera un QR nuevo.
+- **Rutas públicas**: `/login`, `/empleado`, `/vincular`, catálogo y OAuth. El
+  middleware solo usa una bandera no sensible `nezzura_empleado=1` para dejar
+  navegar; la autorización real vive en la cookie HttpOnly y el backend.
 
 ## 1. Comandas y cocina
 
@@ -84,15 +109,30 @@ son en UTC.
   columnas `tenants.modo_empleados` / `tenants.empleado_sesion_horas`; limpia
   `mesas.mesero_nombre`.
 
+- **107** — restaura `roles_tenant` y crea `empleados` (sin PIN),
+  `empleado_credenciales` (passkeys), `empleado_invitaciones` (QR de un solo
+  uso), `desafios_empleado` (retos WebAuthn efímeros) y `sesiones_empleado`
+  (cookie opaca de 30 días). RLS deny-all y sin grants a `anon`/`authenticated`
+  en las tablas de autenticación.
+
 ### Endpoints vigentes
 
+- `GET /auth/empleado/yo`, `POST /auth/empleado/salir`; públicos:
+  `POST /auth/empleado/vincular/opciones|verificar` y
+  `POST /auth/empleado/passkey/opciones|verificar`.
+- `GET/POST /empleados/`, `PATCH/DELETE /empleados/{id}`,
+  `POST /empleados/{id}/invitaciones`,
+  `GET /empleados/{id}/dispositivos`,
+  `DELETE /empleados/{id}/dispositivos/{credencial_id}`.
+- `GET/POST /roles/`, `PATCH/DELETE /roles/{id}`.
 - `POST /mesas/{id}/enviar-cocina` → `{ ok, mesa_id, enviados: ItemMesa[] }`.
 - `POST /mesas/{id}/items` acepta `mesero_nombre` opcional en la raíz del body.
 - `GET/PATCH /inventario/me` (perfil: identidad, contacto, clientes, puntos,
   zona horaria, etc., sin campos de empleados).
 - `GET /trafico/uso`, `GET /almacenamiento/uso`.
 - `PATCH /mcp/conexion/claves/{id}` acepta `limite_llamadas_minuto`.
-- Los endpoints de negocio exigen el JWT del dueño mediante los envoltorios de
+- Los endpoints de negocio exigen sesión válida (JWT del dueño o cookie de
+  empleado) y, cuando aplica, el permiso del rol mediante los envoltorios de
   `dependencies.py` (`requiere_*_tenant`). `tests/test_autorizacion_endpoints.py`
   audita estáticamente que ningún endpoint de negocio quede sin dependencia.
 
@@ -106,10 +146,13 @@ Contratos vigentes: `backend/contracts/mesas.contract.json`,
 - `migrations/091_empleados_y_comanda.sql` (vigente: comanda; su tabla de
   empleados fue eliminada en 106).
 - `migrations/093_limites_trafico.sql`, `095_cerrar_postgrest_datos.sql`,
-  `106_eliminar_empleados_actuales.sql`.
+  `106_eliminar_empleados_actuales.sql`, `107_empleados_passkeys_y_roles.sql`.
 - `database/mesas.py`, `routers/mesas.py`, `schemas/mesas.py`,
   `database/ventas.py` (libera la mesa al cobrar).
 - `database/trafico.py`, `routers/trafico.py`.
+- `database/empleados.py`, `database/roles.py`, `database/auth_empleado.py`.
+- `routers/empleados.py`, `routers/roles.py`, `routers/auth_empleado.py`.
+- `schemas/empleados.py`, `schemas/roles.py`, `migrations/107_empleados_passkeys_y_roles.sql`.
 - `database/tenants.py`, `schemas/inventario.py`.
 - `dependencies.py`, `main.py`.
 - `tests/test_autorizacion_endpoints.py`.
@@ -121,6 +164,11 @@ Contratos vigentes: `backend/contracts/mesas.contract.json`,
 - `src/components/mesas/PosRestaurante.tsx`, `PanelMesa.tsx`,
   `ParrillaMesas.tsx`, `VistaCocina.tsx`.
 - `src/hooks/useMesas.ts`, `src/hooks/usePosCarrito.ts`.
+- `src/app/empleado/page.tsx`, `src/app/vincular/page.tsx`,
+  `src/contexts/EmpleadoContext.tsx`, `src/lib/webauthn.ts`,
+  `src/lib/sesion-empleado.ts`, `src/lib/api/authEmpleado.ts`,
+  `src/lib/api/empleados.ts`, `src/lib/api/roles.ts`,
+  `src/components/empleados/*`, `src/components/personalizacion/CardEmpleados.tsx`.
 - `src/types/trafico.ts`, `src/hooks/useTrafico.ts`,
   `src/components/ui/TrafficMeter.tsx`,
   `src/components/personalizacion/CardTrafico.tsx`.
@@ -146,5 +194,6 @@ Contratos vigentes: `backend/contracts/mesas.contract.json`,
   navegador.
 - Sin división de mesas/cuentas separadas ni unión de mesas.
 - Cocina sin pantalla interactiva propia: `VistaCocina` es de solo lectura.
-- El acceso de empleados con passkeys y dispositivos vinculados queda pendiente
-  para la siguiente fase.
+- El acceso de empleados con passkeys y dispositivos vinculados funciona solo
+  con conexión (la cookie y la verificación WebAuthn viven en el servidor); el
+  modo offline no ofrece login de empleados.

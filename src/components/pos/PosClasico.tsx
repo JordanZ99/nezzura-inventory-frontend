@@ -14,6 +14,7 @@ import { useState } from "react"
 import { ToastBanner } from "@/components/ui/Toast"
 import Icon from "@/components/ui/Icon"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
 import { usePosCarrito } from "@/hooks/usePosCarrito"
@@ -31,6 +32,7 @@ import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 
 export default function PosClasico() {
     const { tenant } = useTenant()
+    const { empleado, modoEmpleados, salir } = useEmpleado()
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
 
@@ -92,6 +94,29 @@ export default function PosClasico() {
                     >
                         <Icon name="Plus" size={15} /> Venta libre
                     </button>
+                    {empleado?.nombre && (
+                        <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
+                            <Icon name="UserRound" size={13} />
+                            {empleado.nombre}
+                        </span>
+                    )}
+                    {modoEmpleados && empleado && (
+                        <button
+                            type="button"
+                            onClick={() => void salir().then(() => window.location.assign("/empleado"))}
+                            title="Cerrar sesión de empleado y cambiar de turno"
+                            aria-label="Cambiar empleado"
+                            style={{
+                                display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px",
+                                borderRadius: 10, border: "1px solid var(--border-primary)",
+                                background: "var(--bg-card2)", color: "var(--text-main)",
+                                fontWeight: 700, fontSize: "0.74rem", cursor: "pointer",
+                            }}
+                        >
+                            <Icon name="LogOut" size={13} />
+                            <span className="hidden sm:inline">Cambiar empleado</span>
+                        </button>
+                    )}
                 </div>
             </header>
 

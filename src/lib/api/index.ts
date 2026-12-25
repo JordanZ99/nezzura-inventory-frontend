@@ -22,6 +22,8 @@ import { turnosApi } from "./turnos"
 import { terminalesApi } from "./terminales"
 import { statsApi } from "./stats"
 import { mesasApi } from "./mesas"
+import { empleadosApi } from "./empleados"
+import { rolesApi } from "./roles"
 import { traficoApi } from "./trafico"
 import { clientesApi } from "./clientes"
 import { conteosApi } from "./conteos"
@@ -52,6 +54,8 @@ export * from "./turnos"
 export * from "./terminales"
 export * from "./stats"
 export * from "./mesas"
+export * from "./empleados"
+export * from "./roles"
 export * from "./trafico"
 export * from "./clientes"
 export * from "./conteos"
@@ -309,6 +313,9 @@ export const api = {
     ...conModoDoble(terminalesApi, terminalesLocalAdapt),
     ...conModoDoble(statsApi, statsLocalAdapt),
     ...conModoDoble(mesasApi, mesasLocalAdapt),
+    // Empleados/roles son solo-nube: el acceso con passkey requiere backend.
+    ...conModoDoble(empleadosApi),
+    ...conModoDoble(rolesApi),
     // Tráfico: contadores durables del servidor; en Modo Local no existe
     // medidor (responde pendiente y la UI lo oculta).
     ...conModoDoble(traficoApi),

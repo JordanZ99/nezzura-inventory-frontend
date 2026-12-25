@@ -17,10 +17,13 @@ import { Modal } from "@/components/ui/Modal"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { useTurnos } from "@/hooks/useTurnos"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { fmtMoneda, fmtFechaHora } from "@/lib/formato"
 
-/** Corte de caja dentro del POS (abrir/cerrar turno y corregir arqueos). */
+/** Corte de caja dentro del POS: solo para roles con permiso `turnos`. */
 export default function TurnoPos() {
+    const { puede } = useEmpleado()
+    if (!puede("turnos")) return null
     return <TurnoPosContenido />
 }
 

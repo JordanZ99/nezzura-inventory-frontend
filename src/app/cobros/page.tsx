@@ -20,6 +20,7 @@ import GestionCuotas from "@/components/cobros/GestionCuotas"
 import GestionPlanes from "@/components/cobros/GestionPlanes"
 import ModalWhatsApp from "@/components/cobros/ModalWhatsApp"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { abrirWhatsApp, textoRecordatorio, textoRecibo } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
 import { api } from "@/lib/api"
@@ -60,7 +61,9 @@ function Cobros() {
     const { mostrarMsg } = useToast()
     const { tenant } = useTenant()
     // La configuración de intereses moratorios vive en PATCH /inventario/me
-    // (permiso `ajustes`): el dueño tiene acceso completo tras la migración 106.
+    // (permiso `ajustes`): ocultar el botón si el rol activo no lo tiene.
+    const { puede } = useEmpleado()
+    const puedeAjustes = puede("ajustes")
     const [tab, setTab] = useState<Tab>("cobros")
     const [periodo, setPeriodo] = useState(periodoActual())
     const [soloPendientes, setSoloPendientes] = useState(false)
@@ -485,15 +488,17 @@ function Cobros() {
                                 Todos
                             </button>
                             <div style={{ flex: 1 }} />
-                            <button onClick={abrirConfigMora} title="Intereses moratorios"
-                                style={{
-                                    padding: "9px 12px", borderRadius: 10, border: "none", cursor: "pointer",
-                                    background: "var(--bg-card2)", color: "var(--text-main)",
-                                    display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 800,
-                                }}>
-                                <Icon name="Percent" size={15} />
-                                Moratorios
-                            </button>
+                            {puedeAjustes && (
+                                <button onClick={abrirConfigMora} title="Intereses moratorios"
+                                    style={{
+                                        padding: "9px 12px", borderRadius: 10, border: "none", cursor: "pointer",
+                                        background: "var(--bg-card2)", color: "var(--text-main)",
+                                        display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 800,
+                                    }}>
+                                    <Icon name="Percent" size={15} />
+                                    Moratorios
+                                </button>
+                            )}
                             <button onClick={generarMes}
                                 style={{
                                     padding: "9px 14px", borderRadius: 10, border: "none", cursor: "pointer",

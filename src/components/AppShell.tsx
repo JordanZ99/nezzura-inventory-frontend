@@ -1,34 +1,40 @@
 "use client"
 // ==============================================================================
 // src/components/AppShell.tsx
-// Shell del layout: sidebar, bottom-nav, medidores y botón logout.
+// Shell del layout: sidebar, bottom-nav, medidores y logout.
 //
-// La sesión de empleado/PIN anterior se retiró (migración 106): el menú es el
-// clásico por giro y el único cierre de sesión es el de Supabase.
+// Identidades (migración 107):
+//   - Dueño/admin (Supabase): menú clásico completo.
+//   - Empleado (passkey, cookie HttpOnly): el menú sigue el orden de
+//     `empleado.interfaz`; si su rol no incluye una sección, redirige a su
+//     `inicio` o a la primera sección permitida. El servidor revalida permisos.
 //
-// Se oculta completamente en /login, /demo y en el catálogo público.
+// En /login, /empleado, /vincular, demo y catálogo público no se pinta shell.
 // ==============================================================================
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import Icon from "@/components/ui/Icon"
-import { supabase } from "@/lib/supabase"
 import { obtenerTemaGestor } from "@/lib/temas"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useModulo } from "@/hooks/useModulo"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirModoOffline } from "@/lib/local/hibrido"
 import { salirDemo } from "@/lib/local/demo"
+import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
 import MobileBottomNav from "@/components/MobileBottomNav"
+import { CargandoPantalla } from "@/components/ui/Loader"
+import type { SeccionInterfaz } from "@/types"
 
-type NavItem = {
+interface NavItem {
     href: string
     icon: string
     label: string
-    seccion: string
+    seccion: SeccionInterfaz
 }
 
 /** Construye los ítems de menú disponibles para las secciones del sistema. */
@@ -50,6 +56,8 @@ function navsPorSeccion(esServicios: boolean): Record<string, NavItem> {
     }
 }
 
+const RUTAS_SIN_SHELL = ["/login", "/empleado", "/vincular", "/demo"]
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
     const router = useRouter()
@@ -61,28 +69,88 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         } catch (e) { }
     }, [])
 
-    const isLoginPage = pathname === "/login"
-    const isCatalogo = pathname.startsWith("/catalogo")
-    const isDemoPage = pathname === "/demo"
+    const isPublic =
+        RUTAS_SIN_SHELL.some(r => pathname === r || pathname.startsWith(`${r}/`)) ||
+        pathname.startsWith("/catalogo")
     const { tenant } = useTenant()
     const esServicios = useModulo("cobros")
+    const { empleado, cargando: cargandoEmpleado, modoEmpleados, salir } = useEmpleado()
 
     // El modo demo vive en localStorage/cookie: se lee tras montar para no
     // romper la hidratación (en el servidor siempre no hay demo).
     const [esDemo, setEsDemo] = useState(false)
     useEffect(() => {
-        setEsDemo(!isLoginPage && !isCatalogo && !isDemoPage && obtenerModo() === "demo")
-    }, [pathname, isLoginPage, isCatalogo, isDemoPage])
+        setEsDemo(!isPublic && obtenerModo() === "demo")
+    }, [pathname, isPublic])
 
-    // ── Menú clásico por giro ──
+    // ── Interfaz permitida ──
+    // "Empleados" vive en Ajustes → Negocio; un rol con permiso `empleados`
+    // necesita Ajustes aunque no tenga `ajustes`.
+    const interfazRolBase: SeccionInterfaz[] = (empleado?.interfaz ?? []).filter(s => s !== "empleados")
+    const puedeEmpleados = Boolean(empleado?.es_propietario || empleado?.permisos?.empleados)
+    const interfazConAjustes: SeccionInterfaz[] = puedeEmpleados && !interfazRolBase.includes("ajustes")
+        ? [...interfazRolBase, "ajustes"]
+        : interfazRolBase
+    const interfaz: SeccionInterfaz[] = esServicios
+        ? interfazConAjustes
+        : interfazConAjustes.filter(s => s !== "cobros")
+    const permiteEstadisticas = interfaz.includes("estadisticas") || interfaz.includes("gastos")
+    const seccionPermitida = (seccion: SeccionInterfaz): boolean => {
+        if (seccion === "empleados") return puedeEmpleados
+        return seccion === "estadisticas" ? permiteEstadisticas : interfaz.includes(seccion)
+    }
+
+    let destinoInicio = "/"
+    if (modoEmpleados && empleado && interfaz.length > 0) {
+        let inicio = empleado.inicio || "/"
+        if (inicio === "/gastos" || inicio.startsWith("/gastos/")) inicio = "/estadisticas?tab=gastos"
+        const seccionInicio = seccionDeRuta(inicio.split("?")[0])
+        if (seccionInicio && seccionPermitida(seccionInicio)) {
+            destinoInicio = inicio
+        } else {
+            destinoInicio = rutaDeSeccion(interfaz[0])
+        }
+    }
+
+    // Clave de la sesión para el aterrizaje único en la pantalla de inicio.
+    const claveSesion = empleado
+        ? `${empleado.id}:${empleado.nombre}:${empleado.inicio}`
+        : ""
+    const ultimoInicioAplicado = useRef<string | null>(null)
+
+    useEffect(() => {
+        if (!modoEmpleados || !empleado) ultimoInicioAplicado.current = null
+    }, [modoEmpleados, empleado])
+
+    useEffect(() => {
+        if (isPublic || !modoEmpleados || cargandoEmpleado || !empleado) return
+        if (interfaz.length === 0) return
+
+        // 1) Aterrizar en la pantalla de inicio del rol UNA vez tras el login.
+        if (pathname === "/" && destinoInicio !== "/" && ultimoInicioAplicado.current !== claveSesion) {
+            ultimoInicioAplicado.current = claveSesion
+            router.replace(destinoInicio)
+            return
+        }
+
+        // 2) Ruta de una sección no incluida en la interfaz del rol → a su inicio.
+        const seccionActual = seccionDeRuta(pathname)
+        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
+            router.replace(destinoInicio)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname, empleado, modoEmpleados, cargandoEmpleado, destinoInicio, claveSesion, router, isPublic])
+
+    // ── Menú: clásico por giro (dueño) o por rol (empleado) ──
     const mapaNav = navsPorSeccion(esServicios)
-    const navClasico: string[] = esServicios
+    const navClasico: SeccionInterfaz[] = esServicios
         ? ["pos", "inventario", "estadisticas", "ordenes", "cobros", "ajustes"]
         : ["pos", "inventario", "estadisticas", "ajustes"]
-    const seccionesNav: string[] = []
-    for (const s of navClasico) {
-        // "gastos" ahora es una pestaña dentro de Estadísticas.
-        const destino = s === "gastos" ? "estadisticas" : s
+    const seccionesBrutas: SeccionInterfaz[] = modoEmpleados && empleado ? interfaz : navClasico
+    const seccionesNav: SeccionInterfaz[] = []
+    for (const s of seccionesBrutas) {
+        if (s === "empleados") continue
+        const destino: SeccionInterfaz = s === "gastos" ? "estadisticas" : s
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
     }
     const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
@@ -91,33 +159,74 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const empresa = tenant?.empresa || "..."
 
     async function handleLogout() {
-        // ── DEMO: sin sesión que cerrar; se sale del modo demo (los datos
-        // ficticios de este navegador se conservan para la próxima visita). ──
         if (obtenerModo() === "demo") {
             salirDemo()
             window.location.assign("/login")
             return
         }
-        // ── OFFLINE HÍBRIDO: no hay sesión Supabase que cerrar mientras se
-        // opera offline; se SALE del modo limpiando el flag (los datos del
-        // negocio quedan en el aparato) y se vuelve al login normal. ──
         if (obtenerModo() === "local") {
             salirModoOffline()
             router.replace("/login")
             return
         }
-        await supabase.auth.signOut()
+        await salir()
         router.replace("/login")
+    }
+
+    async function cambiarEmpleado() {
+        await salir()
+        window.location.assign("/empleado")
+    }
+
+    // En login, empleado, vincular, demo y catálogo público: solo children.
+    if (isPublic) {
+        return <>{children}</>
+    }
+
+    // Esperando identidad al cargar la app (dueño o empleado).
+    if (cargandoEmpleado) {
+        return (
+            <CargandoPantalla
+                mensaje="Cargando…"
+                fondo="var(--gradient-1)"
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
+        )
+    }
+
+    if (modoEmpleados && !empleado) {
+        return (
+            <CargandoPantalla
+                mensaje="Redirigiendo…"
+                fondo="var(--gradient-1)"
+                colorTexto="#fff"
+                colorBarra="#fff"
+                fondoBarra="rgba(255,255,255,0.25)"
+            />
+        )
+    }
+
+    // Ruta de una sección no permitida para el rol: loader mientras redirige.
+    if (modoEmpleados && empleado && interfaz.length > 0) {
+        const seccionActual = seccionDeRuta(pathname)
+        if (seccionActual && !seccionPermitida(seccionActual) && pathname !== destinoInicio) {
+            return (
+                <CargandoPantalla
+                    mensaje="Redirigiendo…"
+                    fondo="var(--gradient-1)"
+                    colorTexto="#fff"
+                    colorBarra="#fff"
+                    fondoBarra="rgba(255,255,255,0.25)"
+                />
+            )
+        }
     }
 
     function isActive(href: string): boolean {
         if (href === "/") return pathname === "/"
         return pathname === href || pathname.startsWith(`${href}/`)
-    }
-
-    // En login, demo y catálogo público: solo children (sin sidebar)
-    if (isLoginPage || isCatalogo || isDemoPage) {
-        return <>{children}</>
     }
 
     return (
@@ -237,9 +346,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     ))}
                 </nav>
 
-                {/* Almacenamiento en el sidebar; el tráfico del negocio se
-                    consulta en la página de Almacenamiento junto al uso de
-                    espacio, no en la barra lateral. */}
+                {/* Almacenamiento en el sidebar */}
                 <div style={{ marginTop: "auto", paddingTop: 20 }}>
                     {!esDemo && <StorageMeter />}
                 </div>
@@ -252,6 +359,48 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     flexDirection: "column",
                     gap: 8,
                 }}>
+                    {/* Empleado activo + cambio rápido de turno */}
+                    {modoEmpleados && empleado && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 2 }}>
+                            <div style={{
+                                display: "flex", alignItems: "center", gap: 8,
+                                padding: "8px 10px", borderRadius: 10,
+                                background: "var(--layout-hover, var(--primary-soft))",
+                            }}>
+                                <Icon name="UserRound" size={15} color="var(--layout-text, var(--primary-icons))" />
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{
+                                        margin: 0, fontSize: "0.78rem", fontWeight: 800,
+                                        color: "var(--layout-text, var(--primary-icons))",
+                                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                                    }}>
+                                        {empleado.nombre}
+                                    </p>
+                                    <p style={{
+                                        margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
+                                        color: "var(--layout-muted, var(--primary-light))",
+                                    }}>
+                                        {empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => void cambiarEmpleado()}
+                                style={{
+                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                    width: "100%", padding: "9px 12px",
+                                    background: "none",
+                                    border: "1.5px dashed var(--layout-border, var(--border-primary))",
+                                    borderRadius: 12,
+                                    color: "var(--layout-text, var(--primary-icons))",
+                                    fontSize: "0.75rem", fontWeight: 700, cursor: "pointer",
+                                }}
+                            >
+                                <Icon name="ArrowLeftRight" size={14} />
+                                Cambiar empleado
+                            </button>
+                        </div>
+                    )}
                     <button
                         id="btn-logout"
                         onClick={handleLogout}
@@ -290,8 +439,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </aside>
 
             {/* ── Contenido principal ── */}
-            {/* El padding inferior vive en .app-main (globals.css): el home del
-                POS lo anula en escritorio para usar 100dvh sin hueco inferior. */}
             <main className={`app-main md:ml-[240px] ${pathname === "/" && !esServicios ? "app-main--pos" : ""}`} style={{
                 flex: 1,
                 minWidth: 0,
@@ -301,8 +448,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {children}
             </main>
 
-            {/* Alertas móviles: tráfico (arriba) y almacenamiento (abajo), solo
-                aparecen al cruzar los umbrales; nunca estorban al POS */}
+            {/* Alertas móviles: tráfico (arriba) y almacenamiento (abajo) */}
             {!esDemo && (
                 <div className="md:hidden">
                     <TrafficMeter modo="alerta" />
@@ -310,7 +456,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
             )}
 
-            {/* ── Bottom Navigation móvil con efecto Liquid Bulge ── */}
+            {/* Salida rápida de empleado en móvil (la sidebar no se ve) */}
+            {modoEmpleados && empleado && (
+                <button
+                    type="button"
+                    className="md:hidden"
+                    onClick={() => void cambiarEmpleado()}
+                    aria-label="Cambiar empleado"
+                    style={{
+                        position: "fixed", right: 12,
+                        bottom: "calc(env(safe-area-inset-bottom, 0px) + 68px)",
+                        zIndex: 140, display: "inline-flex", alignItems: "center", gap: 6,
+                        padding: "8px 12px", borderRadius: 999,
+                        border: "1px solid var(--border-primary)",
+                        background: "var(--bg-card)", color: "var(--primary-dark)",
+                        fontWeight: 800, fontSize: "0.72rem",
+                        boxShadow: "0 6px 18px rgba(0,0,0,0.18)", cursor: "pointer",
+                    }}
+                >
+                    <Icon name="LogOut" size={13} />
+                    Cambiar empleado
+                </button>
+            )}
+
+            {/* ── Bottom Navigation móvil ── */}
             <MobileBottomNav items={nav} pathname={pathname} />
 
         </div>

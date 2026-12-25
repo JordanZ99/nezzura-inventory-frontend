@@ -14,10 +14,12 @@ import { api, descargarDatosJson, descargarDatosXlsx } from "@/lib/api"
 import { obtenerModo } from "@/lib/local/modo"
 import { salirDemo } from "@/lib/local/demo"
 import { exportarJson, exportarCsv } from "@/lib/local/repos/copia"
+import { salirModoOffline } from "@/lib/local/hibrido"
 import { useToast } from "@/components/ui/Toast"
 import { useQueryClient } from "@tanstack/react-query"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { CLAVES_CONTACTO } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import type { ContactoNegocio } from "@/types"
 
 const CONTACTO_VACIO: ContactoNegocio = {
@@ -43,6 +45,7 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const router = useRouter()
+    const { salir } = useEmpleado()
 
     // Email del usuario (y flag de carga del bloque de cuenta)
     const [cargando, setCargando] = useState(true)
@@ -80,9 +83,18 @@ export function usePersonalizacionCuenta({ tenant, actualizar }: UsePersonalizac
             window.location.assign("/login")
             return
         }
-        // Cierra la sesión de Supabase del negocio (única credencial desde la
-        // migración 106; ya no existe sesión de empleado que revocar).
-        await supabase.auth.signOut()
+        if (obtenerModo() === "local") {
+            salirModoOffline()
+            window.location.assign("/login")
+            return
+        }
+        // Cierra la sesión activa: passkey de empleado (revoca cookie en
+        // servidor) o Supabase del dueño. El contexto distingue el tipo.
+        try {
+            await salir()
+        } catch {
+            // Igual navegamos a /login; la cookie/flag local ya se limpió.
+        }
         router.replace("/login")
     }
 

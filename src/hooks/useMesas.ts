@@ -10,10 +10,12 @@ import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { api, type Mesa, type ItemCarrito, type ItemMesa } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useToast } from "@/components/ui/Toast"
 
 export function useMesas() {
     const { tenant } = useTenant()
+    const { empleado } = useEmpleado()
     const { mostrarMsg } = useToast()
     const queryClient = useQueryClient()
     const tenantId = tenant?.tenant_id
@@ -88,9 +90,9 @@ export function useMesas() {
         notas?: string
     }[]) {
         try {
-            // Sin sistema de empleados activo no hay nombre de mesero que
-            // guardar; el backend conserva `mesero_nombre` por si llega vacío.
-            await api.agregarItems(mesaDestino, items)
+            // Snapshot del mesero que abre la orden (el backend solo lo guarda
+            // si la mesa aún no tenía uno; si no hay empleado queda vacío).
+            await api.agregarItems(mesaDestino, items, empleado?.nombre)
             invalidar()
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)

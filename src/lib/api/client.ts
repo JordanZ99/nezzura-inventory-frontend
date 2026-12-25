@@ -2,23 +2,51 @@ import { supabase } from "@/lib/supabase"
 import { API_URL } from "@/lib/config"
 import type { RangoFechas } from "@/types"
 import { obtenerModo } from "@/lib/local/modo"
+import {
+    limpiarBanderaEmpleado,
+    notificarSesionEmpleadoPerdida,
+    tieneBanderaEmpleado,
+} from "@/lib/sesion-empleado"
 
 // Alias histórico para los módulos que ya importan BASE_URL desde la API.
 export const BASE_URL = API_URL
 
 /**
- * Obtiene el JWT de Supabase de la cuenta del negocio (dueño). Es la única
- * credencial que viaja al backend: el sistema anterior de sesión de empleado y
- * cabecera X-Empleado-Sesion se retiró en la migración 106.
+ * Cabecera del dueño/admin (JWT de Supabase). El empleado no tiene sesión
+ * Supabase: su credencial es la cookie HttpOnly `nezzura_empleado_sesion`
+ * que el navegador envía sola con `credentials: "include"`.
  */
 export async function getAuthHeaders(): Promise<Record<string, string>> {
     // La cuenta demo es 100 % local: nunca debe adjuntar el JWT real de una
     // sesión Supabase que estuviera abierta en el mismo navegador.
     if (obtenerModo() === "demo") return {}
+    // Un teléfono de empleado nunca manda el JWT del dueño aunque quedara una
+    // sesión Supabase vieja: su credencial es la cookie HttpOnly de empleado.
+    if (tieneBanderaEmpleado()) return {}
     const { data } = await supabase.auth.getSession()
     const token = data.session?.access_token
     if (!token) return {}
     return { Authorization: `Bearer ${token}` }
+}
+
+const CODIGOS_SESION_EMPLEADO = new Set([
+    "SESION_EMPLEADO_REQUERIDA",
+    "SESION_EMPLEADO_EXPIRADA",
+])
+
+/** Si el backend rechazó la cookie de empleado, limpia bandera y avisa. */
+function manejarSesionEmpleadoPerdida(
+    status: number,
+    codigo: string | undefined,
+    authHeader: string | undefined,
+): void {
+    if (status !== 401) return
+    if (!tieneBanderaEmpleado()) return
+    // Solo si la petición iba como empleado (sin JWT de dueño).
+    if (authHeader) return
+    if (codigo && !CODIGOS_SESION_EMPLEADO.has(codigo)) return
+    limpiarBanderaEmpleado()
+    notificarSesionEmpleadoPerdida()
 }
 
 /**
@@ -83,6 +111,7 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
     try {
         res = await fetch(`${BASE_URL}${path}`, {
             ...options,
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
                 ...authHeaders,
@@ -124,6 +153,7 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
             const retryAfter = res.headers.get("Retry-After")
             if (retryAfter && /^\d+$/.test(retryAfter.trim())) reintentarEn = Number(retryAfter)
         }
+        manejarSesionEmpleadoPerdida(res.status, codigo, authHeaders.Authorization)
         throw new ApiError(errStr, {
             status: res.status, codigo, sqlstate,
             bucket, motivo, reintentar_en: reintentarEn,
@@ -211,19 +241,22 @@ async function descargarArchivo(path: string, fallback: string): Promise<void> {
     const authHeaders = await getAuthHeaders()
     let res: Response
     try {
-        res = await fetch(`${BASE_URL}${path}`, { headers: authHeaders })
+        res = await fetch(`${BASE_URL}${path}`, { headers: authHeaders, credentials: "include" })
     } catch {
         throw new Error("No se pudo conectar con el servidor — espera unos segundos e intenta de nuevo")
     }
     if (!res.ok) {
         let detail = "Error al descargar"
+        let codigo: string | undefined
         try {
             const err = await res.json()
             detail = detalleATexto(err.detail) || err.mensaje || detail
+            if (typeof err.codigo === "string") codigo = err.codigo
         } catch {
             // ignore
         }
-        throw new ApiError(detail, { status: res.status })
+        manejarSesionEmpleadoPerdida(res.status, codigo, authHeaders.Authorization)
+        throw new ApiError(detail, { status: res.status, codigo })
     }
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)

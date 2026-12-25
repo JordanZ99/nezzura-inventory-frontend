@@ -22,7 +22,10 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_ROUTES = ["/login", "/demo", "/catalogo", "/restablecer", "/oauth"]
+const PUBLIC_ROUTES = ["/login", "/demo", "/catalogo", "/restablecer", "/oauth", "/empleado", "/vincular"]
+// Bandera no sensible en el dominio del frontend; la sesión real es una cookie
+// HttpOnly en el dominio de la API que el middleware no puede ver.
+const COOKIE_BANDERA_EMPLEADO = "nezzura_empleado"
 
 // Cookie de sesión de @supabase/ssr: 'sb-<ref>-auth-token'; cuando el valor
 // excede el límite de tamaño se particiona como 'sb-<ref>-auth-token.0', '.1'…
@@ -46,6 +49,12 @@ export function middleware(request: NextRequest) {
     // (la AppShell/TenantContext del cliente validan el modo real)
     const modoCookie = request.cookies.get("nezzura_modo")?.value
     if (modoCookie === "local" || modoCookie === "demo") {
+        return NextResponse.next()
+    }
+
+    // ── SESIÓN DE EMPLEADO (passkey): deja navegar; la API valida la cookie
+    // HttpOnly en cada request y el backend es la frontera real. ──
+    if (request.cookies.get(COOKIE_BANDERA_EMPLEADO)?.value === "1") {
         return NextResponse.next()
     }
 

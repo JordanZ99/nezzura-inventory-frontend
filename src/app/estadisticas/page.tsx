@@ -23,6 +23,7 @@ import VentasTab from "@/components/estadisticas/VentasTab"
 import TabCRM from "@/components/estadisticas/TabCRM"
 import TabHistorialCambios from "@/components/estadisticas/TabHistorialCambios"
 import { useTenant } from "@/contexts/TenantContext"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { useEstadisticasDatos } from "@/hooks/useEstadisticasDatos"
 import { rangoDeDates, useEstadisticasRango } from "@/hooks/useEstadisticasRango"
 import { useEstadisticasCalculos } from "@/hooks/useEstadisticasCalculos"
@@ -51,10 +52,9 @@ const TABS_PANEL: { id: TabPanel; label: string; icon: string }[] = [
 
 export default function Estadisticas() {
     const { tenant } = useTenant()
-    // El sistema de roles se retiró (migración 106): el dueño ve todas las
-    // pestañas; se conservan los flags para no reescribir los consumidores.
-    const puedeEstadisticas = true
-    const puedeGastos = true
+    const { puede } = useEmpleado()
+    const puedeEstadisticas = puede("estadisticas")
+    const puedeGastos = puede("gastos")
     const empresa = tenant?.empresa || "..."
 
     // El Registro de actividad es del backend (solo-nube): se oculta en modo

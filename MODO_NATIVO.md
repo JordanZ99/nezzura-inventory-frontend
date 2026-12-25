@@ -80,10 +80,10 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   «hoy» y «este mes» nunca quedan vacíos. El seed no se regenera al cambiar
   de día, así que los cambios locales sobreviven.
 - **Alcance**: funcionan POS, inventario, estadísticas (sin pestaña Registro:
-  la actividad es del backend), gastos, CRM y ajustes en su versión local. El
-  sistema anterior de empleados/PIN/roles se retiró (migración 106), así que no
-  hay flujos de login de empleados en demo ni en la nube. Se ocultan en modo
-  demo el modo offline híbrido (sync),
+  la actividad es del backend), gastos, CRM y ajustes en su versión local. En
+  demo no hay login de empleados con passkey (se valida en el servidor); en la
+  nube está disponible desde la migración 107. Se ocultan en modo demo el modo
+  offline híbrido (sync),
   Conector IA/MCP, medidor de tráfico, almacenamiento y publicar catálogo.
 - **Imágenes**: SVG `data:` locales generados en `demo/imagenes/`
   (`bolsas.ts`, `molidos.ts`, `bebidas.ts`, `insumos.ts`, `accesorios.ts`,
