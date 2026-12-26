@@ -46,6 +46,7 @@ interface Props {
         categoria?: string
     }[]) => Promise<void>
     quitarItem: (mesaId: string, itemId: string) => Promise<void>
+    editarNotas: (mesaId: string, itemId: string, notas: string) => Promise<void>
     pedirCuenta: (mesaId: string) => Promise<void>
     regresarAOcupada: (mesaId: string) => Promise<void>
     cancelarOrden: (mesaId: string) => Promise<void>
@@ -106,8 +107,12 @@ function haceCuanto(abiertaEn: string | null | undefined): string {
     return `abierta hace ${Math.floor(mins / 60)} h ${mins % 60} min`
 }
 
-/** Un renglón de la cuenta, con su estado y botón de quitar. */
-function RenglonOrden({ it, onQuitar }: { it: ItemMesa; onQuitar: (it: ItemMesa) => void }) {
+/** Un renglón de la cuenta, con su estado, nota y botones de nota/quitar. */
+function RenglonOrden({ it, onQuitar, onNota }: {
+    it: ItemMesa
+    onQuitar: (it: ItemMesa) => void
+    onNota: (it: ItemMesa) => void
+}) {
     const guardando = esTemporal(it.id)
     const nombre = it.descripcion || it.producto
     const estado = guardando ? "Guardando…" : it.enviado_en ? "En cocina" : "Por ordenar"
@@ -137,6 +142,26 @@ function RenglonOrden({ it, onQuitar }: { it: ItemMesa; onQuitar: (it: ItemMesa)
             <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "var(--primary-dark)", whiteSpace: "nowrap" }}>
                 {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}
             </span>
+            {/* Nota para cocina ("sin cebolla", "extra queso"...). */}
+            <button
+                type="button"
+                onClick={() => onNota(it)}
+                disabled={guardando}
+                aria-label={it.notas?.trim() ? `Editar nota de ${nombre}` : `Agregar nota a ${nombre}`}
+                title={guardando ? "Guardando platillo…" : it.notas?.trim() ? "Editar nota" : "Agregar nota"}
+                style={{
+                    width: 40, height: 40, flexShrink: 0,
+                    display: "grid", placeItems: "center",
+                    borderRadius: 10,
+                    border: it.notas?.trim() ? "1px solid var(--primary-mid)" : "1px solid var(--border-light)",
+                    background: it.notas?.trim() ? "var(--primary-soft)" : "var(--bg-card2)",
+                    color: it.notas?.trim() ? "var(--primary-dark)" : "var(--text-muted)",
+                    cursor: guardando ? "default" : "pointer",
+                    opacity: guardando ? 0.4 : 1,
+                }}
+            >
+                <Icon name="Pencil" size={16} />
+            </button>
             {/* Área táctil amplia (40px) para no fallar con el dedo. */}
             <button
                 type="button"
@@ -160,11 +185,15 @@ function RenglonOrden({ it, onQuitar }: { it: ItemMesa; onQuitar: (it: ItemMesa)
     )
 }
 
-function ListaRenglones({ items, onQuitar }: { items: ItemMesa[]; onQuitar: (it: ItemMesa) => void }) {
+function ListaRenglones({ items, onQuitar, onNota }: {
+    items: ItemMesa[]
+    onQuitar: (it: ItemMesa) => void
+    onNota: (it: ItemMesa) => void
+}) {
     return (
         <ul style={{ display: "flex", flexDirection: "column", margin: 0, padding: 0 }}>
             {items.map(it => (
-                <RenglonOrden key={it.id} it={it} onQuitar={onQuitar} />
+                <RenglonOrden key={it.id} it={it} onQuitar={onQuitar} onNota={onNota} />
             ))}
         </ul>
     )
@@ -173,17 +202,20 @@ function ListaRenglones({ items, onQuitar }: { items: ItemMesa[]; onQuitar: (it:
 export function PanelMesa({
     mesa, categorias, categoriaSeleccionada, setCategoriaSeleccionada, busqueda, setBusqueda,
     ordenamiento, setOrdenamiento, cargandoMenu, productosFiltrados, relacionImagen,
-    agregarItems, quitarItem, pedirCuenta, regresarAOcupada, cancelarOrden,
+    agregarItems, quitarItem, editarNotas, pedirCuenta, regresarAOcupada, cancelarOrden,
     onEnviarCocina, onReimprimirComanda, onImprimirCuenta, puedeCancelar, onCobrar, onVolver,
 }: Props) {
     const [modalVariacion, setModalVariacion] = useState<{ visible: boolean; prod: Producto | null }>({ visible: false, prod: null })
     const [modalLibre, setModalLibre] = useState(false)
     const [confirmarCancelar, setConfirmarCancelar] = useState(false)
     const [itemAQuitar, setItemAQuitar] = useState<ItemMesa | null>(null)
-    const [confirmarCobroPendiente, setConfirmarCobroPendiente] = useState(false)
+    const [notaEditando, setNotaEditando] = useState<{ item: ItemMesa; texto: string } | null>(null)
     const [enviandoCocina, setEnviandoCocina] = useState(false)
     const [cuentaAbierta, setCuentaAbierta] = useState(false)
     const idTituloCuenta = useId()
+    const idTituloNota = useId()
+    const idInputNota = useId()
+    const idAyudaNota = useId()
 
     const items = mesa.items || []
     const total = items.reduce((a, it) => a + Number(it.cantidad) * Number(it.precio_unitario), 0)
@@ -217,15 +249,26 @@ export function PanelMesa({
         void quitarItem(mesa.id, it.id)
     }
 
+    function manejarNota(it: ItemMesa) {
+        if (esTemporal(it.id)) return
+        // Si venimos del sheet, se cierra para que el modal de nota quede encima
+        // (ambos son <dialog> nativos en top layer).
+        setCuentaAbierta(false)
+        setNotaEditando({ item: it, texto: it.notas ?? "" })
+    }
+
+    function guardarNota() {
+        if (!notaEditando) return
+        const { item, texto } = notaEditando
+        setNotaEditando(null)
+        void editarNotas(mesa.id, item.id, texto)
+    }
+
     function solicitarCobrar() {
         if (items.length === 0) return
-        // Si quedan platillos sin ordenar, se avisa antes de cobrar: si no se
-        // ordenaron, cocina nunca los verá.
-        if (porOrdenar > 0) {
-            setCuentaAbierta(false)
-            setConfirmarCobroPendiente(true)
-            return
-        }
+        // La UI solo muestra Cobrar cuando ya no hay pendientes por ordenar;
+        // este guard evita cualquier cobro accidental si llegara el caso.
+        if (porOrdenar > 0) return
         setCuentaAbierta(false)
         void onCobrar()
     }
@@ -312,21 +355,43 @@ export function PanelMesa({
                                 Cancelar orden
                             </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={solicitarCobrar}
-                            disabled={items.length === 0}
-                            title={items.length === 0 ? "Agrega artículos primero" : "Cobrar el ticket de esta mesa"}
-                            style={{
-                                display: "inline-flex", alignItems: "center", gap: 6,
-                                ...estiloPrimario,
-                                background: items.length === 0 ? "var(--bg-card2)" : "var(--primary-mid)",
-                                color: items.length === 0 ? "var(--text-muted)" : "var(--on-primary)",
-                                cursor: items.length === 0 ? "not-allowed" : "pointer",
-                            }}
-                        >
-                            <Icon name="CreditCard" size={15} /> Cobrar · {fmtMoneda(total)}
-                        </button>
+                        {/* Un solo botón principal que cambia según el estado:
+                            primero Ordenar (si hay pendientes) y ya ordenado
+                            todo, Cobrar. Evita confundir a la mesera. */}
+                        {porOrdenar > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() => void manejarOrdenar()}
+                                disabled={enviandoCocina}
+                                title="Manda los platillos nuevos a cocina"
+                                style={{
+                                    ...estiloPrimario,
+                                    display: "inline-flex", alignItems: "center", gap: 6,
+                                    background: "linear-gradient(135deg, var(--primary-mid), var(--primary-dark))",
+                                    cursor: enviandoCocina ? "wait" : "pointer",
+                                    opacity: enviandoCocina ? 0.7 : 1,
+                                }}
+                            >
+                                <Icon name="Send" size={15} />
+                                {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={solicitarCobrar}
+                                disabled={items.length === 0}
+                                title={items.length === 0 ? "Agrega artículos primero" : "Cobrar el ticket de esta mesa"}
+                                style={{
+                                    display: "inline-flex", alignItems: "center", gap: 6,
+                                    ...estiloPrimario,
+                                    background: items.length === 0 ? "var(--bg-card2)" : "var(--primary-mid)",
+                                    color: items.length === 0 ? "var(--text-muted)" : "var(--on-primary)",
+                                    cursor: items.length === 0 ? "not-allowed" : "pointer",
+                                }}
+                            >
+                                <Icon name="CreditCard" size={15} /> Cobrar · {fmtMoneda(total)}
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -347,7 +412,7 @@ export function PanelMesa({
                     </p>
                 ) : (
                     <>
-                        <ListaRenglones items={items} onQuitar={manejarQuitar} />
+                        <ListaRenglones items={items} onQuitar={manejarQuitar} onNota={manejarNota} />
                         <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: 10 }}>
                             <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
                                 Total: {fmtMoneda(total)}
@@ -466,7 +531,7 @@ export function PanelMesa({
                                 <p style={{ margin: 0 }}>La mesa quedó sin platillos.</p>
                             </div>
                         ) : (
-                            <ListaRenglones items={items} onQuitar={manejarQuitar} />
+                            <ListaRenglones items={items} onQuitar={manejarQuitar} onNota={manejarNota} />
                         )}
                     </div>
 
@@ -476,7 +541,9 @@ export function PanelMesa({
                                 <span className="pos-ticket-total-label">Total</span>
                                 <span className="pos-ticket-total-value">{fmtMoneda(total)}</span>
                             </div>
-                            {porOrdenar > 0 && (
+                            {/* Un solo botón: primero Ordenar (si hay pendientes)
+                                y cuando todo está en cocina recién aparece Cobrar. */}
+                            {porOrdenar > 0 ? (
                                 <button
                                     type="button"
                                     className="pos-btn-cobrar"
@@ -486,22 +553,16 @@ export function PanelMesa({
                                     <Icon name="Send" size={18} />
                                     {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
                                 </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="pos-btn-cobrar"
+                                    onClick={solicitarCobrar}
+                                >
+                                    <Icon name="CreditCard" size={18} />
+                                    Cobrar · {fmtMoneda(total)}
+                                </button>
                             )}
-                            <button
-                                type="button"
-                                onClick={solicitarCobrar}
-                                className={porOrdenar > 0 ? undefined : "pos-btn-cobrar"}
-                                style={porOrdenar > 0 ? {
-                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                                    width: "100%", minHeight: 46, marginTop: 8, padding: "0 16px",
-                                    borderRadius: 12, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--primary-dark)",
-                                    fontWeight: 800, fontSize: "0.9rem", cursor: "pointer",
-                                } : undefined}
-                            >
-                                <Icon name="CreditCard" size={18} />
-                                Cobrar · {fmtMoneda(total)}
-                            </button>
                         </div>
                     )}
                 </Modal>
@@ -538,14 +599,85 @@ export function PanelMesa({
                 />
             )}
 
+            {/* ── Modal de nota por platillo (sin cebolla, extra queso...) ── */}
+            {notaEditando && (
+                <Modal
+                    open
+                    onClose={() => setNotaEditando(null)}
+                    labelledBy={idTituloNota}
+                    maxWidth={420}
+                >
+                    <form onSubmit={e => { e.preventDefault(); guardarNota() }}>
+                        <div className="ui-modal-head">
+                            <h2 id={idTituloNota} className="pos-ticket-title" style={{ minWidth: 0 }}>
+                                <Icon name="Pencil" size={18} />
+                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                    Nota para {notaEditando.item.descripcion || notaEditando.item.producto}
+                                </span>
+                            </h2>
+                            <button
+                                type="button"
+                                className="ui-modal-close"
+                                onClick={() => setNotaEditando(null)}
+                                aria-label="Cerrar"
+                            >
+                                <Icon name="X" size={18} />
+                            </button>
+                        </div>
+                        <div className="ui-modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                            {notaEditando.item.enviado_en && (
+                                <p style={{
+                                    margin: 0, padding: "10px 12px", borderRadius: 10,
+                                    background: "#fff8e1", border: "1px solid #f3d27a",
+                                    color: "#6b4a00", fontSize: "0.78rem", fontWeight: 600, lineHeight: 1.45,
+                                }}>
+                                    Ya se ordenó a cocina: la nota nueva no saldrá en la comanda impresa hasta que reimprimas la comanda.
+                                </p>
+                            )}
+                            <label htmlFor={idInputNota} style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)" }}>
+                                Instrucción para cocina (opcional)
+                            </label>
+                            <textarea
+                                id={idInputNota}
+                                value={notaEditando.texto}
+                                onChange={e => setNotaEditando(prev => (prev ? { ...prev, texto: e.target.value } : prev))}
+                                rows={3}
+                                maxLength={160}
+                                autoFocus
+                                aria-describedby={idAyudaNota}
+                                placeholder="Ej. sin cebolla, extra queso, término medio"
+                                style={{
+                                    width: "100%", boxSizing: "border-box", resize: "vertical",
+                                    padding: "10px 12px", borderRadius: 10,
+                                    border: "1.5px solid var(--border-primary)",
+                                    background: "var(--bg-card2)", color: "var(--text-main)",
+                                    fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.4,
+                                }}
+                            />
+                            <p id={idAyudaNota} style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.4 }}>
+                                La nota no cambia el precio ni el inventario: solo le indica a cocina cómo prepararlo. Si el extra se cobra, agrégalo como otro platillo.
+                            </p>
+                        </div>
+                        <div className="ui-modal-foot" style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+                            <button type="button" onClick={() => setNotaEditando(null)} style={estiloSecundario}>
+                                Cancelar
+                            </button>
+                            <button type="submit" style={{ ...estiloPrimario, minHeight: 40, padding: "9px 18px" }}>
+                                Guardar nota
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
+            )}
+
             {/* ── Confirmación para quitar un platillo ya ordenado ── */}
             {itemAQuitar && (
                 <ModalConfirmacion
                     icon="Trash2"
                     iconBg="#fff8e1"
                     iconColor="#b45309"
-                    titulo="Quitar platillo de la cuenta"
-                    mensaje={`"${itemAQuitar.descripcion || itemAQuitar.producto}" ya se ordenó a cocina. ¿Quitarlo de la cuenta de todos modos?`}
+                    titulo="Quitar platillo ya ordenado"
+                    mensaje={`"${itemAQuitar.descripcion || itemAQuitar.producto}" ya se ordenó a cocina. Si lo quitas, avisa a cocina que no lo prepare. ¿Quitarlo de la cuenta?`}
                     btnConfirmar="Sí, quitar"
                     btnColor="#b71c1c"
                     onCancelar={() => setItemAQuitar(null)}
@@ -553,26 +685,6 @@ export function PanelMesa({
                         const it = itemAQuitar
                         setItemAQuitar(null)
                         if (it) void quitarItem(mesa.id, it.id)
-                    }}
-                />
-            )}
-
-            {/* ── Confirmación de cobro con platillos sin ordenar ── */}
-            {confirmarCobroPendiente && (
-                <ModalConfirmacion
-                    icon="Send"
-                    iconBg="#fff8e1"
-                    iconColor="#b45309"
-                    titulo="Hay platillos por ordenar"
-                    mensaje={`Tienes ${porOrdenar} platillo(s) por ordenar a cocina. Si cobras ahora no se enviarán a cocina. ¿Cobrar de todos modos?`}
-                    btnCancelar="Volver"
-                    btnConfirmar="Cobrar de todos modos"
-                    btnColor="#b45309"
-                    onCancelar={() => setConfirmarCobroPendiente(false)}
-                    onConfirmar={() => {
-                        setConfirmarCobroPendiente(false)
-                        setCuentaAbierta(false)
-                        void onCobrar()
                     }}
                 />
             )}

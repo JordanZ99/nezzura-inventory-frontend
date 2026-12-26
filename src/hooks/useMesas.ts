@@ -298,6 +298,35 @@ export function useMesas() {
         })
     }
 
+    async function editarNotas(mesaDestino: string, itemId: string, notas: string) {
+        if (esTemporal(itemId)) return
+        await queryClient.cancelQueries({ queryKey: mesasKey })
+        const mesaAntes = leerMesa(mesaDestino)
+        const itemAntes = (mesaAntes?.items ?? []).find(it => it.id === itemId) ?? null
+        if (!itemAntes) return
+        const notaLimpia = notas.trim()
+
+        // Optimista: la nota se ve al instante en la cuenta y en la comanda.
+        parchearMesa(mesaDestino, m => ({
+            ...m,
+            items: (m.items ?? []).map(it => (it.id === itemId ? { ...it, notas: notaLimpia || null } : it)),
+        }))
+
+        encolar(async () => {
+            try {
+                // Se manda "" (no null) para poder BORRAR la nota: el backend
+                // usa COALESCE y un null conservaría la nota anterior.
+                await api.editarItem(mesaDestino, itemId, { notas: notaLimpia })
+            } catch (e: unknown) {
+                parchearMesa(mesaDestino, m => ({
+                    ...m,
+                    items: (m.items ?? []).map(it => (it.id === itemId ? { ...it, notas: itemAntes.notas ?? null } : it)),
+                }))
+                mostrarMsg(false, e instanceof Error ? e.message : "Error al guardar la nota")
+            }
+        })
+    }
+
     async function pedirCuenta(mesaDestino: string) {
         await esperarGuardado()
         try {
@@ -357,6 +386,7 @@ export function useMesas() {
         reordenar,
         agregarItems,
         quitarItem,
+        editarNotas,
         enviarCocina,
         pedirCuenta,
         regresarAOcupada,
