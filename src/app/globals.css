@@ -4336,14 +4336,21 @@ select.pos-input {
 
 .cat-menu-linea {
   height: 1px;
-  flex: 1;
-  /* Conserva un tramo visible cuando el título ocupa dos líneas en móvil */
-  min-width: 12px;
+  /* Reserva un tramo visible a cada lado incluso cuando el título salta de
+     línea; el título tiene su propio max-width para que las líneas no se
+     reduzcan a un simple guion. */
+  flex: 1 1 24px;
+  min-width: 24px;
   background: color-mix(in oklab, var(--text-main) 25%, transparent);
 }
 
 .cat-menu-titulo {
   margin: 0;
+  /* En títulos largos que envuelven, reserva ~28% para las líneas doradas
+     laterales (flex 1 1 24px) y evita que se corten a un guion. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 72%;
   font-family: var(--font-display, Georgia, serif);
   font-size: calc(1.3rem * var(--fd-scale, 1));
   font-weight: 600;
@@ -4516,6 +4523,9 @@ select.pos-input {
 }
 
 [data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-titulo {
+  /* Dentro del panel marmoleado no hay líneas laterales: el título usa todo
+     el ancho de la barra negra. */
+  max-width: 100%;
   font-size: clamp(1.02rem, 2.2vw, 1.34rem);
   letter-spacing: 0.045em;
   line-height: 1.15;
