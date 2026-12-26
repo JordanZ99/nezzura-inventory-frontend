@@ -1,10 +1,13 @@
 // ==============================================================================
 // src/components/mesas/VistaCocina.tsx
 // Fase 3 — Vista de cocina (READ-ONLY): renglones de TODAS las órdenes
-// abiertas agrupados por mesa, con hora de cada pedido. Sin acciones, sin
-// roles y sin push todavía — solo consulta. Se mantiene fresca con el
-// auto-refresco de la query de useMesas (30s) + botón de Actualizar manual.
-// Los renglones pedidos hace menos de 5 min se resaltan (lo nuevo se ve solo).
+// abiertas agrupados por mesa, con hora de cada pedido. Solo se muestran los
+// renglones YA ORDENADOS (enviado_en): lo que el mesero aún no manda con
+// "Ordenar" sigue siendo borrador en su cuenta y no debe verse en cocina.
+// Sin acciones, sin roles y sin push todavía — solo consulta. Se mantiene
+// fresca con el auto-refresco de la query de useMesas (30s) + botón de
+// Actualizar manual. Los renglones pedidos hace menos de 5 min se resaltan
+// (lo nuevo se ve solo).
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
@@ -79,12 +82,18 @@ function RenglonCocina({ it, zona }: { it: ItemMesa; zona?: string }) {
 export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Props) {
     const { tenant } = useTenant()
     const zona = tenant?.zona_horaria
-    // Solo mesas con orden abierta; las más antiguas primero (prioridad de cocina)
+    // Solo mesas con algo ya ordenado; las más antiguas primero (prioridad
+    // de cocina). Los renglones pendientes de "Ordenar" no entran.
     const abiertas = mesas
         .filter(m => m.estado !== "Libre")
+        .map(m => ({ ...m, items: (m.items ?? []).filter(it => Boolean(it.enviado_en)) }))
+        .filter(m => m.items.length > 0)
         .sort((a, b) => new Date(a.abierta_en ?? 0).getTime() - new Date(b.abierta_en ?? 0).getTime())
 
-    const totalRenglones = abiertas.reduce((a, m) => a + (m.items?.length ?? 0), 0)
+    const totalPlatillos = abiertas.reduce(
+        (a, m) => a + m.items.reduce((b, it) => b + Number(it.cantidad), 0),
+        0
+    )
 
     if (cargando) {
         return <CargandoBloque mensaje="Cargando órdenes…" tamano="lg" style={{ padding: 40 }} />
@@ -98,7 +107,7 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                 <span style={{ fontWeight: 800, fontSize: "0.92rem" }}>
                     {abiertas.length === 0
                         ? "Sin órdenes abiertas"
-                        : `${abiertas.length} mesa(s) · ${totalRenglones} artículo(s) pendiente(s)`}
+                        : `${abiertas.length} mesa(s) · ${totalPlatillos} platillo(s) en cocina`}
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
                     Se actualiza solo cada 30 s

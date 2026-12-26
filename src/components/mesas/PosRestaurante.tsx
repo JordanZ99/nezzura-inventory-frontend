@@ -110,10 +110,15 @@ function PosRestaurantePOS() {
 
     const ocupadas = mesas.mesas.filter(m => m.estado !== "Libre").length
 
-    // Cobrar la mesa abierta en el panel: carga su orden en el carrito y
-    // abre el panel de cobro clásico (el backend hace el resto atómicamente).
-    function cobrarMesaActual() {
-        const mesa = mesas.mesa
+    // Cobrar la mesa abierta en el panel: espera a que terminen las escrituras
+    // optimistas (últimos platillos agregados/quitados) para que el ticket
+    // incluya todo lo que la mesera ve, carga la orden en el carrito y abre el
+    // panel de cobro clásico (el backend hace el resto atómicamente).
+    async function cobrarMesaActual() {
+        const mesaId = mesas.mesa?.id
+        if (!mesaId) return
+        await mesas.esperarGuardado()
+        const mesa = mesas.mesaPorId(mesaId)
         if (!mesa || (mesa.items || []).length === 0) return
         posCarrito.iniciarCobroMesa(mesas.prepararCobro(mesa), mesa.id)
         mesas.setMesaId(null)
@@ -129,8 +134,10 @@ function PosRestaurantePOS() {
         const mesaActual = mesas.mesa
         if (!mesaActual) return
         const enviados = await mesas.enviarCocina(mesaActual.id)
+        // null = falló la llamada (el hook ya mostró el error real).
+        if (enviados === null) return
         if (enviados.length === 0) {
-            mostrarMsg(false, "No hay platillos nuevos para enviar a cocina")
+            mostrarMsg(false, "No hay platillos nuevos por ordenar")
             return
         }
         imprimirComanda({
@@ -148,7 +155,7 @@ function PosRestaurantePOS() {
             zonaHoraria: tenant?.zona_horaria,
         })
         const platillos = enviados.reduce((a, it) => a + Number(it.cantidad), 0)
-        mostrarMsg(true, `Comanda enviada a cocina (${platillos} platillo(s))`)
+        mostrarMsg(true, `Orden enviada a cocina (${platillos} platillo(s))`)
     }
 
     function reimprimirComandaMesa() {

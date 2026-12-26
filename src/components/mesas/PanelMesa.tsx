@@ -1,22 +1,26 @@
 // ==============================================================================
 // src/components/mesas/PanelMesa.tsx
-// Panel de UNA mesa (Fase 2): su orden abierta (renglones con quitar), las
-// acciones (Pedir cuenta / Regresar, Cancelar orden, Cobrar) y el MENÚ debajo
-// (GridProductos reutilizado) para ir agregando. Los productos con variaciones
-// abren ModalVariacion; el tile "Venta libre" abre ModalVentaLibre; ambos
-// terminan como renglones en la mesa (no en el carrito local).
+// Panel de UNA mesa: su cuenta abierta (renglones con quitar y estado
+// "Por ordenar" / "En cocina"), acciones principales (Ordenar y Cobrar), barra
+// fija "Ver cuenta" con su bottom sheet, y el MENÚ debajo (GridProductos
+// reutilizado) para ir agregando platillos.
+//
+// Los platillos se guardan como renglones de la mesa (no en el carrito local).
+// "Ordenar" manda a cocina (marca enviado_en) solo lo pendiente y manda a
+// imprimir la comanda; "Cobrar" abre el flujo de cobro existente.
 // ==============================================================================
 
-import { useState, type Dispatch, type SetStateAction } from "react"
+import { useId, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react"
 import Icon from "@/components/ui/Icon"
 import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
+import { Modal } from "@/components/ui/Modal"
 import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import { etiquetaEstadoMesa } from "@/lib/estadoMesa"
 import { fmtMoneda } from "@/lib/formato"
-import type { Mesa, Producto } from "@/lib/api"
+import type { Mesa, ItemMesa, Producto } from "@/lib/api"
 
 interface Props {
     mesa: Mesa
@@ -53,8 +57,46 @@ interface Props {
     onImprimirCuenta: () => void
     /** El mesero no puede cancelar órdenes completas; el gerente sí. */
     puedeCancelar: boolean
-    onCobrar: () => void
+    onCobrar: () => void | Promise<void>
     onVolver: () => void
+}
+
+/** Los renglones optimistas llevan id temporal hasta que el servidor los guarda. */
+const esTemporal = (id: string) => id.startsWith("tmp-")
+
+const estiloSecundario: CSSProperties = {
+    display: "inline-flex", alignItems: "center", gap: 6,
+    padding: "8px 14px", borderRadius: 10,
+    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
+    color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+}
+
+const estiloPeligro: CSSProperties = {
+    ...estiloSecundario,
+    border: "1px solid #f2b8b5", background: "#fdecea", color: "#b71c1c",
+}
+
+const estiloCuenta: CSSProperties = {
+    padding: "8px 14px", borderRadius: 10, border: "1px solid #c4b5fd",
+    background: "#ede9fe", color: "#6d28d9", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+}
+
+const estiloPrimario: CSSProperties = {
+    padding: "8px 18px", borderRadius: 10, border: "none",
+    background: "var(--primary-mid)", color: "var(--on-primary)",
+    fontWeight: 800, fontSize: "0.82rem", cursor: "pointer",
+}
+
+const estiloOrdenar: CSSProperties = {
+    marginTop: 12, width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+    minHeight: 48, padding: "10px 16px", borderRadius: 12, border: "none",
+    background: "linear-gradient(135deg, var(--primary-mid), var(--primary-dark))",
+    color: "var(--on-primary)", fontWeight: 800, fontSize: "0.92rem", cursor: "pointer",
+}
+
+const soloLector: CSSProperties = {
+    position: "absolute", width: 1, height: 1, padding: 0, margin: -1,
+    overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap", border: 0,
 }
 
 function haceCuanto(abiertaEn: string | null | undefined): string {
@@ -62,6 +104,70 @@ function haceCuanto(abiertaEn: string | null | undefined): string {
     const mins = Math.max(0, Math.floor((Date.now() - new Date(abiertaEn).getTime()) / 60000))
     if (mins < 60) return `abierta hace ${mins} min`
     return `abierta hace ${Math.floor(mins / 60)} h ${mins % 60} min`
+}
+
+/** Un renglón de la cuenta, con su estado y botón de quitar. */
+function RenglonOrden({ it, onQuitar }: { it: ItemMesa; onQuitar: (it: ItemMesa) => void }) {
+    const guardando = esTemporal(it.id)
+    const nombre = it.descripcion || it.producto
+    const estado = guardando ? "Guardando…" : it.enviado_en ? "En cocina" : "Por ordenar"
+    const colorEstado = guardando
+        ? "var(--text-muted)"
+        : it.enviado_en ? "#2e7d32" : "#b45309"
+
+    return (
+        <li style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--border-light)", listStyle: "none" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {nombre}
+                </p>
+                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
+                    {it.variacion ? ` · ${it.variacion}` : ""}
+                    {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
+                    {" · "}
+                    <span style={{ color: colorEstado, fontWeight: 700 }}>{estado}</span>
+                </p>
+                {it.notas?.trim() && (
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "#b45309" }}>
+                        Nota: {it.notas.trim()}
+                    </p>
+                )}
+            </div>
+            <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "var(--primary-dark)", whiteSpace: "nowrap" }}>
+                {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}
+            </span>
+            {/* Área táctil amplia (40px) para no fallar con el dedo. */}
+            <button
+                type="button"
+                onClick={() => onQuitar(it)}
+                disabled={guardando}
+                aria-label={`Quitar ${nombre}`}
+                title={guardando ? "Guardando platillo…" : `Quitar ${nombre}`}
+                style={{
+                    width: 40, height: 40, flexShrink: 0,
+                    display: "grid", placeItems: "center",
+                    borderRadius: 10, border: "1px solid var(--border-light)",
+                    background: "var(--bg-card2)",
+                    color: guardando ? "var(--text-muted)" : "#b71c1c",
+                    cursor: guardando ? "default" : "pointer",
+                    opacity: guardando ? 0.4 : 1,
+                }}
+            >
+                <Icon name="Trash2" size={17} />
+            </button>
+        </li>
+    )
+}
+
+function ListaRenglones({ items, onQuitar }: { items: ItemMesa[]; onQuitar: (it: ItemMesa) => void }) {
+    return (
+        <ul style={{ display: "flex", flexDirection: "column", margin: 0, padding: 0 }}>
+            {items.map(it => (
+                <RenglonOrden key={it.id} it={it} onQuitar={onQuitar} />
+            ))}
+        </ul>
+    )
 }
 
 export function PanelMesa({
@@ -73,23 +179,55 @@ export function PanelMesa({
     const [modalVariacion, setModalVariacion] = useState<{ visible: boolean; prod: Producto | null }>({ visible: false, prod: null })
     const [modalLibre, setModalLibre] = useState(false)
     const [confirmarCancelar, setConfirmarCancelar] = useState(false)
+    const [itemAQuitar, setItemAQuitar] = useState<ItemMesa | null>(null)
+    const [confirmarCobroPendiente, setConfirmarCobroPendiente] = useState(false)
     const [enviandoCocina, setEnviandoCocina] = useState(false)
+    const [cuentaAbierta, setCuentaAbierta] = useState(false)
+    const idTituloCuenta = useId()
 
     const items = mesa.items || []
     const total = items.reduce((a, it) => a + Number(it.cantidad) * Number(it.precio_unitario), 0)
-    // Renglones que la cocina aún no ha visto (enviado_en vacío). "Enviar a
-    // cocina" solo manda estos: lo ya enviado no se cocina dos veces.
-    const pendientes = items.filter(it => !it.enviado_en).length
-    const yaEnviados = items.length - pendientes
+    // Conteos en unidades (no en renglones) para que "Ordenar (2)" y "Ver
+    // cuenta (3)" coincidan con lo que la mesera ve en pantalla.
+    const totalArticulos = items.reduce((a, it) => a + Number(it.cantidad), 0)
+    const porOrdenar = items.filter(it => !it.enviado_en).reduce((a, it) => a + Number(it.cantidad), 0)
+    const enCocina = items.filter(it => it.enviado_en).reduce((a, it) => a + Number(it.cantidad), 0)
+    const enCuenta = mesa.estado === "Cuenta"
 
-    async function manejarEnviarCocina() {
-        if (enviandoCocina || pendientes === 0) return
+    async function manejarOrdenar() {
+        if (enviandoCocina || porOrdenar === 0) return
         setEnviandoCocina(true)
         try {
             await onEnviarCocina()
         } finally {
             setEnviandoCocina(false)
         }
+    }
+
+    function manejarQuitar(it: ItemMesa) {
+        if (esTemporal(it.id)) return
+        // Lo ya ordenado a cocina pide confirmación; lo pendiente se va al instante.
+        if (it.enviado_en) {
+            // La confirmación es un overlay normal (no <dialog>); si venimos del
+            // bottom sheet (top layer) hay que cerrarlo para que se vea encima.
+            setCuentaAbierta(false)
+            setItemAQuitar(it)
+            return
+        }
+        void quitarItem(mesa.id, it.id)
+    }
+
+    function solicitarCobrar() {
+        if (items.length === 0) return
+        // Si quedan platillos sin ordenar, se avisa antes de cobrar: si no se
+        // ordenaron, cocina nunca los verá.
+        if (porOrdenar > 0) {
+            setCuentaAbierta(false)
+            setConfirmarCobroPendiente(true)
+            return
+        }
+        setCuentaAbierta(false)
+        void onCobrar()
     }
 
     // Agregar producto del menú como renglón de la mesa (1 unidad; desde el
@@ -119,6 +257,7 @@ export function PanelMesa({
             <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 14 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                     <button
+                        type="button"
                         onClick={onVolver}
                         title="Volver a las mesas"
                         style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", color: "var(--primary-dark)", fontWeight: 800, fontSize: "0.85rem", gap: 4 }}
@@ -152,171 +291,221 @@ export function PanelMesa({
                     )}
 
                     <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        {/* Enviar a cocina: solo los renglones pendientes (nuevos) */}
-                        {items.length > 0 && (
-                            pendientes > 0 ? (
-                                <button
-                                    onClick={() => void manejarEnviarCocina()}
-                                    disabled={enviandoCocina}
-                                    title="Imprimir comanda solo con los platillos nuevos"
-                                    style={{
-                                        display: "inline-flex", alignItems: "center", gap: 6,
-                                        padding: "8px 14px", borderRadius: 10, border: "none",
-                                        background: "#0f766e", color: "#fff", fontWeight: 800, fontSize: "0.78rem",
-                                        cursor: enviandoCocina ? "wait" : "pointer",
-                                        opacity: enviandoCocina ? 0.65 : 1,
-                                    }}
-                                >
-                                    <Icon name="Send" size={14} /> {enviandoCocina ? "Enviando…" : `Enviar a cocina (${pendientes})`}
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={onReimprimirComanda}
-                                    title="Volver a imprimir la comanda completa (marcada como reimpresión)"
-                                    style={{
-                                        display: "inline-flex", alignItems: "center", gap: 6,
-                                        padding: "8px 14px", borderRadius: 10,
-                                        border: "1px solid #99f6e4", background: "#f0fdfa", color: "#0f766e",
-                                        fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
-                                    }}
-                                >
-                                    <Icon name="Printer" size={14} /> Reimprimir comanda
-                                </button>
-                            )
-                        )}
-
-                        {/* Cuenta de la mesa (pre-ticket para el cliente) */}
-                        {items.length > 0 && (
-                            <button
-                                onClick={onImprimirCuenta}
-                                title="Imprimir la cuenta completa de la mesa"
-                                style={{
-                                    display: "inline-flex", alignItems: "center", gap: 6,
-                                    padding: "8px 14px", borderRadius: 10,
-                                    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                    color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
-                                }}
-                            >
-                                <Icon name="Receipt" size={14} /> Imprimir cuenta
-                            </button>
-                        )}
-
-                        {/* Cuenta ↔ Ocupada */}
+                        {/* Pedir cuenta ↔ Regresar */}
                         {mesa.estado === "Ocupada" && items.length > 0 && (
-                            <button
-                                onClick={() => void pedirCuenta(mesa.id)}
-                                style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid #c4b5fd", background: "#ede9fe", color: "#6d28d9", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
-                            >
-                                Pedir cuenta
+                            <button type="button" onClick={() => void pedirCuenta(mesa.id)} style={estiloSecundario}>
+                                <Icon name="Receipt" size={14} /> Pedir cuenta
                             </button>
                         )}
                         {mesa.estado === "Cuenta" && (
-                            <button
-                                onClick={() => void regresarAOcupada(mesa.id)}
-                                style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
-                            >
+                            <button type="button" onClick={() => void regresarAOcupada(mesa.id)} style={estiloCuenta}>
                                 Regresar a Ocupada
                             </button>
                         )}
+                        {items.length > 0 && (
+                            <button type="button" onClick={onImprimirCuenta} title="Imprimir la cuenta completa de la mesa" style={estiloSecundario}>
+                                <Icon name="Printer" size={14} /> Imprimir cuenta
+                            </button>
+                        )}
                         {puedeCancelar && items.length > 0 && (
-                            <button
-                                onClick={() => setConfirmarCancelar(true)}
-                                style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid #f2b8b5", background: "#fdecea", color: "#b71c1c", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
-                            >
+                            <button type="button" onClick={() => setConfirmarCancelar(true)} style={estiloPeligro}>
                                 Cancelar orden
                             </button>
                         )}
                         <button
-                            onClick={onCobrar}
+                            type="button"
+                            onClick={solicitarCobrar}
                             disabled={items.length === 0}
                             title={items.length === 0 ? "Agrega artículos primero" : "Cobrar el ticket de esta mesa"}
                             style={{
-                                padding: "8px 18px", borderRadius: 10, border: "none",
+                                display: "inline-flex", alignItems: "center", gap: 6,
+                                ...estiloPrimario,
                                 background: items.length === 0 ? "var(--bg-card2)" : "var(--primary-mid)",
-                                color: items.length === 0 ? "var(--text-muted)" : "#fff",
-                                fontWeight: 800, fontSize: "0.82rem",
+                                color: items.length === 0 ? "var(--text-muted)" : "var(--on-primary)",
                                 cursor: items.length === 0 ? "not-allowed" : "pointer",
                             }}
                         >
-                            Cobrar · {fmtMoneda(total)}
+                            <Icon name="CreditCard" size={15} /> Cobrar · {fmtMoneda(total)}
                         </button>
                     </div>
                 </div>
             </div>
 
-            {/* ── Renglones de la orden abierta ── */}
+            {/* ── Cuenta abierta de la mesa ── */}
             <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 14 }}>
                 <h3 style={{ margin: "0 0 10px", fontSize: "0.95rem", fontWeight: 800 }}>
-                    Orden abierta {items.length > 0 && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>· {items.length} artículo(s)</span>}
+                    Cuenta de la mesa {items.length > 0 && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>· {totalArticulos} artículo(s)</span>}
                     {items.length > 0 && (
-                        <span style={{ marginLeft: 8, fontSize: "0.7rem", fontWeight: 700, color: pendientes > 0 ? "#b45309" : "#2e7d32" }}>
-                            {pendientes > 0 ? `${pendientes} pendiente(s) de cocina` : `${yaEnviados} enviado(s) a cocina`}
+                        <span style={{ marginLeft: 8, fontSize: "0.7rem", fontWeight: 700, color: porOrdenar > 0 ? "#b45309" : "#2e7d32" }}>
+                            {porOrdenar > 0 ? `${porOrdenar} por ordenar` : `${enCocina} en cocina`}
                         </span>
                     )}
                 </h3>
                 {items.length === 0 ? (
                     <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                        Nada pedido todavía — agrega platillos del menú de abajo.
+                        Nada pedido todavía — toca los platillos del menú de abajo para agregarlos a la cuenta.
                     </p>
                 ) : (
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                        {items.map(it => (
-                            <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border-light)" }}>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.88rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                        {it.descripcion || it.producto}
-                                    </p>
-                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                                        {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
-                                        {it.variacion ? ` · ${it.variacion}` : ""}
-                                        {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
-                                        {" · "}
-                                        <span style={{ color: it.enviado_en ? "#2e7d32" : "#b45309", fontWeight: 700 }}>
-                                            {it.enviado_en ? "Enviado a cocina" : "Pendiente de cocina"}
-                                        </span>
-                                    </p>
-                                    {it.notas?.trim() && (
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.7rem", fontWeight: 700, color: "#b45309" }}>
-                                            Nota: {it.notas.trim()}
-                                        </p>
-                                    )}
-                                </div>
-                                <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--primary-dark)" }}>
-                                    {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}
-                                </span>
-                                <button
-                                    onClick={() => void quitarItem(mesa.id, it.id)}
-                                    title="Quitar renglón"
-                                    style={{ background: "none", border: "none", cursor: "pointer", color: "#b71c1c", padding: 2, display: "flex" }}
-                                >
-                                    <Icon name="Trash2" size={15} />
-                                </button>
-                            </div>
-                        ))}
+                    <>
+                        <ListaRenglones items={items} onQuitar={manejarQuitar} />
                         <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: 10 }}>
                             <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
                                 Total: {fmtMoneda(total)}
                             </span>
                         </div>
-                    </div>
+
+                        {porOrdenar > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() => void manejarOrdenar()}
+                                disabled={enviandoCocina}
+                                title="Manda los platillos nuevos a cocina y los deja guardados en la cuenta"
+                                style={{ ...estiloOrdenar, cursor: enviandoCocina ? "wait" : "pointer", opacity: enviandoCocina ? 0.7 : 1 }}
+                            >
+                                <Icon name="Send" size={16} color="var(--on-primary)" />
+                                {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
+                            </button>
+                        ) : (
+                            <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
+                                <button type="button" onClick={onReimprimirComanda} title="Volver a imprimir la comanda completa (marcada como reimpresión)" style={estiloSecundario}>
+                                    <Icon name="Printer" size={14} /> Reimprimir comanda
+                                </button>
+                            </div>
+                        )}
+                        <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "center" }}>
+                            {porOrdenar > 0
+                                ? "Ordenar manda los platillos nuevos a cocina."
+                                : "Todo lo de esta mesa ya está ordenado en cocina."}
+                        </p>
+                    </>
                 )}
             </div>
 
-            {/* ── Menú para agregar (GridProductos del POS reutilizado) ── */}
-            <GridProductos
-                categorias={categorias}
-                categoriaSeleccionada={categoriaSeleccionada}
-                setCategoriaSeleccionada={setCategoriaSeleccionada}
-                busqueda={busqueda}
-                setBusqueda={setBusqueda}
-                ordenamiento={ordenamiento}
-                setOrdenamiento={setOrdenamiento}
-                cargando={cargandoMenu}
-                productosFiltrados={productosFiltrados}
-                relacionImagen={relacionImagen}
-                agregarAlCarrito={manejarAgregar}
-                onVentaLibre={() => setModalLibre(true)}
-            />
+            {/* ── Menú para agregar o bloqueo si la mesa ya pidió cuenta ── */}
+            {enCuenta ? (
+                <div className="card fade-up" style={{ padding: "22px 18px", textAlign: "center" }}>
+                    <Icon name="Receipt" size={30} color="#6d28d9" />
+                    <p style={{ margin: "8px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                        La mesa está en cuenta
+                    </p>
+                    <p style={{ margin: "4px 0 12px", fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        Ya se pidió la cuenta. Regrésala a Ocupada si van a pedir algo más.
+                    </p>
+                    <button type="button" onClick={() => void regresarAOcupada(mesa.id)} style={estiloCuenta}>
+                        Regresar a Ocupada
+                    </button>
+                </div>
+            ) : (
+                <GridProductos
+                    categorias={categorias}
+                    categoriaSeleccionada={categoriaSeleccionada}
+                    setCategoriaSeleccionada={setCategoriaSeleccionada}
+                    busqueda={busqueda}
+                    setBusqueda={setBusqueda}
+                    ordenamiento={ordenamiento}
+                    setOrdenamiento={setOrdenamiento}
+                    cargando={cargandoMenu}
+                    productosFiltrados={productosFiltrados}
+                    relacionImagen={relacionImagen}
+                    agregarAlCarrito={manejarAgregar}
+                    onVentaLibre={() => setModalLibre(true)}
+                />
+            )}
+
+            {/* ── Barra fija "Ver cuenta" (móvil / tablet) ── */}
+            {items.length > 0 && (
+                <>
+                    <span style={soloLector} aria-live="polite" aria-atomic="true">
+                        {totalArticulos} artículo{totalArticulos === 1 ? "" : "s"} en la cuenta de {mesa.nombre}
+                    </span>
+                    <button
+                        type="button"
+                        className="pos-mobile-bar"
+                        onClick={() => setCuentaAbierta(true)}
+                        aria-label={`Ver cuenta de ${mesa.nombre}: ${totalArticulos} artículos, ${fmtMoneda(total)}`}
+                    >
+                        <span className="pos-mobile-bar-count">{totalArticulos}</span>
+                        <span className="pos-mobile-bar-label">Ver cuenta</span>
+                        <span className="pos-mobile-bar-total">{fmtMoneda(total)}</span>
+                    </button>
+                </>
+            )}
+
+            {/* ── Bottom sheet de la cuenta ── */}
+            {cuentaAbierta && (
+                <Modal
+                    open
+                    onClose={() => setCuentaAbierta(false)}
+                    labelledBy={idTituloCuenta}
+                    sheet
+                    maxWidth={520}
+                    className="pos-ticket-sheet"
+                >
+                    <div className="ui-modal-head">
+                        <h2 id={idTituloCuenta} className="pos-ticket-title">
+                            <Icon name="Receipt" size={18} />
+                            {mesa.nombre}
+                            {totalArticulos > 0 && <span className="pos-ticket-count">{totalArticulos}</span>}
+                        </h2>
+                        <button
+                            type="button"
+                            className="ui-modal-close"
+                            onClick={() => setCuentaAbierta(false)}
+                            aria-label="Cerrar cuenta"
+                        >
+                            <Icon name="X" size={18} />
+                        </button>
+                    </div>
+
+                    <div className="ui-modal-body pos-ticket-body">
+                        {items.length === 0 ? (
+                            <div className="pos-ticket-empty">
+                                <div className="pos-ticket-empty-icon">
+                                    <Icon name="Receipt" size={24} />
+                                </div>
+                                <p style={{ margin: 0 }}>La mesa quedó sin platillos.</p>
+                            </div>
+                        ) : (
+                            <ListaRenglones items={items} onQuitar={manejarQuitar} />
+                        )}
+                    </div>
+
+                    {items.length > 0 && (
+                        <div className="ui-modal-foot">
+                            <div className="pos-ticket-total">
+                                <span className="pos-ticket-total-label">Total</span>
+                                <span className="pos-ticket-total-value">{fmtMoneda(total)}</span>
+                            </div>
+                            {porOrdenar > 0 && (
+                                <button
+                                    type="button"
+                                    className="pos-btn-cobrar"
+                                    onClick={() => void manejarOrdenar()}
+                                    disabled={enviandoCocina}
+                                >
+                                    <Icon name="Send" size={18} />
+                                    {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={solicitarCobrar}
+                                className={porOrdenar > 0 ? undefined : "pos-btn-cobrar"}
+                                style={porOrdenar > 0 ? {
+                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                    width: "100%", minHeight: 46, marginTop: 8, padding: "0 16px",
+                                    borderRadius: 12, border: "1px solid var(--border-primary)",
+                                    background: "var(--bg-card2)", color: "var(--primary-dark)",
+                                    fontWeight: 800, fontSize: "0.9rem", cursor: "pointer",
+                                } : undefined}
+                            >
+                                <Icon name="CreditCard" size={18} />
+                                Cobrar · {fmtMoneda(total)}
+                            </button>
+                        </div>
+                    )}
+                </Modal>
+            )}
 
             {/* ── Modal de variación (misma mecánica que el POS clásico) ── */}
             {modalVariacion.visible && modalVariacion.prod && (
@@ -346,6 +535,45 @@ export function PanelMesa({
                         }])
                     }}
                     onCancelar={() => setModalLibre(false)}
+                />
+            )}
+
+            {/* ── Confirmación para quitar un platillo ya ordenado ── */}
+            {itemAQuitar && (
+                <ModalConfirmacion
+                    icon="Trash2"
+                    iconBg="#fff8e1"
+                    iconColor="#b45309"
+                    titulo="Quitar platillo de la cuenta"
+                    mensaje={`"${itemAQuitar.descripcion || itemAQuitar.producto}" ya se ordenó a cocina. ¿Quitarlo de la cuenta de todos modos?`}
+                    btnConfirmar="Sí, quitar"
+                    btnColor="#b71c1c"
+                    onCancelar={() => setItemAQuitar(null)}
+                    onConfirmar={() => {
+                        const it = itemAQuitar
+                        setItemAQuitar(null)
+                        if (it) void quitarItem(mesa.id, it.id)
+                    }}
+                />
+            )}
+
+            {/* ── Confirmación de cobro con platillos sin ordenar ── */}
+            {confirmarCobroPendiente && (
+                <ModalConfirmacion
+                    icon="Send"
+                    iconBg="#fff8e1"
+                    iconColor="#b45309"
+                    titulo="Hay platillos por ordenar"
+                    mensaje={`Tienes ${porOrdenar} platillo(s) por ordenar a cocina. Si cobras ahora no se enviarán a cocina. ¿Cobrar de todos modos?`}
+                    btnCancelar="Volver"
+                    btnConfirmar="Cobrar de todos modos"
+                    btnColor="#b45309"
+                    onCancelar={() => setConfirmarCobroPendiente(false)}
+                    onConfirmar={() => {
+                        setConfirmarCobroPendiente(false)
+                        setCuentaAbierta(false)
+                        void onCobrar()
+                    }}
                 />
             )}
 
