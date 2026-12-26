@@ -96,8 +96,8 @@ export function CardPublicarCatalogo() {
         : null
 
     return (
-        <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 380px", maxWidth: 560 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="ajustes-seccion">
+            <h2 className="ajustes-seccion-titulo" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <Icon name="Globe" size={20} color="var(--primary-dark)" /> Publicar {nombreMin} online
             </h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>

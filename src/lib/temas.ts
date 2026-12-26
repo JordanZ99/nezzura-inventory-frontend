@@ -10,6 +10,32 @@ const TEMAS_LEGADO: Record<string, string> = {
 
 export const TEMAS_GESTOR = ["default", "midnightSlate", "strawberry", "cozyYellow", "botanical", "cottonCandy", "blackGrill", "dorado-ladrillo"];
 
+/** Metadatos de cada tema del GESTOR (no del catálogo público) para el selector
+ *  de Ajustes → Apariencia y el resumen de la raíz. El gradiente coincide con
+ *  la paleta definida en globals.css para cada data-theme. */
+export interface TemaGestorInfo {
+    clave: string;
+    nombre: string;
+    gradiente: string;
+}
+
+export const TEMAS_INFO: TemaGestorInfo[] = [
+    { clave: "default", nombre: "Steel Slate", gradiente: "linear-gradient(135deg, #6f7375 0%, #5e87a4 100%)" },
+    { clave: "midnightSlate", nombre: "Midnight Slate", gradiente: "linear-gradient(135deg, #1f2321 0%, #1e6456 100%)" },
+    { clave: "strawberry", nombre: "Strawberry Pink", gradiente: "linear-gradient(135deg, #f33376 0%, #fa30df 100%)" },
+    { clave: "cozyYellow", nombre: "Cozy Yellow", gradiente: "linear-gradient(135deg, #ffd05b 0%, #eb7456 100%)" },
+    { clave: "botanical", nombre: "Botanic Green", gradiente: "linear-gradient(135deg, #24a85b 0%, #5ec967 100%)" },
+    { clave: "cottonCandy", nombre: "Cotton Candy", gradiente: "linear-gradient(135deg, #f472b6 0%, #7dd3fc 100%)" },
+    { clave: "blackGrill", nombre: "Black Grill", gradiente: "linear-gradient(135deg, #1b1b1b 0%, #3b3b3b 100%)" },
+    { clave: "dorado-ladrillo", nombre: "Dorado sobre Ladrillo", gradiente: "linear-gradient(135deg, #0a0908 0%, #c9973f 100%)" },
+];
+
+/** Nombre legible de un tema del gestor a partir de su clave guardada. */
+export function nombreTemaGestor(clave: string | null | undefined): string {
+    const normalizada = normalizarTema(clave);
+    return TEMAS_INFO.find(t => t.clave === normalizada)?.nombre ?? "Steel Slate";
+}
+
 export function normalizarTema(tema: string | null | undefined): string {
     if (!tema) return "default";
     return TEMAS_LEGADO[tema] ?? tema;

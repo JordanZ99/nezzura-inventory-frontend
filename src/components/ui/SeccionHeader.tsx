@@ -16,7 +16,7 @@ export default function SeccionHeader({ icono, titulo }: SeccionHeaderProps) {
     return (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
             <Icon name={icono as any} size={15} color="var(--primary-mid)" />
-            <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--primary-mid)", textTransform: "uppercase", letterSpacing: 1.2 }}>
+            <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--primary-mid)", textTransform: "uppercase", letterSpacing: 1 }}>
                 {titulo}
             </span>
             <div style={{ flex: 1, height: 1.5, background: "var(--border-primary)", borderRadius: 1 }} />

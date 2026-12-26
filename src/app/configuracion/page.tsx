@@ -1,9 +1,9 @@
 "use client"
 // ==============================================================================
 // src/app/configuracion/page.tsx
-// Sección "Configuración" exclusiva de la sesión de empleado. Su única acción
-// es cerrar sesión y volver a /empleado para que el siguiente turno entre con
-// su passkey (antes esto era el botón "Cambiar empleado" del POS y del shell).
+// Sección "Mi sesión" exclusiva de la sesión de empleado. Su única acción es
+// cerrar sesión y volver a /empleado para que el siguiente turno entre con
+// su passkey. Se llama "Mi sesión" para no chocar con "Ajustes".
 // No expone ajustes del negocio: eso vive en Ajustes (/personalizacion) y
 // depende de los permisos del rol.
 // ==============================================================================
@@ -40,7 +40,7 @@ export default function ConfiguracionPage() {
 
     return (
         <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
-            <PosTopbar titulo="Configuración" />
+            <PosTopbar titulo="Mi sesión" />
 
             <div style={{ padding: "16px 16px 24px", maxWidth: 560, margin: "0 auto" }}>
                 <div className="card fade-up" style={{ padding: 20 }}>

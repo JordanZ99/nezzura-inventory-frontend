@@ -15,8 +15,8 @@ import { obtenerModo } from "@/lib/local/modo"
 
 export function useAlmacenamiento() {
     // El uso de almacenamiento es un dato del servidor (cuota por plan): en
-    // Modo Local y en la demo no existe. Sin esto, CardInfoCuenta y el medidor
-    // disparaban un request condenado a fallar al montar en local/demo.
+    // Modo Local y en la demo no existe. Sin esto, Ajustes → Almacenamiento y
+    // respaldo, y el medidor, disparaban un request condenado a fallar al montar en local/demo.
     const enNube = obtenerModo() === "nube"
     return useQuery<UsoAlmacenamiento>({
         queryKey: ["uso-almacenamiento"],

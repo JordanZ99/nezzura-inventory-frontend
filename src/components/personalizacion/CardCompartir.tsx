@@ -1,8 +1,9 @@
+"use client"
 // ==============================================================================
 // src/components/personalizacion/CardCompartir.tsx
-// Tarjeta "Compartir": estado del catálogo, QR (SVG visible + canvas oculto
-// para descargar PNG), compartir nativo, abrir en nueva pestaña y enlace
-// público con copiar. Todo viene de useConfigCatalogo vía props.
+// Tarjeta "Enlace y código QR" del catálogo público dentro de Ajustes →
+// Catálogo → Publicar y compartir. Sin tarjeta propia con maxWidth: ocupa el
+// ancho de la columna de Ajustes (patrón lista → detalle).
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
@@ -32,182 +33,104 @@ export function CardCompartir({
     copiarLink,
 }: Props) {
     const { Nombre, nombreMin } = useNombreCatalogo()
+    const activo = !!catalogoConfig?.activo
+
     return (
-        <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 300px", maxWidth: 380 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>Compartir</h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 20px" }}>
-                Comparte tu {nombreMin} con tus clientes.
-            </p>
+        <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
+            <div>
+                <h2 className="ajustes-seccion-titulo">Enlace y código QR</h2>
+                <p className="ajustes-ayuda" style={{ marginTop: 4 }}>
+                    Comparte tu {nombreMin} con tus clientes.
+                </p>
+            </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
-                {/* Estado del catálogo */}
-                <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "8px 16px",
-                    borderRadius: 20,
-                    background: catalogoConfig?.activo ? "rgba(76,175,80,0.1)" : "rgba(244,67,54,0.08)",
-                    color: catalogoConfig?.activo ? "#2e7d32" : "#c62828",
-                    fontWeight: 700,
-                    fontSize: "0.8rem",
-                }}>
-                    <div style={{
-                        width: 8, height: 8,
-                        borderRadius: "50%",
-                        background: catalogoConfig?.activo ? "#4caf50" : "#f44336",
-                        animation: catalogoConfig?.activo ? "pulse 2s infinite" : "none",
-                    }} />
-                    {catalogoConfig?.activo ? `${Nombre} activo` : `${Nombre} inactivo`}
-                    <style>{`@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.5 } }`}</style>
-                </div>
+            {/* Estado del catálogo */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: activo ? "#4caf50" : "#e53935" }} />
+                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: activo ? "var(--success-text)" : "var(--error-text)" }}>
+                    {activo ? `${Nombre} activo` : `${Nombre} inactivo`}
+                </span>
+            </div>
 
-                {/* QR Code */}
-                {catalogoConfig?.slug && (
-                    <>
-                        {/* QR visible (SVG) */}
-                        <div style={{
-                            background: "#fff",
-                            padding: 16,
-                            borderRadius: 16,
-                            boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}>
-                            <QRCodeSVG
+            {catalogoConfig?.slug ? (
+                <>
+                    {/* Enlace público */}
+                    <div className="ajustes-campo">
+                        <label className="ajustes-etiqueta" htmlFor="catalogo-enlace">Enlace público</label>
+                        <div style={{ display: "flex", gap: 8 }}>
+                            <input
+                                id="catalogo-enlace"
+                                readOnly
                                 value={CATALOGO_LINK}
-                                size={180}
-                                bgColor="#ffffff"
-                                fgColor="#000000"
-                                level="M"
+                                onClick={e => (e.target as HTMLInputElement).select()}
+                                className="input-primary"
+                                style={{ flex: 1, minWidth: 0, fontSize: "0.78rem", fontFamily: "monospace" }}
                             />
-                        </div>
-
-                        {/* QR canvas (oculto, solo para descargar PNG) */}
-                        <div style={{ display: "none" }}>
-                            <QRCodeCanvas
-                                ref={qrCanvasRef}
-                                value={CATALOGO_LINK}
-                                size={512} // Alta resolución para descarga
-                                bgColor="#ffffff"
-                                fgColor="#000000"
-                                level="M"
-                            />
-                        </div>
-
-                        {/* Botones de acción */}
-                        <div style={{
-                            display: "flex",
-                            gap: 8,
-                            width: "100%",
-                            flexWrap: "wrap",
-                            justifyContent: "center",
-                        }}>
-                            {/* Descargar QR */}
                             <button
+                                type="button"
+                                onClick={() => copiarLink(catalogoConfig.slug)}
+                                className="btn-primary"
+                                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", fontSize: "0.8rem", whiteSpace: "nowrap", flexShrink: 0 }}
+                            >
+                                <Icon name={linkCopiado ? "Check" : "Copy"} size={14} color="var(--on-primary)" />
+                                {linkCopiado ? "Copiado" : "Copiar"}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* QR + acciones */}
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+                        <div style={{
+                            background: "#fff", padding: 14, borderRadius: 16,
+                            boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                        }}>
+                            <QRCodeSVG value={CATALOGO_LINK} size={176} bgColor="#ffffff" fgColor="#000000" level="M" />
+                        </div>
+
+                        {/* QR canvas (oculto, solo para descargar PNG en alta resolución) */}
+                        <div style={{ display: "none" }}>
+                            <QRCodeCanvas ref={qrCanvasRef} value={CATALOGO_LINK} size={512} bgColor="#ffffff" fgColor="#000000" level="M" />
+                        </div>
+
+                        <div className="ajustes-grid ajustes-grid--2" style={{ width: "100%" }}>
+                            <button
+                                type="button"
                                 onClick={descargarQR}
                                 className="btn-primary"
-                                style={{
-                                    flex: 1,
-                                    minWidth: 120,
-                                    padding: "10px 14px",
-                                    fontSize: "0.78rem",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    gap: 6,
-                                }}
+                                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 14px", fontSize: "0.8rem" }}
                             >
-                                <Icon name={qrDescargado ? "Check" : "Download"} size={14} />
+                                <Icon name={qrDescargado ? "Check" : "Download"} size={15} color="var(--on-primary)" />
                                 {qrDescargado ? "Descargado" : "Descargar QR"}
                             </button>
-
-                            {/* Compartir nativo */}
                             <button
-                                onClick={compartirLink}
-                                className="btn-primary"
-                                style={{
-                                    flex: 1,
-                                    minWidth: 120,
-                                    padding: "10px 14px",
-                                    fontSize: "0.78rem",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    gap: 6,
-                                }}
+                                type="button"
+                                onClick={() => void compartirLink()}
+                                className="btn-ghost"
+                                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 14px", fontSize: "0.8rem" }}
                             >
-                                <Icon name="Share2" size={14} />
+                                <Icon name="Share2" size={15} />
                                 Compartir
                             </button>
                         </div>
 
-                        {/* Abrir catálogo/menú en nueva pestaña */}
                         <a
                             href={CATALOGO_LINK}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn-primary"
                             style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                gap: 8,
-                                padding: "10px 14px",
-                                fontSize: "0.82rem",
-                                textDecoration: "none",
-                                width: "100%",
+                                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                                width: "100%", padding: "11px 14px", fontSize: "0.84rem", textDecoration: "none",
                             }}
                         >
-                            <Icon name="ExternalLink" size={16} />
-                            Abrir {nombreMin}
+                            <Icon name="ExternalLink" size={16} color="var(--on-primary)" /> Abrir {nombreMin}
                         </a>
-                    </>
-                )}
-
-                {/* Link */}
-                {catalogoConfig?.slug && (
-                    <div style={{ width: "100%" }}>
-                        <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Enlace público</span>
-                        <div style={{ display: "flex", gap: 8 }}>
-                            <input
-                                readOnly
-                                value={CATALOGO_LINK}
-                                onClick={e => (e.target as HTMLInputElement).select()}
-                                className="input-primary"
-                                style={{
-                                    flex: 1,
-                                    fontSize: "0.75rem",
-                                    fontFamily: "monospace",
-                                    cursor: "text",
-                                }}
-                            />
-                            <button
-                                onClick={() => copiarLink(catalogoConfig!.slug)}
-                                className="btn-primary"
-                                style={{
-                                    padding: "8px 14px",
-                                    fontSize: "0.78rem",
-                                    whiteSpace: "nowrap",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 6,
-                                }}
-                            >
-                                <Icon name={linkCopiado ? "Check" : "Copy"} size={14} />
-                                {linkCopiado ? "Copiado" : "Copiar"}
-                            </button>
-                        </div>
                     </div>
-                )}
-
-                {!catalogoConfig?.slug && (
-                    <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
-                        Guarda la configuración para generar el link de tu {nombreMin}.
-                    </p>
-                )}
-            </div>
+                </>
+            ) : (
+                <p className="ajustes-ayuda">Guarda la configuración para generar el enlace de tu {nombreMin}.</p>
+            )}
         </div>
     )
 }

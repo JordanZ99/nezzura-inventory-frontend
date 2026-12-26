@@ -753,18 +753,7 @@ export function CardConectarMuse() {
     }
 
     return (
-        <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 380px", maxWidth: 560 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="Bot" size={20} color="var(--primary-dark)" /> Conectar mi IA
-            </h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
-                Conecta tu agente IA (<strong>ChatGPT</strong>, Claude, Muse, Cursor u OpenClaw) y elige QUÉ TRABAJO
-                hace activando sus roles:
-                publicar en redes, analizar el negocio, cuidar las fotos, crear productos y recetas, cobrar o atender mesas.
-                El agente solo ve las herramientas de los roles activos. <strong>Nunca ve tus costos unitarios</strong> salvo
-                el permiso explícito 'ver costos'.
-            </p>
-
+        <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
             {/* ── OAuth 2.1: ChatGPT, Claude y clientes MCP remotos ── */}
             <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", marginBottom: 16 }}>
                 <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 800, color: "var(--primary-dark)", textTransform: "uppercase", letterSpacing: 0.5 }}>

@@ -123,10 +123,10 @@ export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguarda
                 </div>
             )}
 
-            {/* Tema de colores */}
+            {/* Paleta del catálogo (no confundir con el tema del gestor en Apariencia) */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Tema de Colores</span>
+                    <h2 className="ajustes-seccion-titulo">Paleta del catálogo</h2>
                     {renderGuardado("tema")}
                 </div>
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>

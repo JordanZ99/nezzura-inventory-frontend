@@ -1,7 +1,8 @@
 "use client"
 // ==============================================================================
 // src/components/personalizacion/CardModoOffline.tsx
-// Tarjeta "Modo Offline" (híbrido) — para planes básico/plus con sesión.
+// Contenido de Ajustes → Modo offline (híbrido) — para planes básico/plus con
+// sesión. Ya no es una tarjeta dentro del grid de Negocio: es la subpágina.
 //
 // Dos estados:
 //   * Modo nube   → oferta de activación: la app pasará a operar contra la
@@ -10,11 +11,15 @@
 //   * Modo híbrido → estado: pendientes de subir, última sync, botón
 //     "Sincronizar ahora" y "Volver a modo nube".
 //
+// La decisión sobre datos locales previos usa ModalConfirmacion con verbos
+// explícitos (antes era un window.confirm con Aceptar=borrar / Cancelar=subir,
+// donde "Cancelar" en realidad continuaba la activación).
 // ==============================================================================
 
 import { useCallback, useEffect, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import Icon from "@/components/ui/Icon"
+import ModalConfirmacion from "@/components/ui/ModalConfirmacion"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
@@ -48,6 +53,8 @@ export function CardModoOffline() {
     const [errorSync, setErrorSync] = useState<string | null>(null)
     const [enLinea, setEnLinea] = useState(true)
     const [ocupado, setOcupado] = useState(false)
+    // Datos locales de una sesión anterior: si hay, se pide decisión explícita.
+    const [datosPrevios, setDatosPrevios] = useState<number | null>(null)
 
     const refrescarEstado = useCallback(async () => {
         const activo = obtenerModo() === "local" && Boolean(obtenerTenantIdHibrido())
@@ -96,23 +103,10 @@ export function CardModoOffline() {
         })()
     }, [hibrido, queryClient, refrescarEstado])
 
-    async function activar() {
+    /** Aplica la activación (con o sin borrado previo) y recarga la app. */
+    async function aplicarActivacion(borrarLocal: boolean) {
         if (!tenant?.tenant_id) return
-        // ¿La DB local ya tiene datos (sesión previa del viejo plan local)?
-        // Preguntar: subirlos a la nube o empezar limpio.
-        let borrarLocal = false
-        try {
-            const d = abrirDB()
-            const productos = await d.productos.count()
-            if (productos > 0) {
-                borrarLocal = window.confirm(
-                    "Este dispositivo tiene datos de una sesión anterior del modo offline " +
-                    `(${productos} producto(s)).\n\n` +
-                    "• Aceptar = EMPEZAR LIMPIO (se borran los datos del teléfono; la nube no se toca)\n" +
-                    "• Cancelar = MANTENER y subirlos en la primera sincronización",
-                )
-            }
-        } catch { /* sin DB: es primera vez */ }
+        setDatosPrevios(null)
         if (borrarLocal) {
             const { borrarDBLocal } = await import("@/lib/local/db")
             await borrarDBLocal()
@@ -120,6 +114,22 @@ export function CardModoOffline() {
         activarModoOffline(tenant.tenant_id, tenant.empresa || "", tenant.plan || "basico")
         // Recarga completa: todos los contextos montan ya en modo híbrido.
         window.location.reload()
+    }
+
+    async function activar() {
+        if (!tenant?.tenant_id) return
+        // ¿La DB local ya tiene datos (sesión previa del viejo plan local)?
+        let productosLocales = 0
+        try {
+            const d = abrirDB()
+            productosLocales = await d.productos.count()
+        } catch { /* sin DB: es primera vez */ }
+
+        if (productosLocales > 0) {
+            setDatosPrevios(productosLocales)
+            return
+        }
+        await aplicarActivacion(false)
     }
 
     async function sincronizar() {
@@ -166,96 +176,128 @@ export function CardModoOffline() {
         window.location.reload()
     }
 
+    const modalDecision = datosPrevios !== null ? (
+        <ModalConfirmacion
+            icon="Database"
+            iconBg="var(--warning-bg)"
+            iconColor="var(--warning-text)"
+            titulo="Ya hay datos offline en este dispositivo"
+            mensaje={`Este dispositivo guarda ${datosPrevios} producto(s) de una sesión anterior de modo offline. Elige qué hacer con ellos antes de activar el modo offline.`}
+            contenido={
+                <button
+                    type="button"
+                    className="ajustes-btn-peligro"
+                    onClick={() => void aplicarActivacion(true)}
+                >
+                    <Icon name="Trash2" size={16} /> Empezar de cero (borrar los datos del teléfono)
+                </button>
+            }
+            aviso="La nube no se toca en ninguno de los dos casos: «Conservar y subir» los mantiene y los sube en la primera sincronización."
+            btnConfirmar="Conservar y subir"
+            btnCancelar="Cancelar"
+            btnColor="var(--primary-dark)"
+            onCancelar={() => setDatosPrevios(null)}
+            onConfirmar={() => void aplicarActivacion(false)}
+        />
+    ) : null
+
     // ── MODO NUBE: oferta de activación ──
     if (!hibrido) {
         return (
-            <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 380px", maxWidth: 560 }}>
-                <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name="CloudOff" size={20} color="var(--primary-dark)" /> Modo Offline
-                </h2>
-                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
-                    Trabaja <strong>sin internet</strong>: cobra, restockea y edita con los datos guardados en tu
-                    teléfono. Al reconectar, tus ventas y gastos suben solos a la nube y los cambios hechos en la
-                    web bajan al teléfono. <strong>Nunca pierdes una venta por falta de señal.</strong>
-                </p>
-                <button onClick={activar} disabled={!tenant?.tenant_id} className="btn btn-primary" style={{ width: "100%" }}>
-                    <Icon name="Download" size={16} /> Activar Modo Offline
-                </button>
-            </div>
+            <>
+                <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
+                    <p className="ajustes-ayuda" style={{ color: "var(--text-main)" }}>
+                        Trabaja <strong>sin internet</strong>: cobra, restockea y edita con los datos guardados en tu
+                        teléfono. Al reconectar, tus ventas y gastos suben solos a la nube y los cambios hechos en la
+                        web bajan al teléfono. <strong>Nunca pierdes una venta por falta de señal.</strong>
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => void activar()}
+                        disabled={!tenant?.tenant_id}
+                        className="btn btn-primary"
+                        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                    >
+                        <Icon name="Download" size={16} color="var(--on-primary)" /> Activar Modo Offline
+                    </button>
+                </div>
+                {modalDecision}
+            </>
         )
     }
 
     // ── MODO HÍBRIDO: estado + sincronizar ──
     return (
-        <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 380px", maxWidth: 560 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="CloudOff" size={20} color="var(--primary-dark)" /> Modo Offline activo
-            </h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 14px" }}>
-                Tus datos viven en este teléfono y se sincronizan con la nube cuando hay internet.
-            </p>
-            <div style={{
-                padding: "12px 14px", borderRadius: 10, marginBottom: 14,
-                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                fontSize: "0.75rem", display: "flex", flexDirection: "column", gap: 4,
-            }}>
-                <span style={{ fontWeight: 700, color: pendientes ? "var(--text-main)" : "var(--text-muted)" }}>
-                    {pendientes === null
-                        ? "Calculando cambios pendientes…"
-                        : pendientes === 0
-                            ? "No hay cambios pendientes de subir."
-                            : `${pendientes} cambio(s) pendiente(s) de subir.`}
-                </span>
-                <span style={{ color: "var(--text-muted)" }}>
-                    {productos === null
-                        ? "Revisando los datos guardados en este dispositivo…"
-                        : `${productos} producto(s) y ${lotes ?? 0} lote(s) guardados en este dispositivo.`}
-                </span>
-                {/* Sin catálogo local, "todo sincronizado" es una mentira: el
-                    POS abriría vacío al quedarse sin internet. Hay que avisar
-                    ANTES de que el dueño salga a vender sin señal. */}
-                {productos === 0 && (
-                    <span style={{ color: "#e53935", fontWeight: 700 }}>
-                        No hay datos descargados en este dispositivo. Conéctate a internet y pulsa
-                        “Sincronizar ahora” antes de salir a vender sin señal.
+        <>
+            <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
+                <p className="ajustes-ayuda" style={{ color: "var(--text-main)" }}>
+                    Tus datos viven en este teléfono y se sincronizan con la nube cuando hay internet.
+                </p>
+                <div style={{
+                    padding: "12px 14px", borderRadius: 12,
+                    border: "1px solid var(--border-light)", background: "var(--bg-card2)",
+                    fontSize: "0.8rem", display: "flex", flexDirection: "column", gap: 5,
+                }}>
+                    <span style={{ fontWeight: 700, color: pendientes ? "var(--text-main)" : "var(--text-muted)" }}>
+                        {pendientes === null
+                            ? "Calculando cambios pendientes…"
+                            : pendientes === 0
+                                ? "No hay cambios pendientes de subir."
+                                : `${pendientes} cambio(s) pendiente(s) de subir.`}
                     </span>
-                )}
-                {!enLinea && (
                     <span style={{ color: "var(--text-muted)" }}>
-                        Sin conexión: puedes vender; los cambios subirán al reconectar.
+                        {productos === null
+                            ? "Revisando los datos guardados en este dispositivo…"
+                            : `${productos} producto(s) y ${lotes ?? 0} lote(s) guardados en este dispositivo.`}
                     </span>
-                )}
-                {errorSync && (
-                    <span style={{ color: "#e53935", fontWeight: 700 }}>
-                        La última sincronización falló: {errorSync} Intenta de nuevo con el botón.
-                    </span>
-                )}
-                {ultima && (
-                    <span style={{ color: "var(--text-muted)" }}>Última sincronización: {haceCuando(ultima)}.</span>
-                )}
+                    {/* Sin catálogo local, "todo sincronizado" es una mentira: el
+                        POS abriría vacío al quedarse sin internet. Hay que avisar
+                        ANTES de que el dueño salga a vender sin señal. */}
+                    {productos === 0 && (
+                        <span style={{ color: "var(--error-text)", fontWeight: 700 }}>
+                            No hay datos descargados en este dispositivo. Conéctate a internet y pulsa
+                            “Sincronizar ahora” antes de salir a vender sin señal.
+                        </span>
+                    )}
+                    {!enLinea && (
+                        <span style={{ color: "var(--text-muted)" }}>
+                            Sin conexión: puedes vender; los cambios subirán al reconectar.
+                        </span>
+                    )}
+                    {errorSync && (
+                        <span style={{ color: "var(--error-text)", fontWeight: 700 }}>
+                            La última sincronización falló: {errorSync} Intenta de nuevo con el botón.
+                        </span>
+                    )}
+                    {ultima && (
+                        <span style={{ color: "var(--text-muted)" }}>Última sincronización: {haceCuando(ultima)}.</span>
+                    )}
+                </div>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                        type="button"
+                        onClick={() => void sincronizar()}
+                        disabled={ocupado}
+                        className="btn btn-primary"
+                        style={{ flex: "1 1 200px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: ocupado ? 0.6 : 1, cursor: ocupado ? "wait" : "pointer" }}
+                    >
+                        <Icon name={ocupado ? "Loader" : "RefreshCw"} size={16} color="var(--on-primary)" /> {ocupado ? "Sincronizando…" : "Sincronizar ahora"}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => void volverNube()}
+                        disabled={ocupado}
+                        className="btn-ghost"
+                        style={{ flex: "0 0 auto", padding: "10px 16px" }}
+                    >
+                        Volver a modo nube
+                    </button>
+                </div>
+                <p className="ajustes-ayuda">
+                    «Volver a modo nube» no borra los datos del teléfono: la app deja de usar la copia local y vuelve a leer de la nube.
+                </p>
             </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button
-                    onClick={sincronizar}
-                    disabled={ocupado}
-                    className="btn btn-primary"
-                    style={{ flex: 1, opacity: ocupado ? 0.6 : 1, cursor: ocupado ? "wait" : "pointer" }}
-                >
-                    <Icon name={ocupado ? "Loader" : "RefreshCw"} size={16} /> {ocupado ? "Sincronizando…" : "Sincronizar ahora"}
-                </button>
-                <button
-                    onClick={volverNube}
-                    disabled={ocupado}
-                    className="btn"
-                    style={{
-                        flex: "0 0 auto", border: "1px solid var(--border-primary)",
-                        background: "transparent", color: "var(--text-main)",
-                        borderRadius: 10, padding: "10px 16px", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
-                    }}
-                >
-                    Volver a modo nube
-                </button>
-            </div>
-        </div>
+            {modalDecision}
+        </>
     )
 }

@@ -155,10 +155,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
     }
     const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
-    // "Configuración" es exclusiva de la sesión de empleado: ahí solo puede
+    // "Mi sesión" es exclusiva de la sesión de empleado: ahí solo puede
     // cerrar sesión (ya no hay botón "Cambiar empleado" en el POS ni flotante).
+    // Se llama así para no confundirla con Ajustes (/personalizacion).
     if (modoEmpleados && empleado) {
-        nav.push({ href: "/configuracion", icon: "Settings", label: "Configuración" })
+        nav.push({ href: "/configuracion", icon: "Settings", label: "Mi sesión" })
     }
 
     const logoSrc = tenant?.logo || "/logo.png"
@@ -361,7 +362,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     gap: 8,
                 }}>
                     {/* Empleado activo. El cierre de su sesión vive en la
-                        sección Configuración (/configuracion); la sidebar de
+                        sección Mi sesión (/configuracion); la sidebar de
                         empleado no duplica botones. */}
                     {modoEmpleados && empleado && (
                         <div style={{
