@@ -1,7 +1,7 @@
 // ==============================================================================
 // src/components/mesas/PanelMesa.tsx
 // Panel de UNA mesa: su cuenta abierta (renglones con quitar y estados),
-// acciones secundarias mínimas (Pedir cuenta / Cancelar), barra fija
+// acciones secundarias mínimas (Cancelar, solo con permiso), barra fija
 // "Ver cuenta" + CTA contextual (Ordenar → Cobrar), su bottom sheet y el MENÚ
 // debajo (GridProductos reutilizado) para ir agregando platillos.
 //
@@ -47,7 +47,6 @@ interface Props {
     }[]) => Promise<void>
     quitarItem: (mesaId: string, itemId: string) => Promise<void>
     editarNotas: (mesaId: string, itemId: string, notas: string) => Promise<void>
-    pedirCuenta: (mesaId: string) => Promise<void>
     regresarAOcupada: (mesaId: string) => Promise<void>
     cancelarOrden: (mesaId: string) => Promise<void>
     /** Marca los pendientes en el servidor como enviados a cocina. */
@@ -203,7 +202,7 @@ function ListaRenglones({ items, onQuitar, onNota }: {
 export function PanelMesa({
     mesa, categorias, categoriaSeleccionada, setCategoriaSeleccionada, busqueda, setBusqueda,
     ordenamiento, setOrdenamiento, cargandoMenu, productosFiltrados, relacionImagen,
-    agregarItems, quitarItem, editarNotas, pedirCuenta, regresarAOcupada, cancelarOrden,
+    agregarItems, quitarItem, editarNotas, regresarAOcupada, cancelarOrden,
     onEnviarCocina, puedeCancelar, onCobrar, onVolver,
 }: Props) {
     const [modalVariacion, setModalVariacion] = useState<{ visible: boolean; prod: Producto | null }>({ visible: false, prod: null })
@@ -334,26 +333,17 @@ export function PanelMesa({
                         </span>
                     )}
 
-                    <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        {/* Acciones secundarias discretas. El CTA principal
-                            (Ordenar / Cobrar) vive en la barra fija móvil o en
-                            la tarjeta de la cuenta en escritorio: nunca aquí. */}
-                        {mesa.estado === "Ocupada" && items.length > 0 && (
-                            <button type="button" onClick={() => void pedirCuenta(mesa.id)} style={estiloChip}>
-                                <Icon name="Receipt" size={13} /> Pedir cuenta
-                            </button>
-                        )}
-                        {mesa.estado === "Cuenta" && (
-                            <button type="button" onClick={() => void regresarAOcupada(mesa.id)} style={estiloCuenta}>
-                                Regresar a Ocupada
-                            </button>
-                        )}
-                        {puedeCancelar && items.length > 0 && (
+                    {/* Única acción secundaria: cancelar la orden completa,
+                        visible solo para roles con permiso (gerente/dueño).
+                        El CTA principal (Ordenar / Cobrar) vive en la barra fija
+                        móvil o en la tarjeta de la cuenta en escritorio. */}
+                    {puedeCancelar && items.length > 0 && (
+                        <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                             <button type="button" onClick={() => setConfirmarCancelar(true)} style={estiloPeligro}>
                                 Cancelar orden
                             </button>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
 

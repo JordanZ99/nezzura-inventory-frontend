@@ -265,7 +265,6 @@ function PosRestaurantePOS() {
                                     agregarItems={mesas.agregarItems}
                                     quitarItem={mesas.quitarItem}
                                     editarNotas={mesas.editarNotas}
-                                    pedirCuenta={mesas.pedirCuenta}
                                     regresarAOcupada={mesas.regresarAOcupada}
                                     cancelarOrden={mesas.cancelarOrden}
                                     onEnviarCocina={enviarCocinaMesa}
