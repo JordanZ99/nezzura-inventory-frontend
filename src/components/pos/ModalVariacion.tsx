@@ -8,6 +8,7 @@
 import { useId } from "react"
 import Icon from "@/components/ui/Icon"
 import { Modal } from "@/components/ui/Modal"
+import { useTenant } from "@/contexts/TenantContext"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 
@@ -19,6 +20,9 @@ interface Props {
 
 export function ModalVariacion({ prod, onSeleccionar, onCancelar }: Props) {
     const idTitulo = useId()
+    const { tenant } = useTenant()
+    // Modo sin inventario (migración 109): sin "Agotado" ni unidades.
+    const controlarInventario = tenant?.controlar_inventario !== false
     return (
         <Modal open onClose={onCancelar} labelledBy={idTitulo} maxWidth={420} sheet>
             <div className="ui-modal-head">
@@ -35,7 +39,7 @@ export function ModalVariacion({ prod, onSeleccionar, onCancelar }: Props) {
                     {(prod.variaciones || []).map(v => {
                         // Si el producto tiene variaciones, cada una lleva su propio
                         // inventario: las agotadas se marcan pero no bloquean.
-                        const stockPorVar = (prod.variaciones?.length ?? 0) > 0
+                        const stockPorVar = controlarInventario && (prod.variaciones?.length ?? 0) > 0
                         const agotada = stockPorVar && (v.stock ?? 0) <= 0
                         return (
                             <button

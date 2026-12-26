@@ -26,6 +26,8 @@ export interface PerfilLocal {
     zona_horaria: string
     metodo_pago_default: string
     gasto_comision_automatico: boolean
+    /** Modo sin inventario (migración 109): false oculta stock/agotados. */
+    controlar_inventario?: boolean
     dias_cerrados: string[]
     clientes_activos: boolean
     puntos_activos?: boolean

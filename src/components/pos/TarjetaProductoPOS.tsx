@@ -8,6 +8,7 @@
 // ==============================================================================
 
 import Icon from "@/components/ui/Icon"
+import { useTenant } from "@/contexts/TenantContext"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
@@ -23,6 +24,10 @@ interface Props {
 const UMBRAL_STOCK_BAJO = 5
 
 export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
+    const { tenant } = useTenant()
+    // Modo sin inventario (migración 109): el menú no muestra agotados ni
+    // existencias; el platillo siempre se ve disponible.
+    const controlarInventario = tenant?.controlar_inventario !== false
     const tipo = prod.tipo_producto ?? "stock"
     const esServicio = tipo === "servicio"
     const esCompuesto = tipo === "compuesto"
@@ -43,7 +48,7 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
         : null
 
     const iconoMedia = esCompuesto ? "Hamburger" : esServicio ? "Scissors" : "Package"
-    const stockBajo = esStock && prod.stock_total > 0 && prod.stock_total <= UMBRAL_STOCK_BAJO
+    const stockBajo = controlarInventario && esStock && prod.stock_total > 0 && prod.stock_total <= UMBRAL_STOCK_BAJO
 
     return (
         <button type="button" className="pos-product" onClick={onClick}>
@@ -77,14 +82,14 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
                         <span className="pos-badge pos-badge--accent">
                             <Icon name="Hamburger" size={11} /> Compuesto
                         </span>
-                        {prod.disponibilidad_estimada !== undefined && prod.disponibilidad_estimada !== null && (
+                        {controlarInventario && prod.disponibilidad_estimada !== undefined && prod.disponibilidad_estimada !== null && (
                             <span className={`pos-badge${prod.disponibilidad_estimada <= 0 ? " pos-badge--danger" : ""}`}>
                                 Quedan ~{prod.disponibilidad_estimada}
                             </span>
                         )}
                     </>
                 )}
-                {esStock && prod.stock_total <= 0 && (
+                {controlarInventario && esStock && prod.stock_total <= 0 && (
                     <span className="pos-badge pos-badge--danger">Agotado</span>
                 )}
                 {stockBajo && (

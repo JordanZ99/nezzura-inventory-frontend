@@ -31,6 +31,8 @@ interface TenantInfo {
     zona_horaria: string  // IANA (ej. "America/Cancun") — día contable del negocio
     metodo_pago_default: string  // método con el que el POS preselecciona el cobro
     gasto_comision_automatico: boolean  // registra comisiones de terminal como gasto al cobrar
+    /** Modo sin inventario (migración 109): false oculta stock/agotados y avisos al cobrar. */
+    controlar_inventario: boolean
     dias_cerrados: string[]  // días de la semana en que el negocio NO abre (migración 051)
     giro: string  // 'tienda' | 'restaurante' | 'servicios' — preset de módulos del negocio (migs 035/061)
     modulos: Record<string, boolean> | null  // override de módulos; null = preset del giro
@@ -67,6 +69,7 @@ export interface ActualizarTenant {
     zona_horaria?: string
     metodo_pago_default?: string
     gasto_comision_automatico?: boolean
+    controlar_inventario?: boolean
     dias_cerrados?: string[]
     clientes_activos?: boolean
     cliente_campos?: ClienteCampos
@@ -96,6 +99,7 @@ export const CLAVES_CONTACTO: (keyof ActualizarTenant)[] = [
 const CLAVES_API: (keyof ActualizarTenant)[] = [
     "empresa", "logo",
     "zona_horaria", "gasto_comision_automatico", "dias_cerrados",
+    "controlar_inventario",
     "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
@@ -179,6 +183,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 zona_horaria: "America/Cancun",
                 metodo_pago_default: "efectivo",
                 gasto_comision_automatico: false,
+                controlar_inventario: true,
                 dias_cerrados: [],
                 clientes_activos: false,
                 giro: "tienda",
@@ -196,6 +201,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
             zona_horaria: p.zona_horaria || "America/Cancun",
             metodo_pago_default: p.metodo_pago_default || "efectivo",
             gasto_comision_automatico: p.gasto_comision_automatico ?? false,
+            controlar_inventario: p.controlar_inventario ?? true,
             dias_cerrados: p.dias_cerrados || [],
             giro: p.giro || "tienda",
             modulos: p.modulos ?? null,
@@ -238,6 +244,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
                 zona_horaria: perfil.zona_horaria || ZONA_DEFAULT,
                 metodo_pago_default: perfil.metodo_pago_default || "efectivo",
                 gasto_comision_automatico: perfil.gasto_comision_automatico ?? false,
+                controlar_inventario: perfil.controlar_inventario ?? true,
                 dias_cerrados: Array.isArray(perfil.dias_cerrados) ? perfil.dias_cerrados : [],
                 // Giro del negocio (migración 035): si la fila aún no tiene la
                 // columna poblada, 'tienda' = comportamiento actual.

@@ -1,3 +1,4 @@
+"use client"
 // ==============================================================================
 // src/components/productos/TarjetaProducto.tsx
 // Card de producto compartida por los grids del gestor (POS, Estadísticas e
@@ -11,6 +12,7 @@
 
 import type { ReactNode } from "react"
 import Icon from "@/components/ui/Icon"
+import { useTenant } from "@/contexts/TenantContext"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
@@ -42,10 +44,13 @@ export function TarjetaProducto({
     mostrarTipo = false,
     children,
 }: Props) {
+    const { tenant } = useTenant()
+    // Modo sin inventario (migración 109): no se muestra stock ni disponibilidad.
+    const controlarInventario = tenant?.controlar_inventario !== false
     const esServicio = mostrarTipo && prod.tipo_producto === "servicio"
     const esCompuesto = mostrarTipo && prod.tipo_producto === "compuesto"
     // Igual que el POS: servicio/compuesto no muestran badge de stock
-    const mostrarStock = !mostrarTipo || (!esServicio && !esCompuesto)
+    const mostrarStock = controlarInventario && (!mostrarTipo || (!esServicio && !esCompuesto))
 
     return (
         <div className="card fade-up" style={{
@@ -121,7 +126,7 @@ export function TarjetaProducto({
                         <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "#b45309", background: "#fef3c7", borderRadius: 6, padding: "2px 6px", display: "inline-flex", alignItems: "center", gap: 4 }}>
                             <Icon name="Hamburger" size={11} /> Compuesto
                         </span>
-                        {prod.disponibilidad_estimada !== undefined && prod.disponibilidad_estimada !== null && (
+                        {controlarInventario && prod.disponibilidad_estimada !== undefined && prod.disponibilidad_estimada !== null && (
                             <span style={{ fontSize: "0.62rem", fontWeight: 700, color: prod.disponibilidad_estimada <= 0 ? "#b71c1c" : "#6d4c41", background: prod.disponibilidad_estimada <= 0 ? "#ffeef0" : "#efebe9", borderRadius: 6, padding: "2px 6px" }}>
                                 Quedan ~{prod.disponibilidad_estimada}
                             </span>

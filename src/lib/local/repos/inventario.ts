@@ -838,6 +838,7 @@ export interface PerfilNegocio {
     zona_horaria: string
     metodo_pago_default: string
     gasto_comision_automatico: boolean
+    controlar_inventario: boolean
     dias_cerrados: string[]
     clientes_activos: boolean
     cliente_campos: ClienteCampos
@@ -874,6 +875,7 @@ export async function asegurarPerfil(): Promise<PerfilLocal> {
             zona_horaria: "America/Cancun",
             metodo_pago_default: "efectivo",
             gasto_comision_automatico: false,
+            controlar_inventario: true,
             dias_cerrados: [],
             clientes_activos: false,
             giro: "tienda",
@@ -892,6 +894,7 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
         zona_horaria: p.zona_horaria || "America/Cancun",
         metodo_pago_default: p.metodo_pago_default || "efectivo",
         gasto_comision_automatico: p.gasto_comision_automatico ?? false,
+        controlar_inventario: p.controlar_inventario ?? true,
         dias_cerrados: p.dias_cerrados || [],
         clientes_activos: p.clientes_activos ?? false,
         cliente_campos: p.cliente_campos ?? {
@@ -921,7 +924,7 @@ export async function getPerfil(tenantId: string): Promise<PerfilNegocio> {
 
 const CLAVES_PERFIL: string[] = [
     "empresa", "logo", "zona_horaria", "metodo_pago_default",
-    "gasto_comision_automatico", "dias_cerrados", "clientes_activos", "cliente_campos",
+    "gasto_comision_automatico", "controlar_inventario", "dias_cerrados", "clientes_activos", "cliente_campos",
     "puntos_activos", "puntos_valor_punto", "puntos_modo",
     "puntos_gasto_monto", "puntos_gasto_pts", "puntos_fijos",
     "modo_precio_sugerido",

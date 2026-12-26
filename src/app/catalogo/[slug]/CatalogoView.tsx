@@ -385,10 +385,27 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // Los textos fijos salen del diccionario; el contenido del negocio se
     // descarga bajo demanda y se superpone a datosBase sin mutar la respuesta.
     const idiomasDisponibles = useMemo(() => idiomasVisibles(datosBase?.idiomas), [datosBase])
-    const datos = useMemo(
-        () => (datosBase ? aplicarTraduccionCatalogo(datosBase, idioma === "es" ? null : traduccion) : null),
-        [datosBase, traduccion, idioma],
-    )
+    const datos = useMemo(() => {
+        if (!datosBase) return null
+        const base = aplicarTraduccionCatalogo(datosBase, idioma === "es" ? null : traduccion)
+        // Modo sin inventario (migración 109): el menú público no muestra
+        // agotados ni existencias; todo se considera disponible. Se normaliza
+        // aquí (fuente única) para todas las plantillas, modal y canasta.
+        if (base.config.controlar_inventario !== false) return base
+        return {
+            ...base,
+            config: { ...base.config, mostrar_stock: false, ocultar_agotados: false },
+            productos: base.productos.map(p => ({
+                ...p,
+                stock_total: 1,
+                variaciones: (p.variaciones || []).map(v => {
+                    const { stock: _stock, ...sinStock } = v
+                    return sinStock
+                }),
+                precios: (p.precios || []).map(x => ({ ...x, stock: 1 })),
+            })),
+        }
+    }, [datosBase, traduccion, idioma])
     const t = useCallback(
         (clave: ClaveTextoCatalogo, vars?: Record<string, string | number>) => tCatalogo(idioma, clave, vars),
         [idioma],

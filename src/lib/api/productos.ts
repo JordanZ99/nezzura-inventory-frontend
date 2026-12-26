@@ -217,6 +217,7 @@ export const productosApi = {
             zona_horaria: string
             metodo_pago_default: string
             gasto_comision_automatico: boolean
+            controlar_inventario: boolean
             // Días de descanso del negocio (migración 051)
             dias_cerrados: string[]
             // Identidad del negocio (antes leída directo de Supabase)

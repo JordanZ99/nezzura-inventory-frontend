@@ -154,6 +154,9 @@ async function filaConfigPublica(
         mostrar_stock: true,
         mostrar_categorias: true,
         ocultar_agotados: true,
+        // Modo sin inventario (migración 109): el snapshot publicado también
+        // ignora stock/agotados cuando el negocio no controla existencias.
+        controlar_inventario: perfil?.controlar_inventario !== false,
         ...Object.fromEntries(Object.entries(guardadoCfg).filter(([, v]) => v !== undefined)),
         logo: perfil?.logo || "",
         contacto: {

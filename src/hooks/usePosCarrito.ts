@@ -632,6 +632,12 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
             return
         }
 
+        // Modo sin inventario (migración 109): no hay aviso de stock; se cobra directo.
+        if (tenant?.controlar_inventario === false) {
+            cobrar()
+            return
+        }
+
         // Identificar productos del carrito que no tienen stock suficiente.
         // Los servicios y compuestos (sin stock por diseño) nunca disparan la advertencia.
         const sinStock = carrito.filter(item => {

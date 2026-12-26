@@ -434,6 +434,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         zona_horaria: "America/Mexico_City",
         metodo_pago_default: "efectivo",
         gasto_comision_automatico: false,
+        controlar_inventario: true,
         dias_cerrados: [],
         clientes_activos: true,
         puntos_activos: true,

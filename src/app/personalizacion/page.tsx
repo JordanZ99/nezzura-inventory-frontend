@@ -16,6 +16,7 @@ import { CardIdentidadNegocio } from "@/components/personalizacion/CardIdentidad
 import { CardMiNegocio } from "@/components/personalizacion/CardMiNegocio"
 import { CardTerminales } from "@/components/personalizacion/CardTerminales"
 import { CardClientesConfig } from "@/components/personalizacion/CardClientesConfig"
+import { CardControlInventario } from "@/components/personalizacion/CardControlInventario"
 import { CardPuntosConfig } from "@/components/personalizacion/CardPuntosConfig"
 import { CardConectarMuse } from "@/components/personalizacion/CardConectarMuse"
 import { CardModoOffline } from "@/components/personalizacion/CardModoOffline"
@@ -267,6 +268,8 @@ export default function Personalizacion() {
                             guardandoDias={cuenta.guardandoDias}
                         />
                         {!modoLocal && <CardEmpleados />}
+                        {/* Modo sin inventario (migración 109) */}
+                        <CardControlInventario cargandoTenant={cargandoTenant} />
                         {/* Cartera de clientes + sistema de puntos (migraciones 038/039) */}
                         <CardClientesConfig cargandoTenant={cargandoTenant} />
                         <CardPuntosConfig cargandoTenant={cargandoTenant} />

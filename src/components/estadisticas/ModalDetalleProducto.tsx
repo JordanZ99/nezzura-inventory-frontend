@@ -28,6 +28,7 @@ interface Props {
 export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, setIndiceFoto, ventas, getVentasProducto, descargarImagen, onClose }: Props) {
     const { tenant } = useTenant()
     const zona = tenant?.zona_horaria
+    const controlarInventario = tenant?.controlar_inventario !== false
     if (!prod) return null
     const stats = getVentasProducto(prod)
     const costoProm = prod.costo_promedio ?? 0
@@ -216,10 +217,12 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                             <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
                             <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(precioVenta)}</p>
                         </div>
-                        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "var(--error-text)" : "var(--text-main)" }}>{prod.stock_total}</p>
-                        </div>
+                        {controlarInventario && (
+                            <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
+                                <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
+                                <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "var(--error-text)" : "var(--text-main)" }}>{prod.stock_total}</p>
+                            </div>
+                        )}
                         <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
                             <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
                             <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: margen > 0 ? "var(--success-text)" : "var(--error-text)" }}>{margen.toFixed(1)}%</p>

@@ -9,13 +9,17 @@ interface SwitchProps {
     checked: boolean
     onChange: () => void
     disabled?: boolean
+    /** Nombre accesible cuando el texto visible no está asociado al botón. */
+    ariaLabel?: string
 }
 
-export default function Switch({ checked, onChange, disabled }: SwitchProps) {
+export default function Switch({ checked, onChange, disabled, ariaLabel }: SwitchProps) {
     return (
         <button
+            type="button"
             role="switch"
             aria-checked={checked}
+            aria-label={ariaLabel}
             onClick={onChange}
             disabled={disabled}
             style={{
