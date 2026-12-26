@@ -12,6 +12,7 @@ import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { authEmpleadoApi } from "@/lib/api/authEmpleado"
 import { supabase } from "@/lib/supabase"
+import { copiarTexto, esWebViewIntegrado } from "@/lib/navegador"
 import { marcarEmpleadoActivo } from "@/lib/sesion-empleado"
 import { crearPasskey, mensajeErrorPasskey, soportaPasskeys } from "@/lib/webauthn"
 import type { OpcionesVinculacion } from "@/types"
@@ -39,8 +40,27 @@ export default function VincularTelefonoPage() {
     const [vinculacion, setVinculacion] = useState<OpcionesVinculacion | null>(null)
     const [error, setError] = useState("")
     const [activando, setActivando] = useState(false)
+    const [esWebView, setEsWebView] = useState(false)
+    const [copiado, setCopiado] = useState(false)
+
+    async function copiarEnlace() {
+        const ok = await copiarTexto(window.location.href)
+        if (ok) {
+            setCopiado(true)
+            setTimeout(() => setCopiado(false), 2500)
+        } else {
+            setError("No se pudo copiar el enlace. Copia la dirección desde el menú del navegador.")
+        }
+    }
 
     useEffect(() => {
+        // Si el QR se abrió dentro de WhatsApp/Instagram/etc., no consumimos el
+        // token ni tocamos la URL: el empleado debe abrirla en Chrome/Safari.
+        if (esWebViewIntegrado()) {
+            setEsWebView(true)
+            setCargando(false)
+            return
+        }
         const leido = leerTokenDeUrl()
         const t = leido || tokenPendienteEnMemoria
         if (leido) {
@@ -123,7 +143,7 @@ export default function VincularTelefonoPage() {
                     <p style={{ margin: 0, fontSize: "0.72rem", fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "var(--text-muted)" }}>
                         Vincular este teléfono
                     </p>
-                    {vinculacion ? (
+                    {vinculacion && !esWebView ? (
                         <>
                             <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
                                 {vinculacion.empleado.nombre}
@@ -136,12 +156,48 @@ export default function VincularTelefonoPage() {
                         </>
                     ) : (
                         <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
-                            Acceso de empleados
+                            {esWebView ? "Abre este enlace en tu navegador" : "Acceso de empleados"}
                         </h1>
                     )}
                 </div>
 
-                {cargando ? (
+                {esWebView ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        <div style={{
+                            padding: "12px 14px", borderRadius: 12,
+                            background: "#fff8e1", border: "1px solid #f3d27a",
+                            display: "flex", alignItems: "flex-start", gap: 8,
+                        }}>
+                            <Icon name="ExternalLink" size={17} color="#8a5a00" />
+                            <div>
+                                <p style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: "#6b4a00", lineHeight: 1.4 }}>
+                                    Estás dentro de una app (WhatsApp, Instagram u otra)
+                                </p>
+                                <p style={{ margin: "4px 0 0", fontSize: "0.76rem", color: "#6b4a00", lineHeight: 1.45, fontWeight: 500 }}>
+                                    El navegador integrado no permite crear passkeys. Toca el menú <strong>⋮</strong> o <strong>•••</strong> y elige
+                                    <strong> Abrir en Chrome</strong> o <strong>Abrir en Safari</strong>. El enlace y el QR siguen válidos.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => void copiarEnlace()}
+                            className="btn-primary"
+                            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}
+                        >
+                            <Icon name="Copy" size={16} color="#fff" />
+                            {copiado ? "Enlace copiado" : "Copiar enlace"}
+                        </button>
+                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                            También puedes pegar el enlace en Chrome o Safari si no ves la opción de abrir en navegador.
+                        </p>
+                        {error && (
+                            <p style={{ margin: 0, textAlign: "center", fontSize: "0.76rem", fontWeight: 700, color: "#b71c1c" }}>
+                                {error}
+                            </p>
+                        )}
+                    </div>
+                ) : cargando ? (
                     <CargandoBloque mensaje="Validando enlace…" compacto />
                 ) : vinculacion ? (
                     <>

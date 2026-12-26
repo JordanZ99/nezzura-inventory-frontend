@@ -32,6 +32,12 @@
 - **Rutas públicas**: `/login`, `/empleado`, `/vincular`, catálogo y OAuth. El
   middleware solo usa una bandera no sensible `nezzura_empleado=1` para dejar
   navegar; la autorización real vive en la cookie HttpOnly y el backend.
+- **Límites y abuso**: `/auth/empleado/*` tiene rate limit por IP
+  (`AUTH_PUBLICO_POR_MINUTO=60` por minuto, tabla `auth_rate_minuto` de la
+  migración 108; 429 `LIMITE_TRAFICO`). Las peticiones con cookie de empleado
+  cuentan al bucket `api` del tenant. Si el enlace del QR se abre dentro de
+  WhatsApp/Instagram/otra app, el WebView no permite passkeys: la pantalla pide
+  abrirlo en Chrome/Safari y ofrece copiar el enlace sin consumir el token.
 
 ## 1. Comandas y cocina
 
@@ -114,6 +120,9 @@ son en UTC.
   uso), `desafios_empleado` (retos WebAuthn efímeros) y `sesiones_empleado`
   (cookie opaca de 30 días). RLS deny-all y sin grants a `anon`/`authenticated`
   en las tablas de autenticación.
+- **108** — `auth_rate_minuto (clave SHA-256 de IP, ventana, conteo)` para el
+  límite de 60 intentos/minuto por IP en `/auth/empleado/*`; RLS deny-all y sin
+  grants a `anon`/`authenticated`.
 
 ### Endpoints vigentes
 
@@ -152,7 +161,8 @@ Contratos vigentes: `backend/contracts/mesas.contract.json`,
 - `database/trafico.py`, `routers/trafico.py`.
 - `database/empleados.py`, `database/roles.py`, `database/auth_empleado.py`.
 - `routers/empleados.py`, `routers/roles.py`, `routers/auth_empleado.py`.
-- `schemas/empleados.py`, `schemas/roles.py`, `migrations/107_empleados_passkeys_y_roles.sql`.
+- `schemas/empleados.py`, `schemas/roles.py`, `migrations/107_empleados_passkeys_y_roles.sql`,
+  `migrations/108_rate_limit_auth_publico.sql`, `database/auth_rate_limit.py`.
 - `database/tenants.py`, `schemas/inventario.py`.
 - `dependencies.py`, `main.py`.
 - `tests/test_autorizacion_endpoints.py`.
