@@ -13,6 +13,7 @@ import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { useTenant } from "@/contexts/TenantContext"
 import { useToast } from "@/components/ui/Toast"
 import { fmtMoneda } from "@/lib/formato"
+import { PRESETS_TERMINALES, type PresetTerminal } from "@/lib/terminalesPresets"
 
 const inputStyle = {
     width: "100%",
@@ -66,6 +67,24 @@ export function CardTerminales() {
 
     function invalidar() {
         if (tenantId) queryClient.invalidateQueries({ queryKey: inventarioQueryKeys.terminales(tenantId) })
+    }
+
+    async function agregarPreset(p: PresetTerminal) {
+        if (ocupado) return
+        setOcupado(true)
+        try {
+            await api.crearTerminal({
+                nombre: p.nombre,
+                banco: p.banco.trim() || undefined,
+                comision_debito_pct: p.comision_debito_pct,
+                comision_credito_pct: p.comision_credito_pct,
+                comision_fija: p.comision_fija,
+            })
+            mostrarMsg(true, `Terminal "${p.nombre}" agregada`)
+            invalidar()
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
+        } finally { setOcupado(false) }
     }
 
     async function guardarNuevo() {
@@ -123,11 +142,11 @@ export function CardTerminales() {
         const ancho = compacto ? 62 : "100%"
         return (
             <>
-                <input placeholder="Nombre" value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} style={{ ...inputStyle, width: compacto ? 110 : "100%" }} />
-                <input placeholder="Banco" value={f.banco} onChange={e => setF({ ...f, banco: e.target.value })} style={{ ...inputStyle, width: compacto ? 90 : "100%" }} />
-                <input placeholder="% débito" type="number" min="0" step="0.1" value={f.comision_debito_pct} onChange={e => setF({ ...f, comision_debito_pct: e.target.value })} style={{ ...inputStyle, width: ancho }} />
-                <input placeholder="% crédito" type="number" min="0" step="0.1" value={f.comision_credito_pct} onChange={e => setF({ ...f, comision_credito_pct: e.target.value })} style={{ ...inputStyle, width: ancho }} />
-                <input placeholder="Fija $" type="number" min="0" step="0.5" value={f.comision_fija} onChange={e => setF({ ...f, comision_fija: e.target.value })} style={{ ...inputStyle, width: ancho }} />
+                <input aria-label="Nombre de la terminal" placeholder="Nombre" value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} style={{ ...inputStyle, width: compacto ? 110 : "100%" }} />
+                <input aria-label="Banco o marca" placeholder="Banco" value={f.banco} onChange={e => setF({ ...f, banco: e.target.value })} style={{ ...inputStyle, width: compacto ? 90 : "100%" }} />
+                <input aria-label="Comisión de débito (%) con IVA incluido" placeholder="% débito" type="number" min="0" step="0.0001" value={f.comision_debito_pct} onChange={e => setF({ ...f, comision_debito_pct: e.target.value })} style={{ ...inputStyle, width: ancho }} />
+                <input aria-label="Comisión de crédito (%) con IVA incluido" placeholder="% crédito" type="number" min="0" step="0.0001" value={f.comision_credito_pct} onChange={e => setF({ ...f, comision_credito_pct: e.target.value })} style={{ ...inputStyle, width: ancho }} />
+                <input aria-label="Cuota fija por transacción con IVA incluido" placeholder="Fija $" type="number" min="0" step="0.01" value={f.comision_fija} onChange={e => setF({ ...f, comision_fija: e.target.value })} style={{ ...inputStyle, width: ancho }} />
             </>
         )
     }
@@ -188,8 +207,50 @@ export function CardTerminales() {
                 ))}
             </div>
 
-            {/* Alta de terminal */}
-            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Agregar terminal</span>
+            {/* Presets por marca (tarifas de referencia con IVA incluido) */}
+            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                Agregar rápido
+            </span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
+                {PRESETS_TERMINALES.map(p => (
+                    <div key={p.id} style={{
+                        display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
+                        padding: "10px 12px", borderRadius: 10,
+                        border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
+                    }}>
+                        <div style={{ minWidth: 0 }}>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.82rem", color: "var(--text-main)" }}>
+                                {p.nombre}
+                            </p>
+                            <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                {p.tarifaPublicada} → {p.comision_debito_pct}%{p.comision_fija > 0 ? ` + ${fmtMoneda(p.comision_fija)}` : ""} con IVA
+                            </p>
+                            <p style={{ margin: "2px 0 0", fontSize: "0.66rem", color: "var(--text-muted)", fontWeight: 500, lineHeight: 1.35 }}>
+                                {p.nota}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => void agregarPreset(p)}
+                            disabled={ocupado}
+                            aria-label={`Agregar terminal ${p.nombre}`}
+                            className="btn-primary"
+                            style={{
+                                display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0,
+                                padding: "6px 12px", fontSize: "0.72rem", opacity: ocupado ? 0.6 : 1,
+                            }}
+                        >
+                            <Icon name="Plus" size={13} /> Agregar
+                        </button>
+                    </div>
+                ))}
+            </div>
+            <p style={{ margin: "0 0 16px", fontSize: "0.66rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.4 }}>
+                Tasas de referencia a dic 2026, ya incluyen IVA (16%) para que la comisión estimada coincida con el descuento real. Ajústalas a tu contrato con el lápiz después de agregarlas.
+            </p>
+
+            {/* Alta de terminal manual */}
+            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>O agregar manualmente (con IVA incluido)</span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
                 {filaInputs(form, setForm)}
             </div>
