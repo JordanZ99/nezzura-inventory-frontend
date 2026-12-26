@@ -194,8 +194,10 @@ function PosRestaurantePOS() {
 
                 {/* Toggle de vista: Mesas · Cocina · Menú según los módulos del
                     giro (solo se dibuja si hay más de una vista disponible).
-                    El resumen de mesas reemplaza al subtítulo que daba el hero. */}
-                {!cobrandoMesa && !sinAccesoPos && (vistasDisponibles.length > 1 || vistaEfectiva === "mesas") && (
+                    Dentro de una mesa no se muestra: el panel ya trae su menú
+                    abajo y se vuelve con "← Mesas". El resumen de mesas
+                    reemplaza al subtítulo que daba el hero. */}
+                {!cobrandoMesa && !sinAccesoPos && !mesas.mesa && (vistasDisponibles.length > 1 || vistaEfectiva === "mesas") && (
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                         {vistasDisponibles.length > 1 && vistasDisponibles.map(v => (
                             <button
