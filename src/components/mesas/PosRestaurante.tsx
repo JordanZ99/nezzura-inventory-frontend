@@ -23,8 +23,6 @@ import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
 import { usePosCarrito } from "@/hooks/usePosCarrito"
 import { useMesas } from "@/hooks/useMesas"
-import { imprimirComanda, imprimirCuenta, type LineaTicket } from "@/lib/ticket"
-import type { Mesa } from "@/lib/api"
 import PosTopbar from "@/components/pos/PosTopbar"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
@@ -41,27 +39,14 @@ import { ModalNuevaMesa } from "./ModalNuevaMesa"
 
 type Vista = "mesas" | "cocina" | "menu"
 
-/** Renglones de una mesa al formato común de tickets (comanda/cuenta). */
-function lineasDeMesa(mesa: Mesa): LineaTicket[] {
-    return (mesa.items || []).map(it => ({
-        nombre: it.descripcion || it.producto,
-        variacion: it.variacion,
-        cantidad: Number(it.cantidad),
-        precioUnitario: Number(it.precio_unitario),
-        notas: it.notas,
-        categoria: it.categoria,
-    }))
-}
-
 export default function PosRestaurante() {
     return <PosRestaurantePOS />
 }
 
 function PosRestaurantePOS() {
     const { tenant } = useTenant()
-    const { empleado, puede } = useEmpleado()
+    const { puede } = useEmpleado()
     const { mostrarMsg } = useToast()
-    const empresa = tenant?.empresa || "Nezzura Digital"
     // Permisos del rol activo (dueño/admin siempre true desde EmpleadoContext).
     const puedeMesas = puede("mesas")
     const puedePos = puede("pos")
@@ -129,7 +114,11 @@ function PosRestaurantePOS() {
     // Si el rol cambió o la vista actual no está permitida, caer a la default.
     const vistaEfectiva: Vista = vistasDisponibles.some(v => v.valor === vista) ? vista : vistaPorDefecto
 
-    // ── Impresión de comanda / cuenta de la mesa abierta ────────────────────
+    // ── Comanda / cuenta de la mesa abierta ─────────────────────────────────
+    // Mientras no exista la cola de impresión en la caja principal, ningún
+    // dispositivo abre el diálogo de impresión del navegador: Ordenar solo
+    // manda a cocina y avisa; cuenta/reimpresión avisan que falta configurar
+    // la impresora principal. La mesera nunca decide imprimir.
     async function enviarCocinaMesa() {
         const mesaActual = mesas.mesa
         if (!mesaActual) return
@@ -140,20 +129,6 @@ function PosRestaurantePOS() {
             mostrarMsg(false, "No hay platillos nuevos por ordenar")
             return
         }
-        imprimirComanda({
-            negocio: empresa,
-            mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
-            items: enviados.map(it => ({
-                nombre: it.descripcion || it.producto,
-                variacion: it.variacion,
-                cantidad: Number(it.cantidad),
-                precioUnitario: Number(it.precio_unitario),
-                notas: it.notas,
-                categoria: it.categoria,
-            })),
-            zonaHoraria: tenant?.zona_horaria,
-        })
         const platillos = enviados.reduce((a, it) => a + Number(it.cantidad), 0)
         mostrarMsg(true, `Orden enviada a cocina (${platillos} platillo(s))`)
     }
@@ -161,26 +136,13 @@ function PosRestaurantePOS() {
     function reimprimirComandaMesa() {
         const mesaActual = mesas.mesa
         if (!mesaActual || (mesaActual.items || []).length === 0) return
-        imprimirComanda({
-            negocio: empresa,
-            mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
-            items: lineasDeMesa(mesaActual),
-            zonaHoraria: tenant?.zona_horaria,
-            reimpresion: true,
-        })
+        mostrarMsg(true, "Impresora principal sin configurar (se reimprimirá cuando esté lista)")
     }
 
     function imprimirCuentaMesa() {
         const mesaActual = mesas.mesa
         if (!mesaActual || (mesaActual.items || []).length === 0) return
-        imprimirCuenta({
-            negocio: empresa,
-            mesaNombre: mesaActual.nombre,
-            mesero: mesaActual.mesero_nombre || empleado?.nombre,
-            items: lineasDeMesa(mesaActual),
-            zonaHoraria: tenant?.zona_horaria,
-        })
+        mostrarMsg(true, "Impresora principal sin configurar (la cuenta se imprimirá cuando esté lista)")
     }
 
     // ── Cuerpo clásico del POS: grid del menú + carrito lateral/drawer ──
