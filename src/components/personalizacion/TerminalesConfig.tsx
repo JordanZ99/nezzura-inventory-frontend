@@ -22,6 +22,7 @@ import { useToast } from "@/components/ui/Toast"
 import { useAutoguardado } from "@/hooks/useAutoguardado"
 import { fmtMoneda } from "@/lib/formato"
 import { PRESETS_TERMINALES, type PresetTerminal } from "@/lib/terminalesPresets"
+import { ModalConectarMercadoPago } from "./ModalConectarMercadoPago"
 
 const inputStyle = {
     width: "100%",
@@ -82,6 +83,8 @@ export function TerminalesConfig() {
     const [mostrarAlta, setMostrarAlta] = useState(false)
     const [ocupado, setOcupado] = useState(false)
     const [eliminarTarget, setEliminarTarget] = useState<Terminal | null>(null)
+    const [conectarTarget, setConectarTarget] = useState<Terminal | null>(null)
+    const [desconectarTarget, setDesconectarTarget] = useState<Terminal | null>(null)
 
     function invalidar() {
         if (tenantId) queryClient.invalidateQueries({ queryKey: inventarioQueryKeys.terminales(tenantId) })
@@ -149,6 +152,29 @@ export function TerminalesConfig() {
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
         } finally { setOcupado(false) }
+    }
+
+    async function marcarPredeterminada(t: Terminal) {
+        try {
+            await api.actualizarTerminal(t.id, { predeterminada: !t.predeterminada })
+            mostrarMsg(true, t.predeterminada ? "Terminal predeterminada actualizada" : `"${t.nombre}" será la terminal por defecto`)
+            invalidar()
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
+        }
+    }
+
+    async function confirmarDesconectar() {
+        if (!desconectarTarget) return
+        const t = desconectarTarget
+        setDesconectarTarget(null)
+        try {
+            await api.desvincularTerminal(t.id)
+            mostrarMsg(true, `"${t.nombre}" se desconectó de Mercado Pago`)
+            invalidar()
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
+        }
     }
 
     async function confirmarEliminar() {
@@ -246,8 +272,63 @@ export function TerminalesConfig() {
                                                 Débito {t.comision_debito_pct}% · Crédito {t.comision_credito_pct}%
                                                 {t.comision_fija > 0 && ` · +${fmtMoneda(t.comision_fija)} fija`}
                                             </p>
+                                            {t.proveedor === "mercadopago" && t.proveedor_terminal_id ? (
+                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 700, color: "var(--primary-dark)", display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                                                    <Icon name="Link" size={13} />
+                                                    Mercado Pago Point conectada
+                                                    {t.predeterminada && (
+                                                        <span style={{ fontSize: "0.64rem", textTransform: "uppercase", letterSpacing: 0.4, background: "var(--primary-soft)", borderRadius: 6, padding: "2px 6px" }}>
+                                                            Predeterminada
+                                                        </span>
+                                                    )}
+                                                </p>
+                                            ) : (
+                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                                    Solo para calcular comisión. Conéctala si quieres mandar el monto a la terminal.
+                                                </p>
+                                            )}
                                         </div>
-                                        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                                        <div style={{ display: "flex", gap: 4, flexShrink: 0, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                                            {t.proveedor === "mercadopago" && t.proveedor_terminal_id ? (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void marcarPredeterminada(t)}
+                                                        title={t.predeterminada ? "Dejar de usar por defecto" : "Usar por defecto al cobrar con tarjeta"}
+                                                        aria-pressed={Boolean(t.predeterminada)}
+                                                        aria-label={t.predeterminada ? `Quitar ${t.nombre} como terminal por defecto` : `Usar ${t.nombre} por defecto`}
+                                                        style={{ background: "none", border: "none", cursor: "pointer", padding: 8, borderRadius: 8, color: t.predeterminada ? "var(--primary-dark)" : "var(--text-muted)" }}
+                                                    >
+                                                        <Icon name="Star" size={16} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-ghost"
+                                                        onClick={() => setConectarTarget(t)}
+                                                        style={{ fontSize: "0.72rem", padding: "6px 9px" }}
+                                                    >
+                                                        Cambiar
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-ghost"
+                                                        onClick={() => setDesconectarTarget(t)}
+                                                        style={{ fontSize: "0.72rem", padding: "6px 9px" }}
+                                                    >
+                                                        Desconectar
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className="btn-primary"
+                                                    onClick={() => setConectarTarget(t)}
+                                                    style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem", padding: "7px 10px" }}
+                                                >
+                                                    <Icon name="Link" size={13} color="var(--on-primary)" />
+                                                    Conectar Mercado Pago
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
                                                 onClick={() => { setEditandoId(t.id); setFormEdicion(formDeTerminal(t)) }}
@@ -364,6 +445,28 @@ export function TerminalesConfig() {
                     btnColor="var(--error-main)"
                     onCancelar={() => setEliminarTarget(null)}
                     onConfirmar={() => void confirmarEliminar()}
+                />
+            )}
+
+            {desconectarTarget && (
+                <ModalConfirmacion
+                    icon="Unlink"
+                    iconBg="#fff8e1"
+                    iconColor="#b45309"
+                    titulo={`¿Desconectar "${desconectarTarget.nombre}" de Mercado Pago?`}
+                    mensaje="La terminal seguirá en tu lista para calcular comisiones, pero el POS ya no le mandará cobros automáticamente. Puedes volver a conectarla cuando quieras."
+                    btnConfirmar="Desconectar"
+                    btnColor="#b45309"
+                    onCancelar={() => setDesconectarTarget(null)}
+                    onConfirmar={() => void confirmarDesconectar()}
+                />
+            )}
+
+            {conectarTarget && (
+                <ModalConectarMercadoPago
+                    terminal={conectarTarget}
+                    onCerrar={() => setConectarTarget(null)}
+                    onConectada={() => invalidar()}
                 />
             )}
         </>

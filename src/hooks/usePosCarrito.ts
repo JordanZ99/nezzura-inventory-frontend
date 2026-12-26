@@ -10,12 +10,23 @@
 // dependencias circulares).
 // ==============================================================================
 
-import { useEffect, useState } from "react"
-import { api, type Producto, type Lote, type ItemCarrito, type Terminal } from "@/lib/api"
+import { useEffect, useRef, useState } from "react"
+import { api, type Producto, type Lote, type ItemCarrito, type Terminal, type EstadoPagoTerminal, type RespuestaCobro } from "@/lib/api"
 import { fmtMoneda, fmtFecha } from "@/lib/formato"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
 import { useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
+
+/** Estado visible del modal de espera del cobro en terminal física. */
+export interface PagoTerminalUI {
+    id: string
+    monto: number
+    terminalNombre: string
+    estado: EstadoPagoTerminal | "finalizando"
+    mensaje?: string | null
+    error?: string | null
+    cancelando?: boolean
+}
 
 /** Cliente de la cartera ligado al ticket del POS (Fase B del sistema de puntos). */
 export interface ClientePos {
@@ -91,11 +102,14 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     const [modoDescuento, setModoDescuento] = useState(false)
     // ── Panel de cobro (engranaje, Fase A) ──
     const [panelCobro, setPanelCobro] = useState(false)
-    const [metodoPago, setMetodoPago] = useState<MetodoCobro>(
+    const [metodoPago, setMetodoPagoState] = useState<MetodoCobro>(
         metodoPagoInicial === "tarjeta_debito" || metodoPagoInicial === "tarjeta_credito" || metodoPagoInicial === "mixto"
             ? metodoPagoInicial as MetodoCobro
             : "efectivo"
     )
+    // Cobro en terminal física (migración 111): modal de espera + polling.
+    const [pagoTerminal, setPagoTerminal] = useState<PagoTerminalUI | null>(null)
+    const finalizandoPagoRef = useRef<string | null>(null)
     const [propina, setPropina] = useState("0.00")
     const [montoRecibido, setMontoRecibido] = useState("")
     const [pagosMixtos, setPagosMixtos] = useState<LineaPagoMixto[]>([
@@ -387,6 +401,7 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     function vaciarCarrito() {
         setCarrito([]); setPrecios({}); setCarritoAbierto(false);
         setPanelCobro(false); setPropina("0.00"); setMontoRecibido("");
+        setPagoTerminal(null); setCobrando(false)
         setSubtotalAlAbrir(0); setPreciosCobroOriginales({})
         setPagosMixtos([
             { metodo: "efectivo", monto: "", terminal_id: "" },
@@ -409,6 +424,9 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         setPrecios({})
         setCarritoAbierto(false)
         setPanelCobro(true)
+        if (metodoPago === "tarjeta_debito" || metodoPago === "tarjeta_credito") {
+            preseleccionarTerminalPredeterminada()
+        }
         setPropina("0.00")
         setMontoRecibido("")
         setSubtotalAlAbrir(capturarPreciosCobro(items))
@@ -455,6 +473,39 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     const ajusteNum = parseInt(ajustePuntos.replace(/[^0-9\-]/g, ""), 10) || 0
     // Lo que queda por pagar en DINERO (el canje cubre productos, no propina)
     const totalAPagarDinero = Math.max(0, +(totalAPagar - valorCanje).toFixed(2))
+
+    // Terminal seleccionada para el cobro con tarjeta simple y si está
+    // conectada a Mercado Pago (el monto se manda a la terminal física).
+    const terminalSeleccionada = terminales.find(t => t.id === terminalId) || null
+    const terminalSeleccionadaEsIntegrada = Boolean(
+        terminalSeleccionada?.proveedor === "mercadopago" && terminalSeleccionada?.proveedor_terminal_id
+    )
+    function esTerminalIntegrada(tid: string): boolean {
+        const t = terminales.find(x => x.id === tid)
+        return Boolean(t?.proveedor === "mercadopago" && t?.proveedor_terminal_id)
+    }
+    const debeCobrarEnTerminal = (
+        (metodoPago === "tarjeta_debito" || metodoPago === "tarjeta_credito") &&
+        terminalSeleccionadaEsIntegrada &&
+        Boolean(terminalId)
+    )
+    /** Preselecciona la terminal integrada predeterminada si aún no hay una
+     *  elegida (el cajero siempre puede cambiarla o elegir "Sin terminal"). */
+    function preseleccionarTerminalPredeterminada() {
+        if (terminalId) return
+        const predeterminada = terminales.find(
+            t => t.predeterminada && t.proveedor === "mercadopago" && t.proveedor_terminal_id
+        )
+        if (predeterminada) setTerminalId(predeterminada.id)
+    }
+
+    // Al elegir tarjeta, preselecciona la terminal integrada predeterminada.
+    function setMetodoPago(m: MetodoCobro) {
+        setMetodoPagoState(m)
+        if (m === "tarjeta_debito" || m === "tarjeta_credito") {
+            preseleccionarTerminalPredeterminada()
+        }
+    }
 
     const recibidoNum = aNumero(montoRecibido)
     // Efectivo: si no se capturó "recibió", se asume pago exacto (cambio 0)
@@ -509,6 +560,9 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
     function togglePanelCobro() {
         if (!panelCobro) {
             setSubtotalAlAbrir(capturarPreciosCobro(carrito))
+            if (metodoPago === "tarjeta_debito" || metodoPago === "tarjeta_credito") {
+                preseleccionarTerminalPredeterminada()
+            }
         }
         setPanelCobro(v => !v)
     }
@@ -693,18 +747,81 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         return () => document.removeEventListener("keydown", manejarEscape)
     }, [modalAdvertencia.visible, modalVariacion.visible])
 
+    /** Único lugar que limpia el ticket y avisa el éxito, tanto en cobro
+     *  normal como en cobro con terminal física. */
+    async function aplicarCobroExitoso(res: RespuestaCobro) {
+        const cambioTxt = res.cambio && res.cambio > 0 ? ` · Cambio: ${fmtMoneda(res.cambio)}` : ""
+        const mesaTxt = res.mesa_nombre ? ` · Mesa ${res.mesa_nombre} liberada` : ""
+        const ptasTxt: string[] = []
+        if (res.puntos_canjeados && res.puntos_canjeados > 0) ptasTxt.push(`canje ${res.puntos_canjeados} pts`)
+        if (res.puntos_ganados && res.puntos_ganados > 0 && res.cliente_nombre) ptasTxt.push(`+${res.puntos_ganados} pts para ${res.cliente_nombre}`)
+        const puntosTxt = ptasTxt.length > 0 ? ` · ${ptasTxt.join(" · ")}` : ""
+        mostrarMsg(true, `Venta registrada — ${fmtMoneda(res.total_cobrado)}${cambioTxt}${mesaTxt}${puntosTxt}`)
+
+        // Recibo del cliente: por ahora NO se abre el diálogo de impresión
+        // del navegador en el teléfono de la mesera. Cuando exista la cola
+        // de impresión, el backend encolará el recibo para la impresora
+        // principal (dispositivo de caja configurado).
+
+        setCarrito([]); setPrecios({}); setCarritoAbierto(false);
+        setPanelCobro(false); setPropina("0.00"); setMontoRecibido(""); setTerminalId("")
+        setSubtotalAlAbrir(0); setPreciosCobroOriginales({})
+        setPagosMixtos([
+            { metodo: "efectivo", monto: "", terminal_id: "" },
+            { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
+        ])
+        setPagoTerminal(null)
+        limpiarClientePos()
+        if (claveCarrito) localStorage.removeItem(claveCarrito)
+        if (clavePrecios) localStorage.removeItem(clavePrecios)
+        // El cobro de mesa terminó bien: el backend ya liberó la mesa
+        setMesaCobrando(null); if (claveMesa) localStorage.removeItem(claveMesa)
+        // Refrescar inventario + lotes + ventas/órdenes (ticket nuevo en Estadísticas)
+        await recargar()
+    }
+
+    /** Valida carrito/puntos antes de cobrar; devuelve mensaje de error o null. */
+    function validarAntesDeCobrar(): string | null {
+        if (carrito.length === 0) return "El carrito está vacío"
+        // Un línea mixta con terminal integrada no puede registrarse sin
+        // mandarla a la terminal; el mixto con terminal aún no se soporta.
+        if (metodoPago === "mixto") {
+            const integradaEnMixto = pagosMixtos.some(l =>
+                (l.metodo === "tarjeta_debito" || l.metodo === "tarjeta_credito") &&
+                aNumero(l.monto) > 0 && esTerminalIntegrada(l.terminal_id)
+            )
+            if (integradaEnMixto) {
+                return "El pago mixto con una terminal conectada todavía no está disponible. Elige tarjeta o efectivo."
+            }
+        }
+        if (clientePos && ajusteNum !== 0 && !conceptoAjuste.trim()) {
+            return "Indica el motivo del ajuste de puntos"
+        }
+        if (clientePos && ajusteNum !== 0 && (clientePos.saldo + puntosGanadosEstimados - puntosCanjeNum + ajusteNum) < 0) {
+            return `No puedes quitar puntos de más: el saldo de ${clientePos.nombre} quedaría negativo`
+        }
+        return null
+    }
+
     async function cobrar() {
         if (carrito.length === 0) return
+        const errorValidacion = validarAntesDeCobrar()
+        if (errorValidacion) {
+            mostrarMsg(false, errorValidacion)
+            return
+        }
         const pago = construirPago()
         if (pago === null) return
 
-        // ── Validaciones del ajuste manual de puntos (Fase B) ──
-        if (clientePos && ajusteNum !== 0 && !conceptoAjuste.trim()) {
-            mostrarMsg(false, "Indica el motivo del ajuste de puntos")
-            return
-        }
-        if (clientePos && ajusteNum !== 0 && (clientePos.saldo + puntosGanadosEstimados - puntosCanjeNum + ajusteNum) < 0) {
-            mostrarMsg(false, `No puedes quitar puntos de más: el saldo de ${clientePos.nombre} quedaría negativo`)
+        // Con terminal conectada a Mercado Pago, la venta NO se registra aquí:
+        // primero se manda el monto a la terminal y solo se registra cuando
+        // aprueba (ver cobrarEnTerminal + polling/finalización).
+        if (debeCobrarEnTerminal) {
+            if (valorCanje > 0) {
+                mostrarMsg(false, "El cobro en terminal no admite canje de puntos todavía. Quita los puntos o elige una terminal manual.")
+                return
+            }
+            await cobrarEnTerminal(pago)
             return
         }
 
@@ -723,37 +840,143 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
                     ...(ajusteNum !== 0 ? { ajuste_puntos: ajusteNum, ajuste_concepto: conceptoAjuste.trim() } : {}),
                 } : null
             )
-            const cambioTxt = res.cambio && res.cambio > 0 ? ` · Cambio: ${fmtMoneda(res.cambio)}` : ""
-            const mesaTxt = res.mesa_nombre ? ` · Mesa ${res.mesa_nombre} liberada` : ""
-            const ptasTxt: string[] = []
-            if (res.puntos_canjeados && res.puntos_canjeados > 0) ptasTxt.push(`canje ${res.puntos_canjeados} pts`)
-            if (res.puntos_ganados && res.puntos_ganados > 0 && res.cliente_nombre) ptasTxt.push(`+${res.puntos_ganados} pts para ${res.cliente_nombre}`)
-            const puntosTxt = ptasTxt.length > 0 ? ` · ${ptasTxt.join(" · ")}` : ""
-            mostrarMsg(true, `Venta registrada — ${fmtMoneda(res.total_cobrado)}${cambioTxt}${mesaTxt}${puntosTxt}`)
-
-            // Recibo del cliente: por ahora NO se abre el diálogo de impresión
-            // del navegador en el teléfono de la mesera. Cuando exista la cola
-            // de impresión, el backend encolará el recibo para la impresora
-            // principal (dispositivo de caja configurado).
-
-            setCarrito([]); setPrecios({}); setCarritoAbierto(false);
-            setPanelCobro(false); setPropina("0.00"); setMontoRecibido(""); setTerminalId("")
-            setSubtotalAlAbrir(0); setPreciosCobroOriginales({})
-            setPagosMixtos([
-                { metodo: "efectivo", monto: "", terminal_id: "" },
-                { metodo: "tarjeta_credito", monto: "", terminal_id: "" },
-            ])
-            limpiarClientePos()
-            if (claveCarrito) localStorage.removeItem(claveCarrito)
-            if (clavePrecios) localStorage.removeItem(clavePrecios)
-            // El cobro de mesa terminó bien: el backend ya liberó la mesa
-            setMesaCobrando(null); if (claveMesa) localStorage.removeItem(claveMesa)
-            // Refrescar inventario + lotes + ventas/órdenes (ticket nuevo en Estadísticas)
-            await recargar()
+            await aplicarCobroExitoso(res)
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
         } finally { setCobrando(false) }
     }
+
+    /** Manda el monto a la terminal física y deja abierto el modal de espera. */
+    async function cobrarEnTerminal(pago: { metodo: string; propina: number; terminal_id?: string }) {
+        setCobrando(true)
+        try {
+            const itemsParaCobro = carrito.map(i => ({
+                ...i,
+                id_lote: i.id_lote || undefined,
+            }))
+            const res = await api.crearPagoTerminal({
+                items: itemsParaCobro,
+                pago: {
+                    metodo: pago.metodo,
+                    propina: Number(pago.propina || 0),
+                    terminal_id: terminalId,
+                },
+                mesa_id: mesaCobrando,
+                cliente_id: clientePos?.id ?? null,
+                puntos_usados: 0,
+                ajuste_puntos: ajusteNum,
+                ajuste_concepto: ajusteNum !== 0 ? conceptoAjuste.trim() : null,
+            })
+            setPagoTerminal({
+                id: res.pago.id,
+                monto: res.pago.monto,
+                terminalNombre: terminalSeleccionada?.nombre || "terminal",
+                estado: res.pago.estado,
+                mensaje: res.pago.mensaje,
+                error: null,
+            })
+        } catch (e: unknown) {
+            mostrarMsg(false, `${e instanceof Error ? e.message : "No se pudo iniciar el cobro en la terminal"}`)
+            setCobrando(false)
+        }
+    }
+
+    /** Finaliza la venta cuando el proveedor ya aprobó el pago. Idempotente. */
+    async function finalizarPagoTerminal(id: string) {
+        if (finalizandoPagoRef.current === id) return
+        finalizandoPagoRef.current = id
+        setPagoTerminal(prev => prev && prev.id === id ? { ...prev, estado: "finalizando", error: null } : prev)
+        try {
+            const res = await api.finalizarPagoTerminal(id)
+            finalizandoPagoRef.current = null
+            await aplicarCobroExitoso(res)
+            setCobrando(false)
+        } catch (e: unknown) {
+            finalizandoPagoRef.current = null
+            const msg = e instanceof Error ? e.message : "No se pudo registrar la venta"
+            setPagoTerminal(prev => prev && prev.id === id ? { ...prev, estado: "aprobado", error: msg } : prev)
+            setCobrando(false)
+        }
+    }
+
+    async function cancelarPagoTerminalEnCurso() {
+        const actual = pagoTerminal
+        if (!actual || actual.cancelando) return
+        setPagoTerminal(prev => prev && prev.id === actual.id ? { ...prev, cancelando: true, error: null } : prev)
+        try {
+            const res = await api.cancelarPagoTerminal(actual.id)
+            const p = res.pago
+            setPagoTerminal(prev => prev && prev.id === actual.id
+                ? { ...prev, estado: p.estado, mensaje: p.mensaje, cancelando: false, error: null }
+                : prev)
+            if (["rechazado", "cancelado", "expirado", "error"].includes(p.estado)) setCobrando(false)
+        } catch (e: unknown) {
+            setPagoTerminal(prev => prev && prev.id === actual.id
+                ? {
+                    ...prev,
+                    cancelando: false,
+                    error: e instanceof Error ? e.message : "No se pudo cancelar el cobro",
+                }
+                : prev)
+        }
+    }
+
+    function reintentarFinalizarPagoTerminal() {
+        if (!pagoTerminal) return
+        setPagoTerminal(prev => prev ? { ...prev, error: null } : prev)
+        void finalizarPagoTerminal(pagoTerminal.id)
+    }
+
+    function cerrarModalPagoTerminal() {
+        if (!pagoTerminal) return
+        // Un pago aprobado (aunque el registro haya fallado) no se puede
+        // cerrar y reintentar desde cero: el cliente ya pagó y sería un doble
+        // cargo. Solo se cierra cuando el cobro terminó sin pago.
+        if (["aprobado", "finalizando"].includes(pagoTerminal.estado)) return
+        setPagoTerminal(null)
+        setCobrando(false)
+    }
+
+    // Polling del estado del pago mientras la terminal espera al cliente.
+    useEffect(() => {
+        const actual = pagoTerminal
+        if (!actual) return
+        if (!["enviando", "pendiente", "cancelando", "revisar"].includes(actual.estado)) return
+        let cancelado = false
+        let timer: ReturnType<typeof setTimeout> | null = null
+        const id = actual.id
+        async function tick() {
+            try {
+                const res = await api.consultarPagoTerminal(id)
+                if (cancelado) return
+                const p = res.pago
+                setPagoTerminal(prev => prev && prev.id === id
+                    ? { ...prev, estado: p.estado, mensaje: p.mensaje, error: null }
+                    : prev)
+                if (["rechazado", "cancelado", "expirado", "error"].includes(p.estado)) {
+                    setCobrando(false)
+                    return
+                }
+            } catch {
+                // Error transitorio de red: se reintenta en el siguiente tick.
+            }
+            if (!cancelado) timer = setTimeout(tick, 2000)
+        }
+        timer = setTimeout(tick, 1500)
+        return () => {
+            cancelado = true
+            if (timer) clearTimeout(timer)
+        }
+    }, [pagoTerminal?.id, pagoTerminal?.estado]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // En cuanto el pago queda aprobado, registra la venta (una sola vez).
+    useEffect(() => {
+        if (!pagoTerminal) return
+        if (pagoTerminal.estado !== "aprobado" || pagoTerminal.error) return
+        if (finalizandoPagoRef.current === pagoTerminal.id) return
+        void finalizarPagoTerminal(pagoTerminal.id)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pagoTerminal?.id, pagoTerminal?.estado, pagoTerminal?.error])
 
     function nombreLote(lote: Lote): string {
         const fecha = fmtFecha(lote.fecha_entrada, tenant?.zona_horaria)
@@ -797,7 +1020,15 @@ export function usePosCarrito({ productos, lotes, terminales, recargar, setCarri
         quitarLineaMixta,
         terminalId,
         setTerminalId,
+        terminalSeleccionada,
+        terminalSeleccionadaEsIntegrada,
+        debeCobrarEnTerminal,
         comisionEstimada,
+        // Cobro en terminal física (Mercado Pago Point)
+        pagoTerminal,
+        cancelarPagoTerminalEnCurso,
+        reintentarFinalizarPagoTerminal,
+        cerrarModalPagoTerminal,
         subtotalAlAbrir,
         aplicarSubtotal,
         totalAPagar,

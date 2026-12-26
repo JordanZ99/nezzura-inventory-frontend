@@ -77,6 +77,8 @@ export function PanelCobro({ pago, terminales }: Props) {
     /** Selector de terminal + comisión estimada para un pago con tarjeta */
     function bloqueTerminal(metodo: MetodoPagoSimple, monto: number, valor: string, onCambiar: (v: string) => void) {
         const com = comisionEstimada(metodo, monto, valor)
+        const tSel = terminales.find(t => t.id === valor)
+        const esIntegrada = Boolean(tSel?.proveedor === "mercadopago" && tSel?.proveedor_terminal_id)
         return (
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
                 <select
@@ -88,10 +90,20 @@ export function PanelCobro({ pago, terminales }: Props) {
                     <option value="">Sin terminal (comisión $0)</option>
                     {terminales.map(t => (
                         <option key={t.id} value={t.id}>
-                            {t.nombre}{t.banco ? ` · ${t.banco}` : ""}
+                            {t.nombre}{t.banco ? ` · ${t.banco}` : ""}{t.predeterminada ? " · predeterminada" : ""}
                         </option>
                     ))}
                 </select>
+                {esIntegrada && (
+                    <p className="pos-hint" style={{ fontWeight: 700, color: "var(--primary-dark)" }}>
+                        Al confirmar, el monto se enviará a la terminal física de Mercado Pago y la venta se registrará cuando apruebe el pago.
+                    </p>
+                )}
+                {esIntegrada && valorCanje > 0 && (
+                    <p className="pos-hint pos-hint--error">
+                        El cobro en terminal no admite canje de puntos todavía. Quita los puntos o elige una terminal manual.
+                    </p>
+                )}
                 {com > 0 && (
                     <p className="pos-hint">
                         Comisión ≈ {fmtMoneda(com)} — depósito ≈ {fmtMoneda(monto - com)}

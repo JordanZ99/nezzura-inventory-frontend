@@ -60,6 +60,40 @@ export interface Terminal {
     comision_credito_pct: number;
     comision_fija: number;
     activo: boolean;
+    // Integración con terminal física (migración 111). null/undefined = solo comisión manual.
+    proveedor?: "mercadopago" | string | null;
+    proveedor_terminal_id?: string | null;
+    predeterminada?: boolean;
+}
+
+// Terminal descubierta en la cuenta de Mercado Pago (Orders API).
+export interface TerminalMercadoPago {
+    id: string;
+    pos_id?: string | null;
+    store_id?: string | null;
+    external_pos_id?: string | null;
+    operating_mode?: string | null;
+}
+
+export type EstadoPagoTerminal =
+    | "enviando" | "pendiente" | "aprobado" | "registrado" | "rechazado"
+    | "cancelado" | "expirado" | "cancelando" | "revisar" | "error" | "reembolsado";
+
+// Pago en una terminal física (pagos_terminal, migración 111).
+export interface PagoTerminal {
+    id: string;
+    terminal_id?: string | null;
+    mesa_id?: string | null;
+    proveedor: string;
+    proveedor_order_id?: string | null;
+    estado: EstadoPagoTerminal;
+    estado_proveedor?: string | null;
+    estado_detalle?: string | null;
+    monto: number;
+    mensaje?: string | null;
+    orden_id?: string | null;
+    creado_en?: string;
+    actualizado_en?: string;
 }
 
 // Turno de caja con arqueo (Fase C)

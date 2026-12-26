@@ -20,6 +20,7 @@ import { gastosApi } from "./gastos"
 import { catalogoApi } from "./catalogo"
 import { turnosApi } from "./turnos"
 import { terminalesApi } from "./terminales"
+import { pagosTerminalApi } from "./pagosTerminal"
 import { statsApi } from "./stats"
 import { mesasApi } from "./mesas"
 import { empleadosApi } from "./empleados"
@@ -52,6 +53,7 @@ export * from "./gastos"
 export * from "./catalogo"
 export * from "./turnos"
 export * from "./terminales"
+export * from "./pagosTerminal"
 export * from "./stats"
 export * from "./mesas"
 export * from "./empleados"
@@ -311,6 +313,8 @@ export const api = {
     ...conModoDoble(catalogoApi, catalogoLocalAdapt),
     ...conModoDoble(turnosApi, turnosLocalAdapt),
     ...conModoDoble(terminalesApi, terminalesLocalAdapt),
+    // Cobro en terminal física: solo nube (en Modo Local responde pendienteEnLocal).
+    ...conModoDoble(pagosTerminalApi),
     ...conModoDoble(statsApi, statsLocalAdapt),
     ...conModoDoble(mesasApi, mesasLocalAdapt),
     // Empleados/roles son solo-nube: el acceso con passkey requiere backend.

@@ -29,6 +29,7 @@ import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
 import { BarraCarritoMovil } from "@/components/pos/BarraCarritoMovil"
 import { DrawerCarritoMovil } from "@/components/pos/DrawerCarritoMovil"
 import { CobroDialog } from "@/components/pos/CobroDialog"
+import { ModalPagoTerminal } from "@/components/pos/ModalPagoTerminal"
 import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
@@ -309,6 +310,9 @@ function PosRestaurantePOS() {
             {posCarrito.panelCobro && (
                 <CobroDialog pago={posCarrito} terminales={datos.terminales} />
             )}
+
+            {/* Cobro en terminal física: modal de espera mientras el cliente paga */}
+            {posCarrito.pagoTerminal && <ModalPagoTerminal pago={posCarrito} />}
 
             {/* ── Modales del flujo clásico ── */}
             {posCarrito.modalVariacion.visible && posCarrito.modalVariacion.prod && (

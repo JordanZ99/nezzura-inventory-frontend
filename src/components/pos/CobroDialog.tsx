@@ -24,6 +24,7 @@ export function CobroDialog({ pago, terminales }: Props) {
     const idTitulo = useId()
     const montoFinal = pago.totalAPagarDinero ?? pago.totalAPagar
     const etiquetaMonto = pago.valorCanje > 0 ? "A pagar en dinero" : "Total a pagar"
+    const cobraEnTerminal = pago.debeCobrarEnTerminal
 
     return (
         <Modal
@@ -62,8 +63,12 @@ export function CobroDialog({ pago, terminales }: Props) {
                     onClick={pago.cobrarConAdvertencia}
                     disabled={pago.cobrando}
                 >
-                    <Icon name="Check" size={18} />
-                    {pago.cobrando ? "Procesando…" : `Confirmar cobro · ${fmtMoneda(montoFinal)}`}
+                    <Icon name={cobraEnTerminal ? "CreditCard" : "Check"} size={18} />
+                    {pago.cobrando
+                        ? "Procesando…"
+                        : cobraEnTerminal
+                            ? `Cobrar en terminal · ${fmtMoneda(montoFinal)}`
+                            : `Confirmar cobro · ${fmtMoneda(montoFinal)}`}
                 </button>
             </div>
         </Modal>
