@@ -10,6 +10,7 @@
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
+import { etiquetaEstadoMesa } from "@/lib/estadoMesa"
 import type { Mesa, ItemMesa } from "@/lib/api"
 import { useTenant } from "@/contexts/TenantContext"
 import { fmtHora } from "@/lib/formato"
@@ -158,7 +159,7 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                                         fontSize: "0.6rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5,
                                         color: estilo.color, background: estilo.bg, borderRadius: 6, padding: "2px 8px",
                                     }}>
-                                        {mesa.estado}
+                                        {etiquetaEstadoMesa(mesa.estado)}
                                     </span>
                                 </div>
                                 <p style={{

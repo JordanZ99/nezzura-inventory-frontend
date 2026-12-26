@@ -12,12 +12,11 @@
 
 import { useState } from "react"
 import { ToastBanner } from "@/components/ui/Toast"
-import Icon from "@/components/ui/Icon"
 import { useTenant } from "@/contexts/TenantContext"
-import { useEmpleado } from "@/contexts/EmpleadoContext"
 import { usePosDatos } from "@/hooks/usePosDatos"
 import { usePosUI } from "@/hooks/usePosUI"
 import { usePosCarrito } from "@/hooks/usePosCarrito"
+import PosTopbar from "@/components/pos/PosTopbar"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
 import { BarraCarritoMovil } from "@/components/pos/BarraCarritoMovil"
@@ -27,14 +26,10 @@ import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
 import { ModalClientePos } from "@/components/pos/ModalClientePos"
-import TurnoPos from "@/components/pos/TurnoPos"
 import { CAMPOS_CLIENTE_DEFAULT } from "@/contexts/TenantContext"
 
 export default function PosClasico() {
     const { tenant } = useTenant()
-    const { empleado, modoEmpleados, salir } = useEmpleado()
-    const logoSrc = tenant?.logo || "/logo.png"
-    const empresa = tenant?.empresa || "Nezzura Digital"
 
     // Modal de Venta libre (botón de la barra del catálogo): su lógica de
     // carrito vive en posCarrito.agregarVentaLibre
@@ -71,54 +66,8 @@ export default function PosClasico() {
 
     return (
         <div className="pos-shell">
-            {/* ── Barra superior fina (reemplaza el hero decorativo) ── */}
-            <header className="pos-topbar">
-                <div className="pos-topbar-brand">
-                    <img src={logoSrc} alt="" className="pos-topbar-logo" />
-                    <div style={{ minWidth: 0 }}>
-                        <h1 className="pos-topbar-title">Punto de venta</h1>
-                        <p className="pos-topbar-sub">{empresa}</p>
-                    </div>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                    {/* Turno de caja visible y accesible desde el POS: evita que el
-                        cajero olvide abrirlo al iniciar una venta. */}
-                    <TurnoPos />
-                    {/* En escritorio Venta libre vive junto al turno; en móvil
-                        se conserva en la toolbar del catálogo. */}
-                    <button
-                        type="button"
-                        className="pos-venta-libre-topbar"
-                        title="Cobrar algo que no está registrado en inventario"
-                        onClick={() => setModalVentaLibre(true)}
-                    >
-                        <Icon name="Plus" size={15} /> Venta libre
-                    </button>
-                    {empleado?.nombre && (
-                        <span className="pos-topbar-meta" title={`Sesión de ${empleado.nombre}`}>
-                            <Icon name="UserRound" size={13} />
-                            {empleado.nombre}
-                        </span>
-                    )}
-                    {modoEmpleados && empleado && (
-                        <button
-                            type="button"
-                            onClick={() => void salir().then(() => window.location.assign("/empleado"))}
-                            title="Cerrar sesión de empleado y cambiar de turno"
-                            aria-label="Cambiar empleado"
-                            style={{
-                                display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px",
-                                borderRadius: 10, border: "1px solid var(--border-primary)",
-                                background: "var(--bg-card2)", color: "var(--text-main)",
-                                fontWeight: 700, fontSize: "0.74rem", cursor: "pointer",
-                            }}
-                        >
-                            <Icon name="LogOut" size={13} />
-                            <span className="hidden sm:inline">Cambiar empleado</span>
-                        </button>
-                    )}
-                </div>
-            </header>
+            {/* ── Barra superior fina compartida con el POS restaurante ── */}
+            <PosTopbar onVentaLibre={() => setModalVentaLibre(true)} />
 
             {/* Mensaje de resultado (toast global) */}
             <ToastBanner />

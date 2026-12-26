@@ -34,7 +34,8 @@ interface NavItem {
     href: string
     icon: string
     label: string
-    seccion: SeccionInterfaz
+    /** Sección del rol; ausente en entradas auxiliares (p. ej. Configuración). */
+    seccion?: SeccionInterfaz
 }
 
 /** Construye los ítems de menú disponibles para las secciones del sistema. */
@@ -154,6 +155,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         if (mapaNav[destino] && !seccionesNav.includes(destino)) seccionesNav.push(destino)
     }
     const nav: NavItem[] = seccionesNav.map(s => mapaNav[s])
+    // "Configuración" es exclusiva de la sesión de empleado: ahí solo puede
+    // cerrar sesión (ya no hay botón "Cambiar empleado" en el POS ni flotante).
+    if (modoEmpleados && empleado) {
+        nav.push({ href: "/configuracion", icon: "Settings", label: "Configuración" })
+    }
 
     const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "..."
@@ -171,11 +177,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         }
         await salir()
         router.replace("/login")
-    }
-
-    async function cambiarEmpleado() {
-        await salir()
-        window.location.assign("/empleado")
     }
 
     // En login, empleado, vincular, demo y catálogo público: solo children.
@@ -359,72 +360,61 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     flexDirection: "column",
                     gap: 8,
                 }}>
-                    {/* Empleado activo + cambio rápido de turno */}
+                    {/* Empleado activo. El cierre de su sesión vive en la
+                        sección Configuración (/configuracion); la sidebar de
+                        empleado no duplica botones. */}
                     {modoEmpleados && empleado && (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 2 }}>
-                            <div style={{
-                                display: "flex", alignItems: "center", gap: 8,
-                                padding: "8px 10px", borderRadius: 10,
-                                background: "var(--layout-hover, var(--primary-soft))",
-                            }}>
-                                <Icon name="UserRound" size={15} color="var(--layout-text, var(--primary-icons))" />
-                                <div style={{ minWidth: 0 }}>
-                                    <p style={{
-                                        margin: 0, fontSize: "0.78rem", fontWeight: 800,
-                                        color: "var(--layout-text, var(--primary-icons))",
-                                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                                    }}>
-                                        {empleado.nombre}
-                                    </p>
-                                    <p style={{
-                                        margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
-                                        color: "var(--layout-muted, var(--primary-light))",
-                                    }}>
-                                        {empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")}
-                                    </p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => void cambiarEmpleado()}
-                                style={{
-                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                                    width: "100%", padding: "9px 12px",
-                                    background: "none",
-                                    border: "1.5px dashed var(--layout-border, var(--border-primary))",
-                                    borderRadius: 12,
+                        <div style={{
+                            display: "flex", alignItems: "center", gap: 8,
+                            padding: "8px 10px", borderRadius: 10, marginBottom: 2,
+                            background: "var(--layout-hover, var(--primary-soft))",
+                        }}>
+                            <Icon name="UserRound" size={15} color="var(--layout-text, var(--primary-icons))" />
+                            <div style={{ minWidth: 0 }}>
+                                <p style={{
+                                    margin: 0, fontSize: "0.78rem", fontWeight: 800,
                                     color: "var(--layout-text, var(--primary-icons))",
-                                    fontSize: "0.75rem", fontWeight: 700, cursor: "pointer",
-                                }}
-                            >
-                                <Icon name="ArrowLeftRight" size={14} />
-                                Cambiar empleado
-                            </button>
+                                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                                }}>
+                                    {empleado.nombre}
+                                </p>
+                                <p style={{
+                                    margin: 0, fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6,
+                                    color: "var(--layout-muted, var(--primary-light))",
+                                }}>
+                                    {empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")}
+                                </p>
+                            </div>
                         </div>
                     )}
-                    <button
-                        id="btn-logout"
-                        onClick={handleLogout}
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                            width: "100%",
-                            padding: "10px 16px",
-                            background: "none",
-                            border: "1.5px solid var(--layout-border, var(--border-primary))",
-                            borderRadius: 12,
-                            color: "var(--layout-text, var(--primary-icons))",
-                            fontSize: "0.8rem",
-                            fontWeight: 700,
-                            cursor: "pointer",
-                            transition: "background 0.15s",
-                        }}
-                        onMouseEnter={e => (e.currentTarget.style.background = "var(--layout-hover, var(--primary-soft))")}
-                        onMouseLeave={e => (e.currentTarget.style.background = "none")}
-                    >
-                        <Icon name="LogOut" size={16} />
-                        {esDemo ? "Finalizar demo" : "Cerrar sesión"}
-                    </button>
+                    {/* Cerrar sesión clásico solo para dueño/admin: el empleado
+                        cierra la suya desde Configuración. */}
+                    {!(modoEmpleados && empleado) && (
+                        <button
+                            id="btn-logout"
+                            onClick={handleLogout}
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "10px 16px",
+                                background: "none",
+                                border: "1.5px solid var(--layout-border, var(--border-primary))",
+                                borderRadius: 12,
+                                color: "var(--layout-text, var(--primary-icons))",
+                                fontSize: "0.8rem",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                transition: "background 0.15s",
+                            }}
+                            onMouseEnter={e => (e.currentTarget.style.background = "var(--layout-hover, var(--primary-soft))")}
+                            onMouseLeave={e => (e.currentTarget.style.background = "none")}
+                        >
+                            <Icon name="LogOut" size={16} />
+                            {esDemo ? "Finalizar demo" : "Cerrar sesión"}
+                        </button>
+                    )}
                     <p style={{
                         color: "var(--layout-muted, var(--primary-light))",
                         fontSize: "0.65rem",
@@ -454,29 +444,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <TrafficMeter modo="alerta" />
                     <StorageMeter modo="alerta" />
                 </div>
-            )}
-
-            {/* Salida rápida de empleado en móvil (la sidebar no se ve) */}
-            {modoEmpleados && empleado && (
-                <button
-                    type="button"
-                    className="md:hidden"
-                    onClick={() => void cambiarEmpleado()}
-                    aria-label="Cambiar empleado"
-                    style={{
-                        position: "fixed", right: 12,
-                        bottom: "calc(env(safe-area-inset-bottom, 0px) + 68px)",
-                        zIndex: 140, display: "inline-flex", alignItems: "center", gap: 6,
-                        padding: "8px 12px", borderRadius: 999,
-                        border: "1px solid var(--border-primary)",
-                        background: "var(--bg-card)", color: "var(--primary-dark)",
-                        fontWeight: 800, fontSize: "0.72rem",
-                        boxShadow: "0 6px 18px rgba(0,0,0,0.18)", cursor: "pointer",
-                    }}
-                >
-                    <Icon name="LogOut" size={13} />
-                    Cambiar empleado
-                </button>
             )}
 
             {/* ── Bottom Navigation móvil ── */}

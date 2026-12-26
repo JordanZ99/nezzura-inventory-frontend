@@ -2,7 +2,7 @@
 // src/components/mesas/ParrillaMesas.tsx
 // Vista principal del POS restaurante: grid de mesas arrastrables (drag & drop
 // con @dnd-kit, la posición se guarda en mesas.orden) + tile "＋ Mesa".
-// Colores por estado: Libre (verde) · Ocupada (ámbar) · Cuenta (morado).
+// Colores por estado: Libre/Disponible (verde) · Ocupada (ámbar) · Cuenta (morado).
 // Tocar una mesa abre su panel (PanelMesa) para pedir/cobrar.
 // ==============================================================================
 
@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import type { Mesa } from "@/lib/api"
+import { etiquetaEstadoMesa } from "@/lib/estadoMesa"
 import { fmtMoneda } from "@/lib/formato"
 
 interface Props {
@@ -96,7 +97,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
                 fontSize: "0.62rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5,
                 color: estilo.color, background: estilo.bg, borderRadius: 6, padding: "2px 8px",
             }}>
-                {mesa.estado}
+                {etiquetaEstadoMesa(mesa.estado)}
             </span>
             {mesa.estado !== "Libre" ? (
                 <div style={{ marginTop: "auto" }}>
@@ -113,9 +114,13 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
                     )}
                 </div>
             ) : (
-                <p style={{ margin: "auto 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
-                    {mesa.capacidad ? `${mesa.capacidad} pax` : "Disponible"}
-                </p>
+                // La pill ya dice "Disponible": aquí solo se muestra la
+                // capacidad si existe, para no repetir la misma palabra.
+                mesa.capacidad ? (
+                    <p style={{ margin: "auto 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                        {mesa.capacidad} pax
+                    </p>
+                ) : null
             )}
         </div>
     )

@@ -15,7 +15,6 @@
 
 import { useEffect, useState } from "react"
 import Icon from "@/components/ui/Icon"
-import PageHeader from "@/components/ui/PageHeader"
 import { ToastBanner, useToast } from "@/components/ui/Toast"
 import { useTenant } from "@/contexts/TenantContext"
 import { useEmpleado } from "@/contexts/EmpleadoContext"
@@ -26,6 +25,7 @@ import { usePosCarrito } from "@/hooks/usePosCarrito"
 import { useMesas } from "@/hooks/useMesas"
 import { imprimirComanda, imprimirCuenta, type LineaTicket } from "@/lib/ticket"
 import type { Mesa } from "@/lib/api"
+import PosTopbar from "@/components/pos/PosTopbar"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { CarritoDesktop } from "@/components/pos/CarritoDesktop"
 import { BarraCarritoMovil } from "@/components/pos/BarraCarritoMovil"
@@ -34,7 +34,6 @@ import { CobroDialog } from "@/components/pos/CobroDialog"
 import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { ModalAdvertenciaStock } from "@/components/pos/ModalAdvertenciaStock"
-import TurnoPos from "@/components/pos/TurnoPos"
 import { ParrillaMesas } from "./ParrillaMesas"
 import { PanelMesa } from "./PanelMesa"
 import { VistaCocina } from "./VistaCocina"
@@ -60,9 +59,8 @@ export default function PosRestaurante() {
 
 function PosRestaurantePOS() {
     const { tenant } = useTenant()
-    const { empleado, modoEmpleados, puede, salir } = useEmpleado()
+    const { empleado, puede } = useEmpleado()
     const { mostrarMsg } = useToast()
-    const logoSrc = tenant?.logo || "/logo.png"
     const empresa = tenant?.empresa || "Nezzura Digital"
     // Permisos del rol activo (dueño/admin siempre true desde EmpleadoContext).
     const puedeMesas = puede("mesas")
@@ -206,59 +204,13 @@ function PosRestaurantePOS() {
     return (
         <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
 
-            {/* ── Hero ── */}
-            <PageHeader
-                gradiente="var(--gradient-1)"
-                agColor="var(--ag-color-1)"
-                paddingBottom="80px"
-                subtitulo="Te damos la bienvenida"
-                subtituloClase="hidden md:block"
-                subtituloStyle={{ color: "rgba(255,255,255,0.7)", fontSize: "0.8rem", fontWeight: 600, letterSpacing: 1, marginBottom: 4 }}
-                titulo="Punto de Venta"
-                icono="ShoppingCart"
-                iconoColor="#fff"
-                tituloClase="hidden md:flex"
-                tituloStyle={{ color: "#fff", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 10 }}
-                extra={(
-                    <>
-                        <h1 className="flex md:hidden" style={{ color: "#fff", fontSize: "1.7rem", fontWeight: 800, margin: "0 0 6px", alignItems: "center", gap: 12 }}>
-                            <img src={logoSrc} alt={empresa}
-                                style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover", background: "white", padding: 3 }} />
-                            Punto de Venta
-                        </h1>
-                        <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.875rem", margin: 0 }}>
-                            {empleado ? `${empleado.nombre} · ` : ""}
-                            {ocupadas > 0 ? `${ocupadas} mesa(s) con orden abierta` : "Todas las mesas libres"}
-                        </p>
-                    </>
-                )}
-            />
+            {/* ── Barra superior fina (compartida con el POS clásico) ── */}
+            <PosTopbar />
 
-            {/* ── Contenido sobre el hero ── */}
-            {/* position+Z-index: el hero es `position: relative`, y los elementos
-                posicionados pintan ENCIMA del contenido estático que sube con
-                marginTop negativo — sin esto, el hero tapa la mitad superior de
-                las pills de vista (Mesas/Cocina/Menú) que se solapan 16px. */}
-            <div style={{ padding: "0 16px", marginTop: -16, position: "relative", zIndex: 2 }}>
+            {/* ── Contenido ── */}
+            <div style={{ padding: "12px 16px 24px", position: "relative", zIndex: 2 }}>
 
                 <ToastBanner />
-
-                {/* Turno de caja también en el POS de restaurante; en móvil el
-                    empleado necesita un acceso visible para cambiar de turno. */}
-                <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-                    {modoEmpleados && empleado && (
-                        <button
-                            type="button"
-                            className="pos-turno-chip"
-                            onClick={() => void salir().then(() => window.location.assign("/empleado"))}
-                            title="Cerrar sesión de empleado y cambiar de turno"
-                        >
-                            <Icon name="LogOut" size={14} />
-                            <span>Cambiar empleado</span>
-                        </button>
-                    )}
-                    {(puedePos || puedeMesas) && <TurnoPos />}
-                </div>
 
                 {/* Banner de cobro de mesa (el carrito = el ticket de la mesa) */}
                 {cobrandoMesa && (
@@ -272,7 +224,7 @@ function PosRestaurantePOS() {
                             Cobrando {mesaCobrandoNombre || "mesa"}
                         </span>
                         <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                            Estos artículos son el ticket de la mesa; al cobrar se libera automáticamente.
+                            Estos artículos son el ticket de la mesa; al cobrar queda disponible automáticamente.
                         </span>
                         <button
                             onClick={posCarrito.cancelarCobroMesa}
@@ -284,10 +236,11 @@ function PosRestaurantePOS() {
                 )}
 
                 {/* Toggle de vista: Mesas · Cocina · Menú según los módulos del
-                    giro (solo se dibuja si hay más de una vista disponible) */}
-                {!cobrandoMesa && vistasDisponibles.length > 1 && (
-                    <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-                        {vistasDisponibles.map(v => (
+                    giro (solo se dibuja si hay más de una vista disponible).
+                    El resumen de mesas reemplaza al subtítulo que daba el hero. */}
+                {!cobrandoMesa && !sinAccesoPos && (vistasDisponibles.length > 1 || vistaEfectiva === "mesas") && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
+                        {vistasDisponibles.length > 1 && vistasDisponibles.map(v => (
                             <button
                                 key={v.valor}
                                 onClick={() => setVista(v.valor)}
@@ -303,6 +256,13 @@ function PosRestaurantePOS() {
                                 <Icon name={v.icono} size={15} /> {v.etiqueta}
                             </button>
                         ))}
+                        {vistaEfectiva === "mesas" && !mesas.mesa && (
+                            <span style={{ marginLeft: "auto", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                {ocupadas > 0
+                                    ? `${ocupadas} mesa(s) con orden abierta`
+                                    : mesas.mesas.length > 0 ? "Todas las mesas disponibles" : "Sin mesas"}
+                            </span>
+                        )}
                     </div>
                 )}
 

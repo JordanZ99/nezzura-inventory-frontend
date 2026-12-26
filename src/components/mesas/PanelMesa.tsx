@@ -14,6 +14,7 @@ import { ModalVariacion } from "@/components/pos/ModalVariacion"
 import { ModalVentaLibre } from "@/components/pos/ModalVentaLibre"
 import { GridProductos } from "@/components/pos/GridProductos"
 import { NOMBRE_VENTA_LIBRE } from "@/lib/ventaLibre"
+import { etiquetaEstadoMesa } from "@/lib/estadoMesa"
 import { fmtMoneda } from "@/lib/formato"
 import type { Mesa, Producto } from "@/lib/api"
 
@@ -133,7 +134,7 @@ export function PanelMesa({
                         background: mesa.estado === "Ocupada" ? "#fef3c7" : mesa.estado === "Cuenta" ? "#ede9fe" : "#e8f5e9",
                         borderRadius: 6, padding: "2px 8px",
                     }}>
-                        {mesa.estado}
+                        {etiquetaEstadoMesa(mesa.estado)}
                     </span>
                     {mesa.abierta_en && (
                         <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
@@ -355,7 +356,7 @@ export function PanelMesa({
                     iconBg="#fdecea"
                     iconColor="#b71c1c"
                     titulo="Cancelar orden"
-                    mensaje={`Se borrarán TODOS los renglones de ${mesa.nombre} y la mesa quedará libre. Nada se cobró, así que no afecta las finanzas.`}
+                    mensaje={`Se borrarán TODOS los renglones de ${mesa.nombre} y la mesa quedará disponible. Nada se cobró, así que no afecta las finanzas.`}
                     btnConfirmar="Cancelar orden"
                     btnColor="#b71c1c"
                     onCancelar={() => setConfirmarCancelar(false)}
