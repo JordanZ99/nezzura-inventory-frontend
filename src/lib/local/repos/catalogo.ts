@@ -19,6 +19,8 @@ export interface CategoriaCatalogo {
     /** Título público y nota para el menú web (migración 101). */
     titulo_publico?: string
     nota?: string
+    /** Nombre de la sección padre (mig 110); null/undefined = raíz */
+    padre?: string | null
 }
 
 export interface CargaCatalogo {
@@ -79,6 +81,9 @@ export async function getCargaCatalogo(): Promise<CargaCatalogo> {
             orden: c.orden ?? 999,
             titulo_publico: c.titulo_publico || "",
             nota: c.nota || "",
+            padre: c.parent_id
+                ? (visibles.find(x => x.id === c.parent_id)?.nombre || c.padre || null)
+                : null,
         })),
         productos,
     }
@@ -137,7 +142,7 @@ async function dataUrlABlob(dataUrl: string): Promise<Blob> {
  * que el dueño cambió en perfil.catalogo_config + identidad del perfil. */
 async function filaConfigPublica(
     perfil: PerfilLocal | undefined,
-    ordenCategorias: { nombre: string; orden: number; titulo_publico?: string; nota?: string }[],
+    ordenCategorias: { nombre: string; orden: number; titulo_publico?: string; nota?: string; padre?: string | null }[],
     guardada: CatalogoPublicadoLocal | undefined,
 ): Promise<CatalogoPublicadoLocal> {
     const guardadoCfg = ((perfil?.catalogo_config || {}) as Record<string, unknown>) || {}
@@ -173,6 +178,11 @@ async function filaConfigPublica(
             ordenCategorias
                 .filter(c => (c.titulo_publico || "") || (c.nota || ""))
                 .map(c => [c.nombre, { titulo: c.titulo_publico || "", nota: c.nota || "" }]),
+        ),
+        categorias_padre: Object.fromEntries(
+            ordenCategorias
+                .filter(c => c.padre && c.padre !== c.nombre)
+                .map(c => [c.nombre, c.padre as string]),
         ),
     }
 
@@ -396,6 +406,9 @@ export async function publicarCatalogo(
                 orden: c.orden ?? 999,
                 titulo_publico: c.titulo_publico || "",
                 nota: c.nota || "",
+                padre: c.parent_id
+                    ? (visibles.find(x => x.id === c.parent_id)?.nombre || c.padre || null)
+                    : null,
             })),
             porClave.get("__config__"),
         )

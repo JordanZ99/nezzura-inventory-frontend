@@ -67,6 +67,10 @@ export interface CategoriaLocal {
     titulo_publico?: string
     /** Nota de sección bajo el título en el menú (mig 101) */
     nota?: string
+    /** Categoría padre local (mig 110): id de la sección padre */
+    parent_id?: string | null
+    /** Nombre de la sección padre; null/undefined = raíz */
+    padre?: string | null
 }
 
 export interface ProductoLocal {

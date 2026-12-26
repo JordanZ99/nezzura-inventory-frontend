@@ -11,6 +11,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { inventarioQueryKeys, obtenerConfigCatalogo, obtenerInventario, obtenerLotes, obtenerTerminales } from "@/lib/inventarioQueries"
+import { esProductoIngrediente } from "@/lib/ordenamiento"
 
 export function usePosDatos() {
     const { tenant } = useTenant()
@@ -38,7 +39,18 @@ export function usePosDatos() {
         enabled: Boolean(tenantId),
     })
 
-    const productos = productosQuery.data ?? []
+    // POS/Mesas trabajan con la categoría RAÍZ (migración 110): así las
+    // subsecciones del menú (Café, Cervezas…) no aparecen como pestañas y las
+    // bebidas siguen agrupadas en "Bebidas". Los insumos/ingredientes quedan
+    // fuera del panel de venta (solo viven en inventario y recetas).
+    const productos = (productosQuery.data ?? [])
+        .map(p => ({
+            ...p,
+            categoria: p.categoria_raiz && p.categoria_raiz.length > 0
+                ? p.categoria_raiz
+                : p.categoria,
+        }))
+        .filter(p => !esProductoIngrediente(p))
     const lotes = lotesQuery.data ?? []
     const terminales = (terminalesQuery.data ?? []).filter(t => t.activo)
     const relacionImagen = configQuery.data?.relacion_imagen === "4:5" ? "4 / 5" : "1"

@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque } from "@/components/ui/Loader"
 import type { Categoria } from "@/lib/api"
@@ -6,7 +6,7 @@ import type { Categoria } from "@/lib/api"
 interface Props {
     nuevaCatNombre: string
     setNuevaCatNombre: Dispatch<SetStateAction<string>>
-    guardarNuevaCategoria: () => Promise<void>
+    guardarNuevaCategoria: (parentId?: string | null) => Promise<void>
     guardando: boolean
     cargandoCats: boolean
     categorias: Categoria[]
@@ -33,6 +33,12 @@ export default function CardGestionCategorias({
     guardarEditarCategoria, cancelarEditarCategoria, iniciarEditarCategoria,
     confirmEliminarCat, setConfirmEliminarCat,
 }: Props) {
+    // Sección padre opcional: vacío = categoría raíz; con valor = subsección
+    // (migración 110). Solo se ofrecen raíces porque la jerarquía es de 1 nivel.
+    const [padreId, setPadreId] = useState("")
+    const raices = categorias.filter(c => !c.parent_id && !c.padre)
+    const hijasDe = (id: string) => categorias.filter(c => c.parent_id === id)
+    const listaOrdenada = raices.flatMap(r => [r, ...hijasDe(r.id)])
     return (
         <div className="card fade-up md:flex-1" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
             <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
@@ -47,10 +53,10 @@ export default function CardGestionCategorias({
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
                 <input
                     type="text"
-                    placeholder="Nombre de la nueva categoría..."
+                    placeholder={padreId ? "Nombre de la subsección..." : "Nombre de la nueva categoría..."}
                     value={nuevaCatNombre}
                     onChange={e => setNuevaCatNombre(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") guardarNuevaCategoria() }}
+                    onKeyDown={e => { if (e.key === "Enter") guardarNuevaCategoria(padreId || null) }}
                     style={{
                         flex: 1,
                         padding: "8px 12px",
@@ -63,7 +69,7 @@ export default function CardGestionCategorias({
                     }}
                 />
                 <button
-                    onClick={guardarNuevaCategoria}
+                    onClick={() => guardarNuevaCategoria(padreId || null)}
                     disabled={!nuevaCatNombre.trim() || guardando}
                     style={{
                         background: nuevaCatNombre.trim() && !guardando ? "var(--primary-mid)" : "var(--bg-card2)",
@@ -79,6 +85,23 @@ export default function CardGestionCategorias({
                     <Icon name="Plus" size={16} color={nuevaCatNombre.trim() && !guardando ? "#fff" : "var(--text-muted)"} /> Crear
                 </button>
             </div>
+            <select
+                value={padreId}
+                onChange={e => setPadreId(e.target.value)}
+                disabled={guardando}
+                aria-label="Sección padre de la nueva categoría"
+                style={{
+                    padding: "6px 8px", borderRadius: 10,
+                    border: "1px solid var(--border-primary)",
+                    background: "var(--bg-card2)", color: "var(--text-main)",
+                    fontSize: "0.72rem", fontWeight: 600,
+                }}
+            >
+                <option value="">Crear como sección principal</option>
+                {raices.map(r => (
+                    <option key={r.id} value={r.id}>Subsección de {r.nombre}</option>
+                ))}
+            </select>
 
             {/* Separador */}
             <div style={{ height: 1, background: "var(--border-light)", margin: "4px 0", flexShrink: 0 }} />
@@ -94,8 +117,9 @@ export default function CardGestionCategorias({
                 </div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", flex: 1, minHeight: 0, scrollbarWidth: "thin" }}>
-                    {categorias.map(cat => {
+                    {listaOrdenada.map(cat => {
                         const editando = catEditandoId === cat.id
+                        const esHija = !!cat.parent_id
                         return (
                             <div
                                 key={cat.id}
@@ -103,7 +127,8 @@ export default function CardGestionCategorias({
                                     display: "flex",
                                     alignItems: "center",
                                     gap: 8,
-                                    padding: "8px 12px",
+                                    padding: esHija ? "7px 10px 7px 24px" : "8px 12px",
+                                    marginLeft: esHija ? 14 : 0,
                                     borderRadius: 10,
                                     background: "var(--bg-card2)",
                                     transition: "all 0.15s"
@@ -164,7 +189,7 @@ export default function CardGestionCategorias({
                                     <>
                                         <Icon name="Tag" size={16} color="var(--primary-mid)" />
                                         <span style={{ flex: 1, fontWeight: 600, fontSize: "0.8rem", color: "var(--text-main)" }}>
-                                            {cat.nombre}
+                                            {esHija ? "↳ " : ""}{cat.nombre}
                                         </span>
                                         <span style={{
                                             fontSize: "0.62rem",

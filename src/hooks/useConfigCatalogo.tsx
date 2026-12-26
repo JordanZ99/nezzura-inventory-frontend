@@ -193,7 +193,10 @@ export function useConfigCatalogo(tab: string) {
     // luego se persiste el nuevo orden 1..N en el backend.
     async function reordenarCategorias(nuevaLista: Categoria[]) {
         const anterior = categoriasCatalogo
-        setCategoriasCatalogo(nuevaLista)
+        // El drag ahora reordena un nivel (raíces o hijas de un mismo padre):
+        // se actualizan solo esas categorías sin perder el resto del árbol.
+        const porId = new Map(nuevaLista.map((c, i) => [c.id, { ...c, orden: i + 1 }]))
+        setCategoriasCatalogo(prev => prev.map(c => porId.get(c.id) ?? c))
         setReordenandoCats(true)
         try {
             const ordenes = nuevaLista.map((c, i) => ({ id: c.id, orden: i + 1 }))
@@ -210,6 +213,29 @@ export function useConfigCatalogo(tab: string) {
             mostrarMsg(false, `${err.message || "Error al reordenar categorías"}`)
         } finally {
             setReordenandoCats(false)
+        }
+    }
+
+    // ── Crear una subsección bajo una sección existente (migración 110) ──
+    async function crearSubcategoria(padre: Categoria, nombre: string): Promise<boolean> {
+        const limpio = nombre.trim()
+        if (!limpio) return false
+        try {
+            const res = await api.crearCategoria(limpio, padre.id)
+            if (res && res.ok === false) throw new Error(res.mensaje || "Error al crear la subsección")
+            const cats = await api.getCategorias()
+            setCategoriasCatalogo(cats)
+            if (tenant?.tenant_id) {
+                await queryClient.invalidateQueries({
+                    queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
+                    refetchType: "active",
+                })
+            }
+            mostrarMsg(true, res?.mensaje || `Subsección "${limpio}" creada`)
+            return true
+        } catch (err: any) {
+            mostrarMsg(false, `${err.message || "Error al crear la subsección"}`)
+            return false
         }
     }
 
@@ -393,6 +419,7 @@ export function useConfigCatalogo(tab: string) {
         toggleCategoria,
         reordenarCategorias,
         reordenandoCats,
+        crearSubcategoria,
         actualizarMetaCategoria,
         productosCatalogo,
         reordenarProductos,

@@ -4627,6 +4627,63 @@ select.pos-input {
   white-space: pre-line;
 }
 
+/* ── Subsecciones del menú (migración 110) ── */
+
+.cat-menu-subseccion {
+  margin-top: 6px;
+}
+
+.cat-menu-subtitulo {
+  margin: 30px 0 6px;
+  text-align: center;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: calc(1.02rem * var(--fd-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.cat-menu-subnota {
+  max-width: 62ch;
+  margin: 0 auto 14px;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-subtitulo {
+  margin: 34px 0 10px;
+  font-family: var(--font-display, "Jost", system-ui, sans-serif);
+  font-size: clamp(1rem, 1.9vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #e5bd67;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-subnota {
+  color: #c9c0b3;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-subtitulo {
+  margin: 22px 0 4px;
+  font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+  letter-spacing: 0.04em;
+  color: #1a130d;
+  text-shadow: none;
+  border-bottom: 1px solid rgba(120, 88, 40, 0.28);
+  padding-bottom: 5px;
+}
+
+[data-theme="dorado-ladrillo"] .cat-menu-marmol .cat-menu-subnota {
+  color: #4b3b2b;
+}
+
 .cat-menu-cierre {
   margin: 64px auto 8px;
   text-align: center;

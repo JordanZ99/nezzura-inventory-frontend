@@ -190,15 +190,16 @@ export function useFormProductoCore({
      * Crea una categoría nueva en la base de datos (tabla 'categorias')
      * y actualiza la lista visual inmediatamente
      */
-    async function guardarNuevaCategoria() {
+    async function guardarNuevaCategoria(parentId?: string | null) {
         const nombre = nuevaCatNombre.trim()
         if (!nombre || guardando) return
         setGuardando(true)
         try {
-            await api.crearCategoria(nombre)
+            const res = await api.crearCategoria(nombre, parentId)
+            if (res && res.ok === false) throw new Error(res.mensaje || "Error al crear la categoría")
             setNuevaCatNombre("")
             await Promise.all([cargarCategorias(), recargar()])
-            mostrarMsg(true, `Categoría "${nombre}" creada`)
+            mostrarMsg(true, res?.mensaje || `Categoría "${nombre}" creada`)
         } catch (e: unknown) {
             mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`)
         } finally {
@@ -664,8 +665,16 @@ export function useFormProductoCore({
 
     async function eliminarCategoria(cat: string) {
         try {
-            const res = await api.eliminarCategoria(cat) as { productos_actualizados: number }
-            mostrarMsg(true, `Categoría "${cat}" eliminada de ${res.productos_actualizados} producto(s)`)
+            const res = await api.eliminarCategoria(cat) as {
+                ok?: boolean
+                mensaje?: string
+                productos_actualizados?: number
+            }
+            if (res?.ok === false) {
+                mostrarMsg(false, res.mensaje || "No se pudo eliminar la categoría")
+                return
+            }
+            mostrarMsg(true, `Categoría "${cat}" eliminada de ${res.productos_actualizados ?? 0} producto(s)`)
             await Promise.all([recargar(), cargarCategorias()])
         } catch (e: unknown) { mostrarMsg(false, `${e instanceof Error ? e.message : "Error"}`) }
     }

@@ -23,6 +23,80 @@ export function agruparPorCategoria<T extends { categoria?: string[] | null }>(p
     }, {} as Record<string, T[]>)
 }
 
+export interface SubseccionCatalogo<T> {
+    nombre: string
+    productos: T[]
+}
+
+export interface SeccionCatalogo<T> {
+    nombre: string
+    productosDirectos: T[]
+    subsecciones: SubseccionCatalogo<T>[]
+}
+
+/**
+ * Arma el árbol sección → subsección (migración 110) a partir de la lista
+ * plana de productos y del mapa `categorias_padre` ({hijo: padre}).
+ *
+ * - Un producto asignado a una subsección aparece en esa subsección.
+ * - Un producto asignado directamente a la sección raíz aparece en
+ *   `productosDirectos` (compatibilidad con tenants sin subsecciones).
+ * - Las raíces y las hermanas se ordenan con `orden_categorias`; lo que no
+ *   tenga orden queda alfabético al final (misma regla de siempre).
+ */
+export function construirSeccionesCatalogo<T extends { categoria?: string[] | null }>(
+    productos: T[],
+    categoriasPadre?: Record<string, string>,
+    ordenCategorias?: Record<string, number>,
+): SeccionCatalogo<T>[] {
+    const padreDe = categoriasPadre || {}
+    const raices = new Map<string, { directos: T[]; hijas: Map<string, T[]> }>()
+
+    const obtenerRaiz = (nombre: string) => {
+        let raiz = raices.get(nombre)
+        if (!raiz) {
+            raiz = { directos: [], hijas: new Map() }
+            raices.set(nombre, raiz)
+        }
+        return raiz
+    }
+
+    for (const prod of productos) {
+        const cats = Array.isArray(prod.categoria) && prod.categoria.length > 0
+            ? prod.categoria
+            : ["Sin categoría"]
+        const vistos = new Set<string>()
+        for (const cat of cats) {
+            const padre = padreDe[cat]
+            const raizNombre = padre || cat
+            const marca = `${raizNombre}\u0000${cat}`
+            if (vistos.has(marca)) continue
+            vistos.add(marca)
+            const raiz = obtenerRaiz(raizNombre)
+            if (padre) {
+                if (!raiz.hijas.has(cat)) raiz.hijas.set(cat, [])
+                raiz.hijas.get(cat)!.push(prod)
+            } else {
+                raiz.directos.push(prod)
+            }
+        }
+    }
+
+    const nombresRaiz = ordenarCategorias(Array.from(raices.keys()), ordenCategorias)
+    return nombresRaiz.map(nombre => {
+        const raiz = raices.get(nombre)!
+        const nombresHijas = ordenarCategorias(Array.from(raiz.hijas.keys()), ordenCategorias)
+        return {
+            nombre,
+            productosDirectos: raiz.directos,
+            subsecciones: nombresHijas.map(hija => ({
+                nombre: hija,
+                productos: raiz.hijas.get(hija) || [],
+            })),
+        }
+    })
+}
+
 /**
  * Ordena las categorías alfabéticamente (es, sin diferenciar mayúsculas),
  * dejando "Sin categoría" siempre al final.

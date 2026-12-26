@@ -15,7 +15,7 @@ import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { API_URL } from "@/lib/config"
@@ -24,11 +24,11 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = CatalogoPlantillaProps
 
-export default function CatalogoGridCard({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, giro }: Props) {
+export default function CatalogoGridCard({ productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, categoriasPadre = {}, giro }: Props) {
     const { t, tCategoria } = useCatalogoI18n()
-    // ── Nav de categorías por anclas (sticky) ──
-    const agrupados = agruparPorCategoria(productos)
-    const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
+    // ── Nav de categorías por anclas (sticky) + árbol sección/subsección ──
+    const seccionesBase = construirSeccionesCatalogo(productos, categoriasPadre, ordenCategorias)
+    const categoriasOrdenadas = seccionesBase.map(s => s.nombre)
     const conChips = agrupado && categoriasOrdenadas.length > 1
     const nav = useNavCategorias({
         categorias: categoriasOrdenadas,
@@ -206,9 +206,12 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
         )
     }
 
-    // Conteo por categoría para las pills de la nav ("Café 4")
+    // Conteo por sección para las pills de la nav ("Bebidas 18")
     const conteosCategorias: Record<string, number> = {}
-    categoriasOrdenadas.forEach(cat => { conteosCategorias[cat] = agrupados[cat].length })
+    seccionesBase.forEach(sec => {
+        conteosCategorias[sec.nombre] = sec.productosDirectos.length +
+            sec.subsecciones.reduce((n, sub) => n + sub.productos.length, 0)
+    })
 
     return (
         <>
@@ -257,10 +260,11 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                     <div className="sfmc-grid">{productos.map(renderCard)}</div>
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column" }}>
-                        {categoriasOrdenadas.map((categoria, idx) => {
-                            const items = agrupados[categoria]
+                        {seccionesBase.map((sec, idx) => {
+                            const total = sec.productosDirectos.length +
+                                sec.subsecciones.reduce((n, sub) => n + sub.productos.length, 0)
                             return (
-                                <div key={categoria} ref={el => { nav.seccionesRef.current[categoria] = el }}>
+                                <div key={sec.nombre} ref={el => { nav.seccionesRef.current[sec.nombre] = el }}>
                                     {/* Header de sección estilo SF: título serif + contador + línea */}
                                     <div style={{
                                         display: "flex",
@@ -280,7 +284,7 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                             color: tema.text,
                                             textTransform: "none",
                                         }}>
-                                            {tCategoria(categoria)}
+                                            {tCategoria(sec.nombre)}
                                         </h2>
                                         <span style={{
                                             fontSize: "0.68rem",
@@ -290,16 +294,35 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                                             color: `color-mix(in srgb, ${tema.text} 30%, transparent)`,
                                             whiteSpace: "nowrap",
                                         }}>
-                                            {items.length === 1
+                                            {total === 1
                                                 ? t("comun.opcion", { n: 1 })
-                                                : t("comun.opciones", { n: items.length })}
+                                                : t("comun.opciones", { n: total })}
                                         </span>
                                     </div>
 
-                                    {/* Cards de esta categoría */}
-                                    <div className="sfmc-grid">
-                                        {items.map(renderCard)}
-                                    </div>
+                                    {sec.productosDirectos.length > 0 && (
+                                        <div className="sfmc-grid" style={{ marginBottom: sec.subsecciones.length ? 28 : 0 }}>
+                                            {sec.productosDirectos.map(renderCard)}
+                                        </div>
+                                    )}
+                                    {sec.subsecciones.map(sub => (
+                                        <div key={sub.nombre} style={{ marginTop: 22 }}>
+                                            <h3 style={{
+                                                margin: "0 0 12px",
+                                                fontFamily: SERIF,
+                                                fontSize: "calc(1.08rem * var(--fd-scale, 1))",
+                                                fontWeight: 600,
+                                                letterSpacing: "0.06em",
+                                                textTransform: "uppercase",
+                                                color: tema.primaryDark,
+                                            }}>
+                                                {tCategoria(sub.nombre)}
+                                            </h3>
+                                            <div className="sfmc-grid">
+                                                {sub.productos.map(renderCard)}
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             )
                         })}

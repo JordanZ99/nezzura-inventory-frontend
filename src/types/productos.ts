@@ -14,6 +14,8 @@ export interface Producto {
     precio_max?: number;
     costo_promedio: number;
     categoria: string[];
+    /** Categorías raíz (mig 110): POS/Mesas ocultan subsecciones y usan esta */
+    categoria_raiz?: string[];
     codigo_interno?: string;
     codigo_barras?: string;
     ubicacion?: string;

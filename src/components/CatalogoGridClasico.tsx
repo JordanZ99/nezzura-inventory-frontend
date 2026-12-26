@@ -15,7 +15,7 @@ import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { API_URL } from "@/lib/config"
@@ -23,7 +23,7 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
-export default function CatalogoGridClasico({ productos, config, tema, agrupado = false, onAbrirProducto, ordenCategorias }: Props) {
+export default function CatalogoGridClasico({ productos, config, tema, agrupado = false, onAbrirProducto, ordenCategorias, categoriasPadre = {} }: Props) {
     const { t, tCategoria } = useCatalogoI18n()
     // ── Estado del modo agrupado ──
     const [expandidas, setExpandidas] = useState<Set<string>>(() => new Set())
@@ -259,10 +259,9 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
             ? "1fr"
             : "repeat(2, minmax(0, 1fr))"
 
-    // ── Modo agrupado: fila deslizable por categoría + acordeón ──
+    // ── Modo agrupado: sección → subsección, con carrusel/acordeón por grupo ──
     if (agrupado) {
-        const agrupados = agruparPorCategoria(productos)
-        const categorias = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
+        const secciones = construirSeccionesCatalogo(productos, categoriasPadre, ordenCategorias)
 
         const estiloFlecha: React.CSSProperties = {
             position: "absolute",
@@ -297,6 +296,69 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
             transition: "all 0.15s",
         }
 
+        const renderGrupo = (clave: string, items: ProductoPublico[]) => {
+            const expandida = expandidas.has(clave)
+            const esCarrusel = desborda[clave] === true
+            return (
+                <>
+                    {expandida ? (
+                        <div style={{ display: "grid", gridTemplateColumns: columnasGrid, gap: 20 }}>
+                            {items.map(p => renderTarjeta(p, true))}
+                        </div>
+                    ) : (
+                        <div style={{ position: "relative" }}>
+                            {esCarrusel && (
+                                <button
+                                    onClick={() => scrollFila(clave, -1)}
+                                    aria-label={t("comun.ver_anteriores", { cat: tCategoria(clave) })}
+                                    style={{ ...estiloFlecha, left: -8 }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
+                                >
+                                    <Icon name="ChevronLeft" size={20} />
+                                </button>
+                            )}
+                            <div
+                                ref={el => { filasRef.current[clave] = el }}
+                                className="fila-categoria"
+                                style={{ display: "flex", gap: 20, overflowX: "auto", scrollSnapType: "x mandatory", paddingBottom: 8 }}
+                            >
+                                {items.map(p => (
+                                    <div key={p.producto} style={{ flex: `0 0 ${anchoTarjetaCarrusel}`, minWidth: esMovil ? 0 : 180, scrollSnapAlign: "start" }}>
+                                        {renderTarjeta(p, true)}
+                                    </div>
+                                ))}
+                            </div>
+                            {esCarrusel && (
+                                <button
+                                    onClick={() => scrollFila(clave, 1)}
+                                    aria-label={t("comun.ver_siguientes", { cat: tCategoria(clave) })}
+                                    style={{ ...estiloFlecha, right: -8 }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
+                                >
+                                    <Icon name="ChevronRight" size={20} />
+                                </button>
+                            )}
+                        </div>
+                    )}
+                    {(esCarrusel || expandida) && (
+                        <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
+                            <button
+                                onClick={() => toggleCategoria(clave)}
+                                style={estiloAcordeon}
+                                onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
+                                onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
+                            >
+                                <Icon name={expandida ? "ChevronUp" : "ChevronDown"} size={16} />
+                                {expandida ? t("comun.ver_menos") : t("comun.ver_todos", { n: items.length })}
+                            </button>
+                        </div>
+                    )}
+                </>
+            )
+        }
+
         return (
             <main style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 20px 60px" }}>
                 <style>{`.fila-categoria { -ms-overflow-style: none; scrollbar-width: none; } .fila-categoria::-webkit-scrollbar { display: none; }`}</style>
@@ -305,112 +367,42 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                         <p style={{ fontSize: "0.95rem", fontWeight: 600 }}>{t("comun.sin_resultados")}</p>
                     </div>
                 ) : (
-                    categorias.map(cat => {
-                        const items = agrupados[cat]
-                        const expandida = expandidas.has(cat)
-                        const esCarrusel = desborda[cat] === true
-                        return (
-                            <section key={cat}>
-                                {/* Encabezado de categoría */}
-                                <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "60px 0 20px" }}>
-                                    <h2 style={{
-                                        margin: 0,
+                    secciones.map(sec => (
+                        <section key={sec.nombre}>
+                            {/* Encabezado de sección */}
+                            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "60px 0 20px" }}>
+                                <h2 style={{
+                                    margin: 0,
+                                    fontFamily: "var(--font-display, inherit)",
+                                    fontSize: "calc(1.05rem * var(--fd-scale, 1))",
+                                    fontWeight: 800,
+                                    color: tema.primaryDark,
+                                    textTransform: "uppercase",
+                                    letterSpacing: 1.2,
+                                }}>
+                                    {tCategoria(sec.nombre)}
+                                </h2>
+                                <div style={{ flex: 1, height: 1.5, background: tema.border, borderRadius: 1 }} />
+                            </div>
+                            {sec.productosDirectos.length > 0 && renderGrupo(sec.nombre, sec.productosDirectos)}
+                            {sec.subsecciones.map(sub => (
+                                <div key={sub.nombre} style={{ marginTop: 26 }}>
+                                    <h3 style={{
+                                        margin: "0 0 14px",
                                         fontFamily: "var(--font-display, inherit)",
-                                        fontSize: "calc(1.05rem * var(--fd-scale, 1))",
+                                        fontSize: "calc(0.9rem * var(--fd-scale, 1))",
                                         fontWeight: 800,
-                                        color: tema.primaryDark,
+                                        color: tema.text,
                                         textTransform: "uppercase",
-                                        letterSpacing: 1.2,
+                                        letterSpacing: 1,
                                     }}>
-                                        {tCategoria(cat)}
-                                    </h2>
-                                    <div style={{ flex: 1, height: 1.5, background: tema.border, borderRadius: 1 }} />
+                                        {tCategoria(sub.nombre)}
+                                    </h3>
+                                    {renderGrupo(sub.nombre, sub.productos)}
                                 </div>
-
-                                {expandida ? (
-                                    /* ── Expandida: todos los productos en grid ── */
-                                    <>
-                                        <div style={{
-                                            display: "grid",
-                                            gridTemplateColumns: columnasGrid,
-                                            gap: 20,
-                                        }}>
-                                            {items.map(p => renderTarjeta(p, true))}
-                                        </div>
-                                        <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}>
-                                            <button
-                                                onClick={() => toggleCategoria(cat)}
-                                                style={estiloAcordeon}
-                                                onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
-                                                onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
-                                            >
-                                                <Icon name="ChevronUp" size={16} />
-                                                {t("comun.ver_menos")}
-                                            </button>
-                                        </div>
-                                    </>
-                                ) : (
-                                    /* ── Colapsada: una fila deslizable ── */
-                                    <>
-                                        <div style={{ position: "relative" }}>
-                                            {esCarrusel && (
-                                                <button
-                                                    onClick={() => scrollFila(cat, -1)}
-                                                    aria-label={t("comun.ver_anteriores", { cat: tCategoria(cat) })}
-                                                    style={{ ...estiloFlecha, left: -8 }}
-                                                    onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
-                                                    onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
-                                                >
-                                                    <Icon name="ChevronLeft" size={20} />
-                                                </button>
-                                            )}
-                                            <div
-                                                ref={el => { filasRef.current[cat] = el }}
-                                                className="fila-categoria"
-                                                style={{
-                                                    display: "flex",
-                                                    gap: 20,
-                                                    overflowX: "auto",
-                                                    scrollSnapType: "x mandatory",
-                                                    paddingBottom: 8,
-                                                }}
-                                            >
-                                                {items.map(p => (
-                                                    <div key={p.producto} style={{ flex: `0 0 ${anchoTarjetaCarrusel}`, minWidth: esMovil ? 0 : 180, scrollSnapAlign: "start" }}>
-                                                        {renderTarjeta(p, true)}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                            {esCarrusel && (
-                                                <button
-                                                    onClick={() => scrollFila(cat, 1)}
-                                                    aria-label={t("comun.ver_siguientes", { cat: tCategoria(cat) })}
-                                                    style={{ ...estiloFlecha, right: -8 }}
-                                                    onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
-                                                    onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
-                                                >
-                                                    <Icon name="ChevronRight" size={20} />
-                                                </button>
-                                            )}
-                                        </div>
-                                        {esCarrusel && (
-                                            <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
-                                                <button
-                                                    onClick={() => toggleCategoria(cat)}
-                                                    style={estiloAcordeon}
-                                                    onMouseEnter={e => { e.currentTarget.style.background = tema.bg }}
-                                                    onMouseLeave={e => { e.currentTarget.style.background = tema.bgCard }}
-                                                >
-                                                    <Icon name="ChevronDown" size={16} />
-                                                    {t("comun.ver_todos", { n: items.length })}
-                                                </button>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                            </section>
-                        )
-                    })
+                            ))}
+                        </section>
+                    ))
                 )}
             </main>
         )

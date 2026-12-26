@@ -42,7 +42,7 @@ import {
     type ClaveTextoCatalogo,
     type IdiomaCatalogo,
 } from "@/lib/i18n/catalogo"
-import { agruparPorCategoria, ordenarCategorias } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo } from "@/lib/catalogo-utils"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type {
     CatalogoPlantillaProps,
@@ -734,9 +734,15 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     // (React error #310).
     let listaNavegableModal = productosVisibles
     if (agrupado) {
-        const agrupados = agruparPorCategoria(productosVisibles)
-        listaNavegableModal = ordenarCategorias(Object.keys(agrupados), datos.orden_categorias)
-            .flatMap(cat => agrupados[cat])
+        const secciones = construirSeccionesCatalogo(
+            productosVisibles,
+            datos.categorias_padre,
+            datos.orden_categorias,
+        )
+        listaNavegableModal = secciones.flatMap(sec => [
+            ...sec.productosDirectos,
+            ...sec.subsecciones.flatMap(sub => sub.productos),
+        ])
     }
 
     // ── Helpers de la paginación (compartidos entre móvil y escritorio) ──
@@ -1349,6 +1355,7 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 onAbrirProducto={setProductoActivo}
                 ordenCategorias={datos.orden_categorias}
                 categoriasMeta={datos.categorias_meta}
+                categoriasPadre={datos.categorias_padre}
                 giro={giro}
             />
 

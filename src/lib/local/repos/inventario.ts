@@ -88,13 +88,22 @@ async function stockDeVariacion(variacionId: number): Promise<number> {
 // ============================================================================
 export async function getInventario(): Promise<Producto[]> {
     const d = abrirDB()
-    const [productos, lotes, variaciones, recetas] = await Promise.all([
+    const [productos, lotes, variaciones, recetas, categorias] = await Promise.all([
         d.productos.toArray(),
         d.lotes.where("estado").equals("Activo").toArray(),
         d.variaciones.toArray(),
         d.recetas.toArray(),
+        d.categorias.toArray(),
     ])
     const activos = productos.filter(p => p.estado === "Activo")
+    // Sección raíz local para POS/Mesas (mig 110): una subsección apunta a su
+    // padre; los productos heredan la raíz en `categoria_raiz`.
+    const raizPorNombre = new Map<string, string>()
+    const porId = new Map(categorias.map(c => [c.id, c]))
+    for (const c of categorias) {
+        const padre = c.parent_id ? porId.get(c.parent_id) : undefined
+        raizPorNombre.set(c.nombre, padre?.nombre || c.nombre)
+    }
 
     // Stock BASE (lotes sin variación) por producto — para disponibilidad
     const stockBase = new Map<string, number>()
@@ -152,6 +161,7 @@ export async function getInventario(): Promise<Producto[]> {
             precio_max: redondear(precioMax),
             costo_promedio: redondear(costoProm),
             categoria: p.categorias || [],
+            categoria_raiz: [...new Set((p.categorias || []).map(c => raizPorNombre.get(c) || c))],
             codigo_interno: p.codigo_interno || undefined,
             codigo_barras: p.codigo_barras || undefined,
             ubicacion: p.ubicacion || undefined,
@@ -531,13 +541,16 @@ export async function getCategorias(): Promise<Categoria[]> {
         ...c,
         visible_en_catalogo: c.visible_en_catalogo ?? true,
         orden: c.orden ?? null,
+        parent_id: c.parent_id ?? null,
+        padre: c.parent_id ? (filas.find(x => x.id === c.parent_id)?.nombre ?? null) : null,
         total_productos: productos.filter(p => (p.categorias || []).includes(c.nombre) && p.estado === "Activo").length,
     }))
 }
 
 function aCategoria(c: {
     id: string; nombre: string; slug: string; visible_en_catalogo?: boolean;
-    orden?: number; titulo_publico?: string; nota?: string
+    orden?: number; titulo_publico?: string; nota?: string;
+    parent_id?: string | null; padre?: string | null
 }): Categoria {
     return {
         id: c.id,
@@ -548,17 +561,37 @@ function aCategoria(c: {
         orden: c.orden ?? null,
         titulo_publico: c.titulo_publico || "",
         nota: c.nota || "",
+        parent_id: c.parent_id ?? null,
+        padre: c.padre ?? null,
     }
 }
 
-export async function crearCategoria(nombre: string): Promise<{ ok: boolean; categoria: Categoria; mensaje: string }> {
+export async function crearCategoria(
+    nombre: string,
+    parentId?: string | null,
+): Promise<{ ok: boolean; categoria: Categoria; mensaje: string }> {
     const d = abrirDB()
     const existentes = await d.categorias.toArray()
     if (existentes.some(c => c.nombre.toLowerCase() === nombre.toLowerCase())) {
         return { ok: false, categoria: { id: "", nombre: "", slug: "", total_productos: 0 }, mensaje: "La categoría ya existe." }
     }
+    const padre = parentId ? existentes.find(c => c.id === parentId) : undefined
+    if (parentId && !padre) {
+        return { ok: false, categoria: { id: "", nombre: "", slug: "", total_productos: 0 }, mensaje: "La sección padre no encontrada." }
+    }
+    if (padre?.parent_id) {
+        return { ok: false, categoria: { id: "", nombre: "", slug: "", total_productos: 0 }, mensaje: "Solo se permite un nivel de subsecciones." }
+    }
     const id = crypto.randomUUID()
-    const fila = { id, nombre, slug: slug(nombre), visible_en_catalogo: true, orden: existentes.length }
+    const fila = {
+        id,
+        nombre,
+        slug: slug(nombre),
+        visible_en_catalogo: true,
+        orden: existentes.filter(c => (c.parent_id ?? null) === (parentId ?? null)).length,
+        parent_id: parentId ?? null,
+        padre: padre?.nombre ?? null,
+    }
     await d.categorias.add(fila as CategoriaLocal)
     return { ok: true, categoria: aCategoria(fila), mensaje: "Categoría creada." }
 }
@@ -588,7 +621,11 @@ export async function editarCategoria(
 
 export async function eliminarCategoria(categoria: string): Promise<{ ok: boolean; mensaje: string }> {
     const d = abrirDB()
-    const fila = (await d.categorias.toArray()).find(c => c.nombre === categoria)
+    const todas = await d.categorias.toArray()
+    const fila = todas.find(c => c.nombre === categoria)
+    if (fila && todas.some(c => c.parent_id === fila.id)) {
+        return { ok: false, mensaje: "La sección tiene subsecciones; elimínalas o muévelas primero." }
+    }
     if (fila) await d.categorias.delete(fila.id)
     const prods = await d.productos.toArray()
     for (const p of prods) {

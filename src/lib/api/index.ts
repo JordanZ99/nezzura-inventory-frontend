@@ -109,7 +109,7 @@ const productosLocalAdapt = {
 
     // Categorías
     getCategorias: () => invLocal.getCategorias(),
-    crearCategoria: (nombre: string) => invLocal.crearCategoria(nombre),
+    crearCategoria: (nombre: string, parentId?: string | null) => invLocal.crearCategoria(nombre, parentId),
     editarCategoria: (viejo: string, nuevo: string) => invLocal.editarCategoria(viejo, nuevo),
     eliminarCategoria: (cat: string) => invLocal.eliminarCategoria(cat),
     toggleVisibilidadCategoria: (cat: string) => invLocal.toggleVisibilidadCategoria(cat),

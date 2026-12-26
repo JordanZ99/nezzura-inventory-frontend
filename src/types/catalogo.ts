@@ -137,6 +137,10 @@ export interface Categoria {
     titulo_publico?: string;
     /** Nota de sección bajo el título en el menú (mig 101) */
     nota?: string;
+    /** Categoría padre (mig 110): null = sección raíz */
+    parent_id?: string | null;
+    /** Nombre de la sección padre (mig 110); null en raíces */
+    padre?: string | null;
 }
 
 /** Textos públicos por categoría que acompañan GET /public/catalogo/{slug} (mig 101). */
@@ -227,6 +231,8 @@ export interface RespuestaCatalogo {
     orden_categorias?: Record<string, number>;
     /** Título público y nota por categoría (mig 101): {nombre: {titulo, nota}} */
     categorias_meta?: Record<string, CategoriaMetaPublica>;
+    /** Mapa subsección → sección padre (mig 110); las raíces no aparecen */
+    categorias_padre?: Record<string, string>;
     contacto?: ContactoNegocio;
     /** Giro del negocio ('restaurante' | 'tienda' | 'servicios') para textos públicos. */
     giro?: string;
@@ -298,6 +304,8 @@ export interface CatalogoPlantillaProps {
     ordenCategorias?: Record<string, number>;
     /** Título público y nota por categoría (mig 101), solo usado por el template Menú */
     categoriasMeta?: Record<string, CategoriaMetaPublica>;
+    /** Mapa subsección → sección padre (mig 110). */
+    categoriasPadre?: Record<string, string>;
     /** Giro del negocio para textos públicos ("Menú" en restaurante). */
     giro?: string;
 }

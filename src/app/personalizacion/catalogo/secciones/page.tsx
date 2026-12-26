@@ -21,6 +21,7 @@ export default function SeccionesCatalogoAjustesPage() {
                         categoriaToggling={config.categoriaToggling}
                         toggleCategoria={config.toggleCategoria}
                         reordenarCategorias={config.reordenarCategorias}
+                        crearSubcategoria={config.crearSubcategoria}
                         actualizarMetaCategoria={config.actualizarMetaCategoria}
                         productosCatalogo={config.productosCatalogo}
                         reordenarProductos={config.reordenarProductos}

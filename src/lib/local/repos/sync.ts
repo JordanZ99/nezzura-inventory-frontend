@@ -376,6 +376,8 @@ async function aplicarBajada(
         const nombre = String(cNube["nombre"] ?? "").trim()
         if (!nombre) continue
         const slug = String(cNube["slug"] ?? nombre.toLowerCase().replace(" ", "-"))
+        const padre = String(cNube["padre"] ?? "").trim()
+        const padreSlug = padre ? padre.toLowerCase().replace(/\s+/g, "-") : null
         await d.categorias.put({
             id: slug,
             nombre,
@@ -384,6 +386,8 @@ async function aplicarBajada(
             orden: (cNube["orden"] as number | null) ?? undefined,
             titulo_publico: String(cNube["titulo_publico"] ?? ""),
             nota: String(cNube["nota"] ?? ""),
+            parent_id: padreSlug,
+            padre: padre || null,
         })
         r.categorias++
     }

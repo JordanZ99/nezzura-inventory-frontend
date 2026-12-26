@@ -23,7 +23,7 @@ import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { agruparPorCategoria, ordenarCategorias, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { FUENTE_DISPLAY as SERIF } from "@/lib/catalogo-fuentes"
@@ -31,14 +31,31 @@ import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
 
+interface SubseccionMenu {
+    clave: string
+    titulo: string
+    nota: string
+    items: ProductoPublico[]
+}
+
 interface SeccionMenu {
     /** Nombre de la categoría representante (clave del nav y del ref) */
     clave: string
     titulo: string
     nota: string
     categorias: string[]
-    items: ProductoPublico[]
+    /** Productos asignados directo a la sección (sin subsección) */
+    itemsDirectos: ProductoPublico[]
+    subsecciones: SubseccionMenu[]
     marmol: boolean
+}
+
+interface OverrideRenglon {
+    clave: string
+    etiqueta: string
+    precio: number
+    omitirDescripcion?: boolean
+    variacion: string
 }
 
 /** Normaliza un nombre de categoría para comparar sin importar acentos/mayúsculas. */
@@ -73,7 +90,7 @@ function fmtPrecioMenu(valor: number): string {
 }
 
 export default function CatalogoMenu({
-    productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, categoriasMeta = {},
+    productos, config, tema, agrupado = true, onAbrirProducto, ordenCategorias, categoriasMeta = {}, categoriasPadre = {},
 }: Props) {
     // Canasta (mig 083): solo decide si las pills de variación dejan su
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
@@ -83,9 +100,8 @@ export default function CatalogoMenu({
     // 1:1 (relación global) a la derecha solo a los platillos que tienen foto.
     const conFotos = config.template === "menu-fotos"
 
-    // ── Agrupación por categoría + textos públicos (migración 101) ──
-    const agrupados = agruparPorCategoria(productos)
-    const categoriasOrdenadas = ordenarCategorias(Object.keys(agrupados), ordenCategorias)
+    // ── Agrupación por sección/subsección + textos públicos (migs 101/110) ──
+    const seccionesBase = construirSeccionesCatalogo(productos, categoriasPadre, ordenCategorias)
 
     // Categorías que van dentro del panel de mármol (mig 100). El campo guarda
     // el nombre (o varios separados por coma); el render toma el nombre visible
@@ -97,33 +113,44 @@ export default function CatalogoMenu({
             .filter(Boolean)
     )
 
-    // Secciones visibles: cada categoría usa su título público (o su nombre) y
-    // su nota. Las categorías marmoleadas consecutivas con el MISMO título se
-    // funden en un solo panel (ej. Bebidas + Coctelería → "Para maridar tus
-    // alimentos"), igual que en el menú impreso.
+    // Secciones visibles: cada sección usa su título público (o su nombre) y
+    // su nota; cada subsección tiene los suyos. Las secciones marmoleadas
+    // consecutivas con el MISMO título se funden en un solo panel (compatibilidad
+    // con tenants que aún tienen dos raíces equivalentes).
     const secciones: SeccionMenu[] = []
     if (agrupado) {
-        for (const categoria of categoriasOrdenadas) {
-            const meta = categoriasMeta[categoria]
-            const titulo = (meta?.titulo || "").trim() || categoria
+        for (const base of seccionesBase) {
+            const meta = categoriasMeta[base.nombre]
+            const titulo = (meta?.titulo || "").trim() || base.nombre
             const nota = (meta?.nota || "").trim()
-            const marmol = marmolCategorias.has(normalizarCategoria(categoria))
+            const marmol = marmolCategorias.has(normalizarCategoria(base.nombre))
+            const subsecciones: SubseccionMenu[] = base.subsecciones.map(sub => {
+                const subMeta = categoriasMeta[sub.nombre]
+                return {
+                    clave: sub.nombre,
+                    titulo: (subMeta?.titulo || "").trim() || sub.nombre,
+                    nota: (subMeta?.nota || "").trim(),
+                    items: sub.productos,
+                }
+            })
             const anterior = secciones[secciones.length - 1]
             if (
                 marmol && anterior?.marmol &&
                 normalizarCategoria(anterior.titulo) === normalizarCategoria(titulo)
             ) {
-                anterior.categorias.push(categoria)
-                anterior.items.push(...agrupados[categoria])
+                anterior.categorias.push(base.nombre)
+                anterior.itemsDirectos.push(...base.productosDirectos)
+                anterior.subsecciones.push(...subsecciones)
                 if (nota && !anterior.nota) anterior.nota = nota
                 else if (nota && !anterior.nota.split("\n\n").includes(nota)) anterior.nota = `${anterior.nota}\n\n${nota}`
             } else {
                 secciones.push({
-                    clave: categoria,
+                    clave: base.nombre,
                     titulo,
                     nota,
-                    categorias: [categoria],
-                    items: agrupados[categoria],
+                    categorias: [base.nombre],
+                    itemsDirectos: base.productosDirectos,
+                    subsecciones,
                     marmol,
                 })
             }
@@ -140,20 +167,22 @@ export default function CatalogoMenu({
         anuncioTexto: config.anuncio_texto,
     })
 
-    // Renglón de platillo estilo carta
-    const renderRenglon = (p: ProductoPublico, enMarmol = false) => {
+    // Renglón de platillo estilo carta. En el menú público cada variación se
+    // muestra como su propio renglón (override): así el cliente ve los precios
+    // por presentación aunque la canasta esté desactivada.
+    const renderRenglon = (p: ProductoPublico, enMarmol = false, override?: OverrideRenglon) => {
         // Servicios y compuestos no tienen inventario propio: nunca se "agotan"
         const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
         const agotado = !esSinStock && p.stock_total <= 0
         const min = minPrecioDisponible(p)
         const foto = conFotos ? fotoPrincipalMenu(p) : ""
-        // "desde" solo aporta si las variaciones tienen precios distintos
-        // (el Filete tiene 3 preparaciones al mismo precio: muestra $165).
+        // "desde" solo aporta si las variaciones tienen precios distintos cuando
+        // el producto NO se desglosa; con override cada renglón lleva su precio.
         const preciosVar = (p.variaciones || []).map(v => v.precio)
-        const mostrarDesde = min.desde && new Set(preciosVar).size > 1
+        const mostrarDesde = !override && min.desde && new Set(preciosVar).size > 1
         const nombreNodo = (
             <span className="cat-menu-nombre">
-                {p.producto}
+                {override ? override.etiqueta : p.producto}
                 {config.mostrar_stock && agotado && (
                     <span className="cat-menu-agotado">{t("comun.agotado")}</span>
                 )}
@@ -162,15 +191,17 @@ export default function CatalogoMenu({
         const precioNodo = config.mostrar_precios && (
             <span className="cat-menu-precio">
                 {mostrarDesde && <span className="cat-menu-desde">{t("comun.desde")} </span>}
-                {(!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
-                    ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
-                    : fmtPrecioMenu(min.precio)}
+                {override
+                    ? fmtPrecioMenu(override.precio)
+                    : ((!min.desde && p.precio_min !== undefined && p.precio_max !== undefined && p.precio_max > p.precio_min)
+                        ? <>{fmtPrecioMenu(p.precio_min)} – {fmtPrecioMenu(p.precio_max)}</>
+                        : fmtPrecioMenu(min.precio))}
             </span>
         )
-        const sufijoNodo = config.mostrar_precios && p.sufijo_precio && (
+        const sufijoNodo = !override && config.mostrar_precios && p.sufijo_precio && (
             <p className="cat-menu-sufijo">{t("comun.por", { sufijo: p.sufijo_precio })}</p>
         )
-        const descripcionNodo = p.descripcion && (
+        const descripcionNodo = p.descripcion && !override?.omitirDescripcion && (
             <p className="cat-menu-desc">{p.descripcion}</p>
         )
         // En Menú con fotos el precio va debajo del nombre para que todo el
@@ -197,7 +228,7 @@ export default function CatalogoMenu({
             </>
         )
         return (
-            <div key={p.producto} className={`cat-menu-item${enMarmol ? " cat-menu-item-marmol" : ""}`}>
+            <div key={override?.clave ?? p.producto} className={`cat-menu-item${enMarmol ? " cat-menu-item-marmol" : ""}`}>
                 <button
                     type="button"
                     className={`cat-menu-boton${conFotos ? " cat-menu-boton-fotos" : ""}`}
@@ -232,7 +263,7 @@ export default function CatalogoMenu({
                 {/* Variaciones presionables (mig 083): debajo del renglón,
                     FUERA del button (HTML no permite botones anidados).
                     Tap = agrega esa variación exacta a la canasta. */}
-                {canastaActiva && (p.variaciones || []).length > 0 && (
+                {canastaActiva && !override && (p.variaciones || []).length > 0 && (
                     <div className="cat-menu-variaciones">
                         <PillsVariacion producto={p.producto} variaciones={p.variaciones || []} imagen={p.imagen} tema={tema} />
                     </div>
@@ -244,10 +275,11 @@ export default function CatalogoMenu({
                     <div className="cat-menu-canasta">
                         <BotonCanasta
                             producto={p.producto}
-                            precio={min.precio}
+                            precio={override ? override.precio : min.precio}
+                            variacion={override?.variacion}
                             imagen={p.imagen}
-                            sufijo_precio={p.sufijo_precio}
-                            onElegirVariacion={(p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
+                            sufijo_precio={override ? undefined : p.sufijo_precio}
+                            onElegirVariacion={!override && (p.variaciones || []).length > 0 ? () => onAbrirProducto?.(p) : undefined}
                             tema={tema}
                             tamano={32}
                         />
@@ -255,6 +287,30 @@ export default function CatalogoMenu({
                 )}
             </div>
         )
+    }
+
+    /**
+     * Lista de renglones de un grupo (sección directa o subsección). Si un
+     * producto tiene variaciones se expande a un renglón por variación con su
+     * precio propio. En grupos de un solo producto (Café, Limonadas, Agua
+     * natural) las filas llevan solo el nombre de la variación; en grupos con
+     * varios productos se distingue con "Producto · Variación".
+     */
+    const renderLista = (items: ProductoPublico[], enMarmol: boolean) => {
+        const varianteSola = items.length === 1
+        return items.flatMap(p => {
+            const variaciones = p.variaciones || []
+            if (variaciones.length === 0) return [renderRenglon(p, enMarmol)]
+            return variaciones.map((v, idx) => (
+                renderRenglon(p, enMarmol, {
+                    clave: `${p.producto}::${v.nombre}`,
+                    etiqueta: varianteSola ? v.nombre : `${p.producto} · ${v.nombre}`,
+                    precio: v.precio,
+                    omitirDescripcion: idx > 0,
+                    variacion: v.nombre,
+                })
+            ))
+        })
     }
 
     const renderCabecera = (titulo: string, nota: string) => (
@@ -304,6 +360,25 @@ export default function CatalogoMenu({
                 ) : (
                     <div className="cat-menu-categorias">
                         {secciones.map((sec, idx) => {
+                            const cuerpo = (
+                                <>
+                                    {renderCabecera(sec.titulo, sec.nota)}
+                                    {sec.itemsDirectos.length > 0 && (
+                                        <div className="cat-menu-lista">
+                                            {renderLista(sec.itemsDirectos, sec.marmol)}
+                                        </div>
+                                    )}
+                                    {sec.subsecciones.map(sub => (
+                                        <div key={sub.clave} className="cat-menu-subseccion">
+                                            <h3 className="cat-menu-subtitulo">{sub.titulo}</h3>
+                                            {sub.nota && <p className="cat-menu-subnota">{sub.nota}</p>}
+                                            <div className="cat-menu-lista">
+                                                {renderLista(sub.items, sec.marmol)}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </>
+                            )
                             return (
                                 <section
                                     key={sec.clave}
@@ -318,19 +393,9 @@ export default function CatalogoMenu({
                                         /* Panel marmoleado: cabecera en barra negra + renglones
                                            en tinta oscura (el fondo lo pone el tema/CSS). */
                                         <div className="cat-menu-marmol">
-                                            {renderCabecera(sec.titulo, sec.nota)}
-                                            <div className="cat-menu-lista">
-                                                {sec.items.map(p => renderRenglon(p, true))}
-                                            </div>
+                                            {cuerpo}
                                         </div>
-                                    ) : (
-                                        <>
-                                            {renderCabecera(sec.titulo, sec.nota)}
-                                            <div className="cat-menu-lista">
-                                                {sec.items.map(p => renderRenglon(p))}
-                                            </div>
-                                        </>
-                                    )}
+                                    ) : cuerpo}
                                 </section>
                             )
                         })}

@@ -18,6 +18,7 @@ interface Props extends PropsSeccionConfig {
     categoriaToggling: string | null
     toggleCategoria: (categoria: string) => void
     reordenarCategorias: (nuevaLista: Categoria[]) => void
+    crearSubcategoria: (padre: Categoria, nombre: string) => Promise<boolean>
     actualizarMetaCategoria: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
     productosCatalogo: Producto[]
     reordenarProductos: (categoria: string, nuevaLista: Producto[]) => Promise<boolean>
@@ -35,6 +36,7 @@ export function SeccionVisibilidad({
     categoriaToggling,
     toggleCategoria,
     reordenarCategorias,
+    crearSubcategoria,
     actualizarMetaCategoria,
     productosCatalogo,
     reordenarProductos,
@@ -107,6 +109,7 @@ export function SeccionVisibilidad({
                         toggleCategoria={toggleCategoria}
                         onReordenar={reordenarCategorias}
                         onActualizarMeta={actualizarMetaCategoria}
+                        onCrearSubcategoria={crearSubcategoria}
                     />
                 </div>
             )}

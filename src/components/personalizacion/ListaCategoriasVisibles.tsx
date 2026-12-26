@@ -1,11 +1,12 @@
 // ==============================================================================
 // src/components/personalizacion/ListaCategoriasVisibles.tsx
-// Lista de categorías del catálogo con toggle de visibilidad (click en el ojo),
-// REORDENAMIENTO por drag & drop (@dnd-kit, orden persistido en
-// categorias.orden — mismo patrón que la parrilla de mesas) y editor de
-// título/nota públicos para la plantilla Menú (migración 101).
-// El drag solo inicia desde el asa (GripVertical); el resto de la fila es el
-// botón de visibilidad, para que no compitan los gestos.
+// Lista de secciones y subsecciones del catálogo (migración 110):
+// - toggle de visibilidad (click en el ojo)
+// - REORDENAMIENTO por drag & drop (@dnd-kit) entre HERMANAS: raíces entre
+//   raíces y subsecciones dentro de su misma sección padre
+// - editor de título/nota públicos por categoría (migración 101)
+// - alta rápida de una subsección dentro de cada sección
+// El drag solo inicia desde el asa (GripVertical).
 // ==============================================================================
 
 import { useEffect, useState } from "react"
@@ -26,12 +27,35 @@ interface Props {
     toggleCategoria: (categoria: string) => void
     onReordenar: (nuevaLista: Categoria[]) => void
     onActualizarMeta: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
+    onCrearSubcategoria: (padre: Categoria, nombre: string) => Promise<boolean>
+}
+
+function esRaiz(c: Categoria): boolean {
+    return !c.parent_id && !c.padre
+}
+
+/** Ordena hermanas igual que el backend: orden numérico y luego alfabético. */
+function ordenarGrupo(lista: Categoria[]): Categoria[] {
+    return [...lista].sort((a, b) => {
+        const oa = a.orden ?? 999999
+        const ob = b.orden ?? 999999
+        return (oa - ob) || a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
+    })
+}
+
+/** Arma la lista plana en orden de lectura: raíz y debajo sus subsecciones. */
+function aplanar(categorias: Categoria[]): Categoria[] {
+    const raices = ordenarGrupo(categorias.filter(esRaiz))
+    const hijasDe = (padreId: string) =>
+        ordenarGrupo(categorias.filter(c => !esRaiz(c) && c.parent_id === padreId))
+    return raices.flatMap(r => [r, ...hijasDe(r.id)])
 }
 
 function FilaCategoria({
-    cat, categoriaToggling, toggleCategoria, onActualizarMeta,
+    cat, esHija, categoriaToggling, toggleCategoria, onActualizarMeta,
 }: {
     cat: Categoria
+    esHija: boolean
     categoriaToggling: string | null
     toggleCategoria: (categoria: string) => void
     onActualizarMeta: (categoria: string, meta: { titulo_publico: string; nota: string }) => Promise<boolean>
@@ -43,7 +67,6 @@ function FilaCategoria({
     const [nota, setNota] = useState(cat.nota || "")
     const [guardando, setGuardando] = useState(false)
 
-    // Si la lista se recarga (p. ej. tras guardar), el borrador sigue al dato.
     useEffect(() => {
         if (!abierto) {
             setTitulo(cat.titulo_publico || "")
@@ -73,10 +96,10 @@ function FilaCategoria({
                 zIndex: isDragging ? 10 : 1,
                 opacity: isDragging ? 0.7 : visible ? 1 : 0.6,
                 boxShadow: isDragging ? "0 8px 24px rgba(0,0,0,0.25)" : "none",
+                marginLeft: esHija ? 26 : 0,
             }}
         >
-            <div style={{ display: "flex", alignItems: "center", padding: "12px 14px" }}>
-                {/* Asa de arrastre: única zona que inicia el drag */}
+            <div style={{ display: "flex", alignItems: "center", padding: esHija ? "10px 12px 10px 10px" : "12px 14px" }}>
                 <span
                     {...attributes}
                     {...listeners}
@@ -113,11 +136,11 @@ function FilaCategoria({
                 >
                     <div>
                         <span style={{
-                            fontWeight: 700,
-                            fontSize: "0.82rem",
+                            fontWeight: esHija ? 600 : 700,
+                            fontSize: esHija ? "0.78rem" : "0.82rem",
                             color: visible ? "var(--text-main)" : "var(--text-muted)",
                         }}>
-                            {cat.nombre}
+                            {esHija ? "↳ " : ""}{cat.nombre}
                         </span>
                         <span style={{
                             fontSize: "0.7rem",
@@ -170,7 +193,7 @@ function FilaCategoria({
             {abierto && (
                 <div style={{
                     display: "flex", flexDirection: "column", gap: 8,
-                    padding: "0 14px 12px 42px",
+                    padding: `0 14px 12px ${esHija ? 34 : 42}px`,
                 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
@@ -237,38 +260,161 @@ function FilaCategoria({
     )
 }
 
-export function ListaCategoriasVisibles({ categoriasCatalogo, categoriaToggling, toggleCategoria, onReordenar, onActualizarMeta }: Props) {
-    // Orden local (optimista) para que el drag no "salte" mientras se guarda
-    const [ordenLocal, setOrdenLocal] = useState<Categoria[]>(categoriasCatalogo)
-    useEffect(() => { setOrdenLocal(categoriasCatalogo) }, [categoriasCatalogo])
+function NuevaSubseccion({
+    padre, onCrearSubcategoria,
+}: {
+    padre: Categoria
+    onCrearSubcategoria: (padre: Categoria, nombre: string) => Promise<boolean>
+}) {
+    const [abierto, setAbierto] = useState(false)
+    const [nombre, setNombre] = useState("")
+    const [guardando, setGuardando] = useState(false)
+
+    async function crear() {
+        const limpio = nombre.trim()
+        if (!limpio || guardando) return
+        setGuardando(true)
+        const ok = await onCrearSubcategoria(padre, limpio)
+        setGuardando(false)
+        if (ok) {
+            setNombre("")
+            setAbierto(false)
+        }
+    }
+
+    if (!abierto) {
+        return (
+            <button
+                type="button"
+                onClick={() => setAbierto(true)}
+                style={{
+                    marginLeft: 26, padding: "6px 10px", borderRadius: 8,
+                    border: "1px dashed var(--border-primary)", background: "transparent",
+                    color: "var(--text-muted)", fontSize: "0.7rem", fontWeight: 700,
+                    cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5,
+                }}
+            >
+                <Icon name="Plus" size={13} /> Subsección en {padre.nombre}
+            </button>
+        )
+    }
+
+    return (
+        <div style={{ marginLeft: 26, display: "flex", gap: 6, alignItems: "center" }}>
+            <input
+                className="input-primary"
+                autoFocus
+                value={nombre}
+                maxLength={100}
+                placeholder="Nombre de la subsección…"
+                onChange={e => setNombre(e.target.value)}
+                onKeyDown={e => {
+                    if (e.key === "Enter") void crear()
+                    if (e.key === "Escape") { setAbierto(false); setNombre("") }
+                }}
+                style={{ fontSize: "0.75rem", padding: "6px 9px", flex: 1, minWidth: 0 }}
+            />
+            <button
+                type="button"
+                onClick={() => void crear()}
+                disabled={guardando || !nombre.trim()}
+                style={{
+                    padding: "6px 10px", borderRadius: 8, border: "none",
+                    background: nombre.trim() && !guardando ? "var(--primary-mid)" : "var(--bg-card2)",
+                    color: nombre.trim() && !guardando ? "var(--on-primary)" : "var(--text-muted)",
+                    fontSize: "0.7rem", fontWeight: 700,
+                    cursor: guardando || !nombre.trim() ? "not-allowed" : "pointer",
+                }}
+            >
+                {guardando ? "Creando…" : "Crear"}
+            </button>
+            <button
+                type="button"
+                onClick={() => { setAbierto(false); setNombre("") }}
+                style={{
+                    padding: "6px 8px", borderRadius: 8, border: "1px solid var(--border-primary)",
+                    background: "transparent", color: "var(--text-muted)", cursor: "pointer",
+                }}
+                aria-label="Cancelar"
+            >
+                <Icon name="X" size={13} />
+            </button>
+        </div>
+    )
+}
+
+export function ListaCategoriasVisibles({
+    categoriasCatalogo, categoriaToggling, toggleCategoria, onReordenar, onActualizarMeta, onCrearSubcategoria,
+}: Props) {
+    const [ordenLocal, setOrdenLocal] = useState<Categoria[]>(aplanar(categoriasCatalogo))
+    useEffect(() => { setOrdenLocal(aplanar(categoriasCatalogo)) }, [categoriasCatalogo])
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
     )
 
+    const raices = ordenarGrupo(ordenLocal.filter(esRaiz))
+    const hijasDe = (padreId: string) =>
+        ordenarGrupo(ordenLocal.filter(c => !esRaiz(c) && c.parent_id === padreId))
+    const leerEnOrden = (lista: Categoria[]): Categoria[] =>
+        lista.flatMap(r => [r, ...hijasDe(r.id)])
+
     function alSoltar(e: DragEndEvent) {
         const { active, over } = e
         if (!over || active.id === over.id) return
-        const vieja = ordenLocal.findIndex(c => c.id === active.id)
-        const nueva = ordenLocal.findIndex(c => c.id === over.id)
-        if (vieja < 0 || nueva < 0) return
-        const nuevoOrden = arrayMove(ordenLocal, vieja, nueva)
-        setOrdenLocal(nuevoOrden)
-        onReordenar(nuevoOrden)
+        const activa = ordenLocal.find(c => c.id === active.id)
+        const sobre = ordenLocal.find(c => c.id === over.id)
+        if (!activa || !sobre) return
+        if ((activa.parent_id ?? null) !== (sobre.parent_id ?? null)) return
+
+        if (esRaiz(activa)) {
+            const vieja = raices.findIndex(c => c.id === activa.id)
+            const nueva = raices.findIndex(c => c.id === sobre.id)
+            if (vieja < 0 || nueva < 0) return
+            const raicesNuevas = arrayMove(raices, vieja, nueva)
+            const mapa = new Map(ordenLocal.map(c => [c.id, c]))
+            const hijos = ordenLocal.filter(c => !esRaiz(c))
+            const nuevaLista = leerEnOrden([...raicesNuevas, ...hijos].map(c => mapa.get(c.id) || c))
+            setOrdenLocal(nuevaLista)
+            onReordenar(raicesNuevas)
+        } else {
+            const padreId = activa.parent_id as string
+            const grupo = hijasDe(padreId)
+            const vieja = grupo.findIndex(c => c.id === activa.id)
+            const nueva = grupo.findIndex(c => c.id === sobre.id)
+            if (vieja < 0 || nueva < 0) return
+            const hijasNuevas = arrayMove(grupo, vieja, nueva)
+            const mapa = new Map(hijasNuevas.map((c, i) => [c.id, { ...c, orden: i + 1 }]))
+            setOrdenLocal(prev => aplanar(prev.map(c => mapa.get(c.id) ?? c)))
+            onReordenar(hijasNuevas)
+        }
     }
 
     return (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={alSoltar}>
-            <SortableContext items={ordenLocal.map(c => c.id)} strategy={verticalListSortingStrategy}>
+            <SortableContext items={leerEnOrden(ordenLocal).map(c => c.id)} strategy={verticalListSortingStrategy}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {ordenLocal.map(cat => (
-                        <FilaCategoria
-                            key={cat.id}
-                            cat={cat}
-                            categoriaToggling={categoriaToggling}
-                            toggleCategoria={toggleCategoria}
-                            onActualizarMeta={onActualizarMeta}
-                        />
+                    {raices.map(raiz => (
+                        <div key={raiz.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                            <FilaCategoria
+                                cat={raiz}
+                                esHija={false}
+                                categoriaToggling={categoriaToggling}
+                                toggleCategoria={toggleCategoria}
+                                onActualizarMeta={onActualizarMeta}
+                            />
+                            {hijasDe(raiz.id).map(hija => (
+                                <FilaCategoria
+                                    key={hija.id}
+                                    cat={hija}
+                                    esHija
+                                    categoriaToggling={categoriaToggling}
+                                    toggleCategoria={toggleCategoria}
+                                    onActualizarMeta={onActualizarMeta}
+                                />
+                            ))}
+                            <NuevaSubseccion padre={raiz} onCrearSubcategoria={onCrearSubcategoria} />
+                        </div>
                     ))}
                 </div>
             </SortableContext>

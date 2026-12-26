@@ -68,10 +68,10 @@ export const productosApi = {
 
     // Categorías
     getCategorias: () => request<Categoria[]>("/inventario/categorias"),
-    crearCategoria: (nombre: string) =>
+    crearCategoria: (nombre: string, parentId?: string | null) =>
         request<{ ok: boolean; categoria: Categoria; mensaje: string }>("/inventario/categoria/crear", {
             method: "POST",
-            body: JSON.stringify({ nombre }),
+            body: JSON.stringify({ nombre, parent_id: parentId ?? null }),
         }),
     editarCategoria: (viejoNombre: string, nuevoNombre: string) =>
         request<{ ok: boolean; categoria: Categoria }>(`/inventario/categoria/${encodeURIComponent(viejoNombre)}`, {
