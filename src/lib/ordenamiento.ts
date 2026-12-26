@@ -24,12 +24,69 @@ export const OPCIONES_ORDEN_PRODUCTO: { valor: string; etiqueta: string }[] = [
     { valor: "alfabetico-desc", etiqueta: "Alfabético Z-A" },
 ]
 
+/** Opciones del selector del POS/Mesas: conserva el orden del menú por defecto. */
+export const OPCIONES_ORDEN_POS: { valor: string; etiqueta: string }[] = [
+    { valor: "menu", etiqueta: "Orden del menú" },
+    { valor: "menu-desc", etiqueta: "Orden del menú (invertido)" },
+    ...OPCIONES_ORDEN_PRODUCTO,
+]
+
+/** Compara dos categorías hermanas igual que `ordenarCategorias` del catálogo. */
+function compararOrdenCategoria(
+    ordenA: number | null | undefined,
+    nombreA: string,
+    ordenB: number | null | undefined,
+    nombreB: string,
+): number {
+    const aSin = ordenA === null || ordenA === undefined
+    const bSin = ordenB === null || ordenB === undefined
+    if (!aSin && !bSin && ordenA !== ordenB) return ordenA - ordenB
+    if (aSin !== bSin) return aSin ? 1 : -1
+    return nombreA.localeCompare(nombreB, "es", { sensitivity: "base" })
+}
+
 /**
- * Comparador de productos para los 6 ordenamientos comunes.
+ * Orden del menú público: sección raíz → subsección → orden manual del
+ * platillo → alfabético. En el POS las subsecciones no se dibujan, pero el
+ * comparador las usa para que los productos salgan en la misma secuencia
+ * que en la carta (ej. Refrescos antes que Cervezas dentro de Bebidas).
+ */
+function compararProductoPorMenu(a: Producto, b: Producto): number {
+    const raizA = a.categoria_raiz?.[0] || a.categoria?.[0] || ""
+    const raizB = b.categoria_raiz?.[0] || b.categoria?.[0] || ""
+    const cmpRaiz = compararOrdenCategoria(
+        a.orden_categoria_raiz, raizA,
+        b.orden_categoria_raiz, raizB,
+    )
+    if (cmpRaiz !== 0) return cmpRaiz
+
+    const hojaA = a.categoria_hoja?.[0] || a.categoria?.[0] || ""
+    const hojaB = b.categoria_hoja?.[0] || b.categoria?.[0] || ""
+    const cmpSub = compararOrdenCategoria(
+        a.orden_subcategoria, hojaA,
+        b.orden_subcategoria, hojaB,
+    )
+    if (cmpSub !== 0) return cmpSub
+
+    const oa = a.orden_catalogo
+    const ob = b.orden_catalogo
+    const aSin = oa === null || oa === undefined
+    const bSin = ob === null || ob === undefined
+    if (!aSin && !bSin && oa !== ob) return oa - ob
+    if (aSin !== bSin) return aSin ? 1 : -1
+    return a.producto.localeCompare(b.producto, "es", { sensitivity: "base" })
+}
+
+/**
+ * Comparador de productos para los ordenamientos comunes del POS/inventario.
  * Cualquier valor no reconocido ordena por stock ascendente.
  */
 export function compararProductos(a: Producto, b: Producto, orden: string): number {
     switch (orden) {
+        case "menu":
+            return compararProductoPorMenu(a, b)
+        case "menu-desc":
+            return -compararProductoPorMenu(a, b)
         case "precio-desc":
             return b.precio_venta - a.precio_venta
         case "precio-asc":
@@ -48,12 +105,15 @@ export function compararProductos(a: Producto, b: Producto, orden: string): numb
 }
 
 /**
- * Invierte la dirección de un ordenamiento (asc ↔ desc), con el caso especial
- * de alfabético (A-Z ↔ Z-A). Usado por el botón de invertir de los grids.
+ * Invierte la dirección de un ordenamiento (asc ↔ desc), con los casos
+ * especiales de alfabético y del orden del menú. Usado por el botón de
+ * invertir de los grids.
  */
 export function invertirOrden(orden: string): string {
     if (orden === "alfabetico") return "alfabetico-desc"
     if (orden === "alfabetico-desc") return "alfabetico"
+    if (orden === "menu") return "menu-desc"
+    if (orden === "menu-desc") return "menu"
     if (orden.endsWith("-asc")) return orden.replace("-asc", "-desc")
     if (orden.endsWith("-desc")) return orden.replace("-desc", "-asc")
     return orden
@@ -138,4 +198,41 @@ export function ordenarCategoriasMenu(categorias: string[]): string[] {
     const productos = resto.filter(c => !esCategoriaIngrediente(c))
     const ingredientes = resto.filter(esCategoriaIngrediente)
     return [primera, ...productos, ...ingredientes].filter(Boolean)
+}
+
+/**
+ * Ordena las pestañas de categoría del POS/Mesas con el orden de las secciones
+ * raíz del menú. Los insumos siguen al final (aunque ya se filtran del panel).
+ */
+export function ordenarCategoriasPos<T extends {
+    categoria?: string[]
+    orden_categoria_raiz?: number | null
+}>(categorias: string[], productos: T[]): string[] {
+    if (categorias.length <= 1) return categorias
+    const primera = categorias[0]
+    const ordenPorCat = new Map<string, number | null>()
+    for (const p of productos) {
+        for (const cat of p.categoria || []) {
+            const orden = p.orden_categoria_raiz ?? null
+            if (!ordenPorCat.has(cat)) {
+                ordenPorCat.set(cat, orden)
+            } else {
+                const actual = ordenPorCat.get(cat)
+                if (actual === null || actual === undefined) {
+                    if (orden !== null && orden !== undefined) ordenPorCat.set(cat, orden)
+                } else if (orden !== null && orden !== undefined && orden < actual) {
+                    ordenPorCat.set(cat, orden)
+                }
+            }
+        }
+    }
+    const resto = categorias.slice(1)
+    const normales = resto
+        .filter(c => !esCategoriaIngrediente(c))
+        .sort((a, b) => compararOrdenCategoria(
+            ordenPorCat.get(a) ?? null, a,
+            ordenPorCat.get(b) ?? null, b,
+        ))
+    const ingredientes = resto.filter(esCategoriaIngrediente)
+    return [primera, ...normales, ...ingredientes].filter(Boolean)
 }

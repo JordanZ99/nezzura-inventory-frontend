@@ -46,6 +46,9 @@ export function usePosDatos() {
     const productos = (productosQuery.data ?? [])
         .map(p => ({
             ...p,
+            // Guarda la hoja original para desempatar subsecciones sin orden
+            // (fallback alfabético igual que el menú público) y muestra la raíz.
+            categoria_hoja: p.categoria,
             categoria: p.categoria_raiz && p.categoria_raiz.length > 0
                 ? p.categoria_raiz
                 : p.categoria,

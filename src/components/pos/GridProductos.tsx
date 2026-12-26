@@ -8,7 +8,7 @@
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
 import { CargandoBloque } from "@/components/ui/Loader"
-import { invertirOrden, OPCIONES_ORDEN_PRODUCTO } from "@/lib/ordenamiento"
+import { invertirOrden, OPCIONES_ORDEN_POS } from "@/lib/ordenamiento"
 import { TarjetaProductoPOS } from "./TarjetaProductoPOS"
 import type { Dispatch, SetStateAction } from "react"
 import type { Producto } from "@/lib/api"
@@ -74,7 +74,7 @@ export function GridProductos({
                     value={ordenamiento}
                     onChange={e => setOrdenamiento(e.target.value)}
                 >
-                    {OPCIONES_ORDEN_PRODUCTO.map(o => (
+                    {OPCIONES_ORDEN_POS.map(o => (
                         <option key={o.valor} value={o.valor}>{o.etiqueta}</option>
                     ))}
                 </select>

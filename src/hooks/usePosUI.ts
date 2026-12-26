@@ -8,7 +8,7 @@
 
 import { useState } from "react"
 import type { Producto } from "@/lib/api"
-import { categoriasUnicas, compararProductos, esProductoIngrediente, filtrarProductos, ordenarCategoriasMenu } from "@/lib/ordenamiento"
+import { categoriasUnicas, compararProductos, esProductoIngrediente, filtrarProductos, ordenarCategoriasPos } from "@/lib/ordenamiento"
 
 interface Args {
     productos: Producto[]
@@ -17,11 +17,12 @@ interface Args {
 export function usePosUI({ productos }: Args) {
     const [busqueda, setBusqueda] = useState("")
     const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("Todas")
-    // Estado para el tipo de ordenamiento de los productos
-    const [ordenamiento, setOrdenamiento] = useState<string>("alfabetico")
+    // Por defecto el POS/Mesas respeta el mismo orden que el menú público
+    // (secciones → subsecciones → orden manual/alfabético).
+    const [ordenamiento, setOrdenamiento] = useState<string>("menu")
     const [carritoAbierto, setCarritoAbierto] = useState(false)
 
-    const categorias = ordenarCategoriasMenu(categoriasUnicas(productos))
+    const categorias = ordenarCategoriasPos(categoriasUnicas(productos), productos)
 
     // Filtrado (búsqueda + categoría) y ordenamiento compartidos con Inventario
     // y Estadísticas (src/lib/ordenamiento.ts). En el POS la búsqueda SÍ cubre

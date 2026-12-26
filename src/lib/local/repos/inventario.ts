@@ -99,10 +99,16 @@ export async function getInventario(): Promise<Producto[]> {
     // Sección raíz local para POS/Mesas (mig 110): una subsección apunta a su
     // padre; los productos heredan la raíz en `categoria_raiz`.
     const raizPorNombre = new Map<string, string>()
+    const ordenPorNombre = new Map<string, number | null>()
     const porId = new Map(categorias.map(c => [c.id, c]))
     for (const c of categorias) {
         const padre = c.parent_id ? porId.get(c.parent_id) : undefined
         raizPorNombre.set(c.nombre, padre?.nombre || c.nombre)
+        ordenPorNombre.set(c.nombre, c.orden ?? null)
+    }
+    const menorOrden = (valores: (number | null)[]): number | null => {
+        const validos = valores.filter((v): v is number => v !== null && v !== undefined)
+        return validos.length ? Math.min(...validos) : null
     }
 
     // Stock BASE (lotes sin variación) por producto — para disponibilidad
@@ -149,6 +155,12 @@ export async function getInventario(): Promise<Producto[]> {
 
         const misVars = variaciones.filter(v => v.producto === p.producto)
         const misRecetas = recetas.filter(r => r.producto === p.producto)
+        const catsProd = p.categorias || []
+        const ordenRaiz = menorOrden(catsProd.map(cat => ordenPorNombre.get(raizPorNombre.get(cat) || cat) ?? null))
+        const ordenSubcat = menorOrden(catsProd.map(cat => {
+            const raiz = raizPorNombre.get(cat) || cat
+            return cat === raiz ? 0 : (ordenPorNombre.get(cat) ?? null)
+        }))
 
         const fila: Producto = {
             producto: p.producto,
@@ -161,7 +173,9 @@ export async function getInventario(): Promise<Producto[]> {
             precio_max: redondear(precioMax),
             costo_promedio: redondear(costoProm),
             categoria: p.categorias || [],
-            categoria_raiz: [...new Set((p.categorias || []).map(c => raizPorNombre.get(c) || c))],
+            categoria_raiz: [...new Set(catsProd.map(c => raizPorNombre.get(c) || c))],
+            orden_categoria_raiz: ordenRaiz,
+            orden_subcategoria: ordenSubcat,
             codigo_interno: p.codigo_interno || undefined,
             codigo_barras: p.codigo_barras || undefined,
             ubicacion: p.ubicacion || undefined,

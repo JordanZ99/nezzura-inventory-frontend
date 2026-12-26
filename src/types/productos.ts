@@ -16,6 +16,12 @@ export interface Producto {
     categoria: string[];
     /** Categorías raíz (mig 110): POS/Mesas ocultan subsecciones y usan esta */
     categoria_raiz?: string[];
+    /** Categoría asignada originalmente (hoja/subsección) antes de usar la raíz en POS */
+    categoria_hoja?: string[];
+    /** Orden de la sección raíz (mig 110) para replicar el orden del menú */
+    orden_categoria_raiz?: number | null;
+    /** Orden de la subsección dentro de su raíz; 0 = directo de la raíz */
+    orden_subcategoria?: number | null;
     codigo_interno?: string;
     codigo_barras?: string;
     ubicacion?: string;
