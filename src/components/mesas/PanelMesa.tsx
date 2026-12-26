@@ -1,13 +1,13 @@
 // ==============================================================================
 // src/components/mesas/PanelMesa.tsx
-// Panel de UNA mesa: su cuenta abierta (renglones con quitar y estado
-// "Por ordenar" / "En cocina"), acciones principales (Ordenar y Cobrar), barra
-// fija "Ver cuenta" con su bottom sheet, y el MENÚ debajo (GridProductos
-// reutilizado) para ir agregando platillos.
+// Panel de UNA mesa: su cuenta abierta (renglones con quitar y estados),
+// acciones secundarias mínimas (Pedir cuenta / Cancelar), barra fija
+// "Ver cuenta" + CTA contextual (Ordenar → Cobrar), su bottom sheet y el MENÚ
+// debajo (GridProductos reutilizado) para ir agregando platillos.
 //
 // Los platillos se guardan como renglones de la mesa (no en el carrito local).
-// "Ordenar" manda a cocina (marca enviado_en) solo lo pendiente y manda a
-// imprimir la comanda; "Cobrar" abre el flujo de cobro existente.
+// "Ordenar" manda a cocina (marca enviado_en) solo lo pendiente; cuando todo
+// está ordenado el mismo botón se convierte en "Cobrar".
 // ==============================================================================
 
 import { useId, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react"
@@ -50,12 +50,8 @@ interface Props {
     pedirCuenta: (mesaId: string) => Promise<void>
     regresarAOcupada: (mesaId: string) => Promise<void>
     cancelarOrden: (mesaId: string) => Promise<void>
-    /** Marca los pendientes en el servidor y manda a imprimir la comanda. */
+    /** Marca los pendientes en el servidor como enviados a cocina. */
     onEnviarCocina: () => Promise<void> | void
-    /** Reimprime TODA la orden como comanda marcada "REIMPRESIÓN". */
-    onReimprimirComanda: () => void
-    /** Imprime la cuenta de la mesa (pre-ticket para el cliente). */
-    onImprimirCuenta: () => void
     /** El mesero no puede cancelar órdenes completas; el gerente sí. */
     puedeCancelar: boolean
     onCobrar: () => void | Promise<void>
@@ -65,21 +61,22 @@ interface Props {
 /** Los renglones optimistas llevan id temporal hasta que el servidor los guarda. */
 const esTemporal = (id: string) => id.startsWith("tmp-")
 
-const estiloSecundario: CSSProperties = {
-    display: "inline-flex", alignItems: "center", gap: 6,
-    padding: "8px 14px", borderRadius: 10,
+// Chips discretos para las acciones secundarias del encabezado.
+const estiloChip: CSSProperties = {
+    display: "inline-flex", alignItems: "center", gap: 5,
+    padding: "6px 11px", borderRadius: 999,
     border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+    color: "var(--text-main)", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer",
 }
 
 const estiloPeligro: CSSProperties = {
-    ...estiloSecundario,
+    ...estiloChip,
     border: "1px solid #f2b8b5", background: "#fdecea", color: "#b71c1c",
 }
 
 const estiloCuenta: CSSProperties = {
-    padding: "8px 14px", borderRadius: 10, border: "1px solid #c4b5fd",
-    background: "#ede9fe", color: "#6d28d9", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+    ...estiloChip,
+    border: "1px solid #c4b5fd", background: "#ede9fe", color: "#6d28d9",
 }
 
 const estiloPrimario: CSSProperties = {
@@ -115,10 +112,10 @@ function RenglonOrden({ it, onQuitar, onNota }: {
 }) {
     const guardando = esTemporal(it.id)
     const nombre = it.descripcion || it.producto
-    const estado = guardando ? "Guardando…" : it.enviado_en ? "En cocina" : "Por ordenar"
-    const colorEstado = guardando
-        ? "var(--text-muted)"
-        : it.enviado_en ? "#2e7d32" : "#b45309"
+    // El encabezado de la cuenta ya dice cuántos faltan por ordenar: aquí solo
+    // se marca lo que realmente aporta (guardando o ya en cocina).
+    const estado = guardando ? "Guardando…" : "En cocina"
+    const colorEstado = guardando ? "var(--text-muted)" : "#2e7d32"
 
     return (
         <li style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--border-light)", listStyle: "none" }}>
@@ -130,8 +127,12 @@ function RenglonOrden({ it, onQuitar, onNota }: {
                     {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
                     {it.variacion ? ` · ${it.variacion}` : ""}
                     {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
-                    {" · "}
-                    <span style={{ color: colorEstado, fontWeight: 700 }}>{estado}</span>
+                    {(guardando || it.enviado_en) && (
+                        <>
+                            {" · "}
+                            <span style={{ color: colorEstado, fontWeight: 700 }}>{estado}</span>
+                        </>
+                    )}
                 </p>
                 {it.notas?.trim() && (
                     <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "#b45309" }}>
@@ -203,7 +204,7 @@ export function PanelMesa({
     mesa, categorias, categoriaSeleccionada, setCategoriaSeleccionada, busqueda, setBusqueda,
     ordenamiento, setOrdenamiento, cargandoMenu, productosFiltrados, relacionImagen,
     agregarItems, quitarItem, editarNotas, pedirCuenta, regresarAOcupada, cancelarOrden,
-    onEnviarCocina, onReimprimirComanda, onImprimirCuenta, puedeCancelar, onCobrar, onVolver,
+    onEnviarCocina, puedeCancelar, onCobrar, onVolver,
 }: Props) {
     const [modalVariacion, setModalVariacion] = useState<{ visible: boolean; prod: Producto | null }>({ visible: false, prod: null })
     const [modalLibre, setModalLibre] = useState(false)
@@ -334,10 +335,12 @@ export function PanelMesa({
                     )}
 
                     <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        {/* Pedir cuenta ↔ Regresar */}
+                        {/* Acciones secundarias discretas. El CTA principal
+                            (Ordenar / Cobrar) vive en la barra fija móvil o en
+                            la tarjeta de la cuenta en escritorio: nunca aquí. */}
                         {mesa.estado === "Ocupada" && items.length > 0 && (
-                            <button type="button" onClick={() => void pedirCuenta(mesa.id)} style={estiloSecundario}>
-                                <Icon name="Receipt" size={14} /> Pedir cuenta
+                            <button type="button" onClick={() => void pedirCuenta(mesa.id)} style={estiloChip}>
+                                <Icon name="Receipt" size={13} /> Pedir cuenta
                             </button>
                         )}
                         {mesa.estado === "Cuenta" && (
@@ -345,51 +348,9 @@ export function PanelMesa({
                                 Regresar a Ocupada
                             </button>
                         )}
-                        {items.length > 0 && (
-                            <button type="button" onClick={onImprimirCuenta} title="Imprimir la cuenta completa de la mesa" style={estiloSecundario}>
-                                <Icon name="Printer" size={14} /> Imprimir cuenta
-                            </button>
-                        )}
                         {puedeCancelar && items.length > 0 && (
                             <button type="button" onClick={() => setConfirmarCancelar(true)} style={estiloPeligro}>
                                 Cancelar orden
-                            </button>
-                        )}
-                        {/* Un solo botón principal que cambia según el estado:
-                            primero Ordenar (si hay pendientes) y ya ordenado
-                            todo, Cobrar. Evita confundir a la mesera. */}
-                        {porOrdenar > 0 ? (
-                            <button
-                                type="button"
-                                onClick={() => void manejarOrdenar()}
-                                disabled={enviandoCocina}
-                                title="Manda los platillos nuevos a cocina"
-                                style={{
-                                    ...estiloPrimario,
-                                    display: "inline-flex", alignItems: "center", gap: 6,
-                                    background: "linear-gradient(135deg, var(--primary-mid), var(--primary-dark))",
-                                    cursor: enviandoCocina ? "wait" : "pointer",
-                                    opacity: enviandoCocina ? 0.7 : 1,
-                                }}
-                            >
-                                <Icon name="Send" size={15} />
-                                {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={solicitarCobrar}
-                                disabled={items.length === 0}
-                                title={items.length === 0 ? "Agrega artículos primero" : "Cobrar el ticket de esta mesa"}
-                                style={{
-                                    display: "inline-flex", alignItems: "center", gap: 6,
-                                    ...estiloPrimario,
-                                    background: items.length === 0 ? "var(--bg-card2)" : "var(--primary-mid)",
-                                    color: items.length === 0 ? "var(--text-muted)" : "var(--on-primary)",
-                                    cursor: items.length === 0 ? "not-allowed" : "pointer",
-                                }}
-                            >
-                                <Icon name="CreditCard" size={15} /> Cobrar · {fmtMoneda(total)}
                             </button>
                         )}
                     </div>
@@ -419,29 +380,31 @@ export function PanelMesa({
                             </span>
                         </div>
 
-                        {porOrdenar > 0 ? (
-                            <button
-                                type="button"
-                                onClick={() => void manejarOrdenar()}
-                                disabled={enviandoCocina}
-                                title="Manda los platillos nuevos a cocina y los deja guardados en la cuenta"
-                                style={{ ...estiloOrdenar, cursor: enviandoCocina ? "wait" : "pointer", opacity: enviandoCocina ? 0.7 : 1 }}
-                            >
-                                <Icon name="Send" size={16} color="var(--on-primary)" />
-                                {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
-                            </button>
-                        ) : (
-                            <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
-                                <button type="button" onClick={onReimprimirComanda} title="Volver a imprimir la comanda completa (marcada como reimpresión)" style={estiloSecundario}>
-                                    <Icon name="Printer" size={14} /> Reimprimir comanda
+                        {/* En escritorio (sin barra fija) el CTA contextual vive
+                            aquí, al final de la cuenta. En móvil/tablet está en
+                            la barra fija de abajo para no duplicarlo. */}
+                        <div className="pm-cta-escritorio">
+                            {porOrdenar > 0 ? (
+                                <button
+                                    type="button"
+                                    onClick={() => void manejarOrdenar()}
+                                    disabled={enviandoCocina}
+                                    style={{ ...estiloOrdenar, marginTop: 0, cursor: enviandoCocina ? "wait" : "pointer", opacity: enviandoCocina ? 0.7 : 1 }}
+                                >
+                                    <Icon name="Send" size={16} color="var(--on-primary)" />
+                                    {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
                                 </button>
-                            </div>
-                        )}
-                        <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "center" }}>
-                            {porOrdenar > 0
-                                ? "Ordenar manda los platillos nuevos a cocina."
-                                : "Todo lo de esta mesa ya está ordenado en cocina."}
-                        </p>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={solicitarCobrar}
+                                    style={{ ...estiloOrdenar, marginTop: 0 }}
+                                >
+                                    <Icon name="CreditCard" size={16} color="var(--on-primary)" />
+                                    Cobrar · {fmtMoneda(total)}
+                                </button>
+                            )}
+                        </div>
                     </>
                 )}
             </div>
@@ -477,22 +440,51 @@ export function PanelMesa({
                 />
             )}
 
-            {/* ── Barra fija "Ver cuenta" (móvil / tablet) ── */}
+            {/* Espacio para que la barra fija no tape el final del menú */}
+            {items.length > 0 && <div aria-hidden="true" style={{ height: 76 }} />}
+
+            {/* ── Barra fija de acción única (móvil / tablet) ──
+                Izquierda: resumen + "Ver cuenta" (abre el sheet).
+                Derecha: el ÚNICO CTA contextual — Ordenar (N) o Cobrar. */}
             {items.length > 0 && (
                 <>
                     <span style={soloLector} aria-live="polite" aria-atomic="true">
                         {totalArticulos} artículo{totalArticulos === 1 ? "" : "s"} en la cuenta de {mesa.nombre}
                     </span>
-                    <button
-                        type="button"
-                        className="pos-mobile-bar"
-                        onClick={() => setCuentaAbierta(true)}
-                        aria-label={`Ver cuenta de ${mesa.nombre}: ${totalArticulos} artículos, ${fmtMoneda(total)}`}
-                    >
-                        <span className="pos-mobile-bar-count">{totalArticulos}</span>
-                        <span className="pos-mobile-bar-label">Ver cuenta</span>
-                        <span className="pos-mobile-bar-total">{fmtMoneda(total)}</span>
-                    </button>
+                    <div className="pm-barra-acciones">
+                        <button
+                            type="button"
+                            className="pm-barra-cuenta"
+                            onClick={() => setCuentaAbierta(true)}
+                            aria-label={`Ver cuenta de ${mesa.nombre}: ${totalArticulos} artículos, ${fmtMoneda(total)}`}
+                        >
+                            <span className="pm-barra-count">{totalArticulos}</span>
+                            <span className="pm-barra-label">Ver cuenta</span>
+                            <span className="pm-barra-total">{fmtMoneda(total)}</span>
+                        </button>
+                        {porOrdenar > 0 ? (
+                            <button
+                                type="button"
+                                className="pm-barra-primaria"
+                                onClick={() => void manejarOrdenar()}
+                                disabled={enviandoCocina}
+                                aria-label={`Ordenar ${porOrdenar} platillo(s) a cocina`}
+                            >
+                                <Icon name="Send" size={16} />
+                                {enviandoCocina ? "…" : `Ordenar (${porOrdenar})`}
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="pm-barra-primaria"
+                                onClick={solicitarCobrar}
+                                aria-label={`Cobrar ${fmtMoneda(total)}`}
+                            >
+                                <Icon name="CreditCard" size={16} />
+                                Cobrar
+                            </button>
+                        )}
+                    </div>
                 </>
             )}
 
@@ -659,7 +651,7 @@ export function PanelMesa({
                             </p>
                         </div>
                         <div className="ui-modal-foot" style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-                            <button type="button" onClick={() => setNotaEditando(null)} style={estiloSecundario}>
+                            <button type="button" onClick={() => setNotaEditando(null)} style={estiloChip}>
                                 Cancelar
                             </button>
                             <button type="submit" style={{ ...estiloPrimario, minHeight: 40, padding: "9px 18px" }}>

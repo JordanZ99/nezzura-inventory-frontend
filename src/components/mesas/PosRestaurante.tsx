@@ -133,18 +133,6 @@ function PosRestaurantePOS() {
         mostrarMsg(true, `Orden enviada a cocina (${platillos} platillo(s))`)
     }
 
-    function reimprimirComandaMesa() {
-        const mesaActual = mesas.mesa
-        if (!mesaActual || (mesaActual.items || []).length === 0) return
-        mostrarMsg(true, "Impresora principal sin configurar (se reimprimirá cuando esté lista)")
-    }
-
-    function imprimirCuentaMesa() {
-        const mesaActual = mesas.mesa
-        if (!mesaActual || (mesaActual.items || []).length === 0) return
-        mostrarMsg(true, "Impresora principal sin configurar (la cuenta se imprimirá cuando esté lista)")
-    }
-
     // ── Cuerpo clásico del POS: grid del menú + carrito lateral/drawer ──
     const cuerpoMenu = (
         <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
@@ -279,8 +267,6 @@ function PosRestaurantePOS() {
                                     regresarAOcupada={mesas.regresarAOcupada}
                                     cancelarOrden={mesas.cancelarOrden}
                                     onEnviarCocina={enviarCocinaMesa}
-                                    onReimprimirComanda={reimprimirComandaMesa}
-                                    onImprimirCuenta={imprimirCuentaMesa}
                                     puedeCancelar={puedeCancelarOrdenes}
                                     onCobrar={cobrarMesaActual}
                                     onVolver={() => mesas.setMesaId(null)}
