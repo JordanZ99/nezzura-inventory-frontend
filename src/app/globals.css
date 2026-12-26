@@ -898,7 +898,10 @@ body {
      container y rompe el sticky de la barra de anuncios del catálogo. */
   overflow-x: hidden;
   overflow-x: clip;
-  max-width: 100vw;
+  /* 100% en lugar de 100vw: en móvil 100vw puede exceder el ancho útil por
+     la barra de scroll/zoom y habilitar un paneo horizontal mínimo. */
+  width: 100%;
+  max-width: 100%;
 }
 
 body {
@@ -4133,11 +4136,18 @@ select.pos-input {
    ========================================================================== */
 
 .cat-raiz {
+  width: 100%;
+  max-width: 100%;
+  /* `clip` contiene cualquier desborde lateral sin crear un scroll container
+     (overflow-x: hidden rompería el sticky de la barra de categorías). */
+  overflow-x: clip;
   background-color: var(--bg-app);
 }
 
 .cat-menu-main {
+  width: 100%;
   max-width: 880px;
+  min-width: 0;
   margin: 0 auto;
   padding: 16px 20px 60px;
 }
@@ -4160,6 +4170,7 @@ select.pos-input {
 }
 
 .cat-menu-seccion {
+  min-width: 0;
   scroll-margin-top: 88px;
 }
 
@@ -4640,6 +4651,7 @@ select.pos-input {
 /* ── Subsecciones del menú (migración 110) ── */
 
 .cat-menu-subseccion {
+  min-width: 0;
   margin-top: 6px;
 }
 
@@ -4839,6 +4851,18 @@ select.pos-input {
 }
 
 @media (max-width: 640px) {
+  /* En pantallas angostas el encabezado con líneas laterales no debe superar
+     el ancho útil: reduce gaps y tramo mínimo de las líneas. */
+  .cat-menu-cabecera,
+  [data-theme="dorado-ladrillo"] .cat-menu-cabecera {
+    gap: 10px;
+  }
+
+  .cat-menu-linea {
+    flex: 1 1 16px;
+    min-width: 16px;
+  }
+
   .cat-portada {
     padding: clamp(32px, 10vh, 80px) 18px clamp(30px, 8vh, 64px);
   }
