@@ -321,6 +321,31 @@ export function useConfigCatalogo(tab: string) {
         ? urlSitio(`/catalogo/${catalogoConfig.slug}`)
         : ""
 
+    /**
+     * Cambia el enlace público del catálogo (migración 112). El backend valida
+     * disponibilidad y conserva el slug anterior como alias; aquí solo se
+     * actualiza el estado local para que link y QR se redibujen al instante.
+     */
+    async function cambiarSlug(slug: string): Promise<{ ok: boolean; slug?: string; mensaje?: string }> {
+        try {
+            const res = await api.actualizarConfigCatalogo({ slug })
+            if (res.ok) {
+                const nuevo = res.slug || slug
+                setCatalogoConfig(prev => prev ? { ...prev, slug: nuevo } : prev)
+                if (tenant?.tenant_id) {
+                    await queryClient.invalidateQueries({
+                        queryKey: inventarioQueryKeys.configCatalogo(tenant.tenant_id),
+                        refetchType: "active",
+                    })
+                }
+                return { ok: true, slug: nuevo, mensaje: res.mensaje }
+            }
+            return { ok: false, mensaje: res.mensaje || "No se pudo actualizar el enlace" }
+        } catch (err: any) {
+            return { ok: false, mensaje: err?.message || "No se pudo actualizar el enlace" }
+        }
+    }
+
     // ── Copiar link del catálogo ──
     async function copiarLink(slug: string) {
         const url = urlSitio(`/catalogo/${slug}`)
@@ -426,6 +451,7 @@ export function useConfigCatalogo(tab: string) {
         restablecerOrdenProductos,
         reordenandoProductos,
         // Compartir
+        cambiarSlug,
         copiarLink,
         descargarQR,
         compartirLink,

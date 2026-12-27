@@ -113,6 +113,7 @@ export default function CompartirCatalogoAjustesPage() {
                 compartirLink={config.compartirLink}
                 linkCopiado={config.linkCopiado}
                 copiarLink={config.copiarLink}
+                cambiarSlug={config.cambiarSlug}
             />
         </AjustesPagina>
     )

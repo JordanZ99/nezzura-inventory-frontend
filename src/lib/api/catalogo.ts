@@ -2,10 +2,24 @@ import { request, BASE_URL, getAuthHeaders, ApiError } from "./client"
 import { invalidarUsoAlmacenamiento } from "@/lib/query-client"
 import type { CatalogoConfig } from "@/types"
 
+export interface DisponibilidadSlug {
+    disponible: boolean
+    slug_normalizado: string
+    mismo?: boolean
+    sugerencia?: string | null
+    mensaje?: string
+}
+
 export const catalogoApi = {
     // Configuración general del catálogo (gestión privada)
     getConfigCatalogo: () => request<CatalogoConfig>("/catalogo_gestion"),
+    /** Normaliza y verifica si un slug legible está libre (migración 112). */
+    verificarSlugCatalogo: (slug: string) =>
+        request<DisponibilidadSlug>(
+            `/catalogo_gestion/slug/disponible?slug=${encodeURIComponent(slug)}`
+        ),
     actualizarConfigCatalogo: (data: {
+        slug?: string
         activo?: boolean
         tema?: string
         template?: string
@@ -50,7 +64,7 @@ export const catalogoApi = {
          *  elementos: mini-canva (Fase 2) — el editor manda el array COMPLETO. */
         hero_layout?: import("@/types").HeroLayout
     }) =>
-        request<{ ok: boolean; mensaje: string }>("/catalogo_gestion", {
+        request<{ ok: boolean; mensaje: string; slug?: string }>("/catalogo_gestion", {
             method: "PUT",
             body: JSON.stringify(data),
         }),
