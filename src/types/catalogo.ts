@@ -197,7 +197,10 @@ export interface ProductoPublico {
 export type CatalogoConfigPublico = Omit<
     CatalogoConfig,
     "id" | "slug" | "activo" | "telefono" | "instagram" | "facebook" | "tiktok" | "maps" | "created_at"
->;
+> & {
+    /** Nombre del negocio (tenants.empresa) expuesto para la imagen OG. */
+    empresa?: string;
+};
 
 /** Paleta ligada a las variables CSS del tema activo ([data-theme] en <html>):
  *  referencias var(--...), nunca colores literales. */

@@ -10,8 +10,8 @@
 //   2. Renderiza <CatalogoView />, el Client Component que dibuja el catálogo
 //      (mantiene su propio fetch del lado del cliente sin cambios).
 //
-// La imagen og:image se apunta directo a Cloudinary (ver lib/ogImage.ts): el
-// antiguo opengraph-image en Edge devolvía 200 con cuerpo vacío en producción.
+// La imagen og:image se genera en /catalogo/[slug]/og (Node.js + ImageResponse;
+// ver lib/ogImage.ts). El antiguo opengraph-image en Edge devolvía 200 vacío.
 // ==============================================================================
 
 import type { Metadata } from "next"
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     const titulo = tituloCatalogo(config?.titulo, datos?.giro)
     const descripcion = config?.subtitulo?.trim() || (esRestaurante ? "Descubre nuestro menú" : "Descubre nuestros productos")
     const url = urlSitio(`/catalogo/${encodeURIComponent(params.slug)}`)
-    const imagen = imagenOgCatalogo(config)
+    const imagen = imagenOgCatalogo(params.slug, config, datos?.giro)
     const imagenAlt = `${titulo} — ${descripcion}`
 
     return {
