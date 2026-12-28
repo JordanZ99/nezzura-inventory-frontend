@@ -30,9 +30,10 @@ import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
 import BotonIdiomas from "@/components/catalogo/BotonIdiomas"
-import { CargandoPantalla } from "@/components/ui/Loader"
+import PantallaCargaCatalogo from "@/components/catalogo/PantallaCargaCatalogo"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCierreConAtras } from "@/hooks/useCierreConAtras"
+import { useCargaCatalogo } from "@/hooks/useCargaCatalogo"
 import { ProveedorIdiomaCatalogo, useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import {
     aplicarTraduccionCatalogo,
@@ -357,16 +358,26 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
     )
 }
 
-export default function CatalogoView({ slug, giro }: { slug: string; giro?: string }) {
+export default function CatalogoView({
+    slug,
+    giro,
+    datosIniciales,
+}: {
+    slug: string
+    giro?: string
+    /** Catálogo ya resuelto por el Server Component; evita un fetch extra en el cliente. */
+    datosIniciales?: RespuestaCatalogo | null
+}) {
     const esRestaurante = esGiroRestaurante(giro)
-    const [datosBase, setDatosBase] = useState<RespuestaCatalogo | null>(null)
-    const [cargando, setCargando] = useState(true)
+    const [datosBase, setDatosBase] = useState<RespuestaCatalogo | null>(datosIniciales ?? null)
     const [error, setError] = useState<string | null>(null)
     // Idioma de la interfaz (es base; en se carga del JSON de traducciones).
     const [idioma, setIdioma] = useState<IdiomaCatalogo>("es")
     const [traduccion, setTraduccion] = useState<TraduccionCatalogo | null>(null)
     const [cargandoIdioma, setCargandoIdioma] = useState(false)
+    const [idiomaRestaurado, setIdiomaRestaurado] = useState(false)
     const idiomaInicializado = useRef<string | null>(null)
+    const contenedorRef = useRef<HTMLDivElement>(null)
     const [busqueda, setBusqueda] = useState("")
     const [catFiltro, setCatFiltro] = useState("Todas")
     const ITEMS_POR_PAGINA = 24
@@ -437,12 +448,14 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
         idiomaInicializado.current = slug
         try {
             const guardado = localStorage.getItem(`catalogo_idioma:${slug}`)
-            if (!guardado) return
-            const normalizado = normalizarIdiomaCatalogo(guardado)
-            if (normalizado !== "es" && idiomasVisibles(datosBase.idiomas).some(i => i.codigo === normalizado)) {
-                setIdioma(normalizado)
+            if (guardado) {
+                const normalizado = normalizarIdiomaCatalogo(guardado)
+                if (normalizado !== "es" && idiomasVisibles(datosBase.idiomas).some(i => i.codigo === normalizado)) {
+                    setIdioma(normalizado)
+                }
             }
         } catch { /* sin localStorage: se queda en español */ }
+        setIdiomaRestaurado(true)
     }, [datosBase, slug])
 
     // Descargar el JSON de contenido cuando el idioma no es español
@@ -489,12 +502,16 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     }), [idioma, idiomasDisponibles, cargandoIdioma, cambiarIdioma, t, tCategoria])
 
     // ── Cargar datos del catálogo/menú ──
+    // Si el Server Component ya entregó el catálogo completo, no se repite el
+    // fetch en el cliente; el respaldo cubre cargas/errores sin datos SSR.
     useEffect(() => {
+        if (datosIniciales) return
+        let cancelado = false
         fetchCatalogoPublico<RespuestaCatalogo>(slug)
-            .then(d => setDatosBase(d))
-            .catch(() => setError(esRestaurante ? "menu" : "catalogo"))
-            .finally(() => setCargando(false))
-    }, [slug, esRestaurante])
+            .then(d => { if (!cancelado) setDatosBase(d) })
+            .catch(() => { if (!cancelado) setError(esRestaurante ? "menu" : "catalogo") })
+        return () => { cancelado = true }
+    }, [slug, esRestaurante, datosIniciales])
 
     // ── Aplicar el tema del tenant al <html> ──
     // globals.css define los colores de cada tema bajo [data-theme="..."];
@@ -541,8 +558,12 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 link = document.createElement("link")
                 link.id = fuente.id
                 link.rel = "stylesheet"
+                link.dataset.catalogoFont = "1"
+                link.addEventListener("load", () => { if (link) link.dataset.catalogoFontEstado = "ok" })
+                link.addEventListener("error", () => { if (link) link.dataset.catalogoFontEstado = "error" })
                 document.head.appendChild(link)
             }
+            link.dataset.catalogoFont = "1"
             link.href = fuente.css
         }
     }, [datosBase?.config.fuente, datosBase?.config.hero_estilo])
@@ -569,6 +590,9 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
             const link = document.createElement("link")
             link.id = id
             link.rel = "stylesheet"
+            link.dataset.catalogoFont = "1"
+            link.addEventListener("load", () => { link.dataset.catalogoFontEstado = "ok" })
+            link.addEventListener("error", () => { link.dataset.catalogoFontEstado = "error" })
             link.href = url
             document.head.appendChild(link)
         }
@@ -602,33 +626,65 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
         return () => mq.removeEventListener("change", handler)
     }, [])
 
-    // ── Loading ──
-    // El catálogo público usa el mismo sistema de carga que el gestor; los
-    // colores salen de las variables del tema activo hasta que llegue `datos`.
-    if (cargando) {
-        return (
-            <CargandoPantalla
-                mensaje={esRestaurante ? t("view.cargando_menu") : t("view.cargando_catalogo")}
-                detalle={esRestaurante ? t("view.preparando_menu") : t("view.preparando_catalogo")}
-                fondo="var(--bg-app)"
-                colorTexto="var(--text-main)"
-            />
-        )
-    }
+    // ── Carga real del catálogo público ──
+    // El progreso avanza con hitos reales (datos, idioma/traducción, imágenes
+    // visibles, fuentes y primer frame). El menú se monta debajo del overlay
+    // para que, al retirarlo, ya esté pintado completo.
+    const { progreso: progresoCarga, listo: menuListo } = useCargaCatalogo({
+        slug,
+        datosBase,
+        idioma,
+        idiomaRestaurado,
+        traduccion,
+        cargandoIdioma,
+        esMovil,
+        contenedorRef,
+    })
+    const [loaderVisible, setLoaderVisible] = useState(true)
+    const [loaderSaliendo, setLoaderSaliendo] = useState(false)
 
-    // ── Error ──
-    if (error || !datos) {
-        return (
-            <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
-                <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
-                    <Icon name="Store" size={48} color="var(--primary-dark)" />
-                    <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{t("view.no_disponible", { nombre })}</h1>
-                    <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
-                        {t(error === "menu" ? "view.menu_no_disponible" : "view.catalogo_no_disponible")}
-                    </p>
+    useEffect(() => {
+        if (!menuListo || !loaderVisible) return
+        setLoaderSaliendo(true)
+        const timer = window.setTimeout(() => setLoaderVisible(false), 180)
+        return () => window.clearTimeout(timer)
+    }, [menuListo, loaderVisible])
+
+    // Bloquear scroll/foco del menú mientras el overlay tapa la pantalla.
+    useEffect(() => {
+        const el = contenedorRef.current as (HTMLElement & { inert?: boolean }) | null
+        const bloquear = loaderVisible && Boolean(datosBase)
+        if (!bloquear) {
+            if (el) el.inert = false
+            return
+        }
+        const overflowPrevio = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+        if (el) el.inert = true
+        return () => {
+            document.body.style.overflow = overflowPrevio
+            const actual = contenedorRef.current as (HTMLElement & { inert?: boolean }) | null
+            if (actual) actual.inert = false
+        }
+    }, [loaderVisible, datosBase, contenedorRef])
+
+    const etiquetaCarga = esRestaurante ? t("view.cargando_menu") : t("view.cargando_catalogo")
+
+    if (!datos) {
+        if (error) {
+            return (
+                <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
+                    <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
+                        <Icon name="Store" size={48} color="var(--primary-dark)" />
+                        <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{t("view.no_disponible", { nombre })}</h1>
+                        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
+                            {t(error === "menu" ? "view.menu_no_disponible" : "view.catalogo_no_disponible")}
+                        </p>
+                    </div>
                 </div>
-            </div>
-        )
+            )
+        }
+        return <PantallaCargaCatalogo valor={progresoCarga} etiqueta={etiquetaCarga} />
     }
 
     // ── Aplicar tema ──
@@ -823,7 +879,12 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
     return (
         <ProveedorIdiomaCatalogo value={valorIdioma}>
         <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
-        <div className="cat-raiz" style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}>
+        <div
+            ref={contenedorRef}
+            className="cat-raiz"
+            aria-hidden={loaderVisible || undefined}
+            style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}
+        >
             {/* Selector de idioma pegado al Hero (absolute: se va con el scroll) */}
             <BotonIdiomas />
             {/* ── FONDO con imagen (migración 045, con fade-in suave) ── */}
@@ -1552,6 +1613,13 @@ export default function CatalogoView({ slug, giro }: { slug: string; giro?: stri
                 />
             )}
         </div>
+        {loaderVisible && (
+            <PantallaCargaCatalogo
+                valor={progresoCarga}
+                etiqueta={etiquetaCarga}
+                saliendo={loaderSaliendo}
+            />
+        )}
         </CanastaCatalogoProvider>
         </ProveedorIdiomaCatalogo>
     )

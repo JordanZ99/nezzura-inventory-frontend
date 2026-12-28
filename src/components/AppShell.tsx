@@ -63,12 +63,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
     const router = useRouter()
 
-    // Re-aplica el tema guardado tras la hidratación de React.
+    // Re-aplica el tema guardado tras la hidratación de React, salvo en el
+    // catálogo público: ahí manda el tema del tenant (aplicado por su página).
+    // /catalogo/impresion es la vista de impresión local y conserva el tema.
     useEffect(() => {
+        const esCatalogoPublico = (pathname === "/catalogo" || pathname.startsWith("/catalogo/"))
+            && pathname !== "/catalogo/impresion"
+        if (esCatalogoPublico) return
         try {
             document.documentElement.setAttribute('data-theme', obtenerTemaGestor())
         } catch (e) { }
-    }, [])
+    }, [pathname])
 
     const isPublic =
         RUTAS_SIN_SHELL.some(r => pathname === r || pathname.startsWith(`${r}/`)) ||

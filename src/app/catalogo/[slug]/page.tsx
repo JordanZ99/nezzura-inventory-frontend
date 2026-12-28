@@ -19,30 +19,20 @@ import CatalogoView from "./CatalogoView"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { imagenOgCatalogo } from "@/lib/ogImage"
 import { API_URL, urlSitio } from "@/lib/config"
-import type { CatalogoConfigPublico } from "@/types"
-
-interface CatalogoPublico {
-    config: Pick<
-        CatalogoConfigPublico,
-        | "titulo" | "subtitulo" | "logo" | "tema"
-        | "banner_url" | "banner_url_movil"
-        | "hero_url" | "hero_url_movil"
-        | "fondo_url" | "portada_logo_url"
-    >
-    giro?: string
-}
+import { normalizarTema } from "@/lib/temas"
+import type { RespuestaCatalogo } from "@/types"
 
 /**
  * Consulta el endpoint público del catálogo desde el servidor.
  * Devuelve null si el catálogo no existe, está inactivo o hay un error de red.
  */
-async function obtenerCatalogoPublico(slug: string): Promise<CatalogoPublico | null> {
+async function obtenerCatalogoPublico(slug: string): Promise<RespuestaCatalogo | null> {
     try {
         const res = await fetch(`${API_URL}/public/catalogo/${encodeURIComponent(slug)}`, {
             cache: "no-store",
         })
         if (!res.ok) return null
-        return (await res.json()) as CatalogoPublico
+        return (await res.json()) as RespuestaCatalogo
     } catch {
         return null
     }
@@ -84,5 +74,20 @@ export default async function Page({ params }: { params: { slug: string } }) {
     // El giro viaja al Client Component para que el primer render ya diga
     // "Cargando Menú" en restaurante, sin esperar al fetch del cliente.
     const datos = await obtenerCatalogoPublico(params.slug)
-    return <CatalogoView slug={params.slug} giro={datos?.giro} />
+    // El tema del catálogo se aplica en el HTML inicial ANTES de pintar: el
+    // script del layout raíz omite el tema del gestor en /catalogo, así que
+    // aquí se fija el del tenant para que loader y menú nazcan con su paleta.
+    const temaCatalogo = normalizarTema(datos?.config?.tema)
+    const scriptTema = `document.documentElement.setAttribute('data-theme', ${JSON.stringify(temaCatalogo).replace(/</g, "\\u003c")});`
+    return (
+        <>
+            {datos && <script dangerouslySetInnerHTML={{ __html: scriptTema }} />}
+            <CatalogoView
+                key={params.slug}
+                slug={params.slug}
+                giro={datos?.giro}
+                datosIniciales={datos}
+            />
+        </>
+    )
 }

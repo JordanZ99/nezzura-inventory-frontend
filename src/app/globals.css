@@ -4126,6 +4126,100 @@ select.pos-input {
 }
 
 /* ==========================================================================
+   CATÁLOGO PÚBLICO · PANTALLA DE CARGA PROPIA
+   Barra de progreso nativa (<progress>) con la paleta del tema del tenant.
+   No usa las clases .carga-* del gestor ni el gradiente del POS.
+   ========================================================================== */
+
+.cat-carga {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg-app);
+  color: var(--text-main);
+  overscroll-behavior: contain;
+  touch-action: none;
+  transition: opacity var(--cat-carga-salida, 0.18s) ease;
+}
+
+.cat-carga-saliendo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cat-carga-barra-caja {
+  width: min(320px, 68vw);
+}
+
+.cat-carga-progreso {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  container-type: inline-size;
+  --cat-carga-transition: 0.25s;
+  --cat-carga-track: var(--border-primary);
+  --cat-carga-fill: var(--primary-mid);
+  --cat-carga-ind-size: 32%;
+  background: var(--cat-carga-track);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Let <progress> styling show through */
+.cat-carga-progreso::-webkit-progress-bar {
+  background: transparent;
+}
+
+/* WebKit / Blink */
+.cat-carga-progreso::-webkit-progress-value {
+  background: var(--cat-carga-fill);
+  border-radius: 999px;
+  transition: inline-size var(--cat-carga-transition) ease;
+  animation: var(--cat-carga-anim, revert-rule);
+}
+
+/* Firefox */
+.cat-carga-progreso::-moz-progress-bar {
+  background: var(--cat-carga-fill);
+  border-radius: 999px;
+  transition: inline-size var(--cat-carga-transition) ease;
+  animation: var(--cat-carga-anim, revert-rule);
+}
+
+.cat-carga-progreso:indeterminate {
+  --cat-carga-anim: catCargaIndeterminada 1.15s infinite linear;
+}
+
+@keyframes catCargaIndeterminada {
+  from, to {
+    inline-size: var(--cat-carga-ind-size);
+    margin-right: auto;
+  }
+  from { translate: -100%; }
+  to { translate: 100cqi; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-carga {
+    --cat-carga-salida: 0s;
+  }
+  .cat-carga-progreso {
+    --cat-carga-transition: 0s;
+  }
+  .cat-carga-progreso:indeterminate {
+    --cat-carga-anim: catCargaIndeterminada 10s infinite linear;
+  }
+}
+
+/* ==========================================================================
    CATÁLOGO PÚBLICO · PLANTILLA MENÚ (carta)
    Las clases base conservan el aspecto del template para todos los temas.
    El tema [data-theme="dorado-ladrillo"] agrega fondo de ladrillo, títulos

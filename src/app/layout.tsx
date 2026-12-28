@@ -36,6 +36,17 @@ const ES_NATIVO = process.env.NEXT_PUBLIC_CAPACITOR === "1"
 const SCRIPT_TEMA = `
                     (function() {
                         try {
+                            var path = window.location.pathname || '';
+                            /* Catálogo público: su tema es el del tenant y lo aplica
+                               la página del catálogo antes de pintar. No aplicar el
+                               tema guardado del gestor evita el destello de su color.
+                               /catalogo/impresion es la vista de impresión local y
+                               conserva el tema del gestor como antes. */
+                            var esCatalogoPublico = (path === '/catalogo' || path.indexOf('/catalogo/') === 0)
+                                && path !== '/catalogo/impresion';
+                            if (esCatalogoPublico) {
+                                return;
+                            }
                             var tema = localStorage.getItem('tema') || 'default';
                             /* Migración: 'midnightBlack' fue renombrado a 'midnightSlate' */
                             if (tema === 'midnightBlack') tema = 'midnightSlate';
