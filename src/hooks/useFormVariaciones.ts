@@ -216,7 +216,9 @@ export function useFormVariaciones({
         if (!prodEditar || guardandoVar) return
         setGuardandoVar(true)
         try {
-            if (v.foto && v.foto !== "No hay foto") api.borrarImagen(v.foto).catch(() => {})
+            // Primero se guarda la variación sin foto; el backend limpia la
+            // foto anterior en Cloudinary después de actualizar la BD (si
+            // ninguna otra tabla la sigue usando).
             const res = await api.editarVariacion(v.id, v.nombre, v.precio, "")
             if (res.ok) {
                 setEditVariaciones(prev => prev.map(x => x.id === v.id ? res.variacion : x))

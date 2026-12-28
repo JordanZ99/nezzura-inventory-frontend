@@ -110,11 +110,16 @@ export default function PerfilNegocioAjustesPage() {
         try {
             const nombreClave = `_logo_${tenant.tenant_id.slice(0, 8)}`
             const { ruta } = await api.subirFoto(nombreClave, blob as File)
-            const logoViejo = tenant.logo
-            await actualizar({ logo: ruta })
-            if (logoViejo && logoViejo !== ruta && logoViejo !== "No hay foto") {
-                api.borrarImagen(logoViejo).catch(() => {})
+            try {
+                await actualizar({ logo: ruta })
+            } catch (errGuardado) {
+                // El perfil no guardó el logo nuevo: el asset recién subido
+                // quedó huérfano, se limpia en Cloudinary.
+                api.borrarImagen(ruta).catch(() => {})
+                throw errGuardado
             }
+            // El backend (actualizar_config_perfil) limpia el logo anterior en
+            // Cloudinary tras guardar el nuevo, sólo si ya nadie lo referencia.
             mostrarMsg(true, "Logo actualizado")
         } catch (err) {
             mostrarMsg(false, err instanceof Error ? err.message : "Error al subir el logo")

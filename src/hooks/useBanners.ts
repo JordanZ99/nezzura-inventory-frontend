@@ -102,12 +102,15 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             else { campo = "banner_url"; campoUrl = campo }
             setCatalogoConfig(prev => prev ? { ...prev, [campoUrl]: ruta } : prev)
             const ok = await ejecutarGuardado(campo, { [campo]: ruta })
-            if (ok && viejaUrl && viejaUrl !== ruta) {
-                api.borrarImagen(viejaUrl).catch(() => {})
-            } else if (!ok) {
-                // Guardado falló: limpiar la imagen recién subida (huérfana)
+            if (!ok) {
+                // Guardado falló: revertir el estado local y limpiar la imagen
+                // recién subida (huérfana). El backend no tocó la URL anterior.
+                setCatalogoConfig(prev => prev ? { ...prev, [campoUrl]: viejaUrl } : prev)
                 api.borrarImagen(ruta).catch(() => {})
+                return
             }
+            // En éxito, el backend (actualizar_config) limpia la imagen
+            // anterior en Cloudinary tras comprobar que ya nadie la usa.
             mostrarMsg(true, "Banner subido y aplicado")
         } catch (err: any) {
             mostrarMsg(false, `${err.message || "Error al subir banner"}`)
@@ -137,15 +140,14 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             const viejaUrl = catalogoConfig?.fondo_url || ""
             setCatalogoConfig(prev => prev ? { ...prev, fondo_url: ruta } : prev)
             const ok = await ejecutarGuardado("fondo_url", { fondo_url: ruta })
-            if (ok && viejaUrl && viejaUrl !== ruta) {
-                api.borrarImagen(viejaUrl).catch(() => {})
-            } else if (!ok) {
-                // Guardado falló: limpiar la imagen recién subida (huérfana)
+            if (!ok) {
+                // Guardado falló: revertir y limpiar la imagen recién subida
+                // (huérfana). La limpieza de la anterior la hace el backend.
                 api.borrarImagen(ruta).catch(() => {})
                 setCatalogoConfig(prev => prev ? { ...prev, fondo_url: viejaUrl } : prev)
-            } else {
-                mostrarMsg(true, "Fondo subido y aplicado")
+                return
             }
+            mostrarMsg(true, "Fondo subido y aplicado")
         } catch (err: any) {
             mostrarMsg(false, `${err.message || "Error al subir el fondo"}`)
         } finally {
@@ -165,14 +167,13 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             const viejaUrl = catalogoConfig?.portada_logo_url || ""
             setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: ruta } : prev)
             const ok = await ejecutarGuardado("portada_logo_url", { portada_logo_url: ruta })
-            if (ok && viejaUrl && viejaUrl !== ruta) {
-                api.borrarImagen(viejaUrl).catch(() => {})
-            } else if (!ok) {
+            if (!ok) {
+                // Guardado falló: revertir y limpiar la imagen recién subida.
                 api.borrarImagen(ruta).catch(() => {})
                 setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: viejaUrl } : prev)
-            } else {
-                mostrarMsg(true, "Logo de portada subido y aplicado")
+                return
             }
+            mostrarMsg(true, "Logo de portada subido y aplicado")
         } catch (err: any) {
             mostrarMsg(false, `${err.message || "Error al subir el logo de portada"}`)
         } finally {
@@ -194,9 +195,16 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             : target === "escritorio" ? (catalogoConfig?.banner_url || "") : (catalogoConfig?.banner_url_movil || "")
         setCatalogoConfig(prev => prev ? { ...prev, [campo]: "" } : prev)
         const ok = await ejecutarGuardado(campo, { [campo]: "" })
-        if (ok && viejaUrl) {
-            api.borrarImagen(viejaUrl).catch(() => {})
+        if (!ok) {
+            // El guardado falló: la imagen sigue en el catálogo, restaurar UI.
+            setCatalogoConfig(prev => prev ? { ...prev, [campo]: viejaUrl } : prev)
+            return
         }
+        // En éxito, actualizar_config ya destruyó viejaUrl en Cloudinary si
+        // ninguna otra columna/tabla la sigue usando (antes se hacía aquí vía
+        // /inventario/borrar_imagen, que fallaba para roles sin permiso
+        // `inventario` y podía borrar una imagen aún compartida).
+        mostrarMsg(true, viejaUrl ? "Imagen quitada del catálogo" : "Sin imagen que quitar")
     }
 
     // Cancelar el recorte: liberar el objectURL y cerrar el modal

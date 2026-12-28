@@ -18,9 +18,42 @@ export interface UsoAlmacenamiento {
     desglose: Record<string, number>
 }
 
+/**
+ * Consumo GLOBAL de la cuenta de Cloudinary (migración 113). Es account-level:
+ * suma todos los negocios y no forma parte de la cuota del plan del tenant.
+ * El dato viene cacheado en el backend y puede tener retraso.
+ */
+export interface UsoCloudinary {
+    ok: boolean
+    disponible: boolean
+    desactualizado: boolean
+    error: string | null
+    mensaje?: string
+    plan?: string
+    storage_bytes?: number
+    bandwidth_bytes?: number
+    transformations?: number
+    objects?: number
+    resources?: number
+    derived_resources?: number
+    requests?: number
+    impressions?: number
+    credits_usados?: number
+    credits_limite?: number
+    credits_porcentaje?: number
+    storage_credits?: number
+    bandwidth_credits?: number
+    transformations_credits?: number
+    ultimo_reporte?: string | null
+    actualizado_en?: string | null
+}
+
 export const almacenamientoApi = {
     /** Estado del medidor: {plan, limite, usados, porcentaje, quedan, excedido}. */
     getUso: () => request<UsoAlmacenamiento>("/almacenamiento/uso"),
+
+    /** Consumo global de la cuenta de Cloudinary (solo dueño/admin). */
+    getCloudinary: () => request<UsoCloudinary>("/almacenamiento/cloudinary"),
 
     /** Inventario de imágenes por peso (gestor de espacio). */
     listarImagenes: () =>

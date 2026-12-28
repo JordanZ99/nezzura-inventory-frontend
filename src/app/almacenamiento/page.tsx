@@ -25,6 +25,8 @@ import { GuardSoloNube } from "@/components/ui/GuardSoloNube"
 import Icon from "@/components/ui/Icon"
 import { CargandoBloque, LoaderInline } from "@/components/ui/Loader"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
+import { useEmpleado } from "@/contexts/EmpleadoContext"
+import CardCloudinaryGlobal from "@/components/almacenamiento/CardCloudinaryGlobal"
 import CardTrafico from "@/components/personalizacion/CardTrafico"
 import {
     almacenamientoApi,
@@ -67,6 +69,10 @@ export default function AlmacenamientoPage() {
 function Almacenamiento() {
     const queryClient = useQueryClient()
     const { data: uso } = useAlmacenamiento()
+    const { modo, empleado } = useEmpleado()
+    // El consumo global de Cloudinary es de toda la cuenta: solo lo ve el dueño
+    // o el rol propietario (el backend también lo exige).
+    const esPropietario = modo === "dueno" || Boolean(empleado?.es_propietario)
 
     // La lista SOLO carga cuando el tenant decide liberar espacio
     const [liberarAbierto, setLiberarAbierto] = useState(false)
@@ -298,6 +304,13 @@ function Almacenamiento() {
                         )}
                     </div>
                 </div>
+
+                {/* ── Consumo global de Cloudinary: solo dueño/admin ── */}
+                {esPropietario && (
+                    <div style={{ marginTop: 14 }}>
+                        <CardCloudinaryGlobal />
+                    </div>
+                )}
 
                 {/* ── Tráfico del negocio: se consulta aquí junto con el uso
                     de espacio (antes vivía como tarjeta en Ajustes y como

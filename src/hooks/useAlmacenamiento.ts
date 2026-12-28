@@ -10,7 +10,11 @@
 // ==============================================================================
 
 import { useQuery } from "@tanstack/react-query"
-import { almacenamientoApi, type UsoAlmacenamiento } from "@/lib/api/almacenamiento"
+import {
+    almacenamientoApi,
+    type UsoAlmacenamiento,
+    type UsoCloudinary,
+} from "@/lib/api/almacenamiento"
 import { obtenerModo } from "@/lib/local/modo"
 
 export function useAlmacenamiento() {
@@ -25,5 +29,22 @@ export function useAlmacenamiento() {
         staleTime: 60_000,
         retry: 0,
         refetchInterval: 60_000,
+    })
+}
+
+/**
+ * Uso global de la cuenta de Cloudinary (solo se llama desde la vista del
+ * dueño/admin). El backend cachea el dato en BD: 15 min es suficiente y evita
+ * golpear el Admin API de Cloudinary en cada navegación.
+ */
+export function useCloudinaryUso() {
+    const enNube = obtenerModo() === "nube"
+    return useQuery<UsoCloudinary>({
+        queryKey: ["uso-cloudinary"],
+        queryFn: () => almacenamientoApi.getCloudinary(),
+        enabled: enNube,
+        staleTime: 5 * 60_000,
+        retry: 0,
+        refetchInterval: 15 * 60_000,
     })
 }
