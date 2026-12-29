@@ -57,7 +57,7 @@ function navsPorSeccion(esServicios: boolean): Record<string, NavItem> {
     }
 }
 
-const RUTAS_SIN_SHELL = ["/login", "/empleado", "/vincular", "/demo"]
+const RUTAS_SIN_SHELL = ["/login", "/empleado", "/vincular", "/demo", "/legal"]
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()

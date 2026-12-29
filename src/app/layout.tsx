@@ -9,6 +9,7 @@ import "./globals.css"
 import AppShell from "@/components/AppShell"
 import Providers from "@/components/Providers"
 import { ToastProvider } from "@/components/ui/Toast"
+import AvisoCookies from "@/components/AvisoCookies"
 import { SITE_URL } from "@/lib/config"
 
 const jakarta = Plus_Jakarta_Sans({
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Providers>
                     <ToastProvider>
                         <AppShell>{children}</AppShell>
+                        <AvisoCookies />
                     </ToastProvider>
                 </Providers>
             </body>

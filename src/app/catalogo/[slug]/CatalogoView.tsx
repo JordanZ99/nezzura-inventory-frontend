@@ -31,9 +31,15 @@ import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
 import BotonIdiomas from "@/components/catalogo/BotonIdiomas"
 import PantallaCargaCatalogo from "@/components/catalogo/PantallaCargaCatalogo"
+import SelectorIdiomaCatalogo from "@/components/catalogo/SelectorIdiomaCatalogo"
 import { CanastaCatalogoProvider, useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCierreConAtras } from "@/hooks/useCierreConAtras"
 import { useCargaCatalogo } from "@/hooks/useCargaCatalogo"
+import {
+    guardarPreferenciaIdioma,
+    idiomaValidoEn,
+    leerPreferenciaIdiomaLocal,
+} from "@/lib/catalogo-idioma"
 import { ProveedorIdiomaCatalogo, useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import {
     aplicarTraduccionCatalogo,
@@ -362,20 +368,27 @@ export default function CatalogoView({
     slug,
     giro,
     datosIniciales,
+    idiomaInicial,
+    selectorIdiomaInicial = false,
 }: {
     slug: string
     giro?: string
     /** Catálogo ya resuelto por el Server Component; evita un fetch extra en el cliente. */
     datosIniciales?: RespuestaCatalogo | null
+    /** Idioma guardado en cookie (null = no hay preferencia válida todavía). */
+    idiomaInicial?: IdiomaCatalogo | null
+    /** true si en el HTML inicial ya debe mostrarse el selector de idioma. */
+    selectorIdiomaInicial?: boolean
 }) {
     const esRestaurante = esGiroRestaurante(giro)
     const [datosBase, setDatosBase] = useState<RespuestaCatalogo | null>(datosIniciales ?? null)
     const [error, setError] = useState<string | null>(null)
     // Idioma de la interfaz (es base; en se carga del JSON de traducciones).
-    const [idioma, setIdioma] = useState<IdiomaCatalogo>("es")
+    const [idioma, setIdioma] = useState<IdiomaCatalogo>(idiomaInicial ?? "es")
     const [traduccion, setTraduccion] = useState<TraduccionCatalogo | null>(null)
     const [cargandoIdioma, setCargandoIdioma] = useState(false)
-    const [idiomaRestaurado, setIdiomaRestaurado] = useState(false)
+    const [idiomaRestaurado, setIdiomaRestaurado] = useState(!selectorIdiomaInicial)
+    const [mostrarSelectorIdioma, setMostrarSelectorIdioma] = useState(selectorIdiomaInicial)
     const idiomaInicializado = useRef<string | null>(null)
     const contenedorRef = useRef<HTMLDivElement>(null)
     const [busqueda, setBusqueda] = useState("")
@@ -432,31 +445,63 @@ export default function CatalogoView({
     const nombre = esRestaurante ? t("view.nombre_menu") : t("view.nombre_catalogo")
     const nombreMin = esRestaurante ? t("view.nombre_min_menu") : t("view.nombre_min_catalogo")
 
-    const cambiarIdioma = useCallback((codigo: string) => {
+    const aplicarIdioma = useCallback((codigo: string, guardar: boolean): boolean => {
         const normalizado = normalizarIdiomaCatalogo(codigo)
-        if (!idiomasDisponibles.some(i => i.codigo === normalizado)) return
+        if (!idiomasDisponibles.some(i => i.codigo === normalizado)) return false
         setIdioma(normalizado)
-        try {
-            if (normalizado === "es") localStorage.removeItem(`catalogo_idioma:${slug}`)
-            else localStorage.setItem(`catalogo_idioma:${slug}`, normalizado)
-        } catch { /* almacenamiento deshabilitado: el idioma vive solo en memoria */ }
+        if (guardar) guardarPreferenciaIdioma(slug, normalizado)
+        return true
     }, [idiomasDisponibles, slug])
 
-    // Restaurar la preferencia guardada de este catálogo (solo una vez cargada la data)
+    /** Cambio posterior desde el botón flotante de idiomas: actualiza la preferencia. */
+    const cambiarIdioma = useCallback((codigo: string) => {
+        aplicarIdioma(codigo, true)
+    }, [aplicarIdioma])
+
+    /** Elección de la primera visita en el selector de idioma. */
+    const elegirIdiomaInicial = useCallback((codigo: string) => {
+        if (!aplicarIdioma(codigo, true)) return
+        idiomaInicializado.current = slug
+        setMostrarSelectorIdioma(false)
+        setIdiomaRestaurado(true)
+    }, [aplicarIdioma, slug])
+
+    // Resolver el idioma inicial una sola vez por slug:
+    //   1) localStorage manda (fuente principal de la preferencia).
+    //   2) Si no hay local, la cookie que envió el servidor sirve como respaldo.
+    //   3) Si hay varios idiomas y ninguno válido, se muestra el selector
+    //      (solo la primera vez; al elegir se guarda también español).
     useEffect(() => {
         if (!datosBase || idiomaInicializado.current === slug) return
         idiomaInicializado.current = slug
-        try {
-            const guardado = localStorage.getItem(`catalogo_idioma:${slug}`)
-            if (guardado) {
-                const normalizado = normalizarIdiomaCatalogo(guardado)
-                if (normalizado !== "es" && idiomasVisibles(datosBase.idiomas).some(i => i.codigo === normalizado)) {
-                    setIdioma(normalizado)
-                }
-            }
-        } catch { /* sin localStorage: se queda en español */ }
+        const disponibles = idiomasVisibles(datosBase.idiomas)
+        const localValido = idiomaValidoEn(disponibles, leerPreferenciaIdiomaLocal(slug))
+        if (localValido) {
+            if (localValido !== idioma) setIdioma(localValido)
+            // Sincroniza cookie para que la próxima carga SSR ya no muestre el selector.
+            guardarPreferenciaIdioma(slug, localValido)
+            setMostrarSelectorIdioma(false)
+            setIdiomaRestaurado(true)
+            return
+        }
+        const servidorValido = idiomaValidoEn(disponibles, idiomaInicial)
+        if (servidorValido) {
+            if (servidorValido !== idioma) setIdioma(servidorValido)
+            // Pasa la cookie a localStorage para futuras visitas sin SSR.
+            guardarPreferenciaIdioma(slug, servidorValido)
+            setMostrarSelectorIdioma(false)
+            setIdiomaRestaurado(true)
+            return
+        }
+        if (disponibles.length > 1) {
+            setMostrarSelectorIdioma(true)
+            setIdiomaRestaurado(false)
+            return
+        }
+        setIdioma("es")
+        setMostrarSelectorIdioma(false)
         setIdiomaRestaurado(true)
-    }, [datosBase, slug])
+    }, [datosBase, slug, idiomaInicial, idioma])
 
     // Descargar el JSON de contenido cuando el idioma no es español
     useEffect(() => {
@@ -476,10 +521,10 @@ export default function CatalogoView({
             .catch(() => {
                 if (cancelado) return
                 // Si la traducción no se pudo descargar, volver a español antes
-                // que mostrar una interfaz mezclada.
+                // que mostrar una interfaz mezclada. La preferencia guardada se
+                // conserva para reintentar el idioma en la próxima visita.
                 setTraduccion(null)
                 setIdioma("es")
-                try { localStorage.removeItem(`catalogo_idioma:${slug}`) } catch { /* ignore */ }
             })
             .finally(() => {
                 if (!cancelado) setCargandoIdioma(false)
@@ -685,6 +730,21 @@ export default function CatalogoView({
             )
         }
         return <PantallaCargaCatalogo valor={progresoCarga} etiqueta={etiquetaCarga} />
+    }
+
+    // Primera visita a un catálogo multi-idioma: el selector va antes que el
+    // menú y que el loader. Al elegir se guarda en localStorage/cookie y ya no
+    // vuelve a preguntarse en este navegador.
+    if (mostrarSelectorIdioma) {
+        return (
+            <SelectorIdiomaCatalogo
+                idiomas={idiomasDisponibles}
+                empresa={datos.config.empresa}
+                titulo={tituloCatalogo(datos.config.titulo, giro)}
+                logo={datos.config.logo}
+                onSeleccionar={elegirIdiomaInicial}
+            />
+        )
     }
 
     // ── Aplicar tema ──

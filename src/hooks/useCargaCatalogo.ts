@@ -305,15 +305,17 @@ export function useCargaCatalogo({
     }, [slug, contenidoListo, estadoImagenes.medido, estadoImagenes.total, estadoImagenes.listas, fuentesListas])
 
     // Red de seguridad global: nunca dejar al cliente atrapado en el overlay.
+    // No corre mientras el selector de idioma está esperando la primera
+    // elección: si el usuario tarda, el loader recién empieza al elegir.
     useEffect(() => {
-        if (!datosBase || completado) return
+        if (!datosBase || !idiomaRestaurado || completado) return
         const timer = window.setTimeout(() => {
             frameRef.current = true
             completadoRef.current = true
             setCompletado(true)
         }, ESPERA_TOTAL_MS)
         return () => window.clearTimeout(timer)
-    }, [datosBase, completado])
+    }, [datosBase, idiomaRestaurado, completado])
 
     const progreso = useMemo<number | undefined>(() => {
         if (completado) return 100

@@ -22,7 +22,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const PUBLIC_ROUTES = ["/login", "/demo", "/catalogo", "/restablecer", "/oauth", "/empleado", "/vincular"]
+const PUBLIC_ROUTES = ["/login", "/demo", "/catalogo", "/restablecer", "/oauth", "/empleado", "/vincular", "/legal"]
 // Bandera no sensible en el dominio del frontend; la sesión real es una cookie
 // HttpOnly en el dominio de la API que el middleware no puede ver.
 const COOKIE_BANDERA_EMPLEADO = "nezzura_empleado"

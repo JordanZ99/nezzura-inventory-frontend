@@ -15,11 +15,14 @@
 // ==============================================================================
 
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import CatalogoView from "./CatalogoView"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { imagenOgCatalogo } from "@/lib/ogImage"
 import { API_URL, urlSitio } from "@/lib/config"
 import { normalizarTema } from "@/lib/temas"
+import { idiomasVisibles } from "@/lib/i18n/catalogo"
+import { idiomaValidoEn, nombreCookieIdioma } from "@/lib/catalogo-idioma"
 import type { RespuestaCatalogo } from "@/types"
 
 /**
@@ -79,6 +82,16 @@ export default async function Page({ params }: { params: { slug: string } }) {
     // aquí se fija el del tenant para que loader y menú nazcan con su paleta.
     const temaCatalogo = normalizarTema(datos?.config?.tema)
     const scriptTema = `document.documentElement.setAttribute('data-theme', ${JSON.stringify(temaCatalogo).replace(/</g, "\\u003c")});`
+
+    // Idioma: la cookie espejo permite decidir desde el HTML del servidor si
+    // esta primera visita debe mostrar el selector (multi-idioma sin
+    // preferencia) o cargar directo el menú (preferencia guardada / un solo
+    // idioma), sin parpadeo de loader antes del selector.
+    const idiomas = idiomasVisibles(datos?.idiomas)
+    const cookieIdioma = datos ? cookies().get(nombreCookieIdioma(params.slug))?.value : undefined
+    const idiomaGuardado = idiomaValidoEn(idiomas, cookieIdioma)
+    const selectorIdiomaInicial = Boolean(datos) && idiomas.length > 1 && !idiomaGuardado
+
     return (
         <>
             {datos && <script dangerouslySetInnerHTML={{ __html: scriptTema }} />}
@@ -87,6 +100,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 slug={params.slug}
                 giro={datos?.giro}
                 datosIniciales={datos}
+                idiomaInicial={idiomaGuardado}
+                selectorIdiomaInicial={selectorIdiomaInicial}
             />
         </>
     )
