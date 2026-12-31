@@ -16,6 +16,7 @@ import { compararProductos, filtrarProductos } from "@/lib/ordenamiento"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
 import { fmtMoneda, fmtPuntos } from "@/lib/formato"
+import { relacionImagenNumero } from "@/lib/relacion-imagen"
 import KpiInventarioCard from "@/components/inventario/KpiInventarioCard"
 import { useInventarioData } from "@/hooks/useInventarioData"
 import { useInventarioForm } from "@/hooks/useInventarioForm"
@@ -667,7 +668,7 @@ export default function Inventario() {
                 {cropVariacion && (
                     <ImageCropperModal
                         imageUrl={cropVariacion.url}
-                        aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
+                        aspectRatio={relacionImagenNumero(relacionImagen)}
                         onCropComplete={completarFotoVariacion}
                         onCancel={cancelarCropVariacion}
                     />

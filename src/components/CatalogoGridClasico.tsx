@@ -18,6 +18,7 @@ import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { construirSeccionesCatalogo, minPrecioDisponible, resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
@@ -100,7 +101,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
             >
                 {/* Imagen del producto (relación global configurable: 1:1 o 4:5) */}
                 <div style={{
-                    aspectRatio: config.relacion_imagen === "4:5" ? "4 / 5" : "1", background: tema.bg,
+                    aspectRatio: relacionImagenCss(config.relacion_imagen), background: tema.bg,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     position: "relative", overflow: "hidden",
                     borderRadius: 12,

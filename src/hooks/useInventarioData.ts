@@ -10,6 +10,7 @@ import { useCallback } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { inventarioQueryKeys, obtenerCategorias, obtenerConfigCatalogo, obtenerInventario, obtenerLotes } from "@/lib/inventarioQueries"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type { Producto } from "@/lib/api"
 
 export function useInventarioData() {
@@ -42,7 +43,7 @@ export function useInventarioData() {
     const lotes = lotesQuery.data ?? []
     const inv = productosQuery.data ?? []
     const categorias = categoriasQuery.data ?? []
-    const relacionImagen = configQuery.data?.relacion_imagen === "4:5" ? "4 / 5" : "1"
+    const relacionImagen = relacionImagenCss(configQuery.data?.relacion_imagen)
 
     async function recargar() {
         if (!tenantId) return

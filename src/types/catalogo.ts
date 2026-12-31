@@ -85,7 +85,7 @@ export interface CatalogoConfig {
     ocultar_agotados?: boolean;
     /** Modo sin inventario (mig 109): false ⇒ el catálogo ignora stock/agotados */
     controlar_inventario?: boolean;
-    relacion_imagen?: string;  // '1:1' (default) | '4:5' — relación global de las fotos de producto
+    relacion_imagen?: string;  // '1:1' (default) | '4:5' | '4:3' - relación global de las fotos de producto
     /** Fuente display del catálogo (migración 044): 'serif' default; claves en lib/catalogo-fuentes.ts */
     fuente?: string;
     banner_url?: string;

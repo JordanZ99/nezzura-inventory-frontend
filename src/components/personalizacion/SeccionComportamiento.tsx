@@ -8,6 +8,7 @@ import Icon from "@/components/ui/Icon"
 import SeccionHeader from "@/components/ui/SeccionHeader"
 import Switch from "@/components/ui/Switch"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
+import { OPCIONES_RELACION_IMAGEN } from "@/lib/relacion-imagen"
 import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autoguardar, campoGuardando, renderGuardado }: PropsSeccionConfig) {
@@ -44,11 +45,11 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
             }}>
                 <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Relación de las imágenes</span>
                 <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
-                    Se aplica a todas las fotos de producto: {nombreMin}, punto de venta, gestor y al recortarlas.
+                    Se aplica a todas las fotos de producto ({nombreMin}, hero, cards, modal, punto de venta, gestor y recortes).
                 </p>
                 {renderGuardado("relacion_imagen")}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {([["1:1", "1:1 · Cuadrada"], ["4:5", "4:5 · Instagram"]] as const).map(([valor, etiqueta]) => {
+                    {OPCIONES_RELACION_IMAGEN.map(({ valor, etiqueta }) => {
                         const activo = (catalogoConfig?.relacion_imagen || "1:1") === valor
                         return (
                             <button

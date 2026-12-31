@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
 import { fmtMoneda } from "@/lib/formato"
+import { relacionImagenNumero } from "@/lib/relacion-imagen"
 
 /** Foto pendiente de una variación del alta: archivo recortado + preview local */
 export interface FotoVariacionAlta {
@@ -235,7 +236,7 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
             {cropFoto && (
                 <ImageCropperModal
                     imageUrl={cropFoto.url}
-                    aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
+                    aspectRatio={relacionImagenNumero(relacionImagen)}
                     onCropComplete={(blob) => {
                         URL.revokeObjectURL(cropFoto.url)
                         setCropFoto(null)

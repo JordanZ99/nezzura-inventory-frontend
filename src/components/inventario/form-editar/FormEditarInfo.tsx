@@ -6,6 +6,7 @@ import type { FormEditProd } from "@/hooks/useInventarioForm"
 import Input from "../Input"
 import SelectorSufijoPrecio from "../SelectorSufijoPrecio"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
+import { relacionImagenNumero } from "@/lib/relacion-imagen"
 
 export interface FormEditarInfoProps {
     prodEditar: string
@@ -143,7 +144,7 @@ export default function FormEditarInfo({
                 maxFotos={5}
                 disabled={guardando}
                 label="Fotos del producto"
-                aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
+                aspectRatio={relacionImagenNumero(relacionImagen)}
             />
 
             <div

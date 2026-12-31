@@ -62,6 +62,10 @@ export default function CatalogoEditorial({
     const [heroHover, setHeroHover] = useState(false)
     const [heroFocus, setHeroFocus] = useState(false)
     const heroPrecargadasRef = useRef<Set<string>>(new Set())
+    const heroRef = useRef<HTMLElement | null>(null)
+    // La nav arranca oculta: el Hero ocupa toda la portada y la barra entra con
+    // fade al salir de él (ver IntersectionObserver más abajo).
+    const [navVisible, setNavVisible] = useState(false)
 
     // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
     useEffect(() => {
@@ -71,6 +75,25 @@ export default function CatalogoEditorial({
         link.rel = "stylesheet"
         link.href = FUENTES_EDITORIAL
         document.head.appendChild(link)
+    }, [])
+
+    // La nav se muestra cuando el Hero deja de estar en pantalla y se oculta al
+    // volver a él. IntersectionObserver en vez de listener de scroll: se adapta
+    // a cualquier altura de Hero y no ejecuta trabajo en cada frame. Si el
+    // navegador no lo soporta, la nav queda visible (comportamiento anterior).
+    useEffect(() => {
+        const hero = heroRef.current
+        if (!hero) return
+        if (typeof IntersectionObserver === "undefined") {
+            setNavVisible(true)
+            return
+        }
+        const observador = new IntersectionObserver(
+            ([entrada]) => setNavVisible(!entrada.isIntersecting),
+            { rootMargin: "0px", threshold: 0 }
+        )
+        observador.observe(hero)
+        return () => observador.disconnect()
     }, [])
 
     const esRestaurante = esGiroRestaurante(giro)
@@ -277,7 +300,7 @@ export default function CatalogoEditorial({
 
     return (
         <div className="ed-root">
-            <header className="ed-nav">
+            <header className={`ed-nav${navVisible ? " is-visible" : ""}`}>
                 <div className="ed-nav-inner">
                     <a className="ed-brand" href="#top" onClick={scrollA("top")}>
                         {config.logo && (
@@ -300,7 +323,22 @@ export default function CatalogoEditorial({
                 </div>
             </header>
 
-            <section className="ed-hero" id="top">
+            {/* Acceso flotante a la canasta mientras la nav está oculta sobre el
+                Hero; se desvanece cuando la nav entra para no duplicar el botón. */}
+            {habilitada && (
+                <button
+                    type="button"
+                    className={`ed-pedido-flotante ed-mono${navVisible ? " is-oculta" : ""}`}
+                    onClick={() => setAbierta(true)}
+                    aria-hidden={navVisible || undefined}
+                    tabIndex={navVisible ? -1 : undefined}
+                >
+                    <Icon name="ShoppingBasket" size={16} />
+                    Mi pedido · {totalItems}
+                </button>
+            )}
+
+            <section className="ed-hero" id="top" ref={heroRef}>
                 <div className="ed-hero-grid">
                     <div className="ed-hero-copy">
                         <p className="ed-eyebrow ed-mono">

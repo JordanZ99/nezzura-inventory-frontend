@@ -167,7 +167,7 @@ function promptConector(clave: string, roles: string[], comandosFoto: string[] =
     if (set.has("disenador")) {
         const comandoTxt = comandosFoto.length ? `el comando ${comandosFoto.join(" o ")}` : "un comando de foto"
         lineas.push(
-            "También cuido las fotos del catálogo: antes de generar o pegar una imagen, consulta config_catalogo para conocer la proporción (1:1 o 4:5) y el fondo del catálogo. Usa adjuntar_imagen para ponerla (el gestor la reduce de peso y la encaja), eliminar_imagen para quitar la que se ve mal y reordenar_imagenes para decidir cuál va primero.",
+            "También cuido las fotos del catálogo: antes de generar o pegar una imagen, consulta config_catalogo para conocer la proporción (1:1, 4:5 o 4:3) y el fondo del catálogo. Usa adjuntar_imagen para ponerla (el gestor la reduce de peso y la encaja), eliminar_imagen para quitar la que se ve mal y reordenar_imagenes para decidir cuál va primero.",
             `Cuando te envíe una foto y escriba ${comandoTxt} —o pida quitar/limpiar el fondo, retocar la foto o ponerla en fondo de estudio—: llama estilos_foto, toma el prompt del preset y aplícalo a mi imagen SIN cambiar el producto; luego adjunta el resultado con adjuntar_imagen. Nunca inventes un prompt propio.`,
         )
     }

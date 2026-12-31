@@ -17,6 +17,7 @@ import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { fmtMoneda } from "@/lib/formato"
 import { resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
+import { relacionImagenCss, relacionImagenNumero } from "@/lib/relacion-imagen"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
 import type { CatalogoConfigPublico, PaletaTema, ProductoPublico } from "@/types"
 
@@ -331,7 +332,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
     const altoMaxModal = Math.max(320, Math.min(ventana.alto * 0.88, ventana.alto - 24))
     const anchoMaxModal = Math.min(960, Math.max(320, ventana.ancho - 24))
     const anchoInfo = Math.min(432, Math.max(300, Math.round(anchoMaxModal * 0.45)))
-    const relacionFoto = dimFoto && dimFoto.h > 0 ? dimFoto.w / dimFoto.h : 1
+    const relacionFoto = relacionImagenNumero(config.relacion_imagen)
     const anchoFotoBase = Math.max(200, anchoMaxModal - anchoInfo)
     const altoFoto = Math.min(anchoFotoBase / relacionFoto, altoMaxModal)
     const anchoFoto = Math.round(altoFoto * relacionFoto)
@@ -967,9 +968,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         // Menú con fotos: la ficha móvil muestra la foto completa
                         // a su proporción natural (ej. picaña horizontal o vertical
                         // 9:16); el resto conserva la relación global 1:1 / 4:5.
-                        aspectRatio: config.template === "menu-fotos"
-                            ? (dimFoto ? `${dimFoto.w} / ${dimFoto.h}` : "3 / 4")
-                            : (config.relacion_imagen === "4:5" ? "4 / 5" : "1"),
+                        aspectRatio: relacionImagenCss(config.relacion_imagen),
                         background: config.template === "menu-fotos" ? tema.bgCard : "#000",
                         overflow: "hidden",
                         touchAction: "pan-y",

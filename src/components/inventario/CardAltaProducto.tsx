@@ -9,6 +9,7 @@ import AltaVariaciones from "./AltaVariaciones"
 import AltaMateriales from "./AltaMateriales"
 import SelectorSufijoPrecio from "./SelectorSufijoPrecio"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
+import { relacionImagenNumero } from "@/lib/relacion-imagen"
 
 interface Props {
     form: FormAltaProducto
@@ -181,7 +182,7 @@ export default function CardAltaProducto({
                 maxFotos={5}
                 disabled={guardando}
                 label="Fotos del producto"
-                aspectRatio={relacionImagen === "4 / 5" ? 4 / 5 : 1}
+                aspectRatio={relacionImagenNumero(relacionImagen)}
             />
             <div style={{ display: "grid", gridTemplateColumns: form.tipo_producto === "stock" && !altaConVariaciones ? "1fr 1fr 1fr" : "1fr 1fr", gap: 10 }}>
                 {/* Con variaciones activadas, la cantidad general no aplica: cada

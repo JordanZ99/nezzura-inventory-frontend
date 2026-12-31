@@ -12,6 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { inventarioQueryKeys, obtenerConfigCatalogo, obtenerInventario, obtenerLotes, obtenerTerminales } from "@/lib/inventarioQueries"
 import { esProductoIngrediente } from "@/lib/ordenamiento"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 
 export function usePosDatos() {
     const { tenant } = useTenant()
@@ -56,7 +57,7 @@ export function usePosDatos() {
         .filter(p => !esProductoIngrediente(p))
     const lotes = lotesQuery.data ?? []
     const terminales = (terminalesQuery.data ?? []).filter(t => t.activo)
-    const relacionImagen = configQuery.data?.relacion_imagen === "4:5" ? "4 / 5" : "1"
+    const relacionImagen = relacionImagenCss(configQuery.data?.relacion_imagen)
     const userId = tenantId || (tenant ? "Sesión Inválida" : "Cargando...")
     const cargando = productosQuery.isPending
 

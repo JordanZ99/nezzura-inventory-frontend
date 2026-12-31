@@ -25,6 +25,7 @@ import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { construirSeccionesCatalogo, minPrecioDisponible, resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { FUENTE_DISPLAY as SERIF } from "@/lib/catalogo-fuentes"
 import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
@@ -244,7 +245,7 @@ export default function CatalogoMenu({
                                 <span
                                     className="cat-menu-thumb"
                                     aria-hidden="true"
-                                    style={{ aspectRatio: config.relacion_imagen === "4:5" ? "4 / 5" : "1 / 1" }}
+                                    style={{ aspectRatio: relacionImagenCss(config.relacion_imagen) }}
                                 >
                                     <img
                                         className="cat-menu-thumb-fg"

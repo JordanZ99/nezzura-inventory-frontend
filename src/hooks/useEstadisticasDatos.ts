@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { inventarioQueryKeys, obtenerConfigCatalogo, obtenerInventario } from "@/lib/inventarioQueries"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 
 export function useEstadisticasDatos(habilitado: boolean = true) {
     const { tenant } = useTenant()
@@ -28,7 +29,7 @@ export function useEstadisticasDatos(habilitado: boolean = true) {
     })
 
     const productos = productosQuery.data ?? []
-    const relacionImagen = configQuery.data?.relacion_imagen === "4:5" ? "4 / 5" : "1"
+    const relacionImagen = relacionImagenCss(configQuery.data?.relacion_imagen)
 
     // Responsive
     const [isMobile, setIsMobile] = useState(false)

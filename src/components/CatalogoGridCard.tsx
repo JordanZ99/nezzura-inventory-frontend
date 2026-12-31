@@ -18,6 +18,7 @@ import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { construirSeccionesCatalogo, minPrecioDisponible, resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { optimizarImagenRecorte } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
+import { dimensionesRecorteImagen, relacionImagenCss } from "@/lib/relacion-imagen"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
 import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
@@ -42,6 +43,8 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
         const agotado = !esSinStock && p.stock_total <= 0
         const url = resolverUrlImagenCatalogo(p.imagen)
         const min = minPrecioDisponible(p)
+        const relacionCss = relacionImagenCss(config.relacion_imagen)
+        const crop = dimensionesRecorteImagen(config.relacion_imagen, 800)
         return (
             <article
                 key={p.producto}
@@ -57,19 +60,19 @@ export default function CatalogoGridCard({ productos, config, tema, agrupado = t
                     cursor: "pointer",
                 }}
             >
-                {/* Foto 4:3 con zoom suave al hover y gradiente inferior (como SF) */}
+                {/* Foto en la relación universal configurada con zoom suave al hover */}
                 <div
                     className="sfmc-foto"
                     style={{
                         position: "relative",
-                        aspectRatio: "4 / 3",
+                        aspectRatio: relacionCss,
                         overflow: "hidden",
                         background: tema.bg,
                     }}
                 >
                     {p.imagen && p.imagen !== "No hay foto" ? (
                         <img
-                            src={optimizarImagenRecorte(url, 800, 600)}
+                            src={optimizarImagenRecorte(url, crop.ancho, crop.alto)}
                             alt={p.producto}
                             loading="lazy"
                             onError={e => { e.currentTarget.style.display = "none" }}

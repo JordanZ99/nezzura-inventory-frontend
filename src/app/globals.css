@@ -6270,14 +6270,98 @@ select.pos-input {
   margin: 0;
 }
 
-/* ── Nav ── */
+/* ── Nav ──
+   Oculta sobre el Hero (portada a pantalla completa) y visible al salir de
+   él: se fija arriba con fade + deslizamiento corto al hacer scroll. */
 .cat-editorial .ed-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 90;
   background: var(--ed-ink);
   color: var(--ed-cream);
   border-bottom: 1px solid color-mix(in srgb, var(--ed-cream) 12%, transparent);
+  opacity: 0;
+  transform: translateY(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+.cat-editorial .ed-nav.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-editorial .ed-nav,
+  .cat-editorial .ed-nav.is-visible {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Anclas del catálogo: que los títulos no queden bajo la nav fija. */
+.cat-editorial .ed-cosecha,
+.cat-editorial .ed-molienda,
+.cat-editorial .ed-footer {
+  scroll-margin-top: 84px;
+}
+
+/* Acceso flotante a la canasta mientras la nav está oculta sobre el Hero. */
+.cat-editorial .ed-pedido-flotante {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 85;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--text-on-brand) 22%, transparent);
+  background: var(--surface-brand);
+  color: var(--text-on-brand);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--ed-ink) 28%, transparent);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s;
+}
+.cat-editorial .ed-pedido-flotante:hover {
+  filter: brightness(1.04);
+}
+.cat-editorial .ed-pedido-flotante.is-oculta {
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-pedido-flotante:focus-visible {
+  outline-color: #FEED90;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-editorial .ed-pedido-flotante,
+  .cat-editorial .ed-pedido-flotante.is-oculta {
+    transition: none;
+  }
 }
 .cat-editorial .ed-nav-inner {
   max-width: 1320px;
