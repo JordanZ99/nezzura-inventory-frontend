@@ -11,6 +11,7 @@ import CatalogoAjustesPagina, {
     type ConfigCatalogoHook,
 } from "@/components/personalizacion/CatalogoAjustesPagina"
 import { SeccionPlantilla } from "@/components/personalizacion/SeccionPlantilla"
+import { SeccionEditorial } from "@/components/personalizacion/SeccionEditorial"
 import { SeccionApariencia } from "@/components/personalizacion/SeccionApariencia"
 import ImageCropperModal from "@/components/ui/ImageCropperModal"
 import { useBanners, RELACION_CROP } from "@/hooks/useBanners"
@@ -31,6 +32,12 @@ function DisenoContenido({ config }: { config: ConfigCatalogoHook }) {
             <div className="ajustes-seccion">
                 <SeccionPlantilla {...seccion} categoriasCatalogo={config.categoriasCatalogo} />
             </div>
+
+            {config.catalogoConfig?.template === "editorial" && (
+                <div className="ajustes-seccion">
+                    <SeccionEditorial {...seccion} />
+                </div>
+            )}
 
             <div className="ajustes-seccion">
                 <SeccionApariencia

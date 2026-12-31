@@ -51,6 +51,22 @@ export interface HeroLayout {
      *  'elementos' escalado. El editor móvil escribe aquí directamente. */
     elementos_movil?: HeroElemento[];
 }
+export interface EditorialGuiaOpcion {
+    nombre: string;
+    resultado: string;
+    descripcion: string;
+}
+
+/** Configuración del test de recomendación de la plantilla Editorial (mig 115). */
+export interface EditorialGuia {
+    mostrar?: boolean;
+    nav?: string;
+    titulo?: string;
+    etiqueta?: string;
+    resultados?: string[];
+    opciones?: EditorialGuiaOpcion[];
+}
+
 export interface CatalogoConfig {
     id: number;
     slug: string;
@@ -114,6 +130,12 @@ export interface CatalogoConfig {
     mensaje_cierre?: string;
     /** Logo transparente de la portada editorial (mig 102). Vacío = logo normal */
     portada_logo_url?: string;
+    /** Frase del hero de la plantilla Editorial (mig 115). Vacío = usa titulo */
+    frase_hero?: string;
+    /** Título de la sección de productos de la plantilla Editorial (mig 115) */
+    editorial_titulo_catalogo?: string;
+    /** Test de recomendación configurable de la plantilla Editorial (mig 115) */
+    editorial_guia?: EditorialGuia;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;

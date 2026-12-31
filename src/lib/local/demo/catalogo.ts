@@ -52,6 +52,9 @@ function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
         template: "editorial",
         titulo: TITULO_EDITORIAL_DEMO,
         subtitulo: SUBTITULO_CATALOGO_DEMO,
+        frase_hero: TITULO_EDITORIAL_DEMO,
+        editorial_titulo_catalogo: "La cosecha",
+        editorial_guia: {},
         // Fraunces: serif editorial cálida para nombres, precios y títulos del
         // catálogo demo (el cuerpo sigue en la sans neutra del catálogo).
         fuente: "fraunces",
@@ -70,7 +73,7 @@ function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
         banner_mostrar_texto: true,
         banner_mostrar_logo: true,
         banner_mostrar_redes: true,
-        anuncio_texto: "",
+        anuncio_texto: "Envíos gratis desde $500 · Tostado artesanal",
         relacion_imagen: "1:1",
         logo: perfil.logo,
         empresa: perfil.empresa,

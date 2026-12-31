@@ -55,6 +55,10 @@ export const catalogoApi = {
         mensaje_cierre?: string
         /** Logo transparente de la portada editorial (mig 102) */
         portada_logo_url?: string
+        /** Configuración flexible de la plantilla Editorial (mig 115) */
+        frase_hero?: string
+        editorial_titulo_catalogo?: string
+        editorial_guia?: import("@/types").EditorialGuia
         /** Portada Hero (migración 047) */
         hero_url?: string
         hero_url_movil?: string

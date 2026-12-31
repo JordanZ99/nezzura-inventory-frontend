@@ -45,6 +45,38 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                 />
             </div>
 
+            {/* Frase de portada: solo aplica a la plantilla Editorial (mig 115) */}
+            {catalogoConfig?.template === "editorial" && (
+                <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                        <label
+                            htmlFor="catalogo-frase-hero"
+                            style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}
+                        >
+                            Frase de portada
+                        </label>
+                        {renderGuardado("frase_hero")}
+                    </div>
+                    <input
+                        id="catalogo-frase-hero"
+                        name="frase_hero"
+                        className="input-primary"
+                        placeholder="Ej: Café con altura."
+                        value={catalogoConfig?.frase_hero || ""}
+                        onChange={e => {
+                            setCatalogoConfig(prev => prev ? { ...prev, frase_hero: e.target.value } : null)
+                            autoguardarDebounce("frase_hero", () => ({ frase_hero: e.target.value }))
+                        }}
+                        maxLength={100}
+                        aria-describedby="catalogo-frase-hero-ayuda"
+                        style={{ fontSize: "0.85rem" }}
+                    />
+                    <p id="catalogo-frase-hero-ayuda" style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                        Titular de la plantilla Editorial; la última palabra se ilumina. Vacío = usa el título del {nombreMin}.
+                    </p>
+                </div>
+            )}
+
             {/* ── Barra de anuncios ── */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>

@@ -17,6 +17,7 @@ import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
+import { normalizarEditorialGuia } from "@/lib/editorial-defaults"
 import type {
     CategoriaMetaPublica,
     ContactoNegocio,
@@ -25,27 +26,6 @@ import type {
 
 const FUENTES_EDITORIAL =
     "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
-
-const METODOS = [
-    {
-        id: "espresso", nombre: "Espresso", molidas: ["FINA"],
-        desc: "Como harina fina: alta presión y extracción corta para un cuerpo intenso.",
-    },
-    {
-        id: "moka", nombre: "Moka", molidas: ["MEDIA", "FINA"],
-        desc: "Un poco más fina que la de filtro: agua caliente a presión suave en la greca.",
-    },
-    {
-        id: "v60", nombre: "V60", molidas: ["MEDIA"],
-        desc: "Como arena: deja pasar el agua a un ritmo parejo y da una taza limpia.",
-    },
-    {
-        id: "prensa", nombre: "Prensa francesa", molidas: ["GRUESA"],
-        desc: "Como sal gruesa: inmersión total de 4 minutos y filtrado por malla.",
-    },
-]
-
-const MOLIDAS = ["MEDIA", "FINA", "GRUESA"] as const
 
 interface Props {
     slug: string
@@ -75,7 +55,8 @@ export default function CatalogoEditorial({
     const { habilitada, totalItems, setAbierta, agregar } = useCanasta()
     const [busqueda, setBusqueda] = useState("")
     const [catFiltro, setCatFiltro] = useState("Todas")
-    const [metodoActivo, setMetodoActivo] = useState(METODOS[2].id)
+    // La guía es configurable por tenant; arranca en su primera opción.
+    const [metodoActivo, setMetodoActivo] = useState(0)
     const [agregado, setAgregado] = useState<string | null>(null)
 
     // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
@@ -91,8 +72,19 @@ export default function CatalogoEditorial({
     const esRestaurante = esGiroRestaurante(giro)
     const nombre = esRestaurante ? "menú" : "catálogo"
     const tituloVisible = tituloCatalogo(config.titulo, giro)
-    const palabrasTitulo = tituloVisible.trim().split(/\s+/).filter(Boolean)
+    // Frase propia del hero (mig 115): si está vacía cae al título del catálogo.
+    const fraseHero = (config.frase_hero || "").trim() || tituloVisible
+    const palabrasTitulo = fraseHero.trim().split(/\s+/).filter(Boolean)
     const marca = (config.empresa || tituloVisible).replace(/\s*·\s*Demo$/i, "").trim()
+    const guia = normalizarEditorialGuia(config.editorial_guia)
+    const guiaVisible = guia.mostrar && guia.opciones.length > 0
+    const indiceMetodo = guia.opciones.length
+        ? Math.min(Math.max(metodoActivo, 0), guia.opciones.length - 1)
+        : 0
+    const metodo = guia.opciones[indiceMetodo]
+    const tituloSeccionCatalogo = (config.editorial_titulo_catalogo || "").trim() ||
+        (esRestaurante ? "Menú" : "Catálogo")
+    const anuncio = (config.anuncio_texto || "").trim()
 
     // Orden real del catálogo (secciones + orden manual) para elegir destacado
     // y para que el mosaico respete la misma secuencia que las demás plantillas.
@@ -151,7 +143,6 @@ export default function CatalogoEditorial({
 
     const destacado = filtrados[0]
     const resto = filtrados.slice(1)
-    const metodo = METODOS.find(m => m.id === metodoActivo) || METODOS[0]
 
     const agregarProducto = (p: ProductoPublico) => {
         const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
@@ -214,8 +205,13 @@ export default function CatalogoEditorial({
         )
     }
 
-    const mitadMarquee = categorias.length
-        ? Array.from({ length: Math.max(2, Math.ceil(6 / categorias.length)) }, () => categorias).flat()
+    // La franja infinita ya no muestra categorías: solo aparece si la barra de
+    // anuncios está activa (anuncio_texto) y repite su texto.
+    const repeticionesAnuncio = anuncio
+        ? Math.max(2, Math.ceil(90 / Math.max(1, anuncio.length)))
+        : 0
+    const mitadMarquee = anuncio
+        ? Array.from({ length: repeticionesAnuncio }, () => anuncio)
         : []
     const itemsMarquee = [...mitadMarquee, ...mitadMarquee]
     const ig = (contacto?.instagram || "").trim().replace(/^@/, "")
@@ -239,7 +235,9 @@ export default function CatalogoEditorial({
                     </a>
                     <nav className="ed-nav-links" aria-label="Secciones del catálogo">
                         <a href="#catalogo" onClick={scrollA("catalogo")}>{esRestaurante ? "Menú" : "Catálogo"}</a>
-                        <a href="#molienda" onClick={scrollA("molienda")}>Tu molienda</a>
+                        {guiaVisible && (
+                            <a href="#molienda" onClick={scrollA("molienda")}>{guia.nav}</a>
+                        )}
                         <a href="#contacto" onClick={scrollA("contacto")}>Contacto</a>
                     </nav>
                     {habilitada && (
@@ -274,7 +272,7 @@ export default function CatalogoEditorial({
                     <figure className="ed-hero-figura">
                         {heroImagen && (
                             <div className="ed-hero-img-wrap">
-                                <img src={heroImagen} alt={heroProducto?.producto || tituloVisible} />
+                                <img src={heroImagen} alt={heroProducto?.producto || fraseHero} />
                             </div>
                         )}
                         {heroCaption && (
@@ -287,12 +285,12 @@ export default function CatalogoEditorial({
                 </div>
             </section>
 
-            {categorias.length > 0 && (
-                <div className="ed-marquee" aria-hidden="true">
-                    <div className="ed-marquee-track">
-                        {itemsMarquee.map((cat, i) => (
-                            <span key={`${cat}-${i}`} className="ed-marquee-item">
-                                {cat} <b>▲</b>
+            {anuncio && (
+                <div className="ed-marquee" role="note" aria-label={anuncio}>
+                    <div className="ed-marquee-track" aria-hidden="true">
+                        {itemsMarquee.map((texto, i) => (
+                            <span key={`${i}-${texto}`} className="ed-marquee-item">
+                                {texto} <b>{"▲"}</b>
                             </span>
                         ))}
                     </div>
@@ -301,7 +299,7 @@ export default function CatalogoEditorial({
 
             <section className="ed-cosecha" id="catalogo">
                 <div className="ed-cosecha-head">
-                    <h2>La cosecha</h2>
+                    <h2>{tituloSeccionCatalogo}</h2>
                     <label className="ed-buscador">
                         <span className="ed-mono">{t("view.buscar_placeholder")}</span>
                         <input
@@ -379,39 +377,41 @@ export default function CatalogoEditorial({
                 )}
             </section>
 
-            <section className="ed-molienda" id="molienda">
-                <h2>¿Cómo lo preparas?</h2>
-                <div className="ed-molienda-grid">
-                    <div className="ed-metodos" role="tablist" aria-label="Métodos de preparación">
-                        {METODOS.map(m => (
-                            <button
-                                key={m.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={metodoActivo === m.id}
-                                className={`ed-metodo${metodoActivo === m.id ? " is-active" : ""}`}
-                                onClick={() => setMetodoActivo(m.id)}
-                            >
-                                {m.nombre}
-                            </button>
-                        ))}
-                    </div>
-                    <div className="ed-molienda-panel" role="tabpanel">
-                        <span className="ed-mono">Molienda recomendada</span>
-                        <div className="ed-molidas">
-                            {MOLIDAS.map(m => (
-                                <span
-                                    key={m}
-                                    className={metodo.molidas.includes(m) ? "is-active" : undefined}
+            {guiaVisible && metodo && (
+                <section className="ed-molienda" id="molienda">
+                    <h2>{guia.titulo}</h2>
+                    <div className="ed-molienda-grid">
+                        <div className="ed-metodos" role="tablist" aria-label={`Opciones de ${guia.titulo}`}>
+                            {guia.opciones.map((m, i) => (
+                                <button
+                                    key={`${m.nombre}-${i}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={indiceMetodo === i}
+                                    className={`ed-metodo${indiceMetodo === i ? " is-active" : ""}`}
+                                    onClick={() => setMetodoActivo(i)}
                                 >
-                                    {m}
-                                </span>
+                                    {m.nombre}
+                                </button>
                             ))}
                         </div>
-                        <p>{metodo.desc}</p>
+                        <div className="ed-molienda-panel" role="tabpanel">
+                            <span className="ed-mono">{guia.etiqueta}</span>
+                            <div className="ed-molidas">
+                                {guia.resultados.map(r => (
+                                    <span
+                                        key={r}
+                                        className={metodo.resultado === r ? "is-active" : undefined}
+                                    >
+                                        {r}
+                                    </span>
+                                ))}
+                            </div>
+                            {metodo.descripcion && <p>{metodo.descripcion}</p>}
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            )}
 
             <footer className="ed-footer" id="contacto">
                 <div className="ed-pedido">
