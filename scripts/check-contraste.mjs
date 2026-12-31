@@ -62,6 +62,12 @@ const d = {
     edCreamSoft: mix(p.paper, 78, p.ink),
     edFeaturedSmall: mix(p.paper, 86, p.accentStrong),
     emptyPhoto: mix(p.ink, 60, p.sand),
+    // Editorial: hero terracota oscuro con letras claras
+    heroMuted: mix(p.paper, 86, p.accentStrong),
+    heroPlaceholder: mix(p.paper, 72, p.accentStrong),
+    // Gestor: sidebar amarilla con tinta café
+    sidebarMuted: mix(p.ink, 78, p.brand),
+    sidebarBorder: mix(p.ink, 55, p.brand),
 }
 
 const checks = [
@@ -95,6 +101,19 @@ const checks = [
     ['placeholder foto vacía / arena', d.emptyPhoto, p.sand, 3],
     ['terracota / crema (decorativo)', p.accent, p.paper, 3],
     ['terracota / amarillo (subrayado)', p.accent, p.brand, 3],
+    // Editorial: Hero terracota oscuro con letras claras
+    ['hero titular crema / terracota oscuro', p.paper, p.accentStrong, 4.5],
+    ['hero eyebrow y subtítulo / terracota oscuro', d.heroMuted, p.accentStrong, 4.5],
+    ['hero acento amarillo / terracota oscuro', p.brand, p.accentStrong, 3],
+    ['hero CTA café / amarillo', p.ink, p.brand, 4.5],
+    ['hero foco amarillo / terracota oscuro', p.brand, p.accentStrong, 3],
+    ['hero placeholder / terracota oscuro', d.heroPlaceholder, p.accentStrong, 3],
+    // Gestor: sidebar amarilla
+    ['sidebar texto café / amarillo', p.ink, p.brand, 4.5],
+    ['sidebar etiquetas atenuadas / amarillo', d.sidebarMuted, p.brand, 4.5],
+    ['sidebar borde / amarillo', d.sidebarBorder, p.brand, 3],
+    ['sidebar hover café / hover', p.ink, d.hoverBg, 4.5],
+    ['sidebar activo amarillo / café', p.brand, p.ink, 4.5],
 ]
 
 let fails = 0

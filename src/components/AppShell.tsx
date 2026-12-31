@@ -339,9 +339,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 /* Inactivo: layout-text pasa AA sobre el sidebar
                                    oscuro; el durazno de --primary-icons queda
                                    ~3.9:1 y solo estaba pensado para fondos claros */
-                                color: isActive(item.href) ? "var(--text-brand)" : "var(--layout-text, var(--primary-icons))",
+                                color: isActive(item.href) ? "var(--nav-active-fg)" : "var(--layout-text, var(--primary-icons))",
                                 background: isActive(item.href)
-                                    ? "var(--primary-layout)"
+                                    ? "var(--nav-active-bg)"
                                     : "transparent",
                                 textDecoration: "none",
                                 fontSize: "0.875rem",

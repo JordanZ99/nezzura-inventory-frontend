@@ -81,7 +81,7 @@ export default function StorageMeter({ modo = "completo" }: { modo?: "completo" 
             <div style={{
                 height: 6,
                 borderRadius: 3,
-                background: "var(--primary-soft, rgba(0,0,0,0.08))",
+                background: "var(--nav-progress-track, rgba(0,0,0,0.08))",
                 overflow: "hidden",
             }}>
                 <div style={{

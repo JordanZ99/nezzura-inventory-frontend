@@ -164,6 +164,11 @@
   --action-primary-bg: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
   --action-primary-bg-hover: var(--primary-dark);
   --action-primary-fg: var(--text-on-brand);
+
+  /* Navegación lateral (sidebar) */
+  --nav-active-bg: var(--primary-layout);
+  --nav-active-fg: var(--text-brand);
+  --nav-progress-track: var(--primary-soft);
 }
 
 /* Indicador de foco único para todo el gestor: outline (no box-shadow) para
@@ -473,7 +478,7 @@
   --gradient-bg-login: linear-gradient(180deg, #FFFAEC 0%, #F1E7D2 100%);
 
   /* Portada de las plantillas de catálogo distintas de Editorial:
-     amarillo con tinta café (mismo tratamiento que el Hero de Editorial). */
+     amarillo con tinta café. Editorial tiene su propio Hero terracota. */
   --gradient-catalogo: linear-gradient(135deg, #FEED90 0%, color-mix(in oklab, #FEED90 82%, #D5553F) 100%);
   --on-gradient: #2E1A14;
 
@@ -484,15 +489,19 @@
   --ag-color-4: #A23522;
   --ag-color-5: #2E1A14;
 
-  /* --- LAYOUT (sidebar clara: tinta café legible sobre crema) --- */
+  /* --- LAYOUT (sidebar en amarillo principal con tinta café) --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
-  --gradient-layout: linear-gradient(180deg, #FFFAEC 0%, #FFFDF4 60%, #FFFFFF 100%);
-  --primary-layout: linear-gradient(135deg, #FFFAEC, #F1E7D2);
+  --gradient-layout: linear-gradient(180deg, #FEED90 0%, color-mix(in oklab, #FEED90 90%, #FFFAEC) 65%, color-mix(in oklab, #FEED90 82%, #FFFAEC) 100%);
+  --primary-layout: linear-gradient(135deg, #FFFFFF, #FFFAEC);
   --primary-icons: var(--palette-accent-strong);
   --layout-text: var(--palette-ink);
-  --layout-muted: color-mix(in oklab, var(--palette-ink) 66%, var(--palette-paper));
-  --layout-border: color-mix(in oklab, var(--palette-ink) 22%, transparent);
-  --layout-hover: color-mix(in oklab, var(--palette-accent) 12%, transparent);
+  --layout-muted: color-mix(in oklab, var(--palette-ink) 78%, var(--palette-brand));
+  --layout-border: color-mix(in oklab, var(--palette-ink) 55%, var(--palette-brand));
+  --layout-hover: color-mix(in oklab, var(--palette-ink) 10%, transparent);
+  /* Píldora activa café con texto amarillo (13.9:1) en vez de crema sobre amarillo */
+  --nav-active-bg: var(--palette-ink);
+  --nav-active-fg: var(--palette-brand);
+  --nav-progress-track: color-mix(in oklab, var(--palette-ink) 16%, var(--palette-brand));
 
   /* --- COLORES PARA KPI's (RGB, familia cálida de la paleta) --- */
   --chart-1: 46 26 20;
@@ -1285,6 +1294,18 @@ body {
 [data-theme="coffe-brown"] .nav-link[aria-current="page"]:hover {
   background: var(--primary-layout) !important;
   color: var(--text-brand) !important;
+}
+
+/* Cozy Yellow: la sidebar es amarilla. El hover oscurece el amarillo y el
+   enlace activo conserva su píldora café al pasar el cursor. */
+[data-theme="cozyYellow"] .nav-link:hover:not([aria-current="page"]) {
+  background: color-mix(in oklab, var(--palette-brand) 86%, var(--palette-ink)) !important;
+  color: var(--text-brand) !important;
+}
+
+[data-theme="cozyYellow"] .nav-link[aria-current="page"]:hover {
+  background: var(--nav-active-bg) !important;
+  color: var(--nav-active-fg) !important;
 }
 
 /* Ocultar flechas (spinners) en inputs de tipo número */
@@ -6060,10 +6081,11 @@ select.pos-input {
   --ed-moss-soft: #4c6252;
 }
 
-/* Editorial · Cozy Yellow: Hero y pie en amarillo con tinta café, marquee y
-   guía en café, tarjeta destacada en terracota oscuro y subrayado de
-   categorías en terracota. Los overrides van por rol (no se reasigna
-   --ed-ink a un color claro) para que cada superficie conserve su par AA. */
+/* Editorial · Cozy Yellow: nav y pie en amarillo con tinta café, hero en
+   terracota oscuro con letras claras, marquee y guía en café, tarjeta
+   destacada en terracota oscuro y subrayado de categorías en terracota.
+   Los overrides van por rol (no se reasigna --ed-ink a un color claro) para
+   que cada superficie conserve su par AA. */
 [data-theme="cozyYellow"] .cat-editorial {
   --ed-ink: #2E1A14;
   --ed-ink-2: #3A241C;
@@ -6082,7 +6104,7 @@ select.pos-input {
   --ed-moss-soft: #4A2A20;
 }
 
-/* Nav: continuación amarilla del Hero */
+/* Nav: barra amarilla con tinta café (contrasta con el Hero terracota) */
 [data-theme="cozyYellow"] .cat-editorial .ed-nav {
   background: #FEED90;
   color: #2E1A14;
@@ -6108,38 +6130,42 @@ select.pos-input {
   color: #FFFAEC;
 }
 
-/* Hero (portada) en amarillo de marca con tinta café */
+/* Hero (portada) en terracota oscuro con letras claras: la nav amarilla y el
+   hero terracota no repiten color y el bloque gana peso editorial. */
 [data-theme="cozyYellow"] .cat-editorial .ed-hero {
-  background: #FEED90;
-  color: #2E1A14;
+  background: #A23522;
+  color: #FFFAEC;
 }
 [data-theme="cozyYellow"] .cat-editorial .ed-hero::before {
   background:
-    radial-gradient(120% 90% at 80% 50%, transparent 0 38%, color-mix(in oklab, #2E1A14 6%, transparent) 38.5% 39%, transparent 39.5% 48%, color-mix(in oklab, #2E1A14 5%, transparent) 48.5% 49%, transparent 49.5%),
-    radial-gradient(100% 80% at 10% 10%, color-mix(in oklab, #D5553F 12%, transparent), transparent 60%);
+    radial-gradient(120% 90% at 80% 50%, transparent 0 38%, color-mix(in oklab, #FFFAEC 7%, transparent) 38.5% 39%, transparent 39.5% 48%, color-mix(in oklab, #FFFAEC 6%, transparent) 48.5% 49%, transparent 49.5%),
+    radial-gradient(100% 80% at 10% 10%, color-mix(in oklab, #FEED90 12%, transparent), transparent 60%);
 }
 [data-theme="cozyYellow"] .cat-editorial .ed-eyebrow,
 [data-theme="cozyYellow"] .cat-editorial .ed-hero-sub {
-  color: color-mix(in oklab, #2E1A14 78%, #FEED90);
+  color: color-mix(in oklab, #FFFAEC 86%, #A23522);
 }
 [data-theme="cozyYellow"] .cat-editorial .ed-hero-title {
-  color: #2E1A14;
-}
-[data-theme="cozyYellow"] .cat-editorial .ed-hero-title .ed-acento {
-  color: #A23522;
-}
-[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-nombre {
-  color: #2E1A14;
-}
-[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-placeholder {
-  color: color-mix(in oklab, #2E1A14 55%, #FEED90);
-}
-[data-theme="cozyYellow"] .cat-editorial .ed-hero .ed-cta {
-  background: #2E1A14;
   color: #FFFAEC;
 }
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-title .ed-acento {
+  color: #FEED90;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-nombre {
+  color: #FFFAEC;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-placeholder {
+  color: color-mix(in oklab, #FFFAEC 72%, #A23522);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero .ed-cta {
+  background: #FEED90;
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero .ed-cta:hover {
+  background: color-mix(in oklab, #FEED90 86%, #2E1A14);
+}
 [data-theme="cozyYellow"] .cat-editorial .ed-hero-producto:focus-visible {
-  outline-color: #A23522;
+  outline-color: #FEED90;
 }
 
 /* Marquee: franja animada en café con texto amarillo */
