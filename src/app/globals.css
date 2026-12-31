@@ -886,6 +886,119 @@
   --chart-color-6: zinc;
 }
 
+/* ============================================
+   COFFE BROWN THEME
+   Paleta cálida inspirada en deltacafes.com:
+   crema papel, espresso, roble envejecido y un
+   acento naranja quemado. Tema CLARO: fondos
+   crema con tinta espresso; los degradados de
+   marca (gradient-1/4) son marrón oscuro con
+   texto crema (--on-primary) para mantener AA.
+   ============================================ */
+[data-theme="coffe-brown"] {
+  /* --- BRAND COLORS (rampa: dark → mid → light → pale) --- */
+  --primary-dark: #35221a;
+  /* Espresso (brown-500) */
+  --primary-mid: #784d3b;
+  /* Marrón medio (brown-300) */
+  --primary-light: #a9836d;
+  /* Latte (creme-800) */
+  --primary-pale: #e3c1ad;
+  /* Arena (creme-400) */
+  --primary-soft: #fcf3ed;
+  /* Papel crema (creme-50) */
+  --primary-alter: #b4491b;
+  /* Naranja Delta oscurecido para contraste AA */
+
+  /* --- TEXTOS DE MARCA --- */
+  --text-label: #784d3b;
+  /* Etiquetas y subtítulos sobre superficies claras */
+
+  /* --- SEMANTIC STATES --- */
+  --success-main: #5d8a4a;
+  --success-text: #3f6b32;
+  --success-bg: #eaf3e2;
+
+  --error-main: #c9563f;
+  --error-text: #8e2418;
+  --error-bg: #fbe9e3;
+
+  --warning-main: #b8731c;
+  --warning-text: #8a5410;
+  --warning-bg: #fdf0dc;
+  --chart-gastos: 184 115 28;
+
+  /* --- UI / NEUTRALS --- */
+  --on-primary: #fcf3ed;
+  /* Texto/iconos sobre superficies de marca (botones, gradientes) */
+  --bg-app: #f8eae0;
+  /* Fondo app crema (creme-100) */
+  --bg-card: #fcf3ed;
+  /* Tarjetas papel crema (creme-50) */
+  --bg-card2: #f2dece;
+  /* Superficies secundarias (creme-200) */
+
+  --border-light: #edd1bd;
+  --border-primary: #e3c1ad;
+
+  /* Tipografía */
+  --text-main: #35221a;
+  /* Espresso */
+  --text-muted: #74695e;
+  /* Roble envejecido (aged-oak-400) */
+  --text-white: #fcf3ed;
+
+  /* --- EFECTOS & SOMBRAS --- */
+  --card-shadow: 0 4px 24px 0 hsl(25 40% 20% / 10%);
+  --btn-shadow: 0 4px 15px hsl(25 45% 20% / 25%);
+  --primary-glow: #e3c1ad;
+
+  /* --- Degradados --- */
+  --gradient-1: linear-gradient(135deg, #35221a 0%, #784d3b 100%);
+  --gradient-2: linear-gradient(135deg, #f8eae0 0%, #edd1bd 100%);
+  --gradient-3: linear-gradient(135deg, #edd1bd 0%, #deb89f 100%);
+  --gradient-4: linear-gradient(135deg, #56372a 0%, #8e6857 100%);
+  --gradient-5: linear-gradient(135deg, #784d3b 0%, #b4491b 100%);
+  --gradient-login: linear-gradient(135deg, #231b16 0%, #56372a 100%);
+  --gradient-bg-login: linear-gradient(180deg, #fcf3ed 0%, #f2dece 100%);
+
+  /* --- Antigravity (partículas cálidas) --- */
+  --ag-color-1: #f8eae0;
+  --ag-color-2: #e86225;
+  --ag-color-3: #c9973f;
+  --ag-color-4: #784d3b;
+  --ag-color-5: #a9836d;
+
+  /* --- LAYOUT --- */
+  --sidebar-w: 240px;
+  --overlay-bg: hsl(20 25% 10% / 45%);
+  --gradient-layout: linear-gradient(180deg, #f2dece 0%, #f8eae0 60%, #fcf3ed 100%);
+  --primary-layout: linear-gradient(135deg, #f8eae0, #edd1bd);
+  --primary-icons: #56372a;
+
+  /* --- COLORES PARA KPI's (RGB) --- */
+  --chart-1: 120 77 59;
+  /* Marrón medio */
+  --chart-2: 232 98 37;
+  /* Naranja Delta */
+  --chart-3: 201 151 63;
+  /* Oro tostado */
+  --chart-4: 89 75 62;
+  /* Roble */
+  --chart-5: 169 131 109;
+  /* Latte */
+  --chart-6: 98 118 95;
+  /* Musgo */
+
+  /* --- COLORES PARA GRÁFICAS (familias Tailwind) --- */
+  --chart-color-1: orange;
+  --chart-color-2: amber;
+  --chart-color-3: stone;
+  --chart-color-4: rose;
+  --chart-color-5: yellow;
+  --chart-color-6: emerald;
+}
+
 
 * {
   box-sizing: border-box;

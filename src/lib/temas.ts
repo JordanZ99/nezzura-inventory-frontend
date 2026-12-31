@@ -8,7 +8,7 @@ const TEMAS_LEGADO: Record<string, string> = {
     midnightBlack: "midnightSlate",
 };
 
-export const TEMAS_GESTOR = ["default", "midnightSlate", "strawberry", "cozyYellow", "botanical", "cottonCandy", "blackGrill", "dorado-ladrillo"];
+export const TEMAS_GESTOR = ["default", "midnightSlate", "strawberry", "cozyYellow", "botanical", "cottonCandy", "blackGrill", "dorado-ladrillo", "coffe-brown"];
 
 /** Metadatos de cada tema del GESTOR (no del catálogo público) para el selector
  *  de Ajustes → Apariencia y el resumen de la raíz. El gradiente coincide con
@@ -28,6 +28,7 @@ export const TEMAS_INFO: TemaGestorInfo[] = [
     { clave: "cottonCandy", nombre: "Cotton Candy", gradiente: "linear-gradient(135deg, #f472b6 0%, #7dd3fc 100%)" },
     { clave: "blackGrill", nombre: "Black Grill", gradiente: "linear-gradient(135deg, #1b1b1b 0%, #3b3b3b 100%)" },
     { clave: "dorado-ladrillo", nombre: "Dorado sobre Ladrillo", gradiente: "linear-gradient(135deg, #0a0908 0%, #c9973f 100%)" },
+    { clave: "coffe-brown", nombre: "Coffe brown", gradiente: "linear-gradient(135deg, #35221a 0%, #784d3b 100%)" },
 ];
 
 /** Nombre legible de un tema del gestor a partir de su clave guardada. */

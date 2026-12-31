@@ -35,6 +35,9 @@ import type {
     RespuestaCatalogo,
 } from "@/types"
 
+/** Tema visual por defecto del catálogo de demostración. */
+export const TEMA_CATALOGO_DEMO = "coffe-brown"
+
 /** Título visible del catálogo de demostración (y del <title> de la página). */
 export const TITULO_CATALOGO_DEMO = "Tostadora Cumbre (Catálogo Demo)"
 
@@ -44,7 +47,7 @@ export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorio
 /** Config pública de la demo: defaults del backend + identidad ficticia. */
 function configDemo(): CatalogoConfigPublico {
     return {
-        tema: "default",
+        tema: TEMA_CATALOGO_DEMO,
         template: "grid-clasico",
         titulo: TITULO_CATALOGO_DEMO,
         subtitulo: SUBTITULO_CATALOGO_DEMO,

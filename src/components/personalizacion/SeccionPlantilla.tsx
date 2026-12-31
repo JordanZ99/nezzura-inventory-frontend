@@ -26,6 +26,7 @@ const TEMAS_OPTS = [
     { key: "cottonCandy", label: "Cotton Candy", colors: ["#f472b6", "#7dd3fc"] },
     { key: "blackGrill", label: "Black Grill", colors: ["#1b1b1b", "#3b3b3b"] },
     { key: "dorado-ladrillo", label: "Dorado sobre Ladrillo", colors: ["#0a0908", "#c9973f"] },
+    { key: "coffe-brown", label: "Coffe brown", colors: ["#35221a", "#fcf3ed"] },
 ]
 
 interface Props extends PropsSeccionConfig {

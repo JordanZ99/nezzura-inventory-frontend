@@ -16,6 +16,7 @@ import type { Metadata } from "next"
 import CatalogoDemo from "./CatalogoDemo"
 import {
     SUBTITULO_CATALOGO_DEMO,
+    TEMA_CATALOGO_DEMO,
     TITULO_CATALOGO_DEMO,
 } from "@/lib/local/demo/catalogo"
 import { urlSitio } from "@/lib/config"
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
 export default function CatalogoDemoPage() {
     // El tema del catálogo se fija en el HTML inicial (como en [slug]) para que
     // el loader y la primera pintura nazcan con la paleta correcta.
-    const scriptTema = "document.documentElement.setAttribute('data-theme', 'default');"
+    const scriptTema = `document.documentElement.setAttribute('data-theme', ${JSON.stringify(TEMA_CATALOGO_DEMO)});`
 
     return (
         <>
