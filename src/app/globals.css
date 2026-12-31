@@ -6437,9 +6437,14 @@ select.pos-input {
 .cat-editorial .ed-hero {
   position: relative;
   overflow: hidden;
+  /* Portada de una pantalla completa: min-height (no height) para que con
+     zoom o textos largos el hero crezca sin recortar contenido. */
+  display: flex;
+  align-items: center;
+  min-height: 100dvh;
   background: var(--ed-ink);
   color: var(--ed-cream);
-  padding: 64px 24px 80px;
+  padding: 40px 24px 48px;
 }
 .cat-editorial .ed-hero::before {
   content: "";
@@ -6453,6 +6458,7 @@ select.pos-input {
 }
 .cat-editorial .ed-hero-grid {
   position: relative;
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   display: grid;
@@ -6461,15 +6467,15 @@ select.pos-input {
   align-items: center;
 }
 .cat-editorial .ed-eyebrow {
-  margin: 0 0 38px;
+  margin: 0 0 22px;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ed-cream-soft);
 }
 .cat-editorial .ed-hero-title {
-  padding-top: 6px;
-  font-size: clamp(72px, 11.5vw, 188px);
+  /* 64 → 160 px: máx. 2.5× el mínimo, mezcla rem + vw para respetar el zoom */
+  font-size: clamp(4rem, 2.5rem + 6.5vw, 10rem);
   font-weight: 900;
   line-height: 0.86;
   letter-spacing: 0.005em;
@@ -6483,7 +6489,7 @@ select.pos-input {
 }
 .cat-editorial .ed-hero-sub {
   max-width: 440px;
-  margin: 28px 0 30px;
+  margin: 20px 0 24px;
   font-size: 16px;
   line-height: 1.55;
   color: var(--ed-cream-soft);
@@ -6528,7 +6534,9 @@ select.pos-input {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  width: min(400px, 100%);
+  /* 54dvh evita que imagen + nombre empujen el hero fuera del viewport en
+     pantallas bajas o con relación 4:5 */
+  width: min(400px, 100%, 54dvh);
   max-width: 100%;
   color: inherit;
   font: inherit;
