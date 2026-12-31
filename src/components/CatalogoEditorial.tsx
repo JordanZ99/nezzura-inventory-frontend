@@ -9,7 +9,7 @@
 // activo (data-theme) y en Coffe brown toman los valores literales del mockup.
 // ==============================================================================
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
@@ -61,6 +61,7 @@ export default function CatalogoEditorial({
     const [heroIndice, setHeroIndice] = useState(0)
     const [heroHover, setHeroHover] = useState(false)
     const [heroFocus, setHeroFocus] = useState(false)
+    const heroPrecargadasRef = useRef<Set<string>>(new Set())
 
     // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
     useEffect(() => {
@@ -133,12 +134,30 @@ export default function CatalogoEditorial({
         setHeroIndice(0)
     }, [productosHeroe])
 
+    // Precarga en segundo plano las siguientes fotos del Hero (misma URL
+    // optimizada que usa el <img>) para que el cambio sea instantáneo.
+    useEffect(() => {
+        if (!productosHeroe.length) return
+        const actual = heroIndice % productosHeroe.length
+        for (let offset = 1; offset <= 2; offset++) {
+            if (productosHeroe.length <= offset) break
+            const siguiente = productosHeroe[(actual + offset) % productosHeroe.length]
+            const url = urlFoto(siguiente.imagen, 1200)
+            if (!url || heroPrecargadasRef.current.has(url)) continue
+            heroPrecargadasRef.current.add(url)
+            const img = new window.Image()
+            img.decoding = "async"
+            img.onerror = () => heroPrecargadasRef.current.delete(url)
+            img.src = url
+        }
+    }, [productosHeroe, heroIndice])
+
     useEffect(() => {
         if (productosHeroe.length < 2 || heroPausado) return
         if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
         const timer = window.setInterval(() => {
             setHeroIndice(i => (i + 1) % productosHeroe.length)
-        }, 5000)
+        }, 7000)
         return () => window.clearInterval(timer)
     }, [productosHeroe, heroPausado])
 
@@ -301,7 +320,7 @@ export default function CatalogoEditorial({
                         </a>
                     </div>
                     <figure
-                        className="ed-hero-figura"
+                        className={`ed-hero-figura${heroPausado ? " is-paused" : ""}`}
                         onMouseEnter={() => setHeroHover(true)}
                         onMouseLeave={() => setHeroHover(false)}
                         onFocus={() => setHeroFocus(true)}
@@ -318,7 +337,13 @@ export default function CatalogoEditorial({
                             >
                                 <span className="ed-hero-img-wrap" key={heroProducto.producto}>
                                     {heroImagen ? (
-                                        <img src={heroImagen} alt={heroProducto.producto} />
+                                        <img
+                                            src={heroImagen}
+                                            alt={heroProducto.producto}
+                                            decoding="async"
+                                            loading="eager"
+                                            fetchPriority="high"
+                                        />
                                     ) : (
                                         <span className="ed-hero-producto-placeholder" aria-hidden="true">
                                             <Icon name="Package" size={46} />
