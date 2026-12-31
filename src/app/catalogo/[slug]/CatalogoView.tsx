@@ -50,7 +50,7 @@ import {
     type ClaveTextoCatalogo,
     type IdiomaCatalogo,
 } from "@/lib/i18n/catalogo"
-import { construirSeccionesCatalogo } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, ordenarDisponiblesPrimero } from "@/lib/catalogo-utils"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import type {
     CatalogoPlantillaProps,
@@ -822,7 +822,14 @@ export default function CatalogoView({
         ? ["Todas", ...Array.from(new Set(datos.productos.flatMap(p => p.categoria || ["Otros"]))).sort()]
         : ["Todas"]
 
-    const productosFiltrados = datos.productos.filter(p => {
+    // Disponibles primero y agotados al final en todas las plantillas y
+    // páginas; al agrupar por categoría el orden estable deja cada sección
+    // con sus disponibles primero y sus agotados al final.
+    const productosOrdenados = ordenarDisponiblesPrimero(
+        datos.productos,
+        config.controlar_inventario !== false,
+    )
+    const productosFiltrados = productosOrdenados.filter(p => {
         const porBusqueda = !busqueda || p.producto.toLowerCase().includes(busqueda.toLowerCase()) || (p.descripcion || "").toLowerCase().includes(busqueda.toLowerCase())
         const porCategoria = catFiltro === "Todas" || (p.categoria || ["Otros"]).includes(catFiltro)
         return porBusqueda && porCategoria

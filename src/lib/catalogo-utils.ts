@@ -27,6 +27,36 @@ export function agruparPorCategoria<T extends { categoria?: string[] | null }>(p
     }, {} as Record<string, T[]>)
 }
 
+/**
+ * Un producto está agotado solo si maneja inventario y su stock total es 0.
+ * Servicios y compuestos nunca se agotan (no tienen stock propio).
+ */
+export function productoAgotado(p: { tipo_producto?: string; stock_total?: number }): boolean {
+    const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+    return !esSinStock && (p.stock_total ?? 0) <= 0
+}
+
+/**
+ * Ordena disponibles primero y agotados al final conservando el orden original
+ * dentro de cada grupo. Se usa antes de agrupar/paginar en el catálogo público:
+ * al ser estable, cada categoría también queda con sus disponibles primero y
+ * sus agotados al final. Si no se controla inventario no reordena nada.
+ */
+export function ordenarDisponiblesPrimero<T extends { tipo_producto?: string; stock_total?: number }>(
+    productos: T[],
+    controlarInventario = true,
+): T[] {
+    if (!controlarInventario) return productos
+    return productos
+        .map((producto, indice) => ({ producto, indice }))
+        .sort((a, b) => {
+            const agotadoA = productoAgotado(a.producto) ? 1 : 0
+            const agotadoB = productoAgotado(b.producto) ? 1 : 0
+            return agotadoA - agotadoB || a.indice - b.indice
+        })
+        .map(item => item.producto)
+}
+
 export interface SubseccionCatalogo<T> {
     nombre: string
     productos: T[]
