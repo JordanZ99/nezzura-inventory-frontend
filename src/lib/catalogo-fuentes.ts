@@ -64,6 +64,14 @@ export const FUENTES_CATALOGO: Record<string, FuenteCatalogo> = {
         desc: "Restaurante fino",
         escala: 1.06,
     },
+    fraunces: {
+        key: "fraunces",
+        label: "Fraunces",
+        stack: "'Fraunces', Georgia, 'Times New Roman', serif",
+        googleCss: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&display=swap",
+        desc: "Serif editorial cálida (cafeterías, restaurantes)",
+        escala: 1.04,
+    },
     cormorant: {
         key: "cormorant",
         label: "Cormorant Garamond",
@@ -93,7 +101,7 @@ export const FUENTES_CATALOGO: Record<string, FuenteCatalogo> = {
         label: "Oswald",
         stack: "'Oswald', system-ui, sans-serif",
         googleCss: "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap",
-        desc: "Condensada editorial (cafeterías, parrilla)",
+        desc: "Rústico condensado (parrilla, taquería)",
         escala: 1.1,
     },
     baloo2: {
@@ -124,7 +132,7 @@ export const FUENTES_CATALOGO: Record<string, FuenteCatalogo> = {
 
 /** Orden de presentación en el selector del gestor */
 export const FUENTES_ORDEN = [
-    "sistema", "serif", "playfair", "cormorant", "cinzel", "poppins", "jost", "quicksand", "oswald", "baloo2",
+    "sistema", "serif", "playfair", "fraunces", "cormorant", "cinzel", "poppins", "jost", "quicksand", "oswald", "baloo2",
 ]
 
 /**

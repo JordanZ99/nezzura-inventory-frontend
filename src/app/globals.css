@@ -112,10 +112,10 @@
   --chart-color-5: cyan;
   --chart-color-6: zinc;
 
-  /* Tipografía display del GESTOR (Oswald, cargada por next/font en
+  /* Tipografía display del GESTOR (Fraunces, cargada por next/font en
      layout.tsx): solo títulos y piezas destacadas. El catálogo público usa su
      propia --font-display, elegida por el negocio en Diseño → Tipografía. */
-  --font-gestor-display: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
+  --font-gestor-display: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
 
 }
 
