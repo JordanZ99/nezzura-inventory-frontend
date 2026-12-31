@@ -87,16 +87,17 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   Conector IA/MCP, medidor de tráfico y almacenamiento. En lugar de publicar el
   catálogo del negocio, la demo comparte su catálogo público de ejemplo en
   `/catalogo/demo` (seed fijo, sin IndexedDB ni backend; `demo/catalogo.ts`).
-- **Imágenes**: los 7 cafés en grano ya usan fotos realistas generadas
-  (WebP 1024×1024 de ~50–60 KB) en `frontend/public/demo/productos/`; `FOTOS_REALES`
-  en `demo/imagenes/index.ts` mapea cada producto a su archivo y las
-  variaciones reutilizan la foto del producto. El resto de productos aún usa
-  su escena SVG `data:` de `demo/imagenes/` (`bolsas.ts`, `molidos.ts`,
-  `bebidas.ts`, `insumos.ts`, `accesorios.ts`, `reposteria.ts`) como fallback
-  mientras se generan las demás fotos; el logo es el emblema circular SVG de
-  «Tostadora Cumbre». Todo es ficticio: sin marcas reales ni Cloudinary. Los
-  originales sin optimizar se guardan fuera de git en
-  `tmp-tests/demo-fotos/originales/`.
+- **Imágenes**: 14 de los 33 productos ya usan fotos realistas generadas
+  (WebP 1024×1024 optimizado, ~40–175 KB) en `frontend/public/demo/productos/`:
+  los 7 cafés en grano, 2 molidos (Chiapas para olla y Descafeinado),
+  Capuchino, Cold brew, Báscula digital, Brownie y Concha. `FOTOS_REALES` en
+  `demo/imagenes/index.ts` mapea cada producto a su archivo y las variaciones
+  reutilizan la foto del producto. El resto aún usa su escena SVG `data:` de
+  `demo/imagenes/` (`bolsas.ts`, `molidos.ts`, `bebidas.ts`, `insumos.ts`,
+  `accesorios.ts`, `reposteria.ts`) como fallback mientras se generan las
+  demás fotos; el logo es el emblema circular SVG de «Tostadora Cumbre».
+  Todo es ficticio: sin marcas reales ni Cloudinary. Los originales sin
+  optimizar se guardan fuera de git en `tmp-tests/demo-fotos/originales/`.
 - La demo exige un navegador con IndexedDB (modo normal; no en privacidad
   estricta si el navegador lo bloquea).
 

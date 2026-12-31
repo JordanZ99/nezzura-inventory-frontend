@@ -37,8 +37,9 @@ import { imagenProductoDemo, imagenVariacionDemo, LOGO_DEMO } from "./imagenes"
  *   v3 = solo producto físico + cafés/frappes preparados con receta
  *   v4 = ilustraciones SVG propias por producto, variación y logo
  *   v5 = cafés en grano con fotos realistas (WebP) en public/demo/productos
+ *   v6 = 2 molidos, capuchino, cold brew, báscula, brownie y concha con foto
  */
-export const DEMO_SEED_VERSION = 5
+export const DEMO_SEED_VERSION = 6
 
 // ============================================================================
 // PRNG determinista (mulberry32)

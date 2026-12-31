@@ -110,6 +110,17 @@ const FOTOS_REALES: Record<string, string> = {
     "Mezcla Espresso Casa en grano": "/demo/productos/espresso-grano.webp",
     "Descafeinado en grano": "/demo/productos/descafeinado-grano.webp",
     "Mezcla de filtro Mañana en grano": "/demo/productos/manana-grano.webp",
+    // Cafés molidos (2/4)
+    "Café Chiapas molido para olla": "/demo/productos/chiapas-molido.webp",
+    "Descafeinado molido": "/demo/productos/descafeinado-molido.webp",
+    // Cafetería (2/7)
+    "Capuchino": "/demo/productos/capuchino.webp",
+    "Cold brew 355 ml": "/demo/productos/cold-brew.webp",
+    // Métodos y accesorios (1/7)
+    "Báscula digital 0.1 g": "/demo/productos/bascula-digital.webp",
+    // Repostería (2/4)
+    "Brownie de chocolate con café": "/demo/productos/brownie-chocolate.webp",
+    "Concha de café": "/demo/productos/concha-cafe.webp",
 }
 
 /** Ilustración principal del producto (foto realista si existe, o SVG data URL). */
