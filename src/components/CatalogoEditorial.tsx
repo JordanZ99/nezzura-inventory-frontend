@@ -14,7 +14,7 @@ import Icon from "@/components/ui/Icon"
 import HeroTopografia from "@/components/catalogo/HeroTopografia"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible, ordenarDisponiblesPrimero } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
@@ -136,8 +136,13 @@ export default function CatalogoEditorial({
                 planos.push(p)
             }
         }
-        return planos.length ? planos : productos
-    }, [productos, categoriasPadre, ordenCategorias])
+        // El mosaico es plano (sin encabezados de categoría): disponibles
+        // primero y agotados al final en toda la vista y en cada filtro.
+        return ordenarDisponiblesPrimero(
+            planos.length ? planos : productos,
+            config.controlar_inventario !== false,
+        )
+    }, [productos, categoriasPadre, ordenCategorias, config.controlar_inventario])
 
     // Producto del hero: disponibles (servicios/compuestos o con stock), con
     // foto preferentemente, ordenados por ranking de ventas y luego por el
