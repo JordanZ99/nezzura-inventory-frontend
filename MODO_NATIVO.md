@@ -87,15 +87,16 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   Conector IA/MCP, medidor de tráfico y almacenamiento. En lugar de publicar el
   catálogo del negocio, la demo comparte su catálogo público de ejemplo en
   `/catalogo/demo` (seed fijo, sin IndexedDB ni backend; `demo/catalogo.ts`).
-- **Imágenes**: SVG `data:` locales generados en `demo/imagenes/`
-  (`bolsas.ts`, `molidos.ts`, `bebidas.ts`, `insumos.ts`, `accesorios.ts`,
-  `reposteria.ts` e `index.ts`). Cada uno de los 33 productos tiene su escena
-  propia; las variaciones reutilizan la escena del producto con una placa de
-  presentación (250 g, 500 g, 1 kg…) para que el catálogo muestre fotos
-  distintas por presentación, y el logo es un emblema circular de «Tostadora
-  Cumbre». Son ilustraciones ficticias: sin fotos reales, marcas ni
-  Cloudinary. Los componentes resuelven `data:`/`blob:` como URL directa, así
-  que las imágenes caben en IndexedDB y funcionan sin red.
+- **Imágenes**: los 7 cafés en grano ya usan fotos realistas generadas
+  (WebP 1024×1024 de ~50–60 KB) en `frontend/public/demo/productos/`; `FOTOS_REALES`
+  en `demo/imagenes/index.ts` mapea cada producto a su archivo y las
+  variaciones reutilizan la foto del producto. El resto de productos aún usa
+  su escena SVG `data:` de `demo/imagenes/` (`bolsas.ts`, `molidos.ts`,
+  `bebidas.ts`, `insumos.ts`, `accesorios.ts`, `reposteria.ts`) como fallback
+  mientras se generan las demás fotos; el logo es el emblema circular SVG de
+  «Tostadora Cumbre». Todo es ficticio: sin marcas reales ni Cloudinary. Los
+  originales sin optimizar se guardan fuera de git en
+  `tmp-tests/demo-fotos/originales/`.
 - La demo exige un navegador con IndexedDB (modo normal; no en privacidad
   estricta si el navegador lo bloquea).
 

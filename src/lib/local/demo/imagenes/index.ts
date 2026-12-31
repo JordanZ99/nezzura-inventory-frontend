@@ -1,10 +1,12 @@
 // ==============================================================================
 // src/lib/local/demo/imagenes/index.ts
-// Punto de entrada de las ilustraciones ficticias de la cuenta demo.
+// Punto de entrada de las imágenes ficticias de la cuenta demo.
 //
-// Cada producto del catálogo tiene su propia escena SVG local; las variaciones
-// reutilizan la escena de su producto con una placa de presentación y el logo
-// de «Tostadora Cumbre» es un emblema propio. Nada sale del navegador.
+// FOTOS_REALES mapea los productos que ya tienen foto realista generada en
+// `public/demo/productos/` (WebP locales); el resto usa su escena SVG como
+// fallback mientras se completa el catálogo. Las variaciones reutilizan la
+// foto del producto cuando existe, o su escena SVG con etiqueta si no. El logo
+// de «Tostadora Cumbre» sigue siendo un emblema SVG local.
 // ==============================================================================
 
 import { type Escena, FUENTE_SERIF, construirSVG, texto, bean } from "./base"
@@ -93,18 +95,34 @@ export function escenaProducto(nombre: string): Escena {
     return (ESCENAS[nombre] ?? escenaGenerica)()
 }
 
-/** Ilustración principal del producto (data URL lista para `<img src>`). */
+/**
+ * Fotos realistas ya generadas en `frontend/public/demo/productos/` (WebP
+ * 1024×1024 optimizado). Si un producto está aquí, se sirve su archivo
+ * estático en vez de la escena SVG. Ir añadiendo el resto del catálogo
+ * conforme se generen las fotos y subir DEMO_SEED_VERSION en seed.ts.
+ */
+const FOTOS_REALES: Record<string, string> = {
+    // Cafés en grano (7/7 con foto realista)
+    "Café Chiapas en grano": "/demo/productos/chiapas-grano.webp",
+    "Café Veracruz en grano": "/demo/productos/veracruz-grano.webp",
+    "Café Oaxaca en grano": "/demo/productos/oaxaca-grano.webp",
+    "Geisha de edición limitada": "/demo/productos/geisha-grano.webp",
+    "Mezcla Espresso Casa en grano": "/demo/productos/espresso-grano.webp",
+    "Descafeinado en grano": "/demo/productos/descafeinado-grano.webp",
+    "Mezcla de filtro Mañana en grano": "/demo/productos/manana-grano.webp",
+}
+
+/** Ilustración principal del producto (foto realista si existe, o SVG data URL). */
 export function imagenProductoDemo(nombre: string, etiqueta?: string): string {
-    return construirSVG(escenaProducto(nombre), etiqueta)
+    return FOTOS_REALES[nombre] ?? construirSVG(escenaProducto(nombre), etiqueta)
 }
 
 /**
- * Foto de una variación: la misma escena del producto con una placa de
- * presentación (250 g, 500 g, 1 kg…). Así el carrusel del catálogo muestra
- * imágenes distintas por presentación sin duplicar ilustraciones.
+ * Foto de una variación: si el producto ya tiene foto realista se reutiliza;
+ * si no, la escena SVG del producto con una placa de presentación (250 g, 500 g, 1 kg…).
  */
 export function imagenVariacionDemo(producto: string, variacion: string): string {
-    return construirSVG(escenaProducto(producto), variacion)
+    return FOTOS_REALES[producto] ?? construirSVG(escenaProducto(producto), variacion)
 }
 
 /**
