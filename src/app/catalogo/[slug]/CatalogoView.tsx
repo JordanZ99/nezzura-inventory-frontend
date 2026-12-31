@@ -961,7 +961,7 @@ export default function CatalogoView({
                         slug={slug}
                         config={config}
                         giro={giro}
-                        productos={datos.productos}
+                        productos={productosOrdenados}
                         ordenCategorias={datos.orden_categorias}
                         categoriasPadre={datos.categorias_padre}
                         categoriasMeta={datos.categorias_meta}
