@@ -9,7 +9,7 @@
 // activo (data-theme) y en Coffe brown toman los valores literales del mockup.
 // ==============================================================================
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
@@ -62,6 +62,7 @@ export default function CatalogoEditorial({
     const [heroHover, setHeroHover] = useState(false)
     const [heroFocus, setHeroFocus] = useState(false)
     const heroPrecargadasRef = useRef<Set<string>>(new Set())
+    const destacadasPrecargadasRef = useRef<Set<string>>(new Set())
     const heroRef = useRef<HTMLElement | null>(null)
     // La nav arranca oculta: el Hero ocupa toda la portada y la barra entra con
     // fade al salir de él (ver IntersectionObserver más abajo).
@@ -199,6 +200,61 @@ export default function CatalogoEditorial({
             return a.localeCompare(b, "es")
         })
     }, [ordenados, ordenCategorias, config.mostrar_categorias])
+
+    // Primer producto de cada chip de categoría: es el que se pinta como
+    // destacado al seleccionarlo. Se usa para precargar su foto y que el
+    // cambio de categoría sea instantáneo.
+    const destacadosPorCategoria = useMemo(() => {
+        const mapa = new Map<string, ProductoPublico | undefined>()
+        for (const cat of ["Todas", ...categorias]) {
+            mapa.set(
+                cat,
+                ordenados.find(p => cat === "Todas" || (p.categoria || []).includes(cat))
+            )
+        }
+        return mapa
+    }, [ordenados, categorias])
+
+    // Descarga la foto del destacado con la MISMA URL que usa la tarjeta
+    // (900 px) para que quede en la caché del navegador antes del clic.
+    const precargarFotoDestacado = useCallback((p?: ProductoPublico) => {
+        if (!p || typeof window === "undefined") return
+        const url = urlFoto(p.imagen, 900)
+        if (!url || destacadasPrecargadasRef.current.has(url)) return
+        destacadasPrecargadasRef.current.add(url)
+        const img = new window.Image()
+        img.decoding = "async"
+        img.onerror = () => destacadasPrecargadasRef.current.delete(url)
+        img.src = url
+    }, [])
+
+    // Precarga en tiempo ocioso el destacado de cada categoría (después del
+    // render inicial para no competir con el Hero). Se omite con Ahorro de
+    // datos activo.
+    useEffect(() => {
+        if (typeof window === "undefined") return
+        const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+        if (conexion?.saveData) return
+        let cancelado = false
+        let temporizador: number | undefined
+        let ocioso: number | undefined
+        const ejecutar = () => {
+            if (cancelado) return
+            for (const p of destacadosPorCategoria.values()) precargarFotoDestacado(p)
+        }
+        if (typeof window.requestIdleCallback === "function") {
+            ocioso = window.requestIdleCallback(ejecutar, { timeout: 2500 })
+        } else {
+            temporizador = window.setTimeout(ejecutar, 1200)
+        }
+        return () => {
+            cancelado = true
+            if (ocioso !== undefined && typeof window.cancelIdleCallback === "function") {
+                window.cancelIdleCallback(ocioso)
+            }
+            if (temporizador !== undefined) window.clearTimeout(temporizador)
+        }
+    }, [destacadosPorCategoria, precargarFotoDestacado])
 
     const filtrados = useMemo(() => {
         const q = busqueda.trim().toLowerCase()
@@ -437,6 +493,12 @@ export default function CatalogoEditorial({
                                 className={`ed-chip${catFiltro === cat ? " is-active" : ""}`}
                                 aria-pressed={catFiltro === cat}
                                 onClick={() => setCatFiltro(cat)}
+                                onPointerEnter={() => {
+                                    if (cat !== catFiltro) precargarFotoDestacado(destacadosPorCategoria.get(cat))
+                                }}
+                                onFocus={() => {
+                                    if (cat !== catFiltro) precargarFotoDestacado(destacadosPorCategoria.get(cat))
+                                }}
                             >
                                 {cat === "Todas" ? t("comun.todas") : cat}
                             </button>
@@ -450,6 +512,7 @@ export default function CatalogoEditorial({
                     <div className="ed-grid">
                         {destacado && (
                             <article
+                                key={destacado.producto}
                                 className="ed-card ed-card--destacada"
                                 onClick={() => onAbrirProducto?.(destacado)}
                             >
