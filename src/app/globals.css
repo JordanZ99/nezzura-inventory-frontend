@@ -27,39 +27,39 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES --- */
-  --success-main: hsl(152, 32%, 44%);
-  --success-text: hsl(152, 38%, 30%);
-  --success-bg: hsl(150, 20%, 94%);
+  --status-success-main: hsl(152, 32%, 44%);
+  --status-success-text: hsl(152, 38%, 30%);
+  --status-success-bg: hsl(150, 20%, 94%);
 
-  --error-main: hsl(4, 65%, 52%);
-  --error-text: hsl(0, 60%, 38%);
-  --error-bg: hsl(0, 40%, 96%);
+  --status-error-main: hsl(4, 65%, 52%);
+  --status-error-text: hsl(0, 60%, 38%);
+  --status-error-bg: hsl(0, 40%, 96%);
 
   /* --- ESTADÍSTICAS / GASTOS ---
      Tokens semánticos para "pendiente" y para el color de gasto en gráficas.
      Antes eran hex sueltos (#b45309, #e08a3c) que no contrastaban en oscuro. */
-  --warning-main: hsl(32, 80%, 44%);
-  --warning-text: hsl(28, 80%, 33%);
-  --warning-bg: hsl(36, 80%, 94%);
+  --status-warning-main: hsl(32, 80%, 44%);
+  --status-warning-text: hsl(28, 80%, 33%);
+  --status-warning-bg: hsl(36, 80%, 94%);
   --chart-gastos: 224 138 60;
 
   /* --- UI / NEUTRALS --- */
-  --on-primary: hsl(0, 0%, 100%);
+  --text-on-brand: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(215, 20%, 97%);
+  --surface-page: hsl(215, 20%, 97%);
   /* Fondo app gris frío muy suave */
-  --bg-card: hsl(210, 25%, 95%);
+  --surface-card: hsl(210, 25%, 95%);
   /* Tarjetas gris azulado pálido */
-  --bg-card2: hsl(207, 22%, 90%);
+  --surface-sunken: hsl(207, 22%, 90%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
-  --border-light: hsl(210, 22%, 88%);
-  --border-primary: hsl(212, 20%, 87%);
+  --border-subtle: hsl(210, 22%, 88%);
+  --border-default: hsl(212, 20%, 87%);
 
   /* Tipografía */
-  --text-main: hsl(215, 25%, 22%);
-  --text-muted: hsl(213, 15%, 55%);
-  --text-white: hsl(0, 0%, 100%);
+  --text-primary: hsl(215, 25%, 22%);
+  --text-secondary: hsl(213, 15%, 55%);
+  --text-on-inverse: hsl(0, 0%, 100%);
 
   /* --- EFECTOS & SOMBRAS --- */
   --card-shadow: 0 4px 24px 0 hsl(213 30% 30% / 8%);
@@ -120,7 +120,67 @@
 
 }
 
+/* ============================================
+   TOKENS SEMÁNTICOS (capa de uso)
+   --------------------------------------------
+   Los bloques de tema de arriba definen las PRIMITIVAS (rampa de marca,
+   superficies, estados, gráficas) y luego cada tema puede afinar estas
+   SEMÁNTICAS. Los componentes deben usar solo las semánticas:
+
+     --surface-*  → fondos y superficies
+     --text-*     → color de texto e iconos
+     --border-*   → bordes y separadores
+     --focus-ring → únicamente :focus-visible / outlines de foco
+     --action-*   → botones y acciones principales
+
+   Contrato de contraste (WCAG AA): texto sobre su superficie ≥ 4.5:1;
+   bordes de control, foco e iconos funcionales ≥ 3:1. Los pares se
+   verifican con `npm run check:contraste`.
+   ============================================ */
+:root {
+  color-scheme: light;
+  accent-color: var(--control-accent);
+
+  /* Superficies de marca y rellenos de acento */
+  --surface-brand: var(--primary-mid);
+  --surface-accent: var(--primary-alter);
+  --surface-accent-strong: var(--primary-alter);
+  --surface-inverse: var(--primary-dark);
+  --surface-media-empty: var(--surface-sunken);
+  --accent-fill: var(--primary-mid);
+  --text-on-accent: var(--text-on-inverse);
+
+  /* Tinta de marca y acentos de texto */
+  --text-brand: var(--primary-dark);
+  --text-accent: var(--primary-mid);
+  --text-accent-alt: var(--primary-alter);
+
+  /* Bordes, foco y controles nativos */
+  --border-accent: var(--primary-mid);
+  --focus-ring: var(--primary-mid);
+  --control-accent: var(--primary-mid);
+
+  /* Acciones principales (botón Guardar y equivalentes) */
+  --action-primary-bg: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+  --action-primary-bg-hover: var(--primary-dark);
+  --action-primary-fg: var(--text-on-brand);
+}
+
+/* Indicador de foco único para todo el gestor: outline (no box-shadow) para
+   que sobreviva a Colores forzados y se separe con outline-offset. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 [data-theme="midnightSlate"] {
+  color-scheme: dark;
   /* ============================================
    MIDNIGHT SLATE THEME
    Oscuro cálido · Sin negro puro · Teal + Índigo
@@ -146,37 +206,37 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES --- */
-  --success-main: hsl(152, 38%, 44%);
-  --success-text: hsl(152, 45%, 65%);
+  --status-success-main: hsl(152, 38%, 44%);
+  --status-success-text: hsl(152, 45%, 65%);
   /* Más claro para modo oscuro */
-  --success-bg: hsl(152, 25%, 18%);
+  --status-success-bg: hsl(152, 25%, 18%);
 
-  --error-main: hsl(0, 62%, 60%);
-  --error-text: hsl(0, 70%, 72%);
-  --error-bg: hsl(0, 35%, 18%);
+  --status-error-main: hsl(0, 62%, 60%);
+  --status-error-text: hsl(0, 70%, 72%);
+  --status-error-bg: hsl(0, 35%, 18%);
 
   /* Avisos en oscuro: ámbar más claro para mantener contraste AA */
-  --warning-main: hsl(36, 85%, 58%);
-  --warning-text: hsl(38, 90%, 72%);
-  --warning-bg: hsl(32, 40%, 18%);
+  --status-warning-main: hsl(36, 85%, 58%);
+  --status-warning-text: hsl(38, 90%, 72%);
+  --status-warning-bg: hsl(32, 40%, 18%);
 
   /* --- UI / NEUTRALS --- */
-  --on-primary: hsl(212, 14%, 18%);
+  --text-on-brand: hsl(212, 14%, 18%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(214, 16%, 11%);
+  --surface-page: hsl(214, 16%, 11%);
   /* Fondo principal — no negro puro, tiene calor */
-  --bg-card: hsl(213, 17%, 15%);
+  --surface-card: hsl(213, 17%, 15%);
   /* Tarjeta principal */
-  --bg-card2: hsl(212, 14%, 18%);
+  --surface-sunken: hsl(212, 14%, 18%);
   /* Superficies secundarias levemente más claras */
 
-  --border-light: hsl(213, 16%, 22%);
-  --border-primary: hsl(212, 18%, 26%);
+  --border-subtle: hsl(213, 16%, 22%);
+  --border-default: hsl(212, 18%, 26%);
 
   /* Tipografía — nunca blanco puro, reduce fatiga visual */
-  --text-main: hsl(210, 22%, 88%);
-  --text-muted: hsl(213, 16%, 55%);
-  --text-white: hsl(210, 20%, 92%);
+  --text-primary: hsl(210, 22%, 88%);
+  --text-secondary: hsl(213, 16%, 55%);
+  --text-on-inverse: hsl(210, 20%, 92%);
 
   /* --- EFECTOS & SOMBRAS --- */
   --card-shadow: 0 4px 24px 0 hsl(0 0% 0% / 30%);
@@ -245,35 +305,35 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES (Éxito, Error, Alertas) --- */
-  --success-main: hsl(122, 39%, 49%);
-  --success-text: hsl(123, 46%, 34%);
-  --success-bg: hsl(128, 29%, 94%);
+  --status-success-main: hsl(122, 39%, 49%);
+  --status-success-text: hsl(123, 46%, 34%);
+  --status-success-bg: hsl(128, 29%, 94%);
 
   /* Error / Danger */
-  --error-main: hsl(4, 90%, 58%);
-  --error-text: hsl(0, 74%, 41%);
-  --error-bg: hsl(353, 100%, 96%);
+  --status-error-main: hsl(4, 90%, 58%);
+  --status-error-text: hsl(0, 74%, 41%);
+  --status-error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   /* Tinta oscura sobre el rosa de marca: blanco sobre hsl(329,83%,52%) daba 4.1:1 */
-  --on-primary: hsl(330, 70%, 6%);
+  --text-on-brand: hsl(330, 70%, 6%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(230, 60%, 98%);
-  --bg-card: hsl(326, 100%, 99%);
+  --surface-page: hsl(230, 60%, 98%);
+  --surface-card: hsl(326, 100%, 99%);
   /* Tarjeta principal */
-  --bg-card2: hsl(322, 100%, 96%);
+  --surface-sunken: hsl(322, 100%, 96%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
   /* Bordes y Divisores */
-  --border-light: hsl(210, 17%, 93%);
+  --border-subtle: hsl(210, 17%, 93%);
   /* Para inputs y botones ghost */
-  --border-primary: hsl(343, 77%, 95%);
+  --border-default: hsl(343, 77%, 95%);
   /* Para separadores temáticos */
 
   /* Tipografía */
-  --text-main: hsl(309, 36%, 46%);
-  --text-muted: hsl(211, 18%, 60%);
-  --text-white: hsl(0, 0%, 100%);
+  --text-primary: hsl(309, 36%, 46%);
+  --text-secondary: hsl(211, 18%, 60%);
+  --text-on-inverse: hsl(0, 0%, 100%);
 
   /* --- EFECTOS & SOMBRAS --- */
   --card-shadow: 0 4px 24px 0 hsl(332 60% 49% / 10%);
@@ -326,103 +386,136 @@
 }
 
 [data-theme="cozyYellow"] {
-  /* --- BRAND COLORS (rampa: dark → mid → light → pale) --- */
-  --primary-dark: hsl(2, 68%, 46%);
-  /* Rojo tomate oscuro */
-  --primary-mid: hsl(45, 90%, 52%);
-  /* Amarillo dorado principal */
-  --primary-light: hsl(27, 91%, 68%);
-  /* Amarillo claro */
-  --primary-pale: hsl(42, 90%, 74%);
-  /* Durazno pálido (hover / acento suave) */
-  --primary-soft: hsl(47, 100%, 95%);
-  /* Fondo crema muy sutil */
-  --primary-alter: hsl(21, 75%, 54%);
-  /* Naranja quemado como acento secundario */
+  /* ============================================
+     COZY YELLOW · Editorial cálido
+     Amarillo #FEED90 como color principal, terracota #D5553F como acento,
+     café #2E1A14 como tinta y crema #FFFAEC / arena #F1E7D2 como superficies.
+     ============================================ */
+  color-scheme: light;
 
-  /* --- TEXTOS DE MARCA --- */
-  --text-label: hsl(22, 52%, 58%);
-  /* Etiquetas y subtítulos sobre superficies claras */
+  /* --- TIER 1: primitivas de la paleta (solo las consumen los tokens semánticos) --- */
+  --palette-brand: #FEED90;          /* amarillo principal · hsl(51 98% 78%) */
+  --palette-accent: #D5553F;         /* terracota · hsl(9 64% 54%) */
+  --palette-accent-strong: #A23522;  /* terracota oscuro (texto/acento AA) */
+  --palette-ink: #2E1A14;            /* café oscuro · texto y tinta */
+  --palette-paper: #FFFAEC;          /* crema · fondo general */
+  --palette-card: #FFFEF8;           /* tarjeta: crema un punto más clara */
+  --palette-sand: #F1E7D2;           /* arena · foto vacía / superficie hundida */
+  --palette-white: #FFFFFF;          /* blanco · texto sobre terracota */
+
+  /* --- TIER 2: superficies --- */
+  --surface-page: var(--palette-paper);
+  --surface-card: var(--palette-card);
+  --surface-sunken: var(--palette-sand);
+  --surface-brand: var(--palette-brand);
+  --surface-inverse: var(--palette-ink);
+  --surface-accent: var(--palette-accent);
+  --surface-accent-strong: var(--palette-accent-strong);
+  --surface-media-empty: var(--palette-sand);
+  --accent-fill: var(--palette-brand);
+
+  /* --- TIER 2: texto --- */
+  --text-primary: var(--palette-ink);
+  --text-secondary: color-mix(in oklab, var(--palette-ink) 68%, var(--palette-paper));
+  --text-brand: var(--palette-ink);
+  --text-accent: var(--palette-accent-strong);
+  --text-accent-alt: var(--palette-accent-strong);
+  --text-label: var(--palette-accent-strong);
+  --text-on-brand: var(--palette-ink);
+  --text-on-inverse: var(--palette-paper);
+  --text-on-accent: var(--palette-white);
+
+  /* --- TIER 2: bordes, foco y controles --- */
+  --border-subtle: color-mix(in oklab, var(--palette-ink) 14%, var(--palette-paper));
+  --border-default: color-mix(in oklab, var(--palette-ink) 55%, var(--palette-paper));
+  --border-accent: var(--palette-accent-strong);
+  --focus-ring: var(--palette-accent-strong);
+  --control-accent: var(--palette-accent-strong);
+
+  /* --- TIER 2: acciones principales (botón Guardar) --- */
+  --action-primary-bg: var(--palette-brand);
+  --action-primary-bg-hover: color-mix(in oklab, var(--palette-brand) 86%, var(--palette-ink));
+  --action-primary-fg: var(--palette-ink);
+
+  /* --- Rampa de marca (compatibilidad con estilos existentes) ---
+     Los componentes nuevos deben usar los tokens semánticos de arriba;
+     estos alias existen solo para no romper reglas que aún la consumen. */
+  --primary-dark: var(--palette-ink);
+  --primary-mid: var(--palette-brand);
+  --primary-light: var(--palette-accent);
+  --primary-pale: var(--palette-sand);
+  --primary-soft: color-mix(in oklab, var(--palette-brand) 38%, var(--palette-paper));
+  --primary-alter: var(--palette-accent);
 
   /* --- SEMANTIC STATES (Éxito, Error, Alertas) --- */
-  --success-main: hsl(122, 39%, 49%);
-  --success-text: hsl(123, 46%, 34%);
-  --success-bg: hsl(128, 29%, 94%);
+  --status-success-main: hsl(122, 39%, 49%);
+  --status-success-text: hsl(123, 46%, 34%);
+  --status-success-bg: hsl(128, 29%, 94%);
 
-  /* Error / Danger */
-  --error-main: hsl(4, 90%, 58%);
-  --error-text: hsl(0, 74%, 41%);
-  --error-bg: hsl(353, 100%, 96%);
-
-  /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
-  /* Sobre el dorado de marca el blanco daba 1.75:1; tinta marrón oscura da 7.5:1 */
-  --on-primary: hsl(32, 70%, 16%);
-  /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(28, 67%, 92%);
-  --bg-card: hsl(46, 100%, 95%);
-  /* Tarjeta principal */
-  --bg-card2: hsl(45, 76%, 92%);
-  /* Superficies secundarias (filas, interiores, hovers) */
-
-  /* Bordes y Divisores */
-  --border-light: hsl(37, 45%, 83%);
-  /* Para inputs y botones ghost */
-  --border-primary: hsl(44, 100%, 88%);
-  /* Para separadores temáticos */
-
-  /* Tipografía */
-  --text-main: hsl(49, 11%, 30%);
-  --text-muted: hsl(45, 12%, 52%);
-  --text-white: hsl(0, 0%, 100%);
+  --status-error-main: hsl(4, 90%, 58%);
+  --status-error-text: hsl(0, 74%, 41%);
+  --status-error-bg: hsl(353, 100%, 96%);
 
   /* --- EFECTOS & SOMBRAS --- */
-  --card-shadow: 0 4px 24px 0 hsl(45 80% 30% / 8%);
-  --btn-shadow: 0 4px 15px hsl(45 90% 45% / 30%);
-  --primary-glow: rgb(193, 150, 122);
+  --card-shadow: 0 4px 24px 0 color-mix(in oklab, var(--palette-ink) 8%, transparent);
+  --btn-shadow: 0 4px 15px color-mix(in oklab, var(--palette-ink) 20%, transparent);
+  --primary-glow: color-mix(in oklab, var(--palette-accent-strong) 28%, transparent);
 
-  /* --- Degradados --- */
-  --gradient-1: linear-gradient(135deg, hsl(6, 83%, 70%) 0%, hsl(0, 57%, 55%) 100%);
-  --gradient-2: linear-gradient(135deg, hsl(48, 100%, 86%) 0%, hsl(24, 100%, 78%) 100%);
-  --gradient-3: linear-gradient(135deg, hsl(89, 68%, 71%) 0%, hsl(75, 82%, 75%) 100%);
-  --gradient-4: linear-gradient(135deg, hsl(21, 75%, 54%) 0%, hsl(45, 90%, 52%) 100%);
-  --gradient-5: linear-gradient(135deg, hsl(205, 97%, 77%) 0%, hsl(185, 70%, 82%) 100%);
-  --gradient-login: linear-gradient(135deg, hsl(0, 61%, 50%), hsl(9, 57%, 58%));
-  --gradient-bg-login: linear-gradient(180deg, hsl(41, 100%, 88%) 0%, hsl(31, 71%, 69%) 100%);
+  /* --- Degradados ---
+     gradient-1 se pinta con texto blanco/crema en el gestor (loaders, tabs,
+     iconos): por eso es café → terracota oscuro y nunca el amarillo claro. */
+  --gradient-1: linear-gradient(135deg, #2E1A14 0%, #7A281A 100%);
+  --gradient-2: linear-gradient(135deg, #FFFAEC 0%, #F1E7D2 100%);
+  --gradient-3: linear-gradient(135deg, #F1E7D2 0%, #FEED90 100%);
+  --gradient-4: linear-gradient(135deg, #2E1A14 0%, #7A281A 100%);
+  --gradient-5: linear-gradient(135deg, #FEED90 0%, #F1E7D2 100%);
+  --gradient-login: linear-gradient(135deg, #2E1A14 0%, #7A281A 100%);
+  --gradient-bg-login: linear-gradient(180deg, #FFFAEC 0%, #F1E7D2 100%);
 
-  /* --- Antigravity (partículas cálidas, dentro de la paleta) --- */
-  --ag-color-1: #fffcc6;
-  --ag-color-2: #ff6f00;
-  --ag-color-3: #ffb703;
-  --ag-color-4: #ef6351;
-  --ag-color-5: #c1967a;
+  /* Portada de las plantillas de catálogo distintas de Editorial:
+     amarillo con tinta café (mismo tratamiento que el Hero de Editorial). */
+  --gradient-catalogo: linear-gradient(135deg, #FEED90 0%, color-mix(in oklab, #FEED90 82%, #D5553F) 100%);
+  --on-gradient: #2E1A14;
 
-  /* --- LAYOUT --- */
+  /* --- Antigravity (partículas de la paleta) --- */
+  --ag-color-1: #FEED90;
+  --ag-color-2: #D5553F;
+  --ag-color-3: #FFFAEC;
+  --ag-color-4: #A23522;
+  --ag-color-5: #2E1A14;
+
+  /* --- LAYOUT (sidebar clara: tinta café legible sobre crema) --- */
   --overlay-bg: hsl(0 0% 0% / 40%);
-  --gradient-layout: linear-gradient(180deg, hsl(47, 99%, 71%) 0%, hsl(50, 100%, 80%) 60%, hsl(53, 100%, 97%) 100%);
-  --primary-layout: linear-gradient(135deg, hsl(53, 100%, 98%), hsl(40, 100%, 89%));
-  --primary-icons: hsl(14, 58%, 52%);
+  --gradient-layout: linear-gradient(180deg, #FFFAEC 0%, #FFFDF4 60%, #FFFFFF 100%);
+  --primary-layout: linear-gradient(135deg, #FFFAEC, #F1E7D2);
+  --primary-icons: var(--palette-accent-strong);
+  --layout-text: var(--palette-ink);
+  --layout-muted: color-mix(in oklab, var(--palette-ink) 66%, var(--palette-paper));
+  --layout-border: color-mix(in oklab, var(--palette-ink) 22%, transparent);
+  --layout-hover: color-mix(in oklab, var(--palette-accent) 12%, transparent);
 
-  /* --- COLORES PARA KPI's (RGB) --- */
-  --chart-1: 217 63 58;
-  /* Red */
-  --chart-2: 204 133 92;
-  /* Naranja tierra */
-  --chart-3: 243 188 22;
-  /* Yellow */
-  --chart-4: 245 158 11;
-  /* Amber */
-  --chart-5: 132 204 22;
-  /* Lime */
+  /* --- COLORES PARA KPI's (RGB, familia cálida de la paleta) --- */
+  --chart-1: 46 26 20;
+  /* Café */
+  --chart-2: 213 85 63;
+  /* Terracota */
+  --chart-3: 162 53 34;
+  /* Terracota oscuro */
+  --chart-4: 196 148 42;
+  /* Ámbar tostado (derivado del amarillo para que se lea en gráficas) */
+  --chart-5: 140 110 92;
+  /* Arena oscura */
   --chart-6: 100 116 139;
   /* Slate */
+  --chart-gastos: 162 53 34;
 
   /* --- COLORES PARA GRÁFICAS (nombres de familia Tailwind, sin shade) --- */
-  --chart-color-1: red;
+  --chart-color-1: stone;
   --chart-color-2: orange;
-  --chart-color-3: yellow;
-  --chart-color-4: amber;
-  --chart-color-5: lime;
-  --chart-color-6: slate;
+  --chart-color-3: amber;
+  --chart-color-4: yellow;
+  --chart-color-5: slate;
+  --chart-color-6: zinc;
 }
 
 [data-theme="botanical"] {
@@ -466,39 +559,39 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES (Éxito, Error, Alertas) --- */
-  --success-main: hsl(122, 39%, 49%);
-  --success-text: hsl(123, 46%, 34%);
-  --success-bg: hsl(128, 29%, 94%);
+  --status-success-main: hsl(122, 39%, 49%);
+  --status-success-text: hsl(123, 46%, 34%);
+  --status-success-bg: hsl(128, 29%, 94%);
 
-  --error-main: hsl(4, 90%, 58%);
-  --error-text: hsl(0, 74%, 41%);
-  --error-bg: hsl(353, 100%, 96%);
+  --status-error-main: hsl(4, 90%, 58%);
+  --status-error-text: hsl(0, 74%, 41%);
+  --status-error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
   /* Sobre el verde de marca el blanco daba 3.1:1; verde muy oscuro da 5.5:1 */
-  --on-primary: hsl(145, 70%, 8%);
+  --text-on-brand: hsl(145, 70%, 8%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(80, 30%, 93%);
+  --surface-page: hsl(80, 30%, 93%);
   /* Papel crema desaturado: antes hsl(74,59%,90%) competía con las fotos
      de producto por saturación; el color grande debe dejar que el verde
      de marca y las plantas sean el acento (regla 60-30-10) */
-  --bg-card: hsl(70, 50%, 97%);
+  --surface-card: hsl(70, 50%, 97%);
   /* Tarjeta principal — un paso MÁS clara que el fondo: la elevación se lee
      por luminosidad, no por matiz (hsl(64,100%,94%) se fundía con el fondo) */
-  --bg-card2: hsl(93, 35%, 91%);
+  --surface-sunken: hsl(93, 35%, 91%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
   /* Bordes y Divisores */
-  --border-light: hsl(70, 35%, 86%);
+  --border-subtle: hsl(70, 35%, 86%);
   /* Para inputs y botones ghost */
-  --border-primary: hsla(105, 30%, 78%, 0.80);
+  --border-default: hsla(105, 30%, 78%, 0.80);
   /* Para separadores temáticos */
 
   /* Tipografía */
-  --text-main: hsl(140, 30%, 22%);
+  --text-primary: hsl(140, 30%, 22%);
   /* Verde bosque casi negro */
-  --text-muted: hsl(120, 15%, 43%);
-  --text-white: hsl(0, 0%, 100%);
+  --text-secondary: hsl(120, 15%, 43%);
+  --text-on-inverse: hsl(0, 0%, 100%);
 
   /* --- EFECTOS & SOMBRAS --- */
   --card-shadow: 0 4px 24px 0 hsl(140 45% 25% / 10%);
@@ -593,7 +686,7 @@
   /* Violeta como acento secundario */
 
   /* --- HEADER DEL CATÁLOGO (wash pastel claro) ---
-     Solo este tema los define; los demás caen a --gradient-1/--on-primary
+     Solo este tema los define; los demás caen a --gradient-1/--text-on-brand
      en CatalogoView. El título pasa de blanco a tinta ciruela: sobre
      pastel claro el blanco no llegaba a 4.5:1. */
   --gradient-catalogo: linear-gradient(135deg, hsl(196, 80%, 78%) 0%, hsl(262, 65%, 84%) 55%, hsl(308, 70%, 86%) 100%);
@@ -605,37 +698,37 @@
      heredado de Strawberry, ajeno a esta familia) */
 
   /* --- SEMANTIC STATES (Éxito, Error, Alertas) --- */
-  --success-main: hsl(122, 39%, 49%);
-  --success-text: hsl(123, 46%, 34%);
-  --success-bg: hsl(128, 29%, 94%);
+  --status-success-main: hsl(122, 39%, 49%);
+  --status-success-text: hsl(123, 46%, 34%);
+  --status-success-bg: hsl(128, 29%, 94%);
 
   /* Error / Danger */
-  --error-main: hsl(4, 90%, 58%);
-  --error-text: hsl(0, 74%, 41%);
-  --error-bg: hsl(353, 100%, 96%);
+  --status-error-main: hsl(4, 90%, 58%);
+  --status-error-text: hsl(0, 74%, 41%);
+  --status-error-bg: hsl(353, 100%, 96%);
 
   /* --- UI / NEUTRALS (Bordes, Fondos, Sombras) --- */
-  --on-primary: hsl(0, 0%, 100%);
+  --text-on-brand: hsl(0, 0%, 100%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(270, 35%, 97%);
+  --surface-page: hsl(270, 35%, 97%);
   /* Niebla lila: el blanco puro cortaba el sueño justo debajo del header */
-  --bg-card: hsl(300, 40%, 99%);
+  --surface-card: hsl(300, 40%, 99%);
   /* Tarjeta principal — un paso MÁS clara que la niebla (elevación por
      luminosidad; antes 98% L sobre blanco puro: se fundían) */
-  --bg-card2: hsl(270, 30%, 95%);
+  --surface-sunken: hsl(270, 30%, 95%);
   /* Superficies secundarias (filas, interiores, hovers) */
 
   /* Bordes y Divisores */
-  --border-light: hsl(270, 20%, 91%);
+  --border-subtle: hsl(270, 20%, 91%);
   /* Para inputs y botones ghost */
-  --border-primary: hsl(283, 30%, 89%);
+  --border-default: hsl(283, 30%, 89%);
   /* Para separadores temáticos (lila suave, no el rosa 100% de fresa) */
 
   /* Tipografía — tinta ciruela: el azul de enlace (matiz 210) medía ~3.3:1
      sobre blanco, fallaba AA y hacía parecer link todo el cuerpo */
-  --text-main: hsl(268, 28%, 26%);
-  --text-muted: hsl(255, 12%, 40%);
-  --text-white: hsl(0, 0%, 100%);
+  --text-primary: hsl(268, 28%, 26%);
+  --text-secondary: hsl(255, 12%, 40%);
+  --text-on-inverse: hsl(0, 0%, 100%);
 
   /* --- EFECTOS & SOMBRAS (antes las sombras rosas de Strawberry) --- */
   --card-shadow: 0 4px 24px 0 hsl(270 40% 40% / 12%);
@@ -696,6 +789,7 @@
 }
 
 [data-theme="blackGrill"] {
+  color-scheme: dark;
   /* ============================================
    MIDNIGHT SLATE THEME
    Oscuro cálido · Sin negro puro · Teal + Índigo
@@ -721,37 +815,37 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES --- */
-  --success-main: hsl(152, 38%, 44%);
-  --success-text: hsl(152, 45%, 65%);
+  --status-success-main: hsl(152, 38%, 44%);
+  --status-success-text: hsl(152, 45%, 65%);
   /* Más claro para modo oscuro */
-  --success-bg: hsl(152, 25%, 18%);
+  --status-success-bg: hsl(152, 25%, 18%);
 
-  --error-main: hsl(0, 62%, 60%);
-  --error-text: hsl(0, 70%, 72%);
-  --error-bg: hsl(0, 35%, 18%);
+  --status-error-main: hsl(0, 62%, 60%);
+  --status-error-text: hsl(0, 70%, 72%);
+  --status-error-bg: hsl(0, 35%, 18%);
 
   /* Avisos en oscuro: ámbar más claro para mantener contraste AA */
-  --warning-main: hsl(36, 85%, 58%);
-  --warning-text: hsl(38, 90%, 72%);
-  --warning-bg: hsl(32, 40%, 18%);
+  --status-warning-main: hsl(36, 85%, 58%);
+  --status-warning-text: hsl(38, 90%, 72%);
+  --status-warning-bg: hsl(32, 40%, 18%);
 
   /* --- UI / NEUTRALS --- */
-  --on-primary: hsl(32, 81%, 94%);
+  --text-on-brand: hsl(32, 81%, 94%);
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: hsl(0, 0%, 15%);
+  --surface-page: hsl(0, 0%, 15%);
   /* Fondo principal — no negro puro, tiene calor */
-  --bg-card: hsl(0, 0%, 12%);
+  --surface-card: hsl(0, 0%, 12%);
   /* Tarjeta principal */
-  --bg-card2: hsl(0, 0%, 19%);
+  --surface-sunken: hsl(0, 0%, 19%);
   /* Superficies secundarias levemente más claras */
 
-  --border-light: hsl(20, 3%, 20%);
-  --border-primary: hsl(23, 15%, 17%);
+  --border-subtle: hsl(20, 3%, 20%);
+  --border-default: hsl(23, 15%, 17%);
 
   /* Tipografía — nunca blanco puro, reduce fatiga visual */
-  --text-main: hsl(14, 21%, 88%);
-  --text-muted: hsl(32, 16%, 55%);
-  --text-white: hsl(45, 20%, 92%);
+  --text-primary: hsl(14, 21%, 88%);
+  --text-secondary: hsl(32, 16%, 55%);
+  --text-on-inverse: hsl(45, 20%, 92%);
 
   /* --- EFECTOS & SOMBRAS --- */
   --card-shadow: 0 4px 24px 0 hsl(0 0% 0% / 30%);
@@ -814,6 +908,7 @@
    dorado, nombres en marfil y precios claros.
    ============================================ */
 [data-theme="dorado-ladrillo"] {
+  color-scheme: dark;
   --primary-dark: hsl(42, 70%, 66%);
   /* Dorado claro para precios e iconos sobre fondos oscuros */
   --primary-mid: hsl(38, 58%, 42%);
@@ -824,31 +919,31 @@
   --primary-alter: hsl(37, 34%, 32%);
   --text-label: hsl(40, 42%, 62%);
 
-  --success-main: hsl(152, 38%, 48%);
-  --success-text: hsl(152, 45%, 68%);
-  --success-bg: hsl(152, 25%, 15%);
+  --status-success-main: hsl(152, 38%, 48%);
+  --status-success-text: hsl(152, 45%, 68%);
+  --status-success-bg: hsl(152, 25%, 15%);
 
-  --error-main: hsl(0, 62%, 60%);
-  --error-text: hsl(0, 70%, 72%);
-  --error-bg: hsl(0, 35%, 16%);
+  --status-error-main: hsl(0, 62%, 60%);
+  --status-error-text: hsl(0, 70%, 72%);
+  --status-error-bg: hsl(0, 35%, 16%);
 
-  --warning-main: hsl(40, 85%, 58%);
-  --warning-text: hsl(42, 90%, 72%);
-  --warning-bg: hsl(38, 40%, 16%);
+  --status-warning-main: hsl(40, 85%, 58%);
+  --status-warning-text: hsl(42, 90%, 72%);
+  --status-warning-bg: hsl(38, 40%, 16%);
 
-  --on-primary: hsl(32, 30%, 8%);
+  --text-on-brand: hsl(32, 30%, 8%);
   /* Texto oscuro sobre el dorado de los botones */
-  --bg-app: hsl(24, 18%, 5%);
-  --bg-card: hsl(25, 14%, 10%);
-  --bg-card2: hsl(25, 14%, 14%);
+  --surface-page: hsl(24, 18%, 5%);
+  --surface-card: hsl(25, 14%, 10%);
+  --surface-sunken: hsl(25, 14%, 14%);
 
-  --border-light: hsl(34, 14%, 22%);
-  --border-primary: hsl(34, 16%, 20%);
+  --border-subtle: hsl(34, 14%, 22%);
+  --border-default: hsl(34, 16%, 20%);
 
-  --text-main: hsl(40, 33%, 92%);
+  --text-primary: hsl(40, 33%, 92%);
   /* Marfil cálido, nunca blanco puro */
-  --text-muted: hsl(37, 14%, 68%);
-  --text-white: hsl(45, 40%, 95%);
+  --text-secondary: hsl(37, 14%, 68%);
+  --text-on-inverse: hsl(45, 40%, 95%);
 
   --card-shadow: 0 4px 24px 0 hsl(0 0% 0% / 45%);
   --btn-shadow: 0 4px 15px hsl(40 60% 45% / 22%);
@@ -899,7 +994,7 @@
    acento naranja quemado. Tema CLARO: fondos
    crema con tinta espresso; los degradados de
    marca (gradient-1/4) son marrón oscuro con
-   texto crema (--on-primary) para mantener AA.
+   texto crema (--text-on-brand) para mantener AA.
    ============================================ */
 [data-theme="coffe-brown"] {
   /* ============================================
@@ -934,38 +1029,38 @@
   /* Etiquetas y subtítulos sobre superficies claras */
 
   /* --- SEMANTIC STATES --- */
-  --success-main: #5d8a4a;
-  --success-text: #3f6b32;
-  --success-bg: #eaf3e2;
+  --status-success-main: #5d8a4a;
+  --status-success-text: #3f6b32;
+  --status-success-bg: #eaf3e2;
 
-  --error-main: #c9563f;
-  --error-text: #8e2418;
-  --error-bg: #fbe9e3;
+  --status-error-main: #c9563f;
+  --status-error-text: #8e2418;
+  --status-error-bg: #fbe9e3;
 
-  --warning-main: #b8731c;
-  --warning-text: #8a5410;
-  --warning-bg: #fdf0dc;
+  --status-warning-main: #b8731c;
+  --status-warning-text: #8a5410;
+  --status-warning-bg: #fdf0dc;
   --chart-gastos: 216 67 31;
 
   /* --- UI / NEUTRALS --- */
-  --on-primary: #fbf7f0;
+  --text-on-brand: #fbf7f0;
   /* Texto/iconos sobre superficies de marca (botones, gradientes) */
-  --bg-app: #fbf7f0;
+  --surface-page: #fbf7f0;
   /* Papel off-white del mockup */
-  --bg-card: #fbf7f0;
+  --surface-card: #fbf7f0;
   /* Tarjetas del mockup */
-  --bg-card2: #efe8dc;
+  --surface-sunken: #efe8dc;
   /* Superficies secundarias crema */
 
-  --border-light: #d9cdbd;
-  --border-primary: #c9bca8;
+  --border-subtle: #d9cdbd;
+  --border-default: #c9bca8;
 
   /* Tipografía */
-  --text-main: #170e0a;
+  --text-primary: #170e0a;
   /* Tinta (17.82:1 sobre papel) */
-  --text-muted: #74695e;
+  --text-secondary: #74695e;
   /* Roble (5.01:1 sobre papel) */
-  --text-white: #efe8dc;
+  --text-on-inverse: #efe8dc;
   /* Crema del mockup */
 
   /* --- EFECTOS & SOMBRAS --- */
@@ -1042,8 +1137,8 @@ body {
 }
 
 body {
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
 }
 
 
@@ -1064,7 +1159,7 @@ body {
 
 /* Utilidades globales */
 .card {
-  background: var(--bg-card);
+  background: var(--surface-card);
   border-radius: 16px;
   box-shadow: var(--card-shadow);
 }
@@ -1074,8 +1169,8 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--action-primary-bg);
+  color: var(--text-on-brand);
   border: none;
   border-radius: 12px;
   padding: 10px 20px;
@@ -1099,8 +1194,8 @@ body {
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-muted);
-  border: 1.5px solid var(--border-light);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-subtle);
   border-radius: 12px;
   padding: 10px 20px;
   font-weight: 600;
@@ -1111,44 +1206,44 @@ body {
 
 .btn-ghost:hover {
   background: var(--primary-pale);
-  color: var(--primary-dark);
+  color: var(--text-brand);
 }
 
 .input-primary {
-  border: 1.5px solid var(--border-light);
+  border: 1.5px solid var(--border-subtle);
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 0.875rem;
-  color: var(--text-main);
+  color: var(--text-primary);
   width: 100%;
-  background: var(--bg-card);
+  background: var(--surface-card);
   transition: border-color 0.2s;
   outline: none;
 }
 
 .input-primary:focus {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .stat-pill-green {
-  background: var(--success-bg);
-  color: var(--success-text);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
 }
 
 .stat-pill-red {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
 }
 
 .stat-pill-primary {
-  background: var(--border-primary);
-  color: var(--primary-dark);
+  background: var(--border-default);
+  color: var(--text-brand);
 }
 
 .stat-pill-gray {
-  background: var(--border-light);
-  color: var(--text-muted);
+  background: var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 /* Animación suave de aparición */
@@ -1174,8 +1269,8 @@ body {
 }
 
 .nav-link:hover {
-  background: var(--border-primary) !important;
-  color: var(--primary-dark) !important;
+  background: var(--border-default) !important;
+  color: var(--text-brand) !important;
 }
 
 /* Coffe brown: el sidebar es café oscuro. Un enlace inactivo se ilumina con
@@ -1189,7 +1284,7 @@ body {
 
 [data-theme="coffe-brown"] .nav-link[aria-current="page"]:hover {
   background: var(--primary-layout) !important;
-  color: var(--primary-dark) !important;
+  color: var(--text-brand) !important;
 }
 
 /* Ocultar flechas (spinners) en inputs de tipo número */
@@ -1198,7 +1293,7 @@ body {
    fijo que Tailwind preflight impone (gray-400 #9ca3af). */
 input::placeholder,
 textarea::placeholder {
-  color: color-mix(in srgb, var(--text-main) 60%, transparent);
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
 }
 
 input::-webkit-outer-spin-button,
@@ -1238,7 +1333,7 @@ input[type=number] {
   width: 100%;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--carga-fondo, var(--border-primary));
+  background: var(--carga-fondo, var(--border-default));
 }
 
 .carga-barra-relleno {
@@ -1246,7 +1341,7 @@ input[type=number] {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: var(--carga-color, var(--primary-mid));
+  background: var(--carga-color, var(--accent-fill));
   transition: width 0.25s ease;
 }
 
@@ -1267,9 +1362,9 @@ input[type=number] {
 
 .carga-esqueleto {
   background: linear-gradient(90deg,
-      var(--border-primary) 25%,
-      var(--bg-card2) 37%,
-      var(--border-primary) 63%);
+      var(--border-default) 25%,
+      var(--surface-sunken) 37%,
+      var(--border-default) 63%);
   background-size: 400% 100%;
   animation: cargaShimmer 1.4s ease infinite;
 }
@@ -1338,10 +1433,10 @@ input[type=number] {
   max-height: min(88dvh, 860px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--border-primary);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
-  background: var(--bg-card);
-  color: var(--text-main);
+  background: var(--surface-card);
+  color: var(--text-primary);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
@@ -1365,7 +1460,7 @@ input[type=number] {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 18px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
@@ -1378,8 +1473,8 @@ input[type=number] {
 
 .ui-modal-foot {
   padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border-light);
-  background: var(--bg-card);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-card);
   flex-shrink: 0;
 }
 
@@ -1392,15 +1487,15 @@ input[type=number] {
   flex-shrink: 0;
   border: none;
   border-radius: 10px;
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
 
 .ui-modal-close:hover {
-  background: var(--border-primary);
-  color: var(--text-main);
+  background: var(--border-default);
+  color: var(--text-primary);
 }
 
 @keyframes ui-modal-in {
@@ -1457,7 +1552,7 @@ input[type=number] {
 /* Foco visible uniforme dentro del POS y sus diálogos (varios inputs tenían
    outline: none sin reemplazo). */
 :where(.pos-shell, .ui-modal) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1467,8 +1562,8 @@ input[type=number] {
 
 /* ── Shell del POS ── */
 .pos-shell {
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
   padding-bottom: 86px;
 }
 
@@ -1482,8 +1577,8 @@ input[type=number] {
   gap: 12px;
   min-height: 56px;
   padding: 8px 16px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-light);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .pos-topbar-brand {
@@ -1498,7 +1593,7 @@ input[type=number] {
   height: 34px;
   border-radius: 10px;
   object-fit: cover;
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
   flex-shrink: 0;
 }
 
@@ -1508,14 +1603,14 @@ input[type=number] {
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .pos-topbar-sub {
   margin: 0;
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1527,8 +1622,8 @@ input[type=number] {
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
@@ -1566,7 +1661,7 @@ input[type=number] {
     width: 3px;
     height: 16px;
     border-radius: 999px;
-    background: var(--primary-mid);
+    background: var(--accent-fill);
     flex-shrink: 0;
   }
 }
@@ -1628,13 +1723,13 @@ input[type=number] {
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-card);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .pos-search-wrap:focus-within {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
@@ -1645,14 +1740,14 @@ input[type=number] {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-main);
+  color: var(--text-primary);
   font-size: 1rem;
   font-weight: 600;
   outline: none;
 }
 
 .pos-search-input::placeholder {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -1660,9 +1755,9 @@ input[type=number] {
   min-height: 44px;
   padding: 0 10px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -1670,7 +1765,7 @@ input[type=number] {
 }
 
 .pos-select:focus {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
@@ -1683,9 +1778,9 @@ input[type=number] {
   min-width: 44px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -1693,8 +1788,8 @@ input[type=number] {
 }
 
 .pos-btn-soft:hover {
-  background: var(--bg-card2);
-  border-color: var(--primary-mid);
+  background: var(--surface-sunken);
+  border-color: var(--border-accent);
 }
 
 .pos-btn-soft--icon {
@@ -1736,16 +1831,16 @@ input[type=number] {
   padding: 10px;
   text-align: left;
   border-radius: 14px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
   cursor: pointer;
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .pos-product:hover {
   transform: translateY(-2px);
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 6px 18px var(--primary-glow);
 }
 
@@ -1762,7 +1857,7 @@ input[type=number] {
   aspect-ratio: 1;
   margin-bottom: 8px;
   border-radius: 10px;
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
   overflow: hidden;
 }
 
@@ -1781,7 +1876,7 @@ input[type=number] {
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--text-main);
+  color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1792,7 +1887,7 @@ input[type=number] {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1811,20 +1906,20 @@ input[type=number] {
   gap: 3px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .pos-badge--danger {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
 }
 
 .pos-badge--accent {
-  color: var(--primary-alter);
+  color: var(--text-accent-alt);
 }
 
 .pos-empty {
@@ -1837,16 +1932,16 @@ input[type=number] {
   padding: 44px 20px;
   text-align: center;
   border-radius: 16px;
-  border: 1.5px dashed var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-muted);
+  border: 1.5px dashed var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-secondary);
 }
 
 .pos-empty h2 {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
   text-transform: none;
 }
 
@@ -1880,7 +1975,7 @@ input[type=number] {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px 12px 16px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
@@ -1891,7 +1986,7 @@ input[type=number] {
   gap: 8px;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .pos-ticket-count {
@@ -1902,8 +1997,8 @@ input[type=number] {
   height: 24px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  color: var(--text-on-brand);
   font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -1928,7 +2023,7 @@ input[type=number] {
   gap: 10px;
   padding: 28px 12px;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -1940,15 +2035,15 @@ input[type=number] {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
   color: var(--primary-light);
 }
 
 .pos-ticket-foot {
   flex-shrink: 0;
   padding: 12px 16px 14px;
-  border-top: 1px solid var(--border-light);
-  background: var(--bg-card);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-card);
   border-radius: 0 0 16px 16px;
 }
 
@@ -1963,13 +2058,13 @@ input[type=number] {
 .pos-ticket-total-label {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-ticket-total-value {
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -1984,8 +2079,8 @@ input[type=number] {
   padding: 0 18px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--action-primary-bg);
+  color: var(--text-on-brand);
   font-size: 0.95rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -2014,7 +2109,7 @@ input[type=number] {
   min-height: 40px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: underline;
@@ -2023,7 +2118,7 @@ input[type=number] {
 }
 
 .pos-vaciar:hover {
-  color: var(--error-text);
+  color: var(--status-error-text);
 }
 
 /* ── Barra de acciones del panel de mesa (móvil / tablet) ──
@@ -2049,10 +2144,10 @@ input[type=number] {
   gap: 8px;
   min-height: 54px;
   padding: 0 12px;
-  border: 1px solid var(--border-primary);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
-  background: var(--bg-card);
-  color: var(--text-main);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 0.86rem;
   font-weight: 800;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
@@ -2068,7 +2163,7 @@ input[type=number] {
   padding: 0 7px;
   border-radius: 999px;
   background: var(--primary-soft);
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -2084,7 +2179,7 @@ input[type=number] {
   margin-left: auto;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  color: var(--primary-dark);
+  color: var(--text-brand);
 }
 
 .pm-barra-primaria {
@@ -2097,8 +2192,8 @@ input[type=number] {
   padding: 0 14px;
   border: none;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--action-primary-bg);
+  color: var(--text-on-brand);
   font-size: 0.84rem;
   font-weight: 800;
   white-space: nowrap;
@@ -2167,8 +2262,8 @@ input[type=number] {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
 }
 
 .pos-item-head {
@@ -2190,7 +2285,7 @@ input[type=number] {
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--text-main);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -2205,14 +2300,14 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
 
 .pos-item-remove:hover {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
 }
 
 @media (pointer: coarse) {
@@ -2234,8 +2329,8 @@ input[type=number] {
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-card);
 }
 
 .pos-stepper-btn {
@@ -2247,7 +2342,7 @@ input[type=number] {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-size: 1.15rem;
   font-weight: 800;
   line-height: 1;
@@ -2255,7 +2350,7 @@ input[type=number] {
 }
 
 .pos-stepper-btn:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 @media (pointer: coarse) {
@@ -2270,7 +2365,7 @@ input[type=number] {
   height: 34px;
   border: none;
   background: transparent;
-  color: var(--text-main);
+  color: var(--text-primary);
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
@@ -2297,9 +2392,9 @@ input[type=number] {
   min-height: 40px;
   padding: 6px 10px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 1rem;
   font-weight: 700;
   text-align: right;
@@ -2308,7 +2403,7 @@ input[type=number] {
 }
 
 .pos-price-input:focus {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
@@ -2330,18 +2425,18 @@ input[type=number] {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-item-subtotal-value {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-variant-numeric: tabular-nums;
 }
 
 .pos-item-opts {
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--border-subtle);
   padding-top: 6px;
 }
 
@@ -2351,7 +2446,7 @@ input[type=number] {
   gap: 5px;
   min-height: 36px;
   padding: 4px 0;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2380,7 +2475,7 @@ input[type=number] {
   width: 58px;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-item-opts select {
@@ -2405,8 +2500,8 @@ input[type=number] {
   padding: 0 16px;
   border: none;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
-  color: var(--on-primary);
+  background: var(--action-primary-bg);
+  color: var(--text-on-brand);
   font-size: 0.92rem;
   font-weight: 800;
   box-shadow: 0 10px 28px var(--primary-glow);
@@ -2463,7 +2558,7 @@ input[type=number] {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-input {
@@ -2471,9 +2566,9 @@ input[type=number] {
   min-height: 44px;
   padding: 9px 12px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card2);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
   font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -2482,12 +2577,12 @@ input[type=number] {
 }
 
 .pos-input::placeholder {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
 .pos-input:focus {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
@@ -2500,7 +2595,7 @@ select.pos-input {
   flex-direction: column;
   gap: 8px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .pos-cobro-section:last-child {
@@ -2523,18 +2618,18 @@ select.pos-input {
 .pos-chip {
   min-height: 40px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .pos-chip[aria-pressed="true"] {
-  background: var(--primary-mid);
-  border-color: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  border-color: var(--border-accent);
+  color: var(--text-on-brand);
 }
 
 @media (pointer: coarse) {
@@ -2557,40 +2652,40 @@ select.pos-input {
   min-height: 44px;
   padding: 8px 6px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .pos-method[aria-pressed="true"] {
-  background: var(--primary-mid);
-  border-color: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  border-color: var(--border-accent);
+  color: var(--text-on-brand);
 }
 
 .pos-hint {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   line-height: 1.4;
 }
 
 .pos-hint strong {
-  color: var(--text-main);
+  color: var(--text-primary);
   font-weight: 800;
 }
 
 .pos-hint--error {
-  color: var(--error-text);
+  color: var(--status-error-text);
   font-weight: 700;
 }
 
 .pos-hint--ok {
-  color: var(--success-text);
+  color: var(--status-success-text);
   font-weight: 700;
 }
 
@@ -2599,7 +2694,7 @@ select.pos-input {
   padding: 6px 4px;
   border: none;
   background: transparent;
-  color: var(--primary-alter);
+  color: var(--text-accent-alt);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2611,8 +2706,8 @@ select.pos-input {
   gap: 6px;
   padding: 8px;
   border-radius: 10px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
 }
 
 .pos-mixed-main {
@@ -2631,7 +2726,7 @@ select.pos-input {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--error-text);
+  color: var(--status-error-text);
   cursor: pointer;
 }
 
@@ -2647,8 +2742,8 @@ select.pos-input {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
 }
 
 .pos-total-box-label {
@@ -2656,13 +2751,13 @@ select.pos-input {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-total-box-value {
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2671,7 +2766,7 @@ select.pos-input {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -2680,14 +2775,14 @@ select.pos-input {
 .pos-check-line input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: var(--primary-mid);
+  accent-color: var(--control-accent);
 }
 
 .pos-cobro-head-sub {
   margin: 2px 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-cliente-box {
@@ -2697,8 +2792,8 @@ select.pos-input {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
 }
 
 .pos-cliente-name {
@@ -2708,7 +2803,7 @@ select.pos-input {
   min-width: 0;
   font-size: 0.88rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2724,13 +2819,13 @@ select.pos-input {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .pos-icon-btn:hover {
-  background: var(--bg-card2);
-  color: var(--error-text);
+  background: var(--surface-sunken);
+  color: var(--status-error-text);
 }
 
 /* Botón destructivo del modal de confirmación */
@@ -2742,8 +2837,8 @@ select.pos-input {
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
-  background: var(--error-text);
-  color: var(--bg-card);
+  background: var(--status-error-text);
+  color: var(--surface-card);
 }
 
 .btn-ghost,
@@ -2761,7 +2856,7 @@ select.pos-input {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .pos-modal-sub {
@@ -2769,7 +2864,7 @@ select.pos-input {
   font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-modal-stack {
@@ -2788,9 +2883,9 @@ select.pos-input {
   min-height: 52px;
   padding: 10px 14px;
   border-radius: 12px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card2);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
   font-size: 0.92rem;
   font-weight: 700;
   text-align: left;
@@ -2799,12 +2894,12 @@ select.pos-input {
 }
 
 .pos-var-option:hover {
-  border-color: var(--primary-mid);
-  background: var(--bg-card);
+  border-color: var(--border-accent);
+  background: var(--surface-card);
 }
 
 .pos-var-option-price {
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2813,14 +2908,14 @@ select.pos-input {
 .pos-var-option-stock {
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pos-var-option-agotado {
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--error-text);
-  border: 1px solid var(--error-text);
+  color: var(--status-error-text);
+  border: 1px solid var(--status-error-text);
   border-radius: 6px;
   padding: 1px 6px;
 }
@@ -2843,15 +2938,15 @@ select.pos-input {
   height: 60px;
   margin: 0 auto 14px;
   border-radius: 50%;
-  background: var(--error-bg);
+  background: var(--status-error-bg);
 }
 
 .pos-advertencia-names {
   margin: 10px 0 12px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
   font-size: 0.9rem;
   font-weight: 700;
   text-align: center;
@@ -2889,13 +2984,13 @@ select.pos-input {
 
 /* ── Estadísticas: shell, período compartido y gastos ── */
 .est-shell {
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
   min-height: 100dvh;
   padding-bottom: 16px;
-  /* Texto de apoyo con contraste AA en todos los temas: el --text-muted de
+  /* Texto de apoyo con contraste AA en todos los temas: el --text-secondary de
      cozyYellow sobre bg-card daba ~3.2:1. Mezcla 72% text-main con la tarjeta. */
-  --text-muted: color-mix(in srgb, var(--text-main) 72%, var(--bg-card));
+  --text-secondary: color-mix(in srgb, var(--text-primary) 72%, var(--surface-card));
 }
 
 .est-content {
@@ -2925,8 +3020,8 @@ select.pos-input {
   gap: 10px 14px;
   padding: 10px 12px;
   margin-bottom: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   box-shadow: var(--card-shadow);
 }
@@ -2950,7 +3045,7 @@ select.pos-input {
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 0.78rem;
   line-height: 1.2;
@@ -2960,29 +3055,29 @@ select.pos-input {
 }
 
 .est-preset:hover {
-  background: var(--bg-card2);
-  color: var(--text-main);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
 }
 
 .est-preset[aria-pressed="true"] {
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  color: var(--text-on-brand);
 }
 
 .est-preset:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 /* "Personalizado" es un toggle, no un preset más: borde propio. */
 .est-preset-custom {
-  border-color: var(--border-primary);
+  border-color: var(--border-default);
 }
 
 .est-preset-custom[aria-pressed="true"] {
   background: var(--primary-soft);
-  color: var(--text-main);
-  border-color: var(--primary-mid);
+  color: var(--text-primary);
+  border-color: var(--border-accent);
 }
 
 .est-periodo-custom {
@@ -2992,7 +3087,7 @@ select.pos-input {
   align-items: flex-end;
   gap: 10px 12px;
   padding-top: 10px;
-  border-top: 1px dashed var(--border-primary);
+  border-top: 1px dashed var(--border-default);
 }
 
 .est-hoja-fechas {
@@ -3008,7 +3103,7 @@ select.pos-input {
   gap: 3px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-hoja-fechas input {
@@ -3031,7 +3126,7 @@ select.pos-input {
   gap: 6px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -3042,7 +3137,7 @@ select.pos-input {
   gap: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3051,8 +3146,8 @@ select.pos-input {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 2px solid var(--border-primary);
-    border-top-color: var(--primary-mid);
+    border: 2px solid var(--border-default);
+    border-top-color: var(--border-accent);
     animation: estSpin 0.8s linear infinite;
   }
 }
@@ -3065,8 +3160,8 @@ select.pos-input {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid var(--border-primary);
-  border-top-color: var(--primary-mid);
+  border: 2px solid var(--border-default);
+  border-top-color: var(--border-accent);
   flex-shrink: 0;
 }
 
@@ -3090,8 +3185,8 @@ select.pos-input {
 }
 
 .est-kpi {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 13px 15px;
   min-width: 0;
@@ -3110,11 +3205,11 @@ select.pos-input {
 }
 
 .est-kpi--accion:hover {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
 }
 
 .est-kpi--accion:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -3133,12 +3228,12 @@ select.pos-input {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.2px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-kpi-icono {
   display: inline-flex;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-kpi-valor {
@@ -3148,16 +3243,16 @@ select.pos-input {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--text-main);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .est-kpi-valor--positivo {
-  color: var(--success-text);
+  color: var(--status-success-text);
 }
 
 .est-kpi-valor--negativo {
-  color: var(--error-text);
+  color: var(--status-error-text);
 }
 
 .est-kpi-nota {
@@ -3165,7 +3260,7 @@ select.pos-input {
   margin: 6px 0 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* Affordance «Ver desglose ›» de la tarjeta de Ganancia neta. */
@@ -3176,9 +3271,9 @@ select.pos-input {
   margin-top: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
   text-decoration: underline;
-  text-decoration-color: var(--primary-mid);
+  text-decoration-color: var(--border-accent);
   text-underline-offset: 3px;
 }
 
@@ -3206,17 +3301,17 @@ select.pos-input {
     margin-bottom: 10px;
     padding: 8px 14px;
     border-radius: 14px;
-    border: 1px solid var(--border-light);
-    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
     box-shadow: var(--card-shadow);
-    color: var(--text-main);
+    color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
 
   .est-periodo-trigger:focus-visible {
-    outline: 2px solid var(--primary-mid);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -3227,7 +3322,7 @@ select.pos-input {
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: var(--bg-card2);
+    background: var(--surface-sunken);
     flex-shrink: 0;
   }
 
@@ -3241,13 +3336,13 @@ select.pos-input {
   .est-periodo-trigger-label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   .est-periodo-trigger-valor {
     font-size: 0.92rem;
     font-weight: 800;
-    color: var(--text-main);
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3270,9 +3365,9 @@ select.pos-input {
     min-height: 44px;
     padding: 10px 12px;
     border-radius: 12px;
-    border: 1px solid var(--border-primary);
-    background: var(--bg-card2);
-    color: var(--text-main);
+    border: 1px solid var(--border-default);
+    background: var(--surface-sunken);
+    color: var(--text-primary);
     font: inherit;
     font-size: 0.86rem;
     font-weight: 700;
@@ -3280,13 +3375,13 @@ select.pos-input {
   }
 
   .est-hoja-preset[aria-pressed="true"] {
-    background: var(--primary-mid);
-    border-color: var(--primary-mid);
-    color: var(--on-primary);
+    background: var(--accent-fill);
+    border-color: var(--border-accent);
+    color: var(--text-on-brand);
   }
 
   .est-hoja-preset:focus-visible {
-    outline: 2px solid var(--primary-mid);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -3299,14 +3394,14 @@ select.pos-input {
     flex-direction: column;
     gap: 10px;
     padding-top: 14px;
-    border-top: 1px dashed var(--border-primary);
+    border-top: 1px dashed var(--border-default);
   }
 
   .est-hoja-sub {
     margin: 0;
     font-size: 0.78rem;
     font-weight: 800;
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   .est-hoja-fechas label {
@@ -3418,23 +3513,23 @@ select.pos-input {
 }
 
 .est-kpi-delta--positivo {
-  background: var(--success-bg);
-  color: var(--success-text);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
 }
 
 .est-kpi-delta--negativo {
-  background: var(--error-bg);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
 }
 
 .est-kpi-delta--neutro {
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
 }
 
 .est-kpi-pendiente {
-  background: var(--warning-bg);
-  color: var(--warning-text);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
 }
 
 /* Cobros: barra apilada del mix de pago + leyenda compacta (móvil y escritorio). */
@@ -3443,7 +3538,7 @@ select.pos-input {
   height: 12px;
   border-radius: 99px;
   overflow: hidden;
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .est-cobro-stack > span {
@@ -3462,7 +3557,7 @@ select.pos-input {
   list-style: none;
   font-size: 0.78rem;
   font-weight: 800;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   user-select: none;
 }
 
@@ -3480,11 +3575,11 @@ select.pos-input {
 }
 
 .est-cobros-terminales > summary:hover {
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .est-cobros-terminales > summary:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -3502,14 +3597,14 @@ select.pos-input {
   gap: 2px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: var(--bg-card2);
-  border: 1px solid var(--border-light);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
 }
 
 .est-desglose-total-label {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-desglose-total-valor {
@@ -3517,13 +3612,13 @@ select.pos-input {
   font-weight: 800;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .est-desglose-total-nota {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-desglose-lista {
@@ -3538,7 +3633,7 @@ select.pos-input {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 2px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .est-desglose-fila dt {
@@ -3547,13 +3642,13 @@ select.pos-input {
   gap: 2px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .est-desglose-fila dt small {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-desglose-fila dd {
@@ -3562,15 +3657,15 @@ select.pos-input {
   font-weight: 800;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .est-desglose-fila--resta dd {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-desglose-fila--subtotal {
-  border-bottom-color: var(--border-primary);
+  border-bottom-color: var(--border-default);
 }
 
 .est-desglose-fila--final {
@@ -3582,22 +3677,22 @@ select.pos-input {
 .est-desglose-fila--final dd {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .est-desglose-nota {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--warning-bg);
-  color: var(--warning-text);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.5;
 }
 
 .est-desglose-nota .est-link-btn {
-  color: var(--warning-text);
+  color: var(--status-warning-text);
   text-decoration-color: currentColor;
 }
 
@@ -3606,7 +3701,7 @@ select.pos-input {
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-link-btn {
@@ -3617,10 +3712,10 @@ select.pos-input {
   font: inherit;
   font-weight: 700;
   font-size: 0.78rem;
-  color: var(--text-main);
+  color: var(--text-primary);
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: var(--primary-mid);
+  text-decoration-color: var(--border-accent);
   text-underline-offset: 3px;
   white-space: nowrap;
 }
@@ -3630,15 +3725,15 @@ select.pos-input {
 }
 
 .est-link-btn:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 /* Divulgación: "Más detalle del período". */
 .est-detalle {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -3653,7 +3748,7 @@ select.pos-input {
   list-style: none;
   font-size: 0.88rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
   user-select: none;
 }
 
@@ -3663,7 +3758,7 @@ select.pos-input {
 
 .est-detalle > summary::before {
   content: "▸";
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
@@ -3672,18 +3767,18 @@ select.pos-input {
 }
 
 .est-detalle > summary:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .est-detalle > summary:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
 .est-detalle-sub {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .est-detalle > div {
@@ -3699,12 +3794,12 @@ select.pos-input {
   min-height: 40px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-card2);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-sunken);
 }
 
 .gasto-buscador:focus-within {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
@@ -3714,7 +3809,7 @@ select.pos-input {
   height: 38px;
   border: none;
   background: transparent;
-  color: var(--text-main);
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
   outline: none;
@@ -3729,7 +3824,7 @@ select.pos-input {
 .gasto-campo label {
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
@@ -3742,8 +3837,8 @@ select.pos-input {
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.2px;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .gasto-mov-lista {
@@ -3762,17 +3857,17 @@ select.pos-input {
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-subtle);
   transition: background 0.15s;
 }
 
 .gasto-mov:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 /* Pendiente: tinte de fondo, sin barra lateral de acento (antes #f59e0b fijo). */
 .gasto-mov.is-pendiente {
-  background: var(--warning-bg);
+  background: var(--status-warning-bg);
 }
 
 .gasto-mov.is-descartado {
@@ -3782,7 +3877,7 @@ select.pos-input {
 .gasto-mov-fecha {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -3797,7 +3892,7 @@ select.pos-input {
 .gasto-mov-desc {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -3805,11 +3900,11 @@ select.pos-input {
   align-self: flex-start;
   font-size: 0.75rem;
   font-weight: 700;
-  background: var(--bg-card2);
-  color: var(--text-muted);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-subtle);
 }
 
 .gasto-mov-edit {
@@ -3839,11 +3934,11 @@ select.pos-input {
 }
 
 .gasto-mov-monto .monto-pagado {
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .gasto-mov-monto .monto-pendiente {
-  color: var(--warning-text);
+  color: var(--status-warning-text);
 }
 
 .gasto-mov-monto input {
@@ -3877,29 +3972,29 @@ select.pos-input {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .gasto-mov-btn:hover {
   background: var(--primary-soft);
-  color: var(--primary-dark);
-  border-color: var(--primary-mid);
+  color: var(--text-brand);
+  border-color: var(--border-accent);
 }
 
 .gasto-mov-btn.is-ok {
-  background: var(--success-bg);
-  border-color: var(--success-main);
-  color: var(--success-text);
+  background: var(--status-success-bg);
+  border-color: var(--status-success-main);
+  color: var(--status-success-text);
 }
 
 .gasto-mov-btn.is-danger:hover {
-  background: var(--error-bg);
-  border-color: var(--error-main);
-  color: var(--error-text);
+  background: var(--status-error-bg);
+  border-color: var(--status-error-main);
+  color: var(--status-error-text);
 }
 
 /* ── Estadísticas: estados de error, filas accesibles, pestañas y ayudas ── */
@@ -3917,7 +4012,7 @@ select.pos-input {
   max-width: 46ch;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* Fila de tabla expandible: foco visible al navegar con teclado. */
@@ -3926,11 +4021,11 @@ select.pos-input {
 }
 
 .fila-expandible:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .fila-expandible:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -3941,8 +4036,8 @@ select.pos-input {
   align-items: center;
   gap: 4px;
   padding: 5px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   box-shadow: var(--card-shadow);
 }
@@ -3955,7 +4050,7 @@ select.pos-input {
   border: none;
   border-radius: 9px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 0.82rem;
   line-height: 1.2;
@@ -3965,17 +4060,17 @@ select.pos-input {
 }
 
 .ui-tab:hover {
-  background: var(--bg-card2);
-  color: var(--text-main);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
 }
 
 .ui-tab[aria-selected="true"] {
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  color: var(--text-on-brand);
 }
 
 .ui-tab:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4006,7 +4101,7 @@ select.pos-input {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font: inherit;
   cursor: pointer;
 }
@@ -4022,11 +4117,11 @@ select.pos-input {
 .info-tip:hover,
 .info-tip:focus-visible,
 .info-tip[aria-expanded="true"] {
-  color: var(--primary-mid);
+  color: var(--text-accent);
 }
 
 .info-tip:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4042,9 +4137,9 @@ select.pos-input {
   max-width: 260px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--bg-card);
-  color: var(--text-main);
-  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
   box-shadow: var(--card-shadow);
   font-size: 0.78rem;
   font-weight: 600;
@@ -4095,7 +4190,7 @@ select.pos-input {
       "monto acciones";
     gap: 6px 10px;
     padding: 12px;
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--border-subtle);
     border-radius: 12px;
     margin-bottom: 8px;
   }
@@ -4127,9 +4222,9 @@ select.pos-input {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
@@ -4138,14 +4233,14 @@ select.pos-input {
 }
 
 .pos-turno-chip:hover {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   background: var(--primary-soft);
 }
 
 .pos-turno-chip.is-abierto {
-  border-color: var(--success-main);
-  background: var(--success-bg);
-  color: var(--success-text);
+  border-color: var(--status-success-main);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
 }
 
 /* Sin turno es una acción principal ("Abrir turno"): usa el mismo tratamiento
@@ -4153,13 +4248,13 @@ select.pos-input {
    Fondo plano a propósito: el degradado en la píldora se veía sucio entre temas. */
 .pos-turno-chip.is-sin-turno {
   border-color: transparent;
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  color: var(--text-on-brand);
 }
 
 .pos-turno-chip.is-sin-turno:hover {
   border-color: transparent;
-  background: var(--primary-dark);
+  background: var(--action-primary-bg-hover);
 }
 
 .pos-turno-chip-texto {
@@ -4195,9 +4290,9 @@ select.pos-input {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
@@ -4206,7 +4301,7 @@ select.pos-input {
 }
 
 .pos-venta-libre-topbar:hover {
-  border-color: var(--primary-mid);
+  border-color: var(--border-accent);
   background: var(--primary-soft);
 }
 
@@ -4231,8 +4326,8 @@ select.pos-input {
 }
 
 .turno-estado.is-abierto {
-  background: var(--success-bg);
-  color: var(--success-text);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
 }
 
 .turno-estado.is-sin-turno {
@@ -4252,8 +4347,8 @@ select.pos-input {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--bg-card2);
-  border: 1px solid var(--border-light);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
   min-width: 0;
 }
 
@@ -4262,23 +4357,23 @@ select.pos-input {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .turno-resumen-item > strong {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .turno-resumen-item.is-destacado {
-  border-color: var(--success-main);
-  background: var(--success-bg);
+  border-color: var(--status-success-main);
+  background: var(--status-success-bg);
 }
 
 .turno-resumen-item.is-destacado > strong {
-  color: var(--success-text);
+  color: var(--status-success-text);
 }
 
 /* ==========================================================================
@@ -4294,8 +4389,8 @@ select.pos-input {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
   overscroll-behavior: contain;
   touch-action: none;
   transition: opacity var(--cat-carga-salida, 0.18s) ease;
@@ -4322,8 +4417,8 @@ select.pos-input {
   overflow: clip;
   container-type: inline-size;
   --cat-carga-transition: 0.25s;
-  --cat-carga-track: var(--border-primary);
-  --cat-carga-fill: var(--primary-mid);
+  --cat-carga-track: var(--border-default);
+  --cat-carga-fill: var(--accent-fill);
   --cat-carga-ind-size: 32%;
   background: var(--cat-carga-track);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08);
@@ -4383,7 +4478,7 @@ select.pos-input {
    ========================================================================== */
 
 .cat-raiz {
-  background-color: var(--bg-app);
+  background-color: var(--surface-page);
 }
 
 .cat-menu-main {
@@ -4395,7 +4490,7 @@ select.pos-input {
 .cat-menu-vacio {
   text-align: center;
   padding: 60px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .cat-menu-vacio p {
@@ -4414,7 +4509,7 @@ select.pos-input {
 }
 
 .cat-menu-lista {
-  border-bottom: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .cat-menu-item {
@@ -4436,7 +4531,7 @@ select.pos-input {
 }
 
 .cat-menu-boton:hover {
-  background: color-mix(in oklab, var(--text-main) 5%, transparent);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
 }
 
 .cat-menu-renglon {
@@ -4451,7 +4546,7 @@ select.pos-input {
   font-size: calc(1.05rem * var(--fd-scale, 1));
   font-weight: 600;
   line-height: 1.35;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .cat-menu-agotado {
@@ -4468,7 +4563,7 @@ select.pos-input {
 .cat-menu-puntos {
   flex: 1;
   min-width: 24px;
-  border-bottom: 2px dotted color-mix(in oklab, var(--text-main) 30%, transparent);
+  border-bottom: 2px dotted color-mix(in oklab, var(--text-primary) 30%, transparent);
   transform: translateY(-4px);
 }
 
@@ -4477,7 +4572,7 @@ select.pos-input {
   font-size: calc(1.05rem * var(--fd-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--primary-dark);
+  color: var(--text-brand);
   white-space: nowrap;
 }
 
@@ -4494,14 +4589,14 @@ select.pos-input {
   font-size: 0.58rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--text-main) 35%, transparent);
+  color: color-mix(in oklab, var(--text-primary) 35%, transparent);
 }
 
 .cat-menu-desc {
   margin: 2px 0 0;
   font-size: 0.85rem;
   line-height: 1.55;
-  color: color-mix(in oklab, var(--text-main) 55%, transparent);
+  color: color-mix(in oklab, var(--text-primary) 55%, transparent);
 }
 
 .cat-menu-variaciones {
@@ -4591,7 +4686,7 @@ select.pos-input {
      reduzcan a un simple guion. */
   flex: 1 1 24px;
   min-width: 24px;
-  background: color-mix(in oklab, var(--text-main) 25%, transparent);
+  background: color-mix(in oklab, var(--text-primary) 25%, transparent);
 }
 
 .cat-menu-titulo {
@@ -4606,7 +4701,7 @@ select.pos-input {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-main);
+  color: var(--text-primary);
   /* Un título largo (p. ej. francés "Pour accompagner vos plats") no cabe en
      una línea en teléfono: si no envuelve, desborda centrado y el overflow-x
      del body recorta la primera y la última letra. Envuelve balanceado. */
@@ -4883,7 +4978,7 @@ select.pos-input {
   text-align: center;
   font-size: 0.8rem;
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: pre-line;
 }
 
@@ -4904,7 +4999,7 @@ select.pos-input {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-main);
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
@@ -4915,7 +5010,7 @@ select.pos-input {
   text-align: left;
   font-size: 0.76rem;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: pre-line;
 }
 
@@ -4958,7 +5053,7 @@ select.pos-input {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-main);
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
@@ -4978,7 +5073,7 @@ select.pos-input {
   padding: clamp(40px, 12vh, 130px) 20px clamp(36px, 9vh, 90px);
   text-align: center;
   background: var(--gradient-catalogo, var(--gradient-1));
-  color: var(--on-gradient, var(--on-primary));
+  color: var(--on-gradient, var(--text-on-brand));
   overflow: hidden;
 }
 
@@ -5000,7 +5095,7 @@ select.pos-input {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--on-gradient, var(--on-primary));
+  color: var(--on-gradient, var(--text-on-brand));
   line-height: 1.15;
 }
 
@@ -5157,20 +5252,20 @@ select.pos-input {
   margin-left: -10px;
   flex-shrink: 0;
   border-radius: 50%;
-  color: var(--text-main);
+  color: var(--text-primary);
   text-decoration: none;
   transition: background 0.15s;
 }
 
 .ajustes-volver:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .ajustes-volver:focus-visible,
 .ajustes-fila:focus-visible,
 .ajustes-tema:focus-visible,
 .ajustes-fila--boton:focus-visible {
-  outline: 2px solid var(--primary-mid);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5181,7 +5276,7 @@ select.pos-input {
   font-family: var(--font-gestor-display);
   font-size: clamp(1.25rem, 2.5vw, 1.55rem);
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
   letter-spacing: 0.01em;
 }
 
@@ -5189,7 +5284,7 @@ select.pos-input {
   margin: 0 0 20px;
   font-size: 0.86rem;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 500;
   max-width: 64ch;
 }
@@ -5201,7 +5296,7 @@ select.pos-input {
   gap: 14px;
   padding: 16px 18px;
   margin-bottom: 24px;
-  background: var(--bg-card);
+  background: var(--surface-card);
   border-radius: 18px;
   box-shadow: var(--card-shadow);
 }
@@ -5212,8 +5307,8 @@ select.pos-input {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  border: 2px solid var(--border-light);
-  background: var(--bg-card2);
+  border: 2px solid var(--border-subtle);
+  background: var(--surface-sunken);
 }
 
 .ajustes-perfil-info {
@@ -5225,7 +5320,7 @@ select.pos-input {
   margin: 0;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5235,7 +5330,7 @@ select.pos-input {
   margin: 2px 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5254,11 +5349,11 @@ select.pos-input {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .ajustes-lista {
-  background: var(--bg-card);
+  background: var(--surface-card);
   border-radius: 18px;
   box-shadow: var(--card-shadow);
   overflow: hidden;
@@ -5279,11 +5374,11 @@ select.pos-input {
 }
 
 .ajustes-fila + .ajustes-fila {
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .ajustes-fila:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .ajustes-fila--boton {
@@ -5298,7 +5393,7 @@ select.pos-input {
 }
 
 .ajustes-fila--peligro .ajustes-fila-titulo {
-  color: var(--error-text);
+  color: var(--status-error-text);
 }
 
 .ajustes-fila-icono {
@@ -5309,8 +5404,8 @@ select.pos-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-card2);
-  color: var(--primary-dark);
+  background: var(--surface-sunken);
+  color: var(--text-brand);
 }
 
 .ajustes-fila-texto {
@@ -5324,14 +5419,14 @@ select.pos-input {
 .ajustes-fila-titulo {
   font-size: 0.92rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
   line-height: 1.3;
 }
 
 .ajustes-fila-sub {
   font-size: 0.78rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5340,7 +5435,7 @@ select.pos-input {
 
 .ajustes-fila-flecha {
   flex-shrink: 0;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   opacity: 0.75;
 }
 
@@ -5351,7 +5446,7 @@ select.pos-input {
   gap: 18px;
   padding: 18px 16px;
   margin-bottom: 16px;
-  background: var(--bg-card);
+  background: var(--surface-card);
   border-radius: 18px;
   box-shadow: var(--card-shadow);
 }
@@ -5367,7 +5462,7 @@ select.pos-input {
   font-family: var(--font-gestor-display);
   font-size: 1.06rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .ajustes-campo {
@@ -5379,7 +5474,7 @@ select.pos-input {
 .ajustes-etiqueta {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .ajustes-ayuda {
@@ -5387,7 +5482,7 @@ select.pos-input {
   font-size: 0.78rem;
   font-weight: 500;
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .ajustes-error {
@@ -5397,7 +5492,7 @@ select.pos-input {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--error-text);
+  color: var(--status-error-text);
 }
 
 .ajustes-fila-control {
@@ -5407,7 +5502,7 @@ select.pos-input {
   justify-content: space-between;
   gap: 14px;
   padding: 14px 16px;
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
   border-radius: 12px;
 }
 
@@ -5419,7 +5514,7 @@ select.pos-input {
   margin: 0;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .ajustes-fila-control-sub {
@@ -5427,7 +5522,7 @@ select.pos-input {
   font-size: 0.78rem;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* ── Estado de autoguardado ── */
@@ -5438,27 +5533,27 @@ select.pos-input {
   font-size: 0.76rem;
   font-weight: 700;
   white-space: nowrap;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .ajustes-estado--guardando {
-  color: var(--primary-mid);
+  color: var(--text-accent);
 }
 
 .ajustes-estado--guardado {
-  color: var(--success-text);
+  color: var(--status-success-text);
 }
 
 .ajustes-estado--error {
-  color: var(--error-text);
+  color: var(--status-error-text);
 }
 
 .ajustes-spinner {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--border-primary);
-  border-top-color: var(--primary-mid);
+  border: 2px solid var(--border-default);
+  border-top-color: var(--border-accent);
   animation: spin 0.8s linear infinite;
 }
 
@@ -5489,8 +5584,8 @@ select.pos-input {
   gap: 10px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--warning-bg);
-  color: var(--warning-text);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.45;
@@ -5509,9 +5604,9 @@ select.pos-input {
   width: 100%;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid var(--error-main);
+  border: 1px solid var(--status-error-main);
   background: transparent;
-  color: var(--error-text);
+  color: var(--status-error-text);
   font-weight: 700;
   font-size: 0.86rem;
   cursor: pointer;
@@ -5519,7 +5614,7 @@ select.pos-input {
 }
 
 .ajustes-btn-peligro:hover {
-  background: var(--error-bg);
+  background: var(--status-error-bg);
 }
 
 .ajustes-btn-peligro:disabled {
@@ -5547,9 +5642,9 @@ select.pos-input {
   min-height: 60px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1.5px solid var(--border-light);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
   cursor: pointer;
   text-align: left;
   font: inherit;
@@ -5557,12 +5652,12 @@ select.pos-input {
 }
 
 .ajustes-tema:hover {
-  background: var(--bg-card2);
+  background: var(--surface-sunken);
 }
 
 .ajustes-tema[aria-pressed="true"] {
-  border-color: var(--primary-mid);
-  background: var(--bg-card2);
+  border-color: var(--border-accent);
+  background: var(--surface-sunken);
 }
 
 .ajustes-tema-muestra {
@@ -5607,8 +5702,8 @@ select.pos-input {
   padding-top: max(24px, env(safe-area-inset-top, 0px));
   padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
 }
 
 .cat-idioma-tarjeta {
@@ -5620,8 +5715,8 @@ select.pos-input {
   text-align: center;
   padding: 32px 24px 26px;
   border-radius: 24px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
 }
 
@@ -5633,7 +5728,7 @@ select.pos-input {
   padding: 4px;
   margin-bottom: 14px;
   background: #fff;
-  border: 3px solid var(--border-primary);
+  border: 3px solid var(--border-default);
 }
 
 .cat-idioma-logo-vacio {
@@ -5647,7 +5742,7 @@ select.pos-input {
   font-size: 1.05rem;
   font-weight: 800;
   line-height: 1.25;
-  color: var(--text-main);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -5656,7 +5751,7 @@ select.pos-input {
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .cat-idioma-subtitulo {
@@ -5664,7 +5759,7 @@ select.pos-input {
   font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .cat-idioma-opciones {
@@ -5683,9 +5778,9 @@ select.pos-input {
   gap: 12px;
   padding: 12px 16px;
   border-radius: 14px;
-  border: 1.5px solid var(--border-primary);
-  background: var(--bg-app);
-  color: var(--text-main);
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-page);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
@@ -5695,8 +5790,8 @@ select.pos-input {
 }
 
 .cat-idioma-opcion:hover {
-  border-color: var(--primary-mid);
-  background: color-mix(in srgb, var(--primary-mid) 8%, var(--bg-app));
+  border-color: var(--border-accent);
+  background: color-mix(in srgb, var(--accent-fill) 8%, var(--surface-page));
 }
 
 .cat-idioma-opcion:active {
@@ -5704,7 +5799,7 @@ select.pos-input {
 }
 
 .cat-idioma-opcion:focus-visible {
-  outline: 3px solid var(--primary-mid);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5723,9 +5818,9 @@ select.pos-input {
   margin: 0 auto;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
   display: flex;
   align-items: center;
@@ -5740,11 +5835,11 @@ select.pos-input {
   flex: 1 1 340px;
   min-width: 0;
   margin: 0;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .aviso-cookies-link {
-  color: var(--primary-dark);
+  color: var(--text-brand);
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -5752,7 +5847,7 @@ select.pos-input {
 
 .aviso-cookies-link:focus-visible,
 .aviso-cookies-btn:focus-visible {
-  outline: 3px solid var(--primary-mid);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5768,8 +5863,8 @@ select.pos-input {
   border: none;
   border-radius: 10px;
   padding: 9px 14px;
-  background: var(--primary-mid);
-  color: var(--on-primary);
+  background: var(--accent-fill);
+  color: var(--text-on-brand);
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 800;
@@ -5819,8 +5914,8 @@ select.pos-input {
 .legal-pagina {
   min-height: 100vh;
   padding: 32px 16px 64px;
-  background: var(--bg-app);
-  color: var(--text-main);
+  background: var(--surface-page);
+  color: var(--text-primary);
 }
 
 .legal-contenedor {
@@ -5835,7 +5930,7 @@ select.pos-input {
 }
 
 .legal-volver a {
-  color: var(--primary-dark);
+  color: var(--text-brand);
   text-decoration: none;
 }
 
@@ -5849,14 +5944,14 @@ select.pos-input {
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
   line-height: 1.15;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .legal-intro {
   margin: 0 0 26px;
   font-size: 0.95rem;
   line-height: 1.65;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .legal-seccion {
@@ -5867,27 +5962,27 @@ select.pos-input {
   margin: 0 0 10px;
   font-size: 1.08rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .legal-seccion p {
   margin: 0 0 10px;
   font-size: 0.88rem;
   line-height: 1.65;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .legal-seccion code {
   font-size: 0.8em;
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--bg-card2, rgba(0, 0, 0, 0.06));
+  background: var(--surface-sunken, rgba(0, 0, 0, 0.06));
   overflow-wrap: anywhere;
 }
 
 .legal-tabla-caja {
   overflow-x: auto;
-  border: 1px solid var(--border-primary);
+  border: 1px solid var(--border-default);
   border-radius: 12px;
 }
 
@@ -5904,17 +5999,17 @@ select.pos-input {
   padding: 10px 12px;
   vertical-align: top;
   text-align: left;
-  border-bottom: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .legal-tabla th {
   font-weight: 800;
-  color: var(--text-main);
-  background: var(--bg-card2, rgba(0, 0, 0, 0.04));
+  color: var(--text-primary);
+  background: var(--surface-sunken, rgba(0, 0, 0, 0.04));
 }
 
 .legal-tabla td {
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .legal-tabla tr:last-child td {
@@ -5930,16 +6025,16 @@ select.pos-input {
 .cat-editorial {
   --ed-ink: color-mix(in srgb, var(--primary-dark) 22%, #100a07);
   --ed-ink-2: color-mix(in srgb, var(--ed-ink) 88%, var(--primary-mid) 12%);
-  --ed-paper: var(--bg-app);
-  --ed-paper-2: var(--bg-card);
-  --ed-ink-text: var(--text-main);
-  --ed-cream: var(--text-white);
-  --ed-cream-soft: color-mix(in srgb, var(--text-white) 72%, transparent);
-  --ed-muted: var(--text-muted);
-  --ed-line: var(--border-primary);
-  --ed-line-soft: color-mix(in srgb, var(--border-primary) 55%, transparent);
+  --ed-paper: var(--surface-page);
+  --ed-paper-2: var(--surface-card);
+  --ed-ink-text: var(--text-primary);
+  --ed-cream: var(--text-on-inverse);
+  --ed-cream-soft: color-mix(in srgb, var(--text-on-inverse) 72%, transparent);
+  --ed-muted: var(--text-secondary);
+  --ed-line: var(--border-default);
+  --ed-line-soft: color-mix(in srgb, var(--border-default) 55%, transparent);
   --ed-accent: var(--primary-mid);
-  --ed-accent-ink: var(--on-primary);
+  --ed-accent-ink: var(--text-on-brand);
   --ed-accent-strong: color-mix(in srgb, var(--primary-mid) 78%, var(--primary-dark));
   --ed-moss: color-mix(in srgb, var(--primary-alter) 45%, #10140f);
   --ed-moss-soft: color-mix(in srgb, var(--primary-alter) 70%, #10140f);
@@ -5963,6 +6058,173 @@ select.pos-input {
   --ed-accent-strong: #d8431f;
   --ed-moss: #24382b;
   --ed-moss-soft: #4c6252;
+}
+
+/* Editorial · Cozy Yellow: Hero y pie en amarillo con tinta café, marquee y
+   guía en café, tarjeta destacada en terracota oscuro y subrayado de
+   categorías en terracota. Los overrides van por rol (no se reasigna
+   --ed-ink a un color claro) para que cada superficie conserve su par AA. */
+[data-theme="cozyYellow"] .cat-editorial {
+  --ed-ink: #2E1A14;
+  --ed-ink-2: #3A241C;
+  --ed-paper: #FFFAEC;
+  --ed-paper-2: #FFFEF8;
+  --ed-ink-text: #2E1A14;
+  --ed-cream: #FFFAEC;
+  --ed-cream-soft: color-mix(in oklab, #FFFAEC 78%, #2E1A14);
+  --ed-muted: color-mix(in oklab, #2E1A14 68%, #FFFAEC);
+  --ed-line: #2E1A14;
+  --ed-line-soft: color-mix(in oklab, #2E1A14 22%, #FFFAEC);
+  --ed-accent: #A23522;
+  --ed-accent-ink: #FFFAEC;
+  --ed-accent-strong: #A23522;
+  --ed-moss: #2E1A14;
+  --ed-moss-soft: #4A2A20;
+}
+
+/* Nav: continuación amarilla del Hero */
+[data-theme="cozyYellow"] .cat-editorial .ed-nav {
+  background: #FEED90;
+  color: #2E1A14;
+  border-bottom-color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-brand,
+[data-theme="cozyYellow"] .cat-editorial .ed-nav-links a {
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-nav-links a:hover {
+  color: #A23522;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-brand-logo {
+  background: #FFFAEC;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-pedido-pill {
+  border-color: #2E1A14;
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-pedido-pill:hover {
+  background: #2E1A14;
+  border-color: #2E1A14;
+  color: #FFFAEC;
+}
+
+/* Hero (portada) en amarillo de marca con tinta café */
+[data-theme="cozyYellow"] .cat-editorial .ed-hero {
+  background: #FEED90;
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero::before {
+  background:
+    radial-gradient(120% 90% at 80% 50%, transparent 0 38%, color-mix(in oklab, #2E1A14 6%, transparent) 38.5% 39%, transparent 39.5% 48%, color-mix(in oklab, #2E1A14 5%, transparent) 48.5% 49%, transparent 49.5%),
+    radial-gradient(100% 80% at 10% 10%, color-mix(in oklab, #D5553F 12%, transparent), transparent 60%);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-eyebrow,
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-sub {
+  color: color-mix(in oklab, #2E1A14 78%, #FEED90);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-title {
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-title .ed-acento {
+  color: #A23522;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-nombre {
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto-placeholder {
+  color: color-mix(in oklab, #2E1A14 55%, #FEED90);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero .ed-cta {
+  background: #2E1A14;
+  color: #FFFAEC;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-hero-producto:focus-visible {
+  outline-color: #A23522;
+}
+
+/* Marquee: franja animada en café con texto amarillo */
+[data-theme="cozyYellow"] .cat-editorial .ed-marquee {
+  background: #2E1A14;
+  color: #FEED90;
+  border-top-color: #2E1A14;
+  border-bottom-color: #2E1A14;
+}
+
+/* Cosecha: subrayado de categorías y foco en terracota */
+[data-theme="cozyYellow"] .cat-editorial .ed-chip:hover {
+  color: #A23522;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-chip.is-active {
+  border-bottom-color: #D5553F;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-buscador input:focus {
+  border-color: #A23522;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card-foto {
+  background: #F1E7D2;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-foto-vacia {
+  color: color-mix(in oklab, #2E1A14 60%, #F1E7D2);
+  opacity: 1;
+}
+
+/* Destacado: panel terracota oscuro con texto blanco (6.8:1) */
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada {
+  background: #A23522;
+  border-color: #A23522;
+  color: #FFFFFF;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-card-foto {
+  background: #7E271A;
+  border-bottom-color: transparent;
+  border-right-color: color-mix(in oklab, #FFFAEC 22%, transparent);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-card-name,
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-price {
+  color: #FFFFFF;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-card-cat,
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-card-desc,
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-price small {
+  color: color-mix(in oklab, #FFFAEC 86%, #A23522);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-plus {
+  border-color: #FFFAEC;
+  color: #FFFAEC;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-card--destacada .ed-plus:hover:not(:disabled) {
+  background: #FEED90;
+  border-color: #FEED90;
+  color: #2E1A14;
+}
+
+/* Guía de preparación: café con activos en amarillo */
+[data-theme="cozyYellow"] .cat-editorial .ed-metodo.is-active,
+[data-theme="cozyYellow"] .cat-editorial .ed-molidas .is-active {
+  color: #FEED90;
+}
+
+/* Pie de página: amarillo de marca con enlaces café y hover terracota */
+[data-theme="cozyYellow"] .cat-editorial .ed-footer {
+  background: #FEED90;
+  color: #2E1A14;
+  border-top-color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-pedido p,
+[data-theme="cozyYellow"] .cat-editorial .ed-social,
+[data-theme="cozyYellow"] .cat-editorial .ed-footer-brand {
+  color: #2E1A14;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-social:hover {
+  color: #A23522;
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-footer-bottom {
+  border-top-color: color-mix(in oklab, #2E1A14 30%, #FEED90);
+  color: color-mix(in oklab, #2E1A14 78%, #FEED90);
+}
+[data-theme="cozyYellow"] .cat-editorial .ed-footer .ed-cta {
+  background: #2E1A14;
+  color: #FFFAEC;
 }
 
 .cat-editorial .ed-root {
@@ -6174,7 +6436,7 @@ select.pos-input {
   justify-content: center;
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   min-height: 0;
   background: transparent;
   border: 0;
