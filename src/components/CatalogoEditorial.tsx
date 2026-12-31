@@ -18,7 +18,7 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { normalizarEditorialGuia } from "@/lib/editorial-defaults"
-import { relacionImagenCss } from "@/lib/relacion-imagen"
+import { relacionImagenCss, relacionImagenNumero } from "@/lib/relacion-imagen"
 import type {
     CategoriaMetaPublica,
     ContactoNegocio,
@@ -116,6 +116,9 @@ export default function CatalogoEditorial({
     const anuncio = (config.anuncio_texto || "").trim()
     // Toda foto del catálogo (hero, cards y destacada) respeta la relación universal.
     const relacionCatalogo = relacionImagenCss(config.relacion_imagen)
+    // Numérica (0.8, 1, 1.333) para calcular en CSS el ancho del hero según su
+    // alto disponible sin huecos abajo.
+    const relacionCatalogoNum = relacionImagenNumero(config.relacion_imagen)
 
     // Orden real del catálogo (secciones + orden manual) para elegir destacado
     // y para que el mosaico respete la misma secuencia que las demás plantillas.
@@ -358,7 +361,10 @@ export default function CatalogoEditorial({
     return (
         <div
             className="ed-root"
-            style={{ "--ed-relacion": relacionCatalogo } as React.CSSProperties}
+            style={{
+                "--ed-relacion": relacionCatalogo,
+                "--ed-relacion-num": String(relacionCatalogoNum),
+            } as React.CSSProperties}
         >
             <header className={`ed-nav${navVisible ? " is-visible" : ""}`}>
                 <div className="ed-nav-inner">
@@ -414,10 +420,12 @@ export default function CatalogoEditorial({
                                 </span>
                             ))}
                         </h1>
-                        {config.subtitulo && <p className="ed-hero-sub">{config.subtitulo}</p>}
-                        <a className="ed-cta" href="#catalogo" onClick={scrollA("catalogo")}>
-                            Explorar el {nombre} ↓
-                        </a>
+                        <div className="ed-hero-bottom">
+                            {config.subtitulo && <p className="ed-hero-sub">{config.subtitulo}</p>}
+                            <a className="ed-cta" href="#catalogo" onClick={scrollA("catalogo")}>
+                                Explorar el {nombre} ↓
+                            </a>
+                        </div>
                     </div>
                     <figure
                         className={`ed-hero-figura${heroPausado ? " is-paused" : ""}`}
