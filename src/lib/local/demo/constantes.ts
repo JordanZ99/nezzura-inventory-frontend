@@ -12,3 +12,6 @@ export const TITULO_CATALOGO_DEMO = "Tostadora Cumbre (Catálogo Demo)"
 
 /** Subtítulo que acompaña al título en el catálogo. */
 export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorios para preparar en casa"
+
+/** Titular del catálogo de la demo con la plantilla Editorial (mockup). */
+export const TITULO_EDITORIAL_DEMO = "Café con altura."

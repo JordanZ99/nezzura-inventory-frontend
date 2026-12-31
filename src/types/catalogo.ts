@@ -56,7 +56,7 @@ export interface CatalogoConfig {
     slug: string;
     activo: boolean;
     tema: string;
-    template: string;  // 'grid-clasico' | 'grid-card' | 'menu' | 'menu-fotos'
+    template: string;  // 'grid-clasico' | 'grid-card' | 'menu' | 'menu-fotos' | 'editorial'
     titulo: string;
     subtitulo: string;
     mostrar_precios: boolean;

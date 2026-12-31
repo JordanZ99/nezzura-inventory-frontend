@@ -1,0 +1,448 @@
+"use client"
+// ==============================================================================
+// src/components/CatalogoEditorial.tsx
+// Plantilla "Editorial" del catálogo público: portada oscura con titular
+// gigante, marquee de categorías, mosaico con producto destacado, guía de
+// preparación y barra de pedido.
+//
+// Los colores salen de los tokens --ed-* de globals.css: se derivan del tema
+// activo (data-theme) y en Coffe brown toman los valores literales del mockup.
+// ==============================================================================
+
+import { useEffect, useMemo, useState } from "react"
+import Icon from "@/components/ui/Icon"
+import { useCanasta } from "@/hooks/useCanastaCatalogo"
+import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
+import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { optimizarImagenCloudinary } from "@/lib/image-utils"
+import { fmtMoneda } from "@/lib/formato"
+import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
+import type {
+    CategoriaMetaPublica,
+    ContactoNegocio,
+    ProductoPublico,
+} from "@/types"
+
+const FUENTES_EDITORIAL =
+    "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+
+const METODOS = [
+    {
+        id: "espresso", nombre: "Espresso", molidas: ["FINA"],
+        desc: "Como harina fina: alta presión y extracción corta para un cuerpo intenso.",
+    },
+    {
+        id: "moka", nombre: "Moka", molidas: ["MEDIA", "FINA"],
+        desc: "Un poco más fina que la de filtro: agua caliente a presión suave en la greca.",
+    },
+    {
+        id: "v60", nombre: "V60", molidas: ["MEDIA"],
+        desc: "Como arena: deja pasar el agua a un ritmo parejo y da una taza limpia.",
+    },
+    {
+        id: "prensa", nombre: "Prensa francesa", molidas: ["GRUESA"],
+        desc: "Como sal gruesa: inmersión total de 4 minutos y filtrado por malla.",
+    },
+]
+
+const MOLIDAS = ["MEDIA", "FINA", "GRUESA"] as const
+
+interface Props {
+    slug: string
+    config: import("@/types").CatalogoConfigPublico
+    giro?: string
+    productos: ProductoPublico[]
+    ordenCategorias?: Record<string, number>
+    categoriasPadre?: Record<string, string>
+    categoriasMeta?: Record<string, CategoriaMetaPublica>
+    contacto?: ContactoNegocio
+    onAbrirProducto?: (p: ProductoPublico) => void
+}
+
+function tieneFoto(p: ProductoPublico | undefined): boolean {
+    return Boolean(p?.imagen && p.imagen !== "No hay foto")
+}
+
+function urlFoto(url: string | undefined, ancho: number): string {
+    if (!url) return ""
+    return optimizarImagenCloudinary(url, ancho)
+}
+
+export default function CatalogoEditorial({
+    config, giro, productos, ordenCategorias, categoriasPadre, contacto, onAbrirProducto,
+}: Props) {
+    const { t } = useCatalogoI18n()
+    const { habilitada, totalItems, setAbierta, agregar } = useCanasta()
+    const [busqueda, setBusqueda] = useState("")
+    const [catFiltro, setCatFiltro] = useState("Todas")
+    const [metodoActivo, setMetodoActivo] = useState(METODOS[2].id)
+    const [agregado, setAgregado] = useState<string | null>(null)
+
+    // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
+    useEffect(() => {
+        if (document.getElementById("css-editorial-fonts")) return
+        const link = document.createElement("link")
+        link.id = "css-editorial-fonts"
+        link.rel = "stylesheet"
+        link.href = FUENTES_EDITORIAL
+        document.head.appendChild(link)
+    }, [])
+
+    const esRestaurante = esGiroRestaurante(giro)
+    const nombre = esRestaurante ? "menú" : "catálogo"
+    const tituloVisible = tituloCatalogo(config.titulo, giro)
+    const palabrasTitulo = tituloVisible.trim().split(/\s+/).filter(Boolean)
+    const marca = (config.empresa || tituloVisible).replace(/\s*·\s*Demo$/i, "").trim()
+
+    // Orden real del catálogo (secciones + orden manual) para elegir destacado
+    // y para que el mosaico respete la misma secuencia que las demás plantillas.
+    const ordenados = useMemo(() => {
+        const secciones = construirSeccionesCatalogo(productos, categoriasPadre, ordenCategorias)
+        const planos: ProductoPublico[] = []
+        const vistos = new Set<string>()
+        for (const sec of secciones) {
+            for (const p of [...sec.productosDirectos, ...sec.subsecciones.flatMap(sub => sub.productos)]) {
+                // Un producto puede vivir en varias categorías (p. ej. Promociones):
+                // el mosaico lo muestra una sola vez en su primera aparición.
+                if (vistos.has(p.producto)) continue
+                vistos.add(p.producto)
+                planos.push(p)
+            }
+        }
+        return planos.length ? planos : productos
+    }, [productos, categoriasPadre, ordenCategorias])
+
+    const categorias = useMemo(() => {
+        if (config.mostrar_categorias === false) return []
+        const set = new Set<string>()
+        ordenados.forEach(p => (p.categoria || []).forEach(c => set.add(c)))
+        return Array.from(set).sort((a, b) => {
+            const oa = ordenCategorias?.[a]
+            const ob = ordenCategorias?.[b]
+            if (oa !== undefined && ob !== undefined && oa !== ob) return oa - ob
+            if (oa !== undefined && ob === undefined) return -1
+            if (oa === undefined && ob !== undefined) return 1
+            return a.localeCompare(b, "es")
+        })
+    }, [ordenados, ordenCategorias, config.mostrar_categorias])
+
+    const filtrados = useMemo(() => {
+        const q = busqueda.trim().toLowerCase()
+        return ordenados.filter(p => {
+            const okTexto = !q ||
+                p.producto.toLowerCase().includes(q) ||
+                (p.descripcion || "").toLowerCase().includes(q)
+            const okCat = catFiltro === "Todas" || (p.categoria || []).includes(catFiltro)
+            return okTexto && okCat
+        })
+    }, [ordenados, busqueda, catFiltro])
+
+    const heroProducto = useMemo(
+        () => ordenados.find(p => tieneFoto(p)) || ordenados[0],
+        [ordenados],
+    )
+    const heroImagen = urlFoto(
+        config.hero_url || config.banner_url || heroProducto?.imagen || config.logo,
+        1200,
+    )
+    const heroCaption = heroProducto
+        ? `${(heroProducto.categoria?.[0] || "catálogo").toUpperCase()} · ${heroProducto.producto.toUpperCase()}`
+        : ""
+
+    const destacado = filtrados[0]
+    const resto = filtrados.slice(1)
+    const metodo = METODOS.find(m => m.id === metodoActivo) || METODOS[0]
+
+    const agregarProducto = (p: ProductoPublico) => {
+        const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+        const agotado = !esSinStock && p.stock_total <= 0
+        if (agotado) return
+        if (!habilitada || (p.variaciones?.length ?? 0) > 0) {
+            onAbrirProducto?.(p)
+            return
+        }
+        const min = minPrecioDisponible(p)
+        agregar({ producto: p.producto, precio: min.precio, imagen: p.imagen, sufijo_precio: p.sufijo_precio })
+        setAgregado(p.producto)
+        window.setTimeout(() => setAgregado(prev => (prev === p.producto ? null : prev)), 1200)
+    }
+
+    const renderPlus = (p: ProductoPublico, variante: "claro" | "oscuro" = "claro") => {
+        const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+        const agotado = !esSinStock && p.stock_total <= 0
+        const listo = agregado === p.producto
+        return (
+            <button
+                type="button"
+                className={`ed-plus ed-plus--${variante}`}
+                disabled={agotado}
+                aria-label={listo ? `${p.producto} agregado al pedido` : `Agregar ${p.producto}`}
+                onClick={e => { e.stopPropagation(); agregarProducto(p) }}
+            >
+                <Icon name={listo ? "Check" : "Plus"} size={18} />
+            </button>
+        )
+    }
+
+    const renderBadge = (p: ProductoPublico) => {
+        const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+        const agotado = !esSinStock && p.stock_total <= 0
+        const ultimas = !esSinStock && p.stock_total > 0 && p.stock_total <= 5 && config.mostrar_stock !== false
+        if (agotado) return <span className="ed-badge ed-badge--agotado">Agotado</span>
+        if (ultimas) return <span className="ed-badge">¡Últimas {p.stock_total}!</span>
+        return null
+    }
+
+    const renderInfo = (p: ProductoPublico, destacada = false) => {
+        const min = minPrecioDisponible(p)
+        const cat = (p.categoria || [])[0] || ""
+        return (
+            <>
+                <span className="ed-card-cat">{destacada ? `${cat} · Destacado` : cat}</span>
+                <h3 className="ed-card-name">{p.producto}</h3>
+                {p.descripcion && <p className="ed-card-desc">{p.descripcion}</p>}
+                <div className="ed-card-foot">
+                    {config.mostrar_precios !== false ? (
+                        <span className="ed-price">
+                            {min.desde && <small>Desde </small>}
+                            {fmtMoneda(min.precio)}
+                        </span>
+                    ) : <span />}
+                    {renderPlus(p, destacada ? "oscuro" : "claro")}
+                </div>
+            </>
+        )
+    }
+
+    const mitadMarquee = categorias.length
+        ? Array.from({ length: Math.max(2, Math.ceil(6 / categorias.length)) }, () => categorias).flat()
+        : []
+    const itemsMarquee = [...mitadMarquee, ...mitadMarquee]
+    const ig = (contacto?.instagram || "").trim().replace(/^@/, "")
+
+    const scrollA = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault()
+        const reduce = typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+    }
+
+    return (
+        <div className="ed-root">
+            <header className="ed-nav">
+                <div className="ed-nav-inner">
+                    <a className="ed-brand" href="#top" onClick={scrollA("top")}>
+                        {config.logo && (
+                            <img className="ed-brand-logo" src={urlFoto(config.logo, 96)} alt="" />
+                        )}
+                        <span>{marca}</span>
+                    </a>
+                    <nav className="ed-nav-links" aria-label="Secciones del catálogo">
+                        <a href="#catalogo" onClick={scrollA("catalogo")}>{esRestaurante ? "Menú" : "Catálogo"}</a>
+                        <a href="#molienda" onClick={scrollA("molienda")}>Tu molienda</a>
+                        <a href="#contacto" onClick={scrollA("contacto")}>Contacto</a>
+                    </nav>
+                    {habilitada && (
+                        <button type="button" className="ed-pedido-pill" onClick={() => setAbierta(true)}>
+                            Mi pedido · {totalItems}
+                        </button>
+                    )}
+                </div>
+            </header>
+
+            <section className="ed-hero" id="top">
+                <div className="ed-hero-grid">
+                    <div className="ed-hero-copy">
+                        <p className="ed-eyebrow ed-mono">
+                            {marca} · {nombre} · {productos.length} productos
+                        </p>
+                        <h1 className="ed-hero-title">
+                            {palabrasTitulo.map((palabra, i) => (
+                                <span
+                                    key={`${palabra}-${i}`}
+                                    className={i === palabrasTitulo.length - 1 && palabrasTitulo.length > 1 ? "ed-acento" : undefined}
+                                >
+                                    {palabra}
+                                </span>
+                            ))}
+                        </h1>
+                        {config.subtitulo && <p className="ed-hero-sub">{config.subtitulo}</p>}
+                        <a className="ed-cta" href="#catalogo" onClick={scrollA("catalogo")}>
+                            Explorar el {nombre} ↓
+                        </a>
+                    </div>
+                    <figure className="ed-hero-figura">
+                        {heroImagen && (
+                            <div className="ed-hero-img-wrap">
+                                <img src={heroImagen} alt={heroProducto?.producto || tituloVisible} />
+                            </div>
+                        )}
+                        {heroCaption && (
+                            <figcaption className="ed-mono">
+                                <span>{heroCaption}</span>
+                                <span>{productos.length} productos</span>
+                            </figcaption>
+                        )}
+                    </figure>
+                </div>
+            </section>
+
+            {categorias.length > 0 && (
+                <div className="ed-marquee" aria-hidden="true">
+                    <div className="ed-marquee-track">
+                        {itemsMarquee.map((cat, i) => (
+                            <span key={`${cat}-${i}`} className="ed-marquee-item">
+                                {cat} <b>▲</b>
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <section className="ed-cosecha" id="catalogo">
+                <div className="ed-cosecha-head">
+                    <h2>La cosecha</h2>
+                    <label className="ed-buscador">
+                        <span className="ed-mono">{t("view.buscar_placeholder")}</span>
+                        <input
+                            type="search"
+                            value={busqueda}
+                            onChange={e => setBusqueda(e.target.value)}
+                            placeholder={t("view.buscar_placeholder")}
+                            aria-label={t("view.buscar_placeholder")}
+                        />
+                    </label>
+                </div>
+
+                {categorias.length > 1 && (
+                    <div className="ed-chips" role="group" aria-label={t("view.categorias_del", { nombre: esRestaurante ? "menú" : "catálogo" })}>
+                        {["Todas", ...categorias].map(cat => (
+                            <button
+                                key={cat}
+                                type="button"
+                                className={`ed-chip${catFiltro === cat ? " is-active" : ""}`}
+                                aria-pressed={catFiltro === cat}
+                                onClick={() => setCatFiltro(cat)}
+                            >
+                                {cat === "Todas" ? t("comun.todas") : cat}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {filtrados.length === 0 ? (
+                    <p className="ed-empty">No hay productos que coincidan con tu búsqueda.</p>
+                ) : (
+                    <div className="ed-grid">
+                        {destacado && (
+                            <article
+                                className="ed-card ed-card--destacada"
+                                onClick={() => onAbrirProducto?.(destacado)}
+                            >
+                                <div className="ed-card-foto">
+                                    {tieneFoto(destacado) ? (
+                                        <img
+                                            src={urlFoto(destacado.imagen, 900)}
+                                            alt={destacado.producto}
+                                            loading="eager"
+                                        />
+                                    ) : (
+                                        <div className="ed-foto-vacia"><Icon name="Package" size={40} /></div>
+                                    )}
+                                    {renderBadge(destacado)}
+                                </div>
+                                <div className="ed-card-body">
+                                    {renderInfo(destacado, true)}
+                                </div>
+                            </article>
+                        )}
+                        {resto.map(p => (
+                            <article
+                                key={p.producto}
+                                className="ed-card"
+                                onClick={() => onAbrirProducto?.(p)}
+                            >
+                                <div className="ed-card-foto">
+                                    {tieneFoto(p) ? (
+                                        <img src={urlFoto(p.imagen, 600)} alt={p.producto} loading="lazy" />
+                                    ) : (
+                                        <div className="ed-foto-vacia"><Icon name="Package" size={36} /></div>
+                                    )}
+                                    {renderBadge(p)}
+                                </div>
+                                <div className="ed-card-body">
+                                    {renderInfo(p)}
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            <section className="ed-molienda" id="molienda">
+                <h2>¿Cómo lo preparas?</h2>
+                <div className="ed-molienda-grid">
+                    <div className="ed-metodos" role="tablist" aria-label="Métodos de preparación">
+                        {METODOS.map(m => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={metodoActivo === m.id}
+                                className={`ed-metodo${metodoActivo === m.id ? " is-active" : ""}`}
+                                onClick={() => setMetodoActivo(m.id)}
+                            >
+                                {m.nombre}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="ed-molienda-panel" role="tabpanel">
+                        <span className="ed-mono">Molienda recomendada</span>
+                        <div className="ed-molidas">
+                            {MOLIDAS.map(m => (
+                                <span
+                                    key={m}
+                                    className={metodo.molidas.includes(m) ? "is-active" : undefined}
+                                >
+                                    {m}
+                                </span>
+                            ))}
+                        </div>
+                        <p>{metodo.desc}</p>
+                    </div>
+                </div>
+            </section>
+
+            <footer className="ed-footer" id="contacto">
+                <div className="ed-pedido">
+                    <p>
+                        {habilitada
+                            ? "Arma tu pedido y envíalo por WhatsApp."
+                            : "Escríbenos para hacer tu pedido."}
+                    </p>
+                    <div className="ed-pedido-actions">
+                        {habilitada && (
+                            <button type="button" className="ed-cta" onClick={() => setAbierta(true)}>
+                                Enviar pedido ({totalItems})
+                            </button>
+                        )}
+                        {ig && (
+                            <a
+                                className="ed-social ed-mono"
+                                href={`https://instagram.com/${encodeURIComponent(ig)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Instagram
+                            </a>
+                        )}
+                    </div>
+                </div>
+                <div className="ed-footer-bottom">
+                    <span className="ed-footer-brand">{marca}</span>
+                    <span className="ed-mono">{nombre} · {config.empresa || tituloVisible}</span>
+                </div>
+            </footer>
+        </div>
+    )
+}

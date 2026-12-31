@@ -28,7 +28,7 @@ export const TEMAS_INFO: TemaGestorInfo[] = [
     { clave: "cottonCandy", nombre: "Cotton Candy", gradiente: "linear-gradient(135deg, #f472b6 0%, #7dd3fc 100%)" },
     { clave: "blackGrill", nombre: "Black Grill", gradiente: "linear-gradient(135deg, #1b1b1b 0%, #3b3b3b 100%)" },
     { clave: "dorado-ladrillo", nombre: "Dorado sobre Ladrillo", gradiente: "linear-gradient(135deg, #0a0908 0%, #c9973f 100%)" },
-    { clave: "coffe-brown", nombre: "Coffe brown", gradiente: "linear-gradient(135deg, #35221a 0%, #784d3b 100%)" },
+    { clave: "coffe-brown", nombre: "Coffe brown", gradiente: "linear-gradient(135deg, #170e0a 0%, #ff7a4d 100%)" },
 ];
 
 /** Nombre legible de un tema del gestor a partir de su clave guardada. */

@@ -27,6 +27,7 @@ import SlidingPills from "@/components/ui/SlidingPills"
 import CatalogoGridClasico from "@/components/CatalogoGridClasico"
 import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
+import CatalogoEditorial from "@/components/CatalogoEditorial"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
 import BotonIdiomas from "@/components/catalogo/BotonIdiomas"
@@ -935,6 +936,55 @@ export default function CatalogoView({
             </button>
         </Fragment>
     )
+
+    // La plantilla Editorial es full-page: pinta su propio nav, hero, secciones
+    // y footer; conserva loader, idioma, modal de producto y canasta.
+    if (config.template === "editorial") {
+        return (
+            <ProveedorIdiomaCatalogo value={valorIdioma}>
+            <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
+                <div
+                    ref={contenedorRef}
+                    className="cat-raiz cat-editorial"
+                    aria-hidden={loaderVisible || undefined}
+                    style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, position: "relative", isolation: "isolate" }}
+                >
+                    <BotonIdiomas />
+                    <CatalogoEditorial
+                        slug={slug}
+                        config={config}
+                        giro={giro}
+                        productos={datos.productos}
+                        ordenCategorias={datos.orden_categorias}
+                        categoriasPadre={datos.categorias_padre}
+                        categoriasMeta={datos.categorias_meta}
+                        contacto={datos.contacto}
+                        onAbrirProducto={setProductoActivo}
+                    />
+                    {productoActivo && (
+                        <CatalogoModalProducto
+                            key={productoActivo.producto}
+                            producto={productoActivo}
+                            config={config}
+                            tema={tema}
+                            giro={giro}
+                            onClose={cerrarProducto}
+                            listaNavegable={datos.productos}
+                            onNavegar={setProductoActivo}
+                        />
+                    )}
+                </div>
+                {loaderVisible && (
+                    <PantallaCargaCatalogo
+                        valor={progresoCarga}
+                        etiqueta={etiquetaCarga}
+                        saliendo={loaderSaliendo}
+                    />
+                )}
+            </CanastaCatalogoProvider>
+            </ProveedorIdiomaCatalogo>
+        )
+    }
 
     return (
         <ProveedorIdiomaCatalogo value={valorIdioma}>

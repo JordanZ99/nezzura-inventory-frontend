@@ -15,6 +15,7 @@ const TEMPLATES_OPTS = [
     { value: "grid-card", label: "Grid Card", icon: "NotebookText", desc: "Cards agrupadas por categorías. Ideal para restaurantes." },
     { value: "menu", label: "Menú", icon: "BookOpen", desc: "Carta sin imágenes: secciones, descripción y precio." },
     { value: "menu-fotos", label: "Menú con fotos", icon: "Images", desc: "Carta índice con miniaturas 3:4 en los platillos que tienen foto." },
+    { value: "editorial", label: "Editorial", icon: "Newspaper", desc: "Portada oscura con titulares gigantes, mosaico editorial y guía de preparación." },
 ]
 
 const TEMAS_OPTS = [
@@ -26,7 +27,7 @@ const TEMAS_OPTS = [
     { key: "cottonCandy", label: "Cotton Candy", colors: ["#f472b6", "#7dd3fc"] },
     { key: "blackGrill", label: "Black Grill", colors: ["#1b1b1b", "#3b3b3b"] },
     { key: "dorado-ladrillo", label: "Dorado sobre Ladrillo", colors: ["#0a0908", "#c9973f"] },
-    { key: "coffe-brown", label: "Coffe brown", colors: ["#35221a", "#fcf3ed"] },
+    { key: "coffe-brown", label: "Coffe brown", colors: ["#170e0a", "#ff7a4d"] },
 ]
 
 interface Props extends PropsSeccionConfig {

@@ -33,6 +33,7 @@ import {
     SUBTITULO_CATALOGO_DEMO,
     TEMA_CATALOGO_DEMO,
     TITULO_CATALOGO_DEMO,
+    TITULO_EDITORIAL_DEMO,
 } from "./constantes"
 import type {
     CatalogoConfigPublico,
@@ -41,15 +42,15 @@ import type {
     RespuestaCatalogo,
 } from "@/types"
 
-export { TEMA_CATALOGO_DEMO, TITULO_CATALOGO_DEMO, SUBTITULO_CATALOGO_DEMO }
+export { TEMA_CATALOGO_DEMO, TITULO_CATALOGO_DEMO, SUBTITULO_CATALOGO_DEMO, TITULO_EDITORIAL_DEMO }
 export { configCatalogoDemoEditable } from "./catalogo-editable"
 
 /** Config pública de la demo: defaults del backend + identidad ficticia. */
 function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
     const base: CatalogoConfigPublico = {
         tema: TEMA_CATALOGO_DEMO,
-        template: "grid-clasico",
-        titulo: TITULO_CATALOGO_DEMO,
+        template: "editorial",
+        titulo: TITULO_EDITORIAL_DEMO,
         subtitulo: SUBTITULO_CATALOGO_DEMO,
         // Fraunces: serif editorial cálida para nombres, precios y títulos del
         // catálogo demo (el cuerpo sigue en la sans neutra del catálogo).
@@ -82,7 +83,7 @@ function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
         hero_color: "",
         hero_opacidad: 40,
         hero_layout: {},
-        canasta_activada: false,
+        canasta_activada: true,
         canasta_destino: "whatsapp",
         canasta_mensaje: "",
         seccion_destacada: "",

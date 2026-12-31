@@ -14,7 +14,7 @@ import type { PerfilLocal } from "../db"
 import {
     SUBTITULO_CATALOGO_DEMO,
     TEMA_CATALOGO_DEMO,
-    TITULO_CATALOGO_DEMO,
+    TITULO_EDITORIAL_DEMO,
 } from "./constantes"
 
 export function configCatalogoDemoEditable(
@@ -26,8 +26,8 @@ export function configCatalogoDemoEditable(
         slug: "demo",
         activo: false,
         tema: TEMA_CATALOGO_DEMO,
-        template: "grid-clasico",
-        titulo: TITULO_CATALOGO_DEMO,
+        template: "editorial",
+        titulo: TITULO_EDITORIAL_DEMO,
         subtitulo: SUBTITULO_CATALOGO_DEMO,
         fuente: "fraunces",
         mostrar_precios: true,
@@ -56,7 +56,7 @@ export function configCatalogoDemoEditable(
         hero_color: "",
         hero_opacidad: 40,
         hero_layout: {},
-        canasta_activada: false,
+        canasta_activada: true,
         canasta_destino: "whatsapp",
         canasta_mensaje: "",
         seccion_destacada: "",
