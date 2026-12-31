@@ -306,6 +306,37 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
         }
     }, [onTeclaGlobal])
 
+    // Viewport vivo para que el modal split nunca supere el alto disponible:
+    // una foto vertical ya no empuja el modal más allá de la pantalla y obliga
+    // a hacer scroll exterior. Se recalcula al redimensionar u orientar.
+    const [ventana, setVentana] = useState(() => ({
+        ancho: typeof window !== "undefined" ? window.innerWidth : 1280,
+        alto: typeof window !== "undefined" ? window.innerHeight : 800,
+    }))
+    useEffect(() => {
+        const actualizar = () => setVentana({ ancho: window.innerWidth, alto: window.innerHeight })
+        window.addEventListener("resize", actualizar)
+        window.addEventListener("orientationchange", actualizar)
+        return () => {
+            window.removeEventListener("resize", actualizar)
+            window.removeEventListener("orientationchange", actualizar)
+        }
+    }, [])
+
+    // Geometría del modal de escritorio: la foto conserva su relación natural
+    // pero se reduce si su alto excede el máximo visible; el modal se estrecha
+    // con ella para que foto + info quepan completos sin scrollbar exterior.
+    // El panel de info conserva ~45% (con mínimo legible) y hace scroll solo
+    // por dentro si el contenido es más alto que la foto.
+    const altoMaxModal = Math.max(320, Math.min(ventana.alto * 0.88, ventana.alto - 24))
+    const anchoMaxModal = Math.min(960, Math.max(320, ventana.ancho - 24))
+    const anchoInfo = Math.min(432, Math.max(300, Math.round(anchoMaxModal * 0.45)))
+    const relacionFoto = dimFoto && dimFoto.h > 0 ? dimFoto.w / dimFoto.h : 1
+    const anchoFotoBase = Math.max(200, anchoMaxModal - anchoInfo)
+    const altoFoto = Math.min(anchoFotoBase / relacionFoto, altoMaxModal)
+    const anchoFoto = Math.round(altoFoto * relacionFoto)
+    const anchoModal = Math.min(anchoMaxModal, anchoInfo + anchoFoto)
+
     // ══════════════════════════════════════════════════════════════════════
     // MODAL DE PRODUCTO (escritorio) — port del DishModal de Santa Fé:
     // foto grande a la izquierda (55%, badge de categoría abajo), info a la
@@ -331,7 +362,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                 <style>{`@keyframes cataPop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } } .cata-modal-carrusel::-webkit-scrollbar { display: none; }`}</style>
 
                 {/* Contenedor relativo para las flechas laterales (port SF) */}
-                <div style={{ position: "relative", margin: "auto", width: "100%", maxWidth: 960 }}>
+                <div style={{ position: "relative", margin: "auto", width: "100%", maxWidth: anchoModal }}>
                     {/* Flechas prev/next: navegan entre PLATILLOS de la lista visible */}
                     {(() => {
                         const lista = listaNavegable || []
@@ -390,24 +421,22 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         borderRadius: 16,
                         border: `1px solid ${tema.border}`,
                         boxShadow: "0 25px 60px rgba(0,0,0,0.6)",
-                        maxWidth: 960,
+                        maxWidth: anchoModal,
                         width: "100%",
                         margin: "auto",
-                        maxHeight: "88vh",
-                        overflowY: "auto",
+                        maxHeight: altoMaxModal,
+                        overflow: "hidden",
                         display: "flex",
                         flexDirection: "column",
                         animation: "cataPop 0.22s ease-out",
                     }}
                 >
-                    <div className="sfmc-form-split">
-                    <style>{`.sfmc-form-split { display: flex; flex-direction: column; } @media (min-width: 640px) { .sfmc-form-split { flex-direction: row; } .sfmc-form-info { width: 45%; } }
-/* Foto del modal: cuadrada en móvil y 55% del ancho en escritorio.
-   Estas reglas vivían en CatalogoGridCard.tsx — pero como este modal ahora
-   es el default de TODAS las plantillas, deben declararse aquí: fuera de
-   grid-card el componente de origen no está montado y el CSS no existiría. */
+                    <div className="sfmc-form-split" style={{ maxHeight: altoMaxModal, minHeight: 0 }}>
+                    <style>{`.sfmc-form-split { display: flex; flex-direction: column; } @media (min-width: 640px) { .sfmc-form-split { flex-direction: row; } }
+/* Medidas del modal: el ancho de la foto y del modal se calculan en JS con
+   la relación natural de la imagen y el alto visible para evitar scroll
+   exterior en fotos verticales. Esta regla es solo el fallback inicial. */
 .sfmc-modal-foto { aspect-ratio: 1 / 1; }
-@media (min-width: 640px) { .sfmc-modal-foto { width: 55%; } }
 /* Flechas de FOTO del carrusel: solo se revelan al pasar el cursor por la
    foto (o al enfocarlas con Tab) para saturar menos el modal. El swipe
    táctil sigue funcionando en tabletas sin hover. */
@@ -427,7 +456,8 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             flexShrink: 0,
                             touchAction: "pan-y",
                             alignSelf: "flex-start",
-                            ...(dimFoto ? { aspectRatio: `${dimFoto.w} / ${dimFoto.h}` } : {}),
+                            width: anchoFoto,
+                            height: altoFoto,
                         }}
                         onTouchStart={e => { touchX.current = e.touches[0].clientX }}
                         onTouchEnd={e => {
@@ -578,6 +608,9 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         style={{
                             flex: 1,
                             minWidth: 0,
+                            minHeight: 0,
+                            maxHeight: altoMaxModal,
+                            overflow: "hidden",
                             ...(conFoto ? {} : { width: "100%" }),
                             display: "flex",
                             flexDirection: "column",
@@ -609,7 +642,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                         </div>
 
                         {/* Contenido deslizable */}
-                        <div className="cata-modal-carrusel" style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
+                        <div className="cata-modal-carrusel" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "16px 20px" }}>
                             {/* Variaciones (selector, igual que en el modo IG): primero el
                                 selector para que el precio de abajo refleje la elección */}
                             {variaciones.length > 0 && (
