@@ -6305,8 +6305,11 @@ select.pos-input {
   }
 }
 
-/* Anclas del catálogo: que los títulos no queden bajo la nav fija. */
-.cat-editorial .ed-cosecha,
+/* La sección del catálogo se alinea al top del viewport: su padding superior
+   deja libre la nav fija. Guía y footer mantienen margen para no quedar tapados. */
+.cat-editorial .ed-cosecha {
+  scroll-margin-top: 0;
+}
 .cat-editorial .ed-molienda,
 .cat-editorial .ed-footer {
   scroll-margin-top: 84px;
