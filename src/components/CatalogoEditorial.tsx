@@ -18,6 +18,7 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { normalizarEditorialGuia } from "@/lib/editorial-defaults"
+import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type {
     CategoriaMetaPublica,
     ContactoNegocio,
@@ -113,8 +114,8 @@ export default function CatalogoEditorial({
     const tituloSeccionCatalogo = (config.editorial_titulo_catalogo || "").trim() ||
         (esRestaurante ? "Menú" : "Catálogo")
     const anuncio = (config.anuncio_texto || "").trim()
-    // El marco del producto respeta la relación de imagen elegida en el catálogo.
-    const relacionHero = config.relacion_imagen === "4:5" ? "4 / 5" : "1 / 1"
+    // Toda foto del catálogo (hero, cards y destacada) respeta la relación universal.
+    const relacionCatalogo = relacionImagenCss(config.relacion_imagen)
 
     // Orden real del catálogo (secciones + orden manual) para elegir destacado
     // y para que el mosaico respete la misma secuencia que las demás plantillas.
@@ -355,7 +356,10 @@ export default function CatalogoEditorial({
     }
 
     return (
-        <div className="ed-root">
+        <div
+            className="ed-root"
+            style={{ "--ed-relacion": relacionCatalogo } as React.CSSProperties}
+        >
             <header className={`ed-nav${navVisible ? " is-visible" : ""}`}>
                 <div className="ed-nav-inner">
                     <a className="ed-brand" href="#top" onClick={scrollA("top")}>
@@ -434,7 +438,7 @@ export default function CatalogoEditorial({
                                 <span
                                     className="ed-hero-img-wrap"
                                     key={heroProducto.producto}
-                                    style={{ aspectRatio: relacionHero }}
+                                    style={{ aspectRatio: relacionCatalogo }}
                                 >
                                     {heroImagen ? (
                                         <img

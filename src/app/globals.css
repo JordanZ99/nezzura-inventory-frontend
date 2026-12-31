@@ -6558,7 +6558,7 @@ select.pos-input {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transform-origin: center center;
   animation: ed-hero-zoom 7s ease-out both;
   will-change: transform;
@@ -6734,7 +6734,7 @@ select.pos-input {
 }
 .cat-editorial .ed-card-foto {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: var(--ed-relacion, 1 / 1);
   overflow: hidden;
   background: var(--ed-paper);
   border-bottom: 1px solid var(--ed-line);
@@ -6870,9 +6870,10 @@ select.pos-input {
   color: var(--ed-cream);
 }
 .cat-editorial .ed-card--destacada .ed-card-foto {
-  flex: 1.05;
-  aspect-ratio: auto;
-  min-height: 320px;
+  flex: 0 0 52%;
+  aspect-ratio: var(--ed-relacion, 1 / 1);
+  min-height: 0;
+  align-self: flex-start;
   border-bottom: none;
   border-right: 1px solid color-mix(in srgb, var(--ed-cream) 12%, transparent);
   background: var(--ed-ink-2);
@@ -7139,7 +7140,7 @@ select.pos-input {
   }
   .cat-editorial .ed-card--destacada .ed-card-foto {
     flex: none;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--ed-relacion, 1 / 1);
     min-height: 0;
     border-right: none;
     border-bottom: 1px solid color-mix(in srgb, var(--ed-cream) 12%, transparent);
