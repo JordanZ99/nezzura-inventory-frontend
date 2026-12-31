@@ -58,6 +58,9 @@ export default function CatalogoEditorial({
     // La guía es configurable por tenant; arranca en su primera opción.
     const [metodoActivo, setMetodoActivo] = useState(0)
     const [agregado, setAgregado] = useState<string | null>(null)
+    const [heroIndice, setHeroIndice] = useState(0)
+    const [heroHover, setHeroHover] = useState(false)
+    const [heroFocus, setHeroFocus] = useState(false)
 
     // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
     useEffect(() => {
@@ -104,6 +107,41 @@ export default function CatalogoEditorial({
         return planos.length ? planos : productos
     }, [productos, categoriasPadre, ordenCategorias])
 
+    // Producto del hero: disponibles (servicios/compuestos o con stock), con
+    // foto preferentemente, ordenados por ranking de ventas y luego por el
+    // orden actual del catálogo.
+    const productosHeroe = useMemo(() => {
+        const disponibles = ordenados.filter(p => {
+            const sinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
+            return sinStock || p.stock_total > 0
+        })
+        const conFoto = disponibles.filter(tieneFoto)
+        const candidatos = conFoto.length ? conFoto : disponibles
+        return candidatos
+            .map((p, i) => ({ p, i }))
+            .sort((a, b) => {
+                const ra = a.p.ranking_ventas ?? Number.POSITIVE_INFINITY
+                const rb = b.p.ranking_ventas ?? Number.POSITIVE_INFINITY
+                if (ra !== rb) return ra - rb
+                return a.i - b.i
+            })
+            .map(x => x.p)
+    }, [ordenados])
+
+    const heroPausado = heroHover || heroFocus
+    useEffect(() => {
+        setHeroIndice(0)
+    }, [productosHeroe])
+
+    useEffect(() => {
+        if (productosHeroe.length < 2 || heroPausado) return
+        if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const timer = window.setInterval(() => {
+            setHeroIndice(i => (i + 1) % productosHeroe.length)
+        }, 5000)
+        return () => window.clearInterval(timer)
+    }, [productosHeroe, heroPausado])
+
     const categorias = useMemo(() => {
         if (config.mostrar_categorias === false) return []
         const set = new Set<string>()
@@ -129,17 +167,10 @@ export default function CatalogoEditorial({
         })
     }, [ordenados, busqueda, catFiltro])
 
-    const heroProducto = useMemo(
-        () => ordenados.find(p => tieneFoto(p)) || ordenados[0],
-        [ordenados],
-    )
-    const heroImagen = urlFoto(
-        config.hero_url || config.banner_url || heroProducto?.imagen || config.logo,
-        1200,
-    )
-    const heroCaption = heroProducto
-        ? `${(heroProducto.categoria?.[0] || "catálogo").toUpperCase()} · ${heroProducto.producto.toUpperCase()}`
-        : ""
+    const heroProducto = productosHeroe.length
+        ? productosHeroe[heroIndice % productosHeroe.length]
+        : null
+    const heroImagen = heroProducto ? urlFoto(heroProducto.imagen, 1200) : ""
 
     const destacado = filtrados[0]
     const resto = filtrados.slice(1)
@@ -269,17 +300,33 @@ export default function CatalogoEditorial({
                             Explorar el {nombre} ↓
                         </a>
                     </div>
-                    <figure className="ed-hero-figura">
-                        {heroImagen && (
-                            <div className="ed-hero-img-wrap">
-                                <img src={heroImagen} alt={heroProducto?.producto || fraseHero} />
-                            </div>
-                        )}
-                        {heroCaption && (
-                            <figcaption className="ed-mono">
-                                <span>{heroCaption}</span>
-                                <span>{productos.length} productos</span>
-                            </figcaption>
+                    <figure
+                        className="ed-hero-figura"
+                        onMouseEnter={() => setHeroHover(true)}
+                        onMouseLeave={() => setHeroHover(false)}
+                        onFocus={() => setHeroFocus(true)}
+                        onBlur={e => {
+                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeroFocus(false)
+                        }}
+                    >
+                        {heroProducto && (
+                            <button
+                                type="button"
+                                className="ed-hero-producto"
+                                onClick={() => onAbrirProducto?.(heroProducto)}
+                                aria-label={`Ver producto: ${heroProducto.producto}`}
+                            >
+                                <span className="ed-hero-img-wrap" key={heroProducto.producto}>
+                                    {heroImagen ? (
+                                        <img src={heroImagen} alt={heroProducto.producto} />
+                                    ) : (
+                                        <span className="ed-hero-producto-placeholder" aria-hidden="true">
+                                            <Icon name="Package" size={46} />
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="ed-hero-producto-nombre ed-mono">{heroProducto.producto}</span>
+                            </button>
                         )}
                     </figure>
                 </div>

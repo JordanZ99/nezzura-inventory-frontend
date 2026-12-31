@@ -209,8 +209,10 @@ export interface ProductoPublico {
     /** 'stock' | 'servicio' | 'compuesto' */
     tipo_producto?: string;
     variaciones?: VariacionPublica[];
-    /** Desglose por lote [{precio, stock}] — solo productos SIN variaciones */
+    /** Desglose por lote [{precio, stock}] – solo productos SIN variaciones */
     precios?: { precio: number; stock: number }[];
+    /** Posición ordinal por unidades vendidas activas (1 = más vendido); ausente = sin ventas */
+    ranking_ventas?: number;
 }
 
 /** Config pública que expone el endpoint: CatalogoConfig sin identidad

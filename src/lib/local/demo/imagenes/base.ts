@@ -72,7 +72,7 @@ function placa(textoPlaca: string): string {
 /** Lienzo 400×400 con fondo degradado + halo y Devuelve el data URL. */
 export function construirSVG(e: Escena, etiqueta?: string): string {
     const [c1, c2] = e.fondo
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 400 400">
 <defs>
 <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
 <radialGradient id="halo" cx="50%" cy="44%" r="58%"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>

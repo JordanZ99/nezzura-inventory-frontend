@@ -171,6 +171,14 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
         if (oa === null && ob !== null) return 1
         return a.producto.localeCompare(b.producto, "es")
     })
+    // La demo no ejecuta las ventas simuladas en el catálogo público; usa el
+    // peso de popularidad del seed (el mismo que alimenta la simulación de
+    // ventas) para conservar un ranking coherente de más a menos vendido.
+    const rankingVentasDemo = new Map(
+        [...definiciones]
+            .sort((a, b) => (b.peso || 0) - (a.peso || 0) || a.producto.localeCompare(b.producto, "es"))
+            .map((def, i) => [def.producto, i + 1]),
+    )
 
     for (const def of definiciones) {
         // Solo productos activos, marcados visibles y con al menos una categoría visible.
@@ -212,6 +220,7 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
             categoria: [...def.categorias],
             variaciones,
             precios: variaciones.length ? [] : desglosePorPrecio(lotes),
+            ranking_ventas: rankingVentasDemo.get(def.producto),
         })
     }
 
