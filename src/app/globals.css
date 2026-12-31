@@ -6102,6 +6102,7 @@ select.pos-input {
   --ed-accent-strong: #A23522;
   --ed-moss: #2E1A14;
   --ed-moss-soft: #4A2A20;
+  --ed-topo-acento: #FEED90;
 }
 
 /* Nav: barra amarilla con tinta café (contrasta con el Hero terracota) */
@@ -6135,11 +6136,6 @@ select.pos-input {
 [data-theme="cozyYellow"] .cat-editorial .ed-hero {
   background: #A23522;
   color: #FFFAEC;
-}
-[data-theme="cozyYellow"] .cat-editorial .ed-hero::before {
-  background:
-    radial-gradient(120% 90% at 80% 50%, transparent 0 38%, color-mix(in oklab, #FFFAEC 7%, transparent) 38.5% 39%, transparent 39.5% 48%, color-mix(in oklab, #FFFAEC 6%, transparent) 48.5% 49%, transparent 49.5%),
-    radial-gradient(100% 80% at 10% 10%, color-mix(in oklab, #FEED90 12%, transparent), transparent 60%);
 }
 [data-theme="cozyYellow"] .cat-editorial .ed-eyebrow,
 [data-theme="cozyYellow"] .cat-editorial .ed-hero-sub {
@@ -6446,18 +6442,32 @@ select.pos-input {
   color: var(--ed-cream);
   padding: 40px 24px 48px;
 }
-.cat-editorial .ed-hero::before {
-  content: "";
+/* Fondo topográfico: isolíneas orgánicas estáticas (SVG inline) que salen por
+   todos los bordes; más tenues detrás del texto y más presentes a la derecha. */
+.cat-editorial .ed-hero-topo {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ed-cream);
   pointer-events: none;
-  opacity: 0.5;
-  background:
-    radial-gradient(120% 90% at 80% 50%, transparent 0 38%, color-mix(in srgb, var(--ed-cream) 7%, transparent) 38.5% 39%, transparent 39.5% 48%, color-mix(in srgb, var(--ed-cream) 6%, transparent) 48.5% 49%, transparent 49.5%),
-    radial-gradient(100% 80% at 10% 10%, color-mix(in srgb, var(--ed-accent) 12%, transparent), transparent 60%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, #000 42%, #000 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, #000 42%, #000 100%);
+}
+.cat-editorial .ed-hero-topo-lineas {
+  opacity: 0.08;
+}
+.cat-editorial .ed-hero-topo-indices {
+  opacity: 0.15;
+}
+.cat-editorial .ed-hero-topo-acento {
+  color: var(--ed-topo-acento, var(--ed-accent));
+  opacity: 0.22;
 }
 .cat-editorial .ed-hero-grid {
   position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;

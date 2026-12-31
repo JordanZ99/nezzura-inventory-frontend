@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import HeroTopografia from "@/components/catalogo/HeroTopografia"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
@@ -405,6 +406,7 @@ export default function CatalogoEditorial({
             )}
 
             <section className="ed-hero" id="top" ref={heroRef}>
+                <HeroTopografia />
                 <div className="ed-hero-grid">
                     <div className="ed-hero-copy">
                         <p className="ed-eyebrow ed-mono">
