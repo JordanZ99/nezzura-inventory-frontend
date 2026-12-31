@@ -7160,6 +7160,9 @@ select.pos-input {
    en su propia fila inferior. */
 @media (min-width: 961px) {
   .cat-editorial .ed-hero {
+    /* Mismo top para el eyebrow y la foto; el texto y la foto arrancan juntos */
+    --ed-hero-pad-top: clamp(40px, 9dvh, 72px);
+    padding-top: var(--ed-hero-pad-top);
     padding-left: clamp(24px, 4vw, 64px);
     padding-right: clamp(16px, 2.5vw, 40px);
   }
@@ -7171,15 +7174,15 @@ select.pos-input {
     column-gap: clamp(24px, 3vw, 48px);
     row-gap: 24px;
     align-items: stretch;
-    /* 40 + 48 de padding vertical del hero */
-    min-height: calc(100dvh - 88px);
+    /* padding superior + 48 de padding inferior del hero */
+    min-height: calc(100dvh - var(--ed-hero-pad-top, 40px) - 48px);
   }
   .cat-editorial .ed-hero-copy {
     grid-column: 1;
     grid-row: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-self: stretch;
     min-width: 0;
   }
@@ -7190,8 +7193,8 @@ select.pos-input {
     align-items: flex-start;
   }
   .cat-editorial .ed-hero-producto {
-    /* 202 = padding vertical (88) + fila del CTA (56) + row-gap (24) + caption (34) */
-    width: min(100%, calc(clamp(200px, 100dvh - 202px, 1100px) * var(--ed-relacion-num, 1)));
+    /* altura = 100dvh - padding superior - 48 inferior - CTA (56) - row-gap (24) - caption (34) */
+    width: min(100%, calc(clamp(180px, 100dvh - var(--ed-hero-pad-top, 40px) - 162px, 1100px) * var(--ed-relacion-num, 1)));
     max-width: 100%;
   }
   .cat-editorial .ed-hero .ed-cta {
