@@ -100,6 +100,15 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   optimizar se guardan fuera de git en `tmp-tests/demo-fotos/originales/`.
 - La demo exige un navegador con IndexedDB (modo normal; no en privacidad
   estricta si el navegador lo bloquea).
+- **[TEMPORAL] Cambios de la demo → seed**: en `next dev` (solo localhost), el
+  componente `SyncSeedDemo` montado en `AppShell` vigila las tablas editables
+  (perfil, categorías, productos, variaciones, lotes, recetas) y las POSTea a
+  `/api/demo-seed`; esa ruta escribe `src/lib/local/demo/seed.overrides.json`
+  (hasta 8 MB). `seed.ts` importa ese JSON y `sembrarDemo` + `construirCatalogoDemo`
+  aplican los overrides (productos/categorías/perfil) sobre las definiciones
+  base. En producción la ruta responde 404 y la demo no hace ninguna petición;
+  la build nativa aparta `src/app/api/demo-seed`. Cuando el archivo tiene solo
+  `{ "version": 0 }` todo sale de `DEF_PRODUCTOS`/`CATEGORIAS_DEF`/`PERFIL_DEMO`.
 
 ## Historia: el plan local retirado
 

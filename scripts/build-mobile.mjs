@@ -37,6 +37,8 @@ const A_APARTAR = [
     ["src/app/catalogo/[slug]", "catalogo-slug"],
     ["src/app/catalogo/demo", "catalogo-demo"],
     ["src/app/demo", "app-demo"],
+    // [TEMPORAL] Ruta de desarrollo que escribe la seed desde la demo (no exportable)
+    ["src/app/api/demo-seed", "api-demo-seed"],
 ]
 
 function mover(srcRel, destinoNombre) {

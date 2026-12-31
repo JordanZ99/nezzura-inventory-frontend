@@ -27,6 +27,7 @@ import type {
 import { redondear } from "../repos/utilidades"
 import { dosDigitos, fechaHora, restarDias } from "./fechas"
 import { imagenProductoDemo, imagenVariacionDemo, LOGO_DEMO } from "./imagenes"
+import seedOverrides from "./seed.overrides.json"
 
 /**
  * Versión del CONTENIDO sembrado. Súbela cuando cambie el catálogo o la
@@ -72,6 +73,8 @@ export interface DefVariacion {
     precio: number
     costo: number
     lotes: DefLote[]
+    /** Foto propia de la variación (si difiere de la generada por nombre). */
+    foto?: string
 }
 
 export interface DefReceta {
@@ -99,6 +102,8 @@ export interface DefProducto {
     receta?: DefReceta[]
     /** false = insumo interno (no se publica en el catálogo, pero sí en POS). */
     visible?: boolean
+    /** Imagen propia del producto (si difiere de la generada por nombre). */
+    imagen?: string
 }
 
 export const CATEGORIAS_DEF: string[] = [
@@ -445,8 +450,52 @@ export const PERFIL_DEMO: PerfilLocal = {
     maps: "",
 }
 
+// ============================================================================
+// Overrides temporales guardados desde la demo (seed.overrides.json)
+//
+// La demo (en desarrollo) puede guardar sus cambios de catálogo/productos/
+// perfil en seed.overrides.json mediante /api/demo-seed. `sembrarDemo` y el
+// catálogo de /catalogo/demo aplican esos overrides sobre las definiciones
+// base. Cuando el visitante no tiene overrides (version 0), todo sale de
+// DEF_PRODUCTOS / CATEGORIAS_DEF / PERFIL_DEMO como siempre.
+// ============================================================================
+
+export interface SeedOverridesDemo {
+    version?: number
+    updatedAt?: string
+    perfil?: Partial<PerfilLocal>
+    categorias?: CategoriaLocal[]
+    productos?: DefProducto[]
+}
+
+const OVERRIDES_DEMO = seedOverrides as SeedOverridesDemo
+
+/** Categorías base de la demo cuando no hay overrides. */
+export function categoriasDemoPorDefecto(): CategoriaLocal[] {
+    return CATEGORIAS_DEF.map((nombre, i) => ({
+        id: `demo-cat-${i + 1}`,
+        nombre,
+        slug: nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"),
+        visible_en_catalogo: true,
+        orden: i,
+    }))
+}
+
+export function obtenerPerfilDemo(): PerfilLocal {
+    return { ...PERFIL_DEMO, ...(OVERRIDES_DEMO.perfil || {}) }
+}
+
+export function obtenerCategoriasDemo(): CategoriaLocal[] {
+    return Array.isArray(OVERRIDES_DEMO.categorias) ? OVERRIDES_DEMO.categorias : categoriasDemoPorDefecto()
+}
+
+export function obtenerDefProductosDemo(): DefProducto[] {
+    return Array.isArray(OVERRIDES_DEMO.productos) ? OVERRIDES_DEMO.productos : DEF_PRODUCTOS
+}
+
 export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     const rng = crearRng(0x5eed2026)
+    const defProductos = obtenerDefProductosDemo()
 
     // ── Utilidades de calendario relativo a hoy ──
     const [hy, hm, hd] = hoy.split("-").map(Number)
@@ -461,21 +510,15 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     }
 
     // ── Perfil ──
-    const perfil: PerfilLocal = PERFIL_DEMO
+    const perfil: PerfilLocal = obtenerPerfilDemo()
 
     // ── Categorías ──
-    const categorias: CategoriaLocal[] = CATEGORIAS_DEF.map((nombre, i) => ({
-        id: `demo-cat-${i + 1}`,
-        nombre,
-        slug: nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"),
-        visible_en_catalogo: true,
-        orden: i,
-    }))
+    const categorias: CategoriaLocal[] = obtenerCategoriasDemo().map(c => ({ ...c }))
 
     // ── Variaciones: ids explícitos para que lotes y recetas apunten bien ──
     const variacionIds = new Map<string, number>()
     let sigVarId = 1
-    for (const def of DEF_PRODUCTOS) {
+    for (const def of defProductos) {
         for (const v of def.variaciones ?? []) {
             variacionIds.set(`${def.producto}||${v.nombre}`, sigVarId++)
         }
@@ -523,12 +566,12 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
         return fila
     }
 
-    for (const def of DEF_PRODUCTOS) {
+    for (const def of defProductos) {
         const tipo: TipoProducto = def.tipo ?? "stock"
         productos.push({
             producto: def.producto,
             descripcion: def.descripcion,
-            imagen: imagenProductoDemo(def.producto),
+            imagen: def.imagen || imagenProductoDemo(def.producto),
             estado: "Activo",
             categorias: def.categorias,
             codigo_interno: def.codigo,
@@ -549,7 +592,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
                     producto: def.producto,
                     nombre: v.nombre,
                     precio: v.precio,
-                    foto: imagenVariacionDemo(def.producto, v.nombre),
+                    foto: v.foto || imagenVariacionDemo(def.producto, v.nombre),
                     tamano_cm: null,
                 })
                 for (const lote of v.lotes) agregarLote(def.producto, lote, { id, nombre: v.nombre })

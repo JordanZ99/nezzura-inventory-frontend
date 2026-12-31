@@ -21,12 +21,13 @@
 // ==============================================================================
 
 import {
-    CATEGORIAS_DEF,
-    DEF_PRODUCTOS,
-    PERFIL_DEMO,
+    obtenerCategoriasDemo,
+    obtenerDefProductosDemo,
+    obtenerPerfilDemo,
     type DefLote,
     type DefProducto,
 } from "./seed"
+import type { PerfilLocal } from "../db"
 import { imagenProductoDemo, imagenVariacionDemo } from "./imagenes"
 import type {
     CatalogoConfigPublico,
@@ -45,7 +46,7 @@ export const TITULO_CATALOGO_DEMO = "Tostadora Cumbre (Catálogo Demo)"
 export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorios para preparar en casa"
 
 /** Config pública de la demo: defaults del backend + identidad ficticia. */
-function configDemo(): CatalogoConfigPublico {
+function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
     return {
         tema: TEMA_CATALOGO_DEMO,
         template: "grid-clasico",
@@ -71,8 +72,8 @@ function configDemo(): CatalogoConfigPublico {
         banner_mostrar_redes: true,
         anuncio_texto: "",
         relacion_imagen: "1:1",
-        logo: PERFIL_DEMO.logo,
-        empresa: PERFIL_DEMO.empresa,
+        logo: perfil.logo,
+        empresa: perfil.empresa,
         fondo_url: "",
         fondo_modo: "cover",
         fondo_opacidad: 100,
@@ -91,16 +92,16 @@ function configDemo(): CatalogoConfigPublico {
     }
 }
 
-function contactoDemo(): ContactoNegocio {
+function contactoDemo(perfil: PerfilLocal): ContactoNegocio {
     const limpiar = (v?: string) => (v || "").trim()
     return {
-        telefono: limpiar(PERFIL_DEMO.telefono),
-        correo: limpiar(PERFIL_DEMO.correo),
-        instagram: limpiar(PERFIL_DEMO.instagram),
-        facebook: limpiar(PERFIL_DEMO.facebook),
-        tiktok: limpiar(PERFIL_DEMO.tiktok),
-        sitio_web: limpiar(PERFIL_DEMO.sitio_web),
-        maps: limpiar(PERFIL_DEMO.maps),
+        telefono: limpiar(perfil.telefono),
+        correo: limpiar(perfil.correo),
+        instagram: limpiar(perfil.instagram),
+        facebook: limpiar(perfil.facebook),
+        tiktok: limpiar(perfil.tiktok),
+        sitio_web: limpiar(perfil.sitio_web),
+        maps: limpiar(perfil.maps),
     }
 }
 
@@ -141,12 +142,18 @@ function desglosePorPrecio(lotes: DefLote[]): { precio: number; stock: number }[
 }
 
 export function construirCatalogoDemo(): RespuestaCatalogo {
-    const cfg = configDemo()
-    const categoriasVisibles = new Set(CATEGORIAS_DEF)
+    const perfil = obtenerPerfilDemo()
+    const cfg = configDemo(perfil)
+    // Categorías visibles en el orden guardado (con overrides de la demo).
+    const categoriasOrdenadas = obtenerCategoriasDemo()
+        .filter(c => c.visible_en_catalogo !== false)
+        .slice()
+        .sort((a, b) => ((a.orden ?? 999) - (b.orden ?? 999)) || a.nombre.localeCompare(b.nombre, "es"))
+    const categoriasVisibles = new Set(categoriasOrdenadas.map(c => c.nombre))
     let sigVariacionId = 1
 
     const productos: ProductoPublico[] = []
-    const definiciones = [...DEF_PRODUCTOS].sort((a, b) => a.producto.localeCompare(b.producto, "es"))
+    const definiciones = [...obtenerDefProductosDemo()].sort((a, b) => a.producto.localeCompare(b.producto, "es"))
 
     for (const def of definiciones) {
         // Solo productos marcados visibles y con al menos una categoría visible.
@@ -160,14 +167,14 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
             continue
         }
 
-        const imagen = imagenProductoDemo(def.producto)
+        const imagen = def.imagen || imagenProductoDemo(def.producto)
         const variaciones = (def.variaciones ?? []).map(v => {
             const stockVariacion = v.lotes.reduce((s, l) => s + l.stock, 0)
             return {
                 id: sigVariacionId++,
                 nombre: v.nombre,
                 precio: v.precio,
-                foto: imagenVariacionDemo(def.producto, v.nombre),
+                foto: v.foto || imagenVariacionDemo(def.producto, v.nombre),
                 tamano_cm: null,
                 ...(tipo === "stock" ? { stock: stockVariacion } : {}),
             }
@@ -190,14 +197,27 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
         })
     }
 
+    const nombrePorId = new Map(categoriasOrdenadas.map(c => [c.id, c.nombre]))
+    const categoriasPadre: Record<string, string> = {}
+    for (const c of categoriasOrdenadas) {
+        const padre = c.parent_id ? nombrePorId.get(c.parent_id) || c.padre : c.padre
+        if (padre && padre !== c.nombre) categoriasPadre[c.nombre] = padre
+    }
+    const categoriasMeta: Record<string, { titulo: string; nota: string }> = {}
+    for (const c of categoriasOrdenadas) {
+        if ((c.titulo_publico || "").trim() || (c.nota || "").trim()) {
+            categoriasMeta[c.nombre] = { titulo: c.titulo_publico || "", nota: c.nota || "" }
+        }
+    }
+
     return {
         config: cfg,
         productos,
-        orden_categorias: Object.fromEntries(CATEGORIAS_DEF.map((nombre, i) => [nombre, i])),
-        categorias_meta: {},
-        categorias_padre: {},
-        contacto: contactoDemo(),
-        giro: PERFIL_DEMO.giro || "tienda",
+        orden_categorias: Object.fromEntries(categoriasOrdenadas.map((c, i) => [c.nombre, c.orden ?? i])),
+        categorias_meta: categoriasMeta,
+        categorias_padre: categoriasPadre,
+        contacto: contactoDemo(perfil),
+        giro: perfil.giro || "tienda",
         idiomas: [],
     }
 }

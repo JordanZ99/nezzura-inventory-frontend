@@ -27,6 +27,7 @@ import { rutaDeSeccion, seccionDeRuta } from "@/lib/roles"
 import StorageMeter from "@/components/ui/StorageMeter"
 import TrafficMeter from "@/components/ui/TrafficMeter"
 import MobileBottomNav from "@/components/MobileBottomNav"
+import SyncSeedDemo from "@/components/demo/SyncSeedDemo"
 import { CargandoPantalla } from "@/components/ui/Loader"
 import type { SeccionInterfaz } from "@/types"
 
@@ -457,6 +458,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* ── Bottom Navigation móvil ── */}
             <MobileBottomNav items={nav} pathname={pathname} />
+
+            {/* [TEMPORAL] Guarda los cambios de la demo en la seed (solo next dev) */}
+            {esDemo && <SyncSeedDemo />}
 
         </div>
     )
