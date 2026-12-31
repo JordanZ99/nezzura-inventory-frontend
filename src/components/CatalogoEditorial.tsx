@@ -420,13 +420,11 @@ export default function CatalogoEditorial({
                                 </span>
                             ))}
                         </h1>
-                        <div className="ed-hero-bottom">
-                            {config.subtitulo && <p className="ed-hero-sub">{config.subtitulo}</p>}
-                            <a className="ed-cta" href="#catalogo" onClick={scrollA("catalogo")}>
-                                Explorar el {nombre} ↓
-                            </a>
-                        </div>
+                        {config.subtitulo && <p className="ed-hero-sub">{config.subtitulo}</p>}
                     </div>
+                    <a className="ed-cta" href="#catalogo" onClick={scrollA("catalogo")}>
+                        Explorar el {nombre} ↓
+                    </a>
                     <figure
                         className={`ed-hero-figura${heroPausado ? " is-paused" : ""}`}
                         onMouseEnter={() => setHeroHover(true)}
