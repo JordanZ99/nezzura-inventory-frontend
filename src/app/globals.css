@@ -6765,7 +6765,6 @@ select.pos-input {
   aspect-ratio: var(--ed-relacion, 1 / 1);
   overflow: hidden;
   background: var(--ed-paper);
-  border-bottom: 1px solid var(--ed-line);
 }
 .cat-editorial .ed-card-foto img {
   width: 100%;
@@ -6792,6 +6791,76 @@ select.pos-input {
   gap: 7px;
   padding: 18px 18px 20px;
   min-width: 0;
+}
+/* Tarjetas normales: solo foto. La info va en overlay: al hover/focus en
+   escritorio y siempre visible en pantallas sin hover (táctil). Así la
+   tarjeta mide exactamente lo que su foto y la destacada conserva la misma
+   altura que sus vecinas sea cual sea la relación (1:1, 4:5 o 4:3). */
+.cat-editorial .ed-card-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 60px 16px 16px;
+  color: var(--ed-cream);
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--ed-ink) 94%, transparent) 0%,
+    color-mix(in oklab, var(--ed-ink) 86%, transparent) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.cat-editorial .ed-card:hover .ed-card-overlay,
+.cat-editorial .ed-card:focus-within .ed-card-overlay {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .cat-editorial .ed-card .ed-card-overlay {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-editorial .ed-card-overlay {
+    transform: none;
+    transition: none;
+  }
+}
+.cat-editorial .ed-card-overlay .ed-card-cat {
+  color: var(--ed-cream-soft);
+}
+.cat-editorial .ed-card-overlay .ed-card-name,
+.cat-editorial .ed-card-overlay .ed-price {
+  color: var(--ed-cream);
+}
+.cat-editorial .ed-card-overlay .ed-price small {
+  color: var(--ed-cream-soft);
+}
+.cat-editorial .ed-card-overlay .ed-card-foot {
+  margin-top: 2px;
+  padding-top: 8px;
+}
+.cat-editorial .ed-card-overlay .ed-plus {
+  border-color: var(--ed-cream);
+  color: var(--ed-cream);
+}
+.cat-editorial .ed-card-overlay .ed-plus:hover:not(:disabled) {
+  background: var(--ed-cream);
+  border-color: var(--ed-cream);
+  color: var(--ed-ink);
+}
+.cat-editorial .ed-card-overlay .ed-plus:focus-visible {
+  outline-color: var(--ed-cream);
 }
 .cat-editorial .ed-card-cat {
   font-family: "DM Mono", ui-monospace, monospace;
@@ -6902,7 +6971,10 @@ select.pos-input {
   color: var(--ed-cream);
 }
 .cat-editorial .ed-card--destacada .ed-card-foto {
-  flex: 0 0 52%;
+  /* Ancho exacto de una columna normal (la destacada mide 2 columnas + gap de
+     20px; su caja de contenido son 2W+18 y el borde 1px): así la foto mide
+     igual que la de las tarjetas normales y ambas tarjetas comparten altura. */
+  flex: 0 0 calc(50% - 11px);
   aspect-ratio: var(--ed-relacion, 1 / 1);
   min-height: 0;
   align-self: flex-start;

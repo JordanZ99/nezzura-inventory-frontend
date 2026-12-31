@@ -320,14 +320,14 @@ export default function CatalogoEditorial({
         return null
     }
 
-    const renderInfo = (p: ProductoPublico, destacada = false) => {
+    const renderInfo = (p: ProductoPublico, destacada = false, conDescripcion = true) => {
         const min = minPrecioDisponible(p)
         const cat = (p.categoria || [])[0] || ""
         return (
             <>
                 <span className="ed-card-cat">{destacada ? `${cat} · Destacado` : cat}</span>
                 <h3 className="ed-card-name">{p.producto}</h3>
-                {p.descripcion && <p className="ed-card-desc">{p.descripcion}</p>}
+                {conDescripcion && p.descripcion && <p className="ed-card-desc">{p.descripcion}</p>}
                 <div className="ed-card-foot">
                     {config.mostrar_precios !== false ? (
                         <span className="ed-price">
@@ -558,9 +558,10 @@ export default function CatalogoEditorial({
                                         <div className="ed-foto-vacia"><Icon name="Package" size={36} /></div>
                                     )}
                                     {renderBadge(p)}
-                                </div>
-                                <div className="ed-card-body">
-                                    {renderInfo(p)}
+                                    {/* Info sobre la foto: visible al hover/focus en escritorio y siempre en táctil */}
+                                    <div className="ed-card-overlay">
+                                        {renderInfo(p, false, false)}
+                                    </div>
                                 </div>
                             </article>
                         ))}
