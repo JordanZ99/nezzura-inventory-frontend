@@ -1,3 +1,1136 @@
-﻿{
-  "version": 0
+{
+  "version": 10,
+  "updatedAt": "2026-12-31T07:55:07.393Z",
+  "perfil": {
+    "id": 1,
+    "empresa": "Tostadora Cumbre · Demo",
+    "logo": "/demo/catalogo/seed-logo.jpg",
+    "zona_horaria": "America/Mexico_City",
+    "metodo_pago_default": "efectivo",
+    "gasto_comision_automatico": false,
+    "controlar_inventario": true,
+    "dias_cerrados": [],
+    "clientes_activos": true,
+    "puntos_activos": true,
+    "puntos_valor_punto": 1,
+    "puntos_modo": "por_gasto",
+    "puntos_gasto_monto": 10,
+    "puntos_gasto_pts": 1,
+    "puntos_fijos": null,
+    "modo_precio_sugerido": "antiguo",
+    "giro": "tienda",
+    "modulos": null,
+    "telefono": "999 000 0000",
+    "correo": "hola@tostadoracumbre.demo",
+    "instagram": "tostadora.cumbre.demo",
+    "facebook": "",
+    "tiktok": "",
+    "sitio_web": "",
+    "maps": "",
+    "catalogo_config": {
+      "hero_estilo": "imagen",
+      "banner_url": "/demo/catalogo/seed-banner_url.jpg",
+      "banner_url_movil": "/demo/catalogo/seed-banner_url_movil.jpg"
+    }
+  },
+  "categorias": [
+    {
+      "id": "demo-cat-1",
+      "nombre": "Café de origen",
+      "slug": "cafe-de-origen",
+      "visible_en_catalogo": true,
+      "orden": 0
+    },
+    {
+      "id": "demo-cat-2",
+      "nombre": "Mezclas de la casa",
+      "slug": "mezclas-de-la-casa",
+      "visible_en_catalogo": true,
+      "orden": 1
+    },
+    {
+      "id": "demo-cat-3",
+      "nombre": "Café molido",
+      "slug": "cafe-molido",
+      "visible_en_catalogo": true,
+      "orden": 2
+    },
+    {
+      "id": "demo-cat-4",
+      "nombre": "Cafetería",
+      "slug": "cafeteria",
+      "visible_en_catalogo": true,
+      "orden": 3
+    },
+    {
+      "id": "demo-cat-5",
+      "nombre": "Insumos de barra",
+      "slug": "insumos-de-barra",
+      "visible_en_catalogo": true,
+      "orden": 4
+    },
+    {
+      "id": "demo-cat-6",
+      "nombre": "Métodos y accesorios",
+      "slug": "metodos-y-accesorios",
+      "visible_en_catalogo": true,
+      "orden": 5
+    },
+    {
+      "id": "demo-cat-7",
+      "nombre": "Repostería",
+      "slug": "reposteria",
+      "visible_en_catalogo": true,
+      "orden": 6
+    },
+    {
+      "id": "demo-cat-8",
+      "nombre": "Promociones",
+      "slug": "promociones",
+      "visible_en_catalogo": true,
+      "orden": 7
+    }
+  ],
+  "productos": [
+    {
+      "producto": "Báscula digital 0.1 g",
+      "descripcion": "Báscula de precisión con temporizador para preparar café.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-026",
+      "ubicacion": "Estante accesorios",
+      "peso": 1,
+      "tipo": "stock",
+      "estado": "Inactivo",
+      "lotes": [
+        {
+          "costo": 380,
+          "precio": 690,
+          "stock": 5,
+          "diasAtras": 40
+        }
+      ],
+      "precioVenta": 690,
+      "costoVenta": 380
+    },
+    {
+      "producto": "Brownie de chocolate con café",
+      "descripcion": "Brownie húmedo de chocolate con un toque de espresso.",
+      "categorias": [
+        "Repostería"
+      ],
+      "codigo": "CUM-031",
+      "ubicacion": "Vitrina repostería",
+      "peso": 6,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 14,
+          "precio": 38,
+          "stock": 12,
+          "diasAtras": 2
+        }
+      ],
+      "precioVenta": 38,
+      "costoVenta": 14
+    },
+    {
+      "producto": "Café Chiapas en grano",
+      "descripcion": "Grano de altura de Chiapas, tueste medio. Notas de cacao y nuez.",
+      "categorias": [
+        "Café de origen"
+      ],
+      "codigo": "CUM-001",
+      "ubicacion": "Estante grano tostado",
+      "peso": 6,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 139,
+          "costo": 72.83,
+          "lotes": [
+            {
+              "costo": 72,
+              "precio": 139,
+              "stock": 14,
+              "diasAtras": 40
+            },
+            {
+              "costo": 74,
+              "precio": 139,
+              "stock": 10,
+              "diasAtras": 12
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 249,
+          "costo": 129.75,
+          "lotes": [
+            {
+              "costo": 128,
+              "precio": 249,
+              "stock": 9,
+              "diasAtras": 35
+            },
+            {
+              "costo": 132,
+              "precio": 249,
+              "stock": 7,
+              "diasAtras": 10
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 449,
+          "costo": 234.73,
+          "lotes": [
+            {
+              "costo": 232,
+              "precio": 449,
+              "stock": 6,
+              "diasAtras": 28
+            },
+            {
+              "costo": 238,
+              "precio": 449,
+              "stock": 5,
+              "diasAtras": 8
+            }
+          ]
+        },
+        {
+          "nombre": "5 kg",
+          "precio": 1990,
+          "costo": 1030,
+          "lotes": [
+            {
+              "costo": 1030,
+              "precio": 1990,
+              "stock": 2,
+              "diasAtras": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Café Chiapas molido para olla",
+      "descripcion": "Chiapas molido grueso para olla o cafetera tradicional.",
+      "categorias": [
+        "Café molido"
+      ],
+      "codigo": "CUM-008",
+      "ubicacion": "Estante café molido",
+      "peso": 6,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 239,
+          "costo": 124,
+          "lotes": [
+            {
+              "costo": 124,
+              "precio": 239,
+              "stock": 10,
+              "diasAtras": 28
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 439,
+          "costo": 226,
+          "lotes": [
+            {
+              "costo": 226,
+              "precio": 439,
+              "stock": 6,
+              "diasAtras": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Café Oaxaca en grano",
+      "descripcion": "Grano de Oaxaca de tueste claro. Acidez cítrica y aroma floral.",
+      "categorias": [
+        "Café de origen"
+      ],
+      "codigo": "CUM-003",
+      "ubicacion": "Estante grano tostado",
+      "peso": 5,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 149,
+          "costo": 80,
+          "lotes": [
+            {
+              "costo": 80,
+              "precio": 149,
+              "stock": 11,
+              "diasAtras": 36
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 269,
+          "costo": 142,
+          "lotes": [
+            {
+              "costo": 142,
+              "precio": 269,
+              "stock": 7,
+              "diasAtras": 26
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 489,
+          "costo": 258,
+          "lotes": [
+            {
+              "costo": 258,
+              "precio": 489,
+              "stock": 4,
+              "diasAtras": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Café Veracruz en grano",
+      "descripcion": "Grano de Veracruz, tueste medio-alto. Cuerpo intenso y final dulce.",
+      "categorias": [
+        "Café de origen"
+      ],
+      "codigo": "CUM-002",
+      "ubicacion": "Estante grano tostado",
+      "peso": 6,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 145,
+          "costo": 76.86,
+          "lotes": [
+            {
+              "costo": 76,
+              "precio": 145,
+              "stock": 12,
+              "diasAtras": 38
+            },
+            {
+              "costo": 78,
+              "precio": 145,
+              "stock": 9,
+              "diasAtras": 14
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 259,
+          "costo": 134,
+          "lotes": [
+            {
+              "costo": 134,
+              "precio": 259,
+              "stock": 8,
+              "diasAtras": 30
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 469,
+          "costo": 244,
+          "lotes": [
+            {
+              "costo": 244,
+              "precio": 469,
+              "stock": 5,
+              "diasAtras": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Capuchino",
+      "descripcion": "Espresso con leche vaporizada y espuma cremosa.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-014",
+      "ubicacion": "Barra de cafetería",
+      "peso": 8,
+      "tipo": "compuesto",
+      "costo_servicio": 8.4,
+      "precio_servicio": 78,
+      "receta": [
+        {
+          "material": "Espresso Casa molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        },
+        {
+          "material": "Leche entera 1 L",
+          "cantidad": 0.2
+        }
+      ]
+    },
+    {
+      "producto": "Cold brew 355 ml",
+      "descripcion": "Cold brew infusionado 16 horas, servido con hielo.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-016",
+      "ubicacion": "Barra de cafetería",
+      "peso": 7,
+      "tipo": "compuesto",
+      "costo_servicio": 9.52,
+      "precio_servicio": 68,
+      "receta": [
+        {
+          "material": "Café Chiapas en grano",
+          "variacion": "1 kg",
+          "cantidad": 0.04
+        }
+      ]
+    },
+    {
+      "producto": "Concha de café",
+      "descripcion": "Concha tradicional con costra de café y azúcar.",
+      "categorias": [
+        "Repostería"
+      ],
+      "codigo": "CUM-032",
+      "ubicacion": "Vitrina repostería",
+      "peso": 6,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 8,
+          "precio": 20,
+          "stock": 10,
+          "diasAtras": 2
+        }
+      ],
+      "precioVenta": 20,
+      "costoVenta": 8
+    },
+    {
+      "producto": "Crema para batir 500 ml",
+      "descripcion": "Crema para batir, base de frappes y coberturas.",
+      "categorias": [
+        "Insumos de barra"
+      ],
+      "codigo": "CUM-022",
+      "ubicacion": "Refrigerador barra",
+      "peso": 0,
+      "tipo": "stock",
+      "visible": false,
+      "lotes": [
+        {
+          "costo": 37,
+          "precio": 69,
+          "stock": 10,
+          "diasAtras": 5
+        }
+      ],
+      "precioVenta": 69,
+      "costoVenta": 37
+    },
+    {
+      "producto": "Descafeinado en grano",
+      "descripcion": "Descafeinado por proceso de agua, tueste medio.",
+      "categorias": [
+        "Mezclas de la casa"
+      ],
+      "codigo": "CUM-006",
+      "ubicacion": "Estante grano tostado",
+      "peso": 3,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 155,
+          "costo": 84,
+          "lotes": [
+            {
+              "costo": 84,
+              "precio": 155,
+              "stock": 8,
+              "diasAtras": 30
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 289,
+          "costo": 150,
+          "lotes": [
+            {
+              "costo": 150,
+              "precio": 289,
+              "stock": 5,
+              "diasAtras": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Descafeinado molido",
+      "descripcion": "Descafeinado molido medio para filtro.",
+      "categorias": [
+        "Café molido"
+      ],
+      "codigo": "CUM-011",
+      "ubicacion": "Estante café molido",
+      "peso": 2,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 155,
+          "costo": 84,
+          "lotes": [
+            {
+              "costo": 84,
+              "precio": 155,
+              "stock": 7,
+              "diasAtras": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Dripper V60 cerámico",
+      "descripcion": "Dripper en cerámica tamaño 02. Color blanco.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-024",
+      "ubicacion": "Estante accesorios",
+      "peso": 1.5,
+      "tipo": "stock",
+      "estado": "Inactivo",
+      "lotes": [
+        {
+          "costo": 320,
+          "precio": 590,
+          "stock": 5,
+          "diasAtras": 31
+        }
+      ],
+      "precioVenta": 590,
+      "costoVenta": 320
+    },
+    {
+      "producto": "Espresso Casa molido",
+      "descripcion": "Mezcla Espresso Casa molida fina para máquina o moka.",
+      "categorias": [
+        "Café molido"
+      ],
+      "codigo": "CUM-009",
+      "ubicacion": "Estante café molido",
+      "peso": 7,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 229,
+          "costo": 120,
+          "lotes": [
+            {
+              "costo": 120,
+              "precio": 229,
+              "stock": 9,
+              "diasAtras": 24
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 419,
+          "costo": 216,
+          "lotes": [
+            {
+              "costo": 216,
+              "precio": 419,
+              "stock": 5,
+              "diasAtras": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Espresso doble",
+      "descripcion": "Doble shot de Espresso Casa recién molido.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-012",
+      "ubicacion": "Barra de cafetería",
+      "peso": 10,
+      "tipo": "compuesto",
+      "costo_servicio": 4.8,
+      "precio_servicio": 42,
+      "receta": [
+        {
+          "material": "Espresso Casa molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        }
+      ]
+    },
+    {
+      "producto": "Filtrado del día",
+      "descripcion": "V60 del día preparado con la mezcla Mañana.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-013",
+      "ubicacion": "Barra de cafetería",
+      "peso": 8,
+      "tipo": "compuesto",
+      "costo_servicio": 4.4,
+      "precio_servicio": 55,
+      "receta": [
+        {
+          "material": "Filtro Mañana molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        }
+      ]
+    },
+    {
+      "producto": "Filtro Mañana molido",
+      "descripcion": "Mezcla Mañana molida media para V60, Chemex o prensa francesa.",
+      "categorias": [
+        "Café molido"
+      ],
+      "codigo": "CUM-010",
+      "ubicacion": "Estante café molido",
+      "peso": 5,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 209,
+          "costo": 110,
+          "lotes": [
+            {
+              "costo": 110,
+              "precio": 209,
+              "stock": 8,
+              "diasAtras": 22
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 389,
+          "costo": 202,
+          "lotes": [
+            {
+              "costo": 202,
+              "precio": 389,
+              "stock": 4,
+              "diasAtras": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Filtros V60 (100 piezas)",
+      "descripcion": "Filtros de papel blanco tamaño 02. Bolsa con 100 piezas.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-025",
+      "ubicacion": "Estante accesorios",
+      "peso": 3,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 45,
+          "precio": 95,
+          "stock": 12,
+          "diasAtras": 27
+        }
+      ],
+      "precioVenta": 95,
+      "costoVenta": 45
+    },
+    {
+      "producto": "Frappe de café",
+      "descripcion": "Frappe cremoso de café con leche y un toque de vainilla.",
+      "categorias": [
+        "Cafetería",
+        "Promociones"
+      ],
+      "codigo": "CUM-017",
+      "ubicacion": "Barra de cafetería",
+      "peso": 6,
+      "tipo": "compuesto",
+      "costo_servicio": 13.23,
+      "precio_servicio": 89,
+      "receta": [
+        {
+          "material": "Crema para batir 500 ml",
+          "cantidad": 0.06
+        },
+        {
+          "material": "Espresso Casa molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        },
+        {
+          "material": "Jarabe de vainilla 500 ml",
+          "cantidad": 0.03
+        },
+        {
+          "material": "Leche entera 1 L",
+          "cantidad": 0.2
+        }
+      ]
+    },
+    {
+      "producto": "Frappe de caramelo",
+      "descripcion": "Frappe de café con caramelo y crema batida.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-018",
+      "ubicacion": "Barra de cafetería",
+      "peso": 5,
+      "tipo": "compuesto",
+      "costo_servicio": 14.68,
+      "precio_servicio": 95,
+      "receta": [
+        {
+          "material": "Crema para batir 500 ml",
+          "cantidad": 0.06
+        },
+        {
+          "material": "Espresso Casa molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        },
+        {
+          "material": "Jarabe de caramelo 500 ml",
+          "cantidad": 0.05
+        },
+        {
+          "material": "Leche entera 1 L",
+          "cantidad": 0.2
+        }
+      ]
+    },
+    {
+      "producto": "Galleta de avena y café",
+      "descripcion": "Galleta artesanal de avena con nuez y café molido.",
+      "categorias": [
+        "Repostería",
+        "Promociones"
+      ],
+      "codigo": "CUM-030",
+      "ubicacion": "Vitrina repostería",
+      "peso": 8,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 9,
+          "precio": 22,
+          "stock": 18,
+          "diasAtras": 2
+        }
+      ],
+      "precioVenta": 22,
+      "costoVenta": 9
+    },
+    {
+      "producto": "Geisha de edición limitada",
+      "descripcion": "Micro lote de geisha de altura. Edición limitada de temporada.",
+      "categorias": [
+        "Café de origen"
+      ],
+      "codigo": "CUM-004",
+      "ubicacion": "Vitrina grano raro",
+      "peso": 2,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 205,
+          "precio": 389,
+          "stock": 6,
+          "diasAtras": 16
+        },
+        {
+          "costo": 210,
+          "precio": 389,
+          "stock": 4,
+          "diasAtras": 6
+        }
+      ],
+      "precioVenta": 389,
+      "costoVenta": 210
+    },
+    {
+      "producto": "Jarabe de caramelo 500 ml",
+      "descripcion": "Jarabe de caramelo para frappes y bebidas de temporada.",
+      "categorias": [
+        "Insumos de barra"
+      ],
+      "codigo": "CUM-021",
+      "ubicacion": "Estante barra",
+      "peso": 0,
+      "tipo": "stock",
+      "visible": false,
+      "lotes": [
+        {
+          "costo": 80,
+          "precio": 139,
+          "stock": 7,
+          "diasAtras": 24
+        }
+      ],
+      "precioVenta": 139,
+      "costoVenta": 80
+    },
+    {
+      "producto": "Jarabe de vainilla 500 ml",
+      "descripcion": "Jarabe de vainilla para lattes y frappes.",
+      "categorias": [
+        "Insumos de barra"
+      ],
+      "codigo": "CUM-020",
+      "ubicacion": "Estante barra",
+      "peso": 0,
+      "tipo": "stock",
+      "visible": false,
+      "lotes": [
+        {
+          "costo": 85,
+          "precio": 145,
+          "stock": 8,
+          "diasAtras": 26
+        }
+      ],
+      "precioVenta": 145,
+      "costoVenta": 85
+    },
+    {
+      "producto": "Jarra de vidrio para servir 600 ml",
+      "descripcion": "Jarra de vidrio graduada para servir, ideal para cold brew.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-029",
+      "ubicacion": "Estante accesorios",
+      "peso": 2,
+      "tipo": "stock",
+      "estado": "Inactivo",
+      "lotes": [
+        {
+          "costo": 160,
+          "precio": 310,
+          "stock": 7,
+          "diasAtras": 26
+        }
+      ],
+      "precioVenta": 310,
+      "costoVenta": 160
+    },
+    {
+      "producto": "Latte de vainilla",
+      "descripcion": "Espresso, leche vaporizada y jarabe de vainilla de la casa.",
+      "categorias": [
+        "Cafetería"
+      ],
+      "codigo": "CUM-015",
+      "ubicacion": "Barra de cafetería",
+      "peso": 6,
+      "tipo": "compuesto",
+      "costo_servicio": 12.7,
+      "precio_servicio": 82,
+      "receta": [
+        {
+          "material": "Espresso Casa molido",
+          "variacion": "500 g",
+          "cantidad": 0.04
+        },
+        {
+          "material": "Jarabe de vainilla 500 ml",
+          "cantidad": 0.04
+        },
+        {
+          "material": "Leche entera 1 L",
+          "cantidad": 0.25
+        }
+      ]
+    },
+    {
+      "producto": "Leche entera 1 L",
+      "descripcion": "Leche entera para bebidas de cafetería.",
+      "categorias": [
+        "Insumos de barra"
+      ],
+      "codigo": "CUM-019",
+      "ubicacion": "Refrigerador barra",
+      "peso": 0,
+      "tipo": "stock",
+      "visible": false,
+      "lotes": [
+        {
+          "costo": 17,
+          "precio": 29,
+          "stock": 28,
+          "diasAtras": 4
+        },
+        {
+          "costo": 18,
+          "precio": 29,
+          "stock": 18,
+          "diasAtras": 1
+        }
+      ],
+      "precioVenta": 29,
+      "costoVenta": 18
+    },
+    {
+      "producto": "Mezcla de filtro Mañana en grano",
+      "descripcion": "Blend suave para métodos de filtro. Ideal para empezar el día.",
+      "categorias": [
+        "Mezclas de la casa"
+      ],
+      "codigo": "CUM-007",
+      "ubicacion": "Estante grano tostado",
+      "peso": 5,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 119,
+          "costo": 62,
+          "lotes": [
+            {
+              "costo": 62,
+              "precio": 119,
+              "stock": 14,
+              "diasAtras": 34
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 209,
+          "costo": 110,
+          "lotes": [
+            {
+              "costo": 110,
+              "precio": 209,
+              "stock": 9,
+              "diasAtras": 25
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 389,
+          "costo": 200,
+          "lotes": [
+            {
+              "costo": 200,
+              "precio": 389,
+              "stock": 5,
+              "diasAtras": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Mezcla Espresso Casa en grano",
+      "descripcion": "Blend de la casa para espresso: cuerpo, chocolate y crema estable.",
+      "categorias": [
+        "Mezclas de la casa",
+        "Promociones"
+      ],
+      "codigo": "CUM-005",
+      "ubicacion": "Estante grano tostado",
+      "peso": 6,
+      "tipo": "stock",
+      "variaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 129,
+          "costo": 66.86,
+          "lotes": [
+            {
+              "costo": 66,
+              "precio": 129,
+              "stock": 16,
+              "diasAtras": 42
+            },
+            {
+              "costo": 68,
+              "precio": 129,
+              "stock": 12,
+              "diasAtras": 9
+            }
+          ]
+        },
+        {
+          "nombre": "500 g",
+          "precio": 229,
+          "costo": 119.78,
+          "lotes": [
+            {
+              "costo": 118,
+              "precio": 229,
+              "stock": 10,
+              "diasAtras": 32
+            },
+            {
+              "costo": 122,
+              "precio": 229,
+              "stock": 8,
+              "diasAtras": 7
+            }
+          ]
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 419,
+          "costo": 214,
+          "lotes": [
+            {
+              "costo": 214,
+              "precio": 419,
+              "stock": 6,
+              "diasAtras": 24
+            }
+          ]
+        },
+        {
+          "nombre": "5 kg",
+          "precio": 1850,
+          "costo": 920,
+          "lotes": [
+            {
+              "costo": 920,
+              "precio": 1850,
+              "stock": 2,
+              "diasAtras": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "producto": "Molino manual de café",
+      "descripcion": "Molino manual de cerámica con ajuste de molienda.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-027",
+      "ubicacion": "Estante accesorios",
+      "peso": 1,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 650,
+          "precio": 1190,
+          "stock": 4,
+          "diasAtras": 36
+        }
+      ],
+      "precioVenta": 1190,
+      "costoVenta": 650
+    },
+    {
+      "producto": "Panqué de café y nuez",
+      "descripcion": "Panqué casero de café con nuez. Porción individual.",
+      "categorias": [
+        "Repostería"
+      ],
+      "codigo": "CUM-033",
+      "ubicacion": "Vitrina repostería",
+      "peso": 5,
+      "tipo": "stock",
+      "lotes": [
+        {
+          "costo": 32,
+          "precio": 69,
+          "stock": 8,
+          "diasAtras": 3
+        }
+      ],
+      "precioVenta": 69,
+      "costoVenta": 32
+    },
+    {
+      "producto": "Prensa francesa 1 L",
+      "descripcion": "Prensa francesa de vidrio resistente y filtro de acero inoxidable.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-023",
+      "ubicacion": "Estante accesorios",
+      "peso": 1.5,
+      "tipo": "stock",
+      "estado": "Inactivo",
+      "lotes": [
+        {
+          "costo": 285,
+          "precio": 520,
+          "stock": 6,
+          "diasAtras": 34
+        }
+      ],
+      "precioVenta": 520,
+      "costoVenta": 285
+    },
+    {
+      "producto": "Taza térmica 350 ml",
+      "descripcion": "Taza térmica de doble pared para mantener el café caliente.",
+      "categorias": [
+        "Métodos y accesorios"
+      ],
+      "codigo": "CUM-028",
+      "ubicacion": "Estante accesorios",
+      "peso": 2,
+      "tipo": "stock",
+      "estado": "Inactivo",
+      "lotes": [
+        {
+          "costo": 190,
+          "precio": 360,
+          "stock": 8,
+          "diasAtras": 29
+        }
+      ],
+      "precioVenta": 360,
+      "costoVenta": 190
+    }
+  ]
 }

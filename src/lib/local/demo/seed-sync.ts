@@ -115,6 +115,7 @@ export async function capturarSeedDemo(): Promise<SnapshotSeedDemo | null> {
             }
             if (p.visible_en_catalogo === false) def.visible = false
             if (p.orden_catalogo != null) def.orden_catalogo = p.orden_catalogo
+            if (p.estado === "Inactivo") def.estado = "Inactivo"
 
             if (tipo !== "stock") {
                 def.costo_servicio = p.costo_servicio ?? p.costo ?? base?.costo_servicio ?? 0

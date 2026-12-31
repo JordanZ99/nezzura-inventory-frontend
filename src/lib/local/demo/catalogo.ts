@@ -170,7 +170,8 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
     })
 
     for (const def of definiciones) {
-        // Solo productos marcados visibles y con al menos una categoría visible.
+        // Solo productos activos, marcados visibles y con al menos una categoría visible.
+        if (def.estado === "Inactivo") continue
         if (def.visible === false) continue
         if (def.categorias.length && !def.categorias.some(c => categoriasVisibles.has(c))) continue
 

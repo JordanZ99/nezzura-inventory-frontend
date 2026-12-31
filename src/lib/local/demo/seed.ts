@@ -39,8 +39,9 @@ import seedOverrides from "./seed.overrides.json"
  *   v4 = ilustraciones SVG propias por producto, variación y logo
  *   v5 = cafés en grano con fotos realistas (WebP) en public/demo/productos
  *   v6 = 2 molidos, capuchino, cold brew, báscula, brownie y concha con foto
+ *   v7 = catálogo demo con plantilla Editorial, fotos y estado Inactivo guardados en la seed
  */
-export const DEMO_SEED_VERSION = 6
+export const DEMO_SEED_VERSION = 7
 
 // ============================================================================
 // PRNG determinista (mulberry32)
@@ -106,6 +107,8 @@ export interface DefProducto {
     imagen?: string
     /** Orden manual del catálogo (null/undefined = alfabético). */
     orden_catalogo?: number | null
+    /** Estado del producto en la demo (Inactivo = oculto de POS/inventario). */
+    estado?: "Activo" | "Inactivo"
 }
 
 export const CATEGORIAS_DEF: string[] = [
@@ -574,7 +577,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
             producto: def.producto,
             descripcion: def.descripcion,
             imagen: def.imagen || imagenProductoDemo(def.producto),
-            estado: "Activo",
+            estado: def.estado === "Inactivo" ? "Inactivo" : "Activo",
             categorias: def.categorias,
             codigo_interno: def.codigo,
             ubicacion: def.ubicacion,
