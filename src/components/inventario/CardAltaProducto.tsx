@@ -48,10 +48,10 @@ export default function CardAltaProducto({
     const { nombreMin } = useNombreCatalogo()
     return (
         <div className="card fade-up md:flex-1" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
-            <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>Dar de alta producto</h2>
+            <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>Dar de alta producto</h2>
             {/* Tipo de producto: stock, servicio (sin stock) o compuesto (receta) */}
             <div>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tipo de producto</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tipo de producto</label>
                 <div style={{ display: "flex", gap: 8 }}>
                     <button
                         type="button"
@@ -59,8 +59,8 @@ export default function CardAltaProducto({
                         style={{
                             flex: 1, padding: "10px 12px", borderRadius: 12, border: "none", cursor: "pointer",
                             fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
-                            background: form.tipo_producto === "stock" ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: form.tipo_producto === "stock" ? "#fff" : "var(--text-main)",
+                            background: form.tipo_producto === "stock" ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: form.tipo_producto === "stock" ? "var(--text-on-brand)" : "var(--text-primary)",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             flexDirection: esMovil ? "column" : "row", gap: esMovil ? 4 : 6,
                         }}
@@ -73,8 +73,8 @@ export default function CardAltaProducto({
                         style={{
                             flex: 1, padding: "10px 12px", borderRadius: 12, border: "none", cursor: "pointer",
                             fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
-                            background: form.tipo_producto === "servicio" ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: form.tipo_producto === "servicio" ? "#fff" : "var(--text-main)",
+                            background: form.tipo_producto === "servicio" ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: form.tipo_producto === "servicio" ? "var(--text-on-brand)" : "var(--text-primary)",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             flexDirection: esMovil ? "column" : "row", gap: esMovil ? 4 : 6,
                         }}
@@ -87,8 +87,8 @@ export default function CardAltaProducto({
                         style={{
                             flex: 1, padding: "10px 12px", borderRadius: 12, border: "none", cursor: "pointer",
                             fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
-                            background: form.tipo_producto === "compuesto" ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: form.tipo_producto === "compuesto" ? "#fff" : "var(--text-main)",
+                            background: form.tipo_producto === "compuesto" ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: form.tipo_producto === "compuesto" ? "var(--text-on-brand)" : "var(--text-primary)",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             flexDirection: esMovil ? "column" : "row", gap: esMovil ? 4 : 6,
                         }}
@@ -96,7 +96,7 @@ export default function CardAltaProducto({
                         <Icon name="Hamburger" size={16} /> Compuesto (receta)
                     </button>
                 </div>
-                <p style={{ fontSize: "0.66rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
+                <p style={{ fontSize: "0.66rem", color: "var(--text-secondary)", margin: "6px 0 0" }}>
                     {form.tipo_producto === "servicio"
                         ? "Se vende sin límite de inventario (ej. corte de cabello, consulta, lavado de auto)."
                         : form.tipo_producto === "compuesto"
@@ -112,7 +112,7 @@ export default function CardAltaProducto({
                 <Input label="Ubicación" value={form.ubicacion} onChange={e => setForm(p => ({ ...p, ubicacion: e.target.value }))} />
             </div>
             <div>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Categorías</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Categorías</label>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {/* Chips de categorías existentes */}
                     {categoriasExistentes.map(cat => {
@@ -127,8 +127,8 @@ export default function CardAltaProducto({
                                         : [...f.categoria, cat]
                                 }))}
                                 style={{
-                                    background: activa ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: activa ? "#fff" : "var(--primary-text)",
+                                    background: activa ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: activa ? "var(--text-on-brand)" : "var(--primary-text)",
                                     border: "none", borderRadius: 12,
                                     padding: "4px 10px", fontSize: "0.65rem", fontWeight: 700,
                                     cursor: "pointer", transition: "all 0.15s"
@@ -151,19 +151,19 @@ export default function CardAltaProducto({
                             flex: 1,
                             padding: "6px 10px",
                             borderRadius: 10,
-                            border: "1px solid var(--border-primary)",
+                            border: "1px solid var(--border-default)",
                             fontSize: "0.78rem",
                             outline: "none",
-                            background: "var(--bg-card2)",
-                            color: "var(--text-main)"
+                            background: "var(--surface-sunken)",
+                            color: "var(--text-primary)"
                         }}
                     />
                     <button
                         onClick={agregarCategoria}
                         disabled={!nuevaCategoria.trim()}
                         style={{
-                            background: nuevaCategoria.trim() ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: nuevaCategoria.trim() ? "#fff" : "var(--text-muted)",
+                            background: nuevaCategoria.trim() ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: nuevaCategoria.trim() ? "var(--text-on-brand)" : "var(--text-secondary)",
                             border: "none", borderRadius: 10,
                             padding: "6px 14px", fontWeight: 700, fontSize: "0.8rem",
                             cursor: nuevaCategoria.trim() ? "pointer" : "not-allowed",
@@ -199,18 +199,18 @@ export default function CardAltaProducto({
                 )}
             </div>
             {form.tipo_producto === "compuesto" && (
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
+                <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
                     <Icon name="Lightbulb" size={14} /> El costo real se calcula en vivo al vender (según el costo de los ingredientes). Puedes añadirlos aquí abajo o después, en "Editar Prod.".
                 </p>
             )}
             {/* Toggle "¿tiene variaciones?": abajo de cantidad/costo/precio y
                 arriba de la visibilidad en catálogo. Al activarlo se oculta la
                 cantidad general y se despliega la config de variaciones. */}
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--bg-card2)", borderRadius: 12, padding: "10px 14px", flexWrap: "wrap" }}>
-                <Icon name="Layers" size={18} color={altaConVariaciones ? "var(--primary-mid)" : "var(--text-muted)"} />
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface-sunken)", borderRadius: 12, padding: "10px 14px", flexWrap: "wrap" }}>
+                <Icon name="Layers" size={18} color={altaConVariaciones ? "var(--text-accent)" : "var(--text-secondary)"} />
                 <div style={{ flex: 1, minWidth: 180 }}>
-                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>¿Este producto tiene variaciones?</p>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>¿Este producto tiene variaciones?</p>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)" }}>
                         Presentaciones con precio propio (ej. S/M/L, Sencilla/Doble). Cada variación lleva su propio stock, costo y precio.
                     </p>
                 </div>
@@ -225,8 +225,8 @@ export default function CardAltaProducto({
                     style={{
                         padding: "6px 16px", borderRadius: 14, border: "none", cursor: "pointer",
                         fontWeight: 700, fontSize: "0.75rem", transition: "all 0.15s",
-                        background: altaConVariaciones ? "var(--primary-mid)" : "var(--bg-card)",
-                        color: altaConVariaciones ? "#fff" : "var(--text-main)",
+                        background: altaConVariaciones ? "var(--accent-fill)" : "var(--surface-card)",
+                        color: altaConVariaciones ? "var(--text-on-brand)" : "var(--text-primary)",
                         boxShadow: altaConVariaciones ? "0 2px 8px rgba(0,0,0,0.15)" : "none",
                     }}
                 >
@@ -237,7 +237,7 @@ export default function CardAltaProducto({
             {/* Visible en catálogo: por defecto activo, para que un ingrediente
                 (material de compuestos) no aparezca accidentalmente en el catálogo */}
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>Visible en {nombreMin}</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8 }}>Visible en {nombreMin}</label>
                 <select
                     className="input-primary"
                     value={form.visible_en_catalogo ? "true" : "false"}
@@ -288,11 +288,11 @@ export default function CardAltaProducto({
                 />
             )}
             <div>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Unidad de venta</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Unidad de venta</label>
                 <SelectorSufijoPrecio value={form.sufijo_precio} onChange={v => setForm(p => ({ ...p, sufijo_precio: v }))} fraccionable={form.fraccionable} onFraccionableChange={v => setForm(p => ({ ...p, fraccionable: v }))} />
             </div>
             <div>
-                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tamaño en cm (opcional - se muestra como pill en el {nombreMin})</label>
+                <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8, display: "block", marginBottom: 8 }}>Tamaño en cm (opcional - se muestra como pill en el {nombreMin})</label>
                 <input
                     type="number"
                     min={0}

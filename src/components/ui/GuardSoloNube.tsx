@@ -38,14 +38,14 @@ export function GuardSoloNube({ titulo, children }: Props) {
                 alignItems: "center",
                 justifyContent: "center",
                 padding: 24,
-                background: "var(--bg-app)",
+                background: "var(--surface-page)",
             }}>
                 <div className="card fade-up" style={{ maxWidth: 460, padding: "28px 26px", textAlign: "center" }}>
-                    <Icon name="Lock" size={30} color="var(--text-muted)" />
-                    <h1 style={{ margin: "10px 0 6px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <Icon name="Lock" size={30} color="var(--text-secondary)" />
+                    <h1 style={{ margin: "10px 0 6px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         {titulo} solo está disponible en la nube
                     </h1>
-                    <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+                    <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
                         En Modo Local y en la cuenta demo los datos viven solo en este
                         dispositivo y no hay servidor al que consultar. Esta sección se
                         activa cuando la cuenta está conectada a la nube.

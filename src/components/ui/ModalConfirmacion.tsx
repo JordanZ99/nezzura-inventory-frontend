@@ -87,7 +87,7 @@ export default function ModalConfirmacion({
                 display: "flex", flexDirection: "column",
                 maxHeight: "calc(100vh - 48px)", overflowY: "auto",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-light)"
+                border: "1px solid var(--border-subtle)"
             }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={{
@@ -98,14 +98,14 @@ export default function ModalConfirmacion({
                         <Icon name={icon as any} size={24} color={iconColor} />
                     </div>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             {titulo}
                         </h3>
                     </div>
                 </div>
 
                 {mensaje && (
-                    <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-main)", lineHeight: 1.5, fontWeight: 500 }}>
+                    <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-primary)", lineHeight: 1.5, fontWeight: 500 }}>
                         {mensaje}
                     </p>
                 )}
@@ -113,7 +113,7 @@ export default function ModalConfirmacion({
                 {contenido}
 
                 {aviso && (
-                    <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {aviso}
                     </p>
                 )}
@@ -121,8 +121,8 @@ export default function ModalConfirmacion({
                 <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
                     <button onClick={onCancelar}
                         style={{
-                            padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                            background: "var(--bg-card2)", color: "var(--text-main)",
+                            padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)",
+                            background: "var(--surface-sunken)", color: "var(--text-primary)",
                             fontWeight: 700, fontSize: "0.82rem", cursor: "pointer",
                             transition: "all 0.15s"
                         }}

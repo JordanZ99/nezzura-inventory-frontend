@@ -53,7 +53,7 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                     label="Ticket promedio con cliente"
                     valor={fmtDinero(stats?.ticket_con_cliente ?? 0)}
                     detalle={`Sin cliente: ${fmtDinero(stats?.ticket_sin_cliente ?? 0)}`}
-                    borde={(stats?.diferencia_ticket ?? 0) >= 0 ? "var(--success-main)" : "var(--error-main)"}
+                    borde={(stats?.diferencia_ticket ?? 0) >= 0 ? "var(--status-success-main)" : "var(--status-error-main)"}
                     ayuda="Ticket promedio de los cobros asociados a un cliente, comparado con los cobros sin cliente en el período."
                 />
                 <CardKpi
@@ -67,7 +67,7 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                     label="Puntos en circulación"
                     valor={`${fmtPuntos(stats?.saldo_puntos ?? 0)} pts`}
                     detalle={`Equivalen a ${fmtDinero(stats?.pasivo_monetario ?? 0)} si se canjean`}
-                    borde="var(--primary-alter)"
+                    borde="var(--border-accent)"
                     ayuda="Saldo de puntos que tus clientes todavía no canjearon. Es un compromiso del negocio: si todos lo canjearan, equivaldría a ese monto en compras."
                 />
                 <CardKpi
@@ -85,14 +85,14 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
             <div className="card" style={{ padding: "16px 20px", marginBottom: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
                     <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>El programa de puntos en el tiempo</h3>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {stats && stats.tickets_total > 0
                             ? `${stats.tickets_identificadas} de ${stats.tickets_total} tickets del período se cobraron con un cliente`
                             : "Sin ventas con cliente en el período"}
                     </span>
                 </div>
                 {serie.length === 0 ? (
-                    <p style={{ margin: 0, textAlign: "center", fontSize: "0.8rem", color: "var(--text-muted)", padding: "12px 0" }}>
+                    <p style={{ margin: 0, textAlign: "center", fontSize: "0.8rem", color: "var(--text-secondary)", padding: "12px 0" }}>
                         Sin actividad de clientes en este período.
                     </p>
                 ) : (
@@ -104,10 +104,10 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                             ]} />
                             <ResponsiveContainer width="100%" height={196}>
                                 <LineChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                                    <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
+                                    <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" vertical={false} />
                                     <XAxis
                                         dataKey="periodo"
-                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                                         tickLine={false}
                                         axisLine={false}
                                         tickMargin={6}
@@ -115,12 +115,12 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                                     />
                                     <YAxis
                                         width={52}
-                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                                         tickLine={false}
                                         axisLine={false}
                                     />
                                     <Tooltip
-                                        cursor={{ stroke: "var(--border-primary)", strokeWidth: 1 }}
+                                        cursor={{ stroke: "var(--border-default)", strokeWidth: 1 }}
                                         content={(props: any) => <TooltipTema {...props} formatter={v => `${fmtEntero(Number(v))} pts`} />}
                                     />
                                     <Line
@@ -159,10 +159,10 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                             ]} />
                             <ResponsiveContainer width="100%" height={196}>
                                 <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                                    <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
+                                    <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" vertical={false} />
                                     <XAxis
                                         dataKey="periodo"
-                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                                         tickLine={false}
                                         axisLine={false}
                                         tickMargin={6}
@@ -170,7 +170,7 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                                     />
                                     <YAxis
                                         width={40}
-                                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                                         tickLine={false}
                                         axisLine={false}
                                     />
@@ -208,32 +208,32 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
             {/* Sala de honor: top clientes del período */}
             <div className="card" style={{ padding: "16px 20px" }}>
                 <h3 style={{ margin: "0 0 8px", fontSize: "0.95rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 6 }}>
-                    <Icon name="Trophy" size={16} color="var(--primary-alter)" />
+                    <Icon name="Trophy" size={16} color="var(--text-accent-alt)" />
                     Tus mejores clientes del período
                 </h3>
                 {(stats?.top_clientes?.length ?? 0) === 0 ? (
-                    <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                         Sin ventas con cliente en el período — aparecerán aquí cuando cobres con un cliente identificado.
                     </p>
                 ) : (
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem", minWidth: 560 }}>
                             <thead>
-                                <tr style={{ background: "var(--bg-card2)" }}>
+                                <tr style={{ background: "var(--surface-sunken)" }}>
                                     {["#", "Cliente", "Compras", "Total gastado", "Saldo", "Última compra"].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "8px 12px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                                        <th key={h} style={{ textAlign: "left", padding: "8px 12px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
                                 {(stats?.top_clientes ?? []).map((t, i) => (
-                                    <tr key={t.id} style={{ borderTop: "1px solid var(--border-primary)" }}>
-                                        <td style={{ padding: "8px 12px", fontWeight: 800, color: i < 3 ? "var(--primary-alter)" : "var(--text-muted)" }}>{i + 1}</td>
+                                    <tr key={t.id} style={{ borderTop: "1px solid var(--border-default)" }}>
+                                        <td style={{ padding: "8px 12px", fontWeight: 800, color: i < 3 ? "var(--text-accent-alt)" : "var(--text-secondary)" }}>{i + 1}</td>
                                         <td style={{ padding: "8px 12px", fontWeight: 800 }}>{t.nombre}</td>
                                         <td style={{ padding: "8px 12px", fontVariantNumeric: "tabular-nums" }}>{t.compras}</td>
                                         <td style={{ padding: "8px 12px", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{fmtDinero(t.total_gastado)}</td>
                                         <td style={{ padding: "8px 12px", fontWeight: 700, whiteSpace: "nowrap" }}>{fmtEntero(t.saldo_puntos)} pts</td>
-                                        <td style={{ padding: "8px 12px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{t.ultima_compra ? fmtFechaNegocio(t.ultima_compra, zona) : "—"}</td>
+                                        <td style={{ padding: "8px 12px", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{t.ultima_compra ? fmtFechaNegocio(t.ultima_compra, zona) : "—"}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -245,15 +245,15 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
             {/* LTV por segmento (absorbido de la antigua sub-pestaña Valor LTV) */}
             <div className="card" style={{ padding: "16px 20px", marginTop: 12 }}>
                 <h3 style={{ margin: "0 0 8px", fontSize: "0.95rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 6 }}>
-                    <Icon name="TrendingUp" size={16} color="var(--primary-alter)" />
+                    <Icon name="TrendingUp" size={16} color="var(--text-accent-alt)" />
                     Valor de vida (LTV) por segmento
                 </h3>
-                <p style={{ margin: "0 0 10px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                    Gasto histórico acumulado de la cartera: <strong style={{ color: "var(--text-main)" }}>{fmtDinero(ltv?.global.gasto_total_historico ?? 0)}</strong>.
+                <p style={{ margin: "0 0 10px", fontSize: "0.78rem", color: "var(--text-secondary)" }}>
+                    Gasto histórico acumulado de la cartera: <strong style={{ color: "var(--text-primary)" }}>{fmtDinero(ltv?.global.gasto_total_historico ?? 0)}</strong>.
                     El LTV estimado de cada cliente también aparece en la columna «Gasto / LTV» y en su ficha.
                 </p>
                 {!ltv || ltv.segmentos.filter(s => s.conteo > 0).length === 0 ? (
-                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                         Aún no hay segmentos con clientes para proyectar.
                     </p>
                 ) : (
@@ -264,13 +264,13 @@ export default function FidelizacionView({ stats, ltv, zona }: Props) {
                                 title={`${s.nombre}: ${s.conteo} clientes · gasto histórico ${fmtDinero(s.gasto_historico)}`}
                                 style={{
                                     padding: "8px 12px", borderRadius: 10, fontSize: "0.78rem", fontWeight: 700,
-                                    background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
+                                    background: "var(--surface-sunken)", border: "1px solid var(--border-default)",
                                     display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap",
                                 }}
                             >
                                 <span>{s.nombre}</span>
-                                <span style={{ color: "var(--primary-dark)" }}>LTV {fmtDinero(s.ltv_promedio)}</span>
-                                <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem" }}>
+                                <span style={{ color: "var(--text-brand)" }}>LTV {fmtDinero(s.ltv_promedio)}</span>
+                                <span style={{ color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.75rem" }}>
                                     · {s.conteo} cliente{s.conteo === 1 ? "" : "s"}
                                 </span>
                             </div>

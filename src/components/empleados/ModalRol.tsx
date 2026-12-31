@@ -151,7 +151,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
             padding: 20,
         }}>
             <div className="fade-up" style={{
-                background: "var(--bg-card)",
+                background: "var(--surface-card)",
                 borderRadius: 20,
                 padding: "28px 24px 24px",
                 maxWidth: 640,
@@ -159,19 +159,19 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                 maxHeight: "calc(100vh - 40px)",
                 overflowY: "auto",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-primary)",
+                border: "1px solid var(--border-default)",
             }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                     {esEdicion ? "Editar rol" : "Nuevo rol"}
                 </h3>
-                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                     Define qué puede hacer este rol, qué secciones ve en el menú (en orden) y dónde aterriza al entrar.
                 </p>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                     <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                         <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                                 Nombre del rol *
                             </label>
                             <input
@@ -187,7 +187,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                             />
                         </div>
                         <div style={{ flex: "0 1 180px", minWidth: 140 }}>
-                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                            <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                                 Clave {esEdicion ? "(fija)" : "(opcional)"}
                             </label>
                             <input
@@ -204,7 +204,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Descripción
                         </label>
                         <textarea
@@ -234,7 +234,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
 
                     {/* ── Permisos funcionales ── */}
                     <div>
-                        <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 6 }}>
+                        <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 6 }}>
                             Permisos del rol
                         </span>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8 }}>
@@ -244,8 +244,8 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                     <label key={p.clave} style={{
                                         display: "flex", alignItems: "flex-start", gap: 8,
                                         padding: "9px 10px", borderRadius: 10, cursor: "pointer",
-                                        border: `1px solid ${activo ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                        background: activo ? "var(--primary-soft)" : "var(--bg-card2)",
+                                        border: `1px solid ${activo ? "var(--border-accent)" : "var(--border-default)"}`,
+                                        background: activo ? "var(--primary-soft)" : "var(--surface-sunken)",
                                     }}>
                                         <input
                                             type="checkbox"
@@ -254,10 +254,10 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                             style={{ marginTop: 2, cursor: "pointer" }}
                                         />
                                         <span style={{ minWidth: 0 }}>
-                                            <span style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                            <span style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                                 {p.nombre}
                                             </span>
-                                            <span style={{ display: "block", fontSize: "0.68rem", color: "var(--text-muted)", lineHeight: 1.35 }}>
+                                            <span style={{ display: "block", fontSize: "0.68rem", color: "var(--text-secondary)", lineHeight: 1.35 }}>
                                                 {p.descripcion}
                                             </span>
                                         </span>
@@ -269,17 +269,17 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
 
                     {/* ── Interfaz ordenada ── */}
                     <div>
-                        <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Secciones visibles en el menú (en orden)
                         </span>
-                        <p style={{ margin: "0 0 8px", fontSize: "0.72rem", color: "var(--text-muted)" }}>
+                        <p style={{ margin: "0 0 8px", fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                             Usa las flechas para cambiar el orden; este es el orden exacto del menú lateral y móvil.
                         </p>
                         {interfaz.length === 0 ? (
                             <p style={{
                                 margin: "0 0 8px", padding: "10px 12px", borderRadius: 10,
-                                background: "var(--bg-card2)", border: "1px dashed var(--border-primary)",
-                                fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600,
+                                background: "var(--surface-sunken)", border: "1px dashed var(--border-default)",
+                                fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600,
                             }}>
                                 Sin secciones: el rol no verá ninguna opción de menú.
                             </p>
@@ -292,16 +292,16 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                         <div key={claveSeccion} style={{
                                             display: "flex", alignItems: "center", gap: 8,
                                             padding: "8px 10px", borderRadius: 10,
-                                            background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
+                                            background: "var(--surface-sunken)", border: "1px solid var(--border-default)",
                                         }}>
                                             <span style={{
                                                 width: 22, height: 22, borderRadius: 6, flexShrink: 0,
                                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                                background: "var(--primary-soft)", color: "var(--primary-dark)",
+                                                background: "var(--primary-soft)", color: "var(--text-brand)",
                                                 fontSize: "0.66rem", fontWeight: 800,
                                             }}>{index + 1}</span>
-                                            <Icon name={def.icono as any} size={16} color="var(--primary-mid)" />
-                                            <span style={{ flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                            <Icon name={def.icono as any} size={16} color="var(--text-accent)" />
+                                            <span style={{ flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                 {def.nombre}
                                             </span>
                                             <button
@@ -310,7 +310,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                                 disabled={index === 0}
                                                 onClick={() => moverSeccion(index, -1)}
                                                 style={{
-                                                    border: "1px solid var(--border-primary)", background: "var(--bg-card)",
+                                                    border: "1px solid var(--border-default)", background: "var(--surface-card)",
                                                     borderRadius: 7, padding: "4px 6px", cursor: index === 0 ? "not-allowed" : "pointer",
                                                     opacity: index === 0 ? 0.35 : 1, display: "flex",
                                                 }}
@@ -323,7 +323,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                                 disabled={index === interfaz.length - 1}
                                                 onClick={() => moverSeccion(index, 1)}
                                                 style={{
-                                                    border: "1px solid var(--border-primary)", background: "var(--bg-card)",
+                                                    border: "1px solid var(--border-default)", background: "var(--surface-card)",
                                                     borderRadius: 7, padding: "4px 6px", cursor: index === interfaz.length - 1 ? "not-allowed" : "pointer",
                                                     opacity: index === interfaz.length - 1 ? 0.35 : 1, display: "flex",
                                                 }}
@@ -356,8 +356,8 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                         style={{
                                             display: "inline-flex", alignItems: "center", gap: 5,
                                             padding: "5px 10px", borderRadius: 999, cursor: "pointer",
-                                            border: "1px dashed var(--border-primary)", background: "var(--bg-card2)",
-                                            color: "var(--text-muted)", fontSize: "0.72rem", fontWeight: 700,
+                                            border: "1px dashed var(--border-default)", background: "var(--surface-sunken)",
+                                            color: "var(--text-secondary)", fontSize: "0.72rem", fontWeight: 700,
                                         }}
                                     >
                                         <Icon name="Plus" size={12} /> {s.nombre}
@@ -369,7 +369,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
 
                     {/* ── Pantalla de inicio ── */}
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Pantalla de inicio
                         </label>
                         <select
@@ -382,7 +382,7 @@ export default function ModalRol({ rol, onGuardar, onCancelar }: Props) {
                                 <option key={i.ruta} value={i.ruta}>{i.nombre}</option>
                             ))}
                         </select>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.7rem", color: "var(--text-secondary)" }}>
                             Al entrar con este rol se abrirá esta pantalla. Si esa sección no está visible en la interfaz, se usará la primera permitida.
                         </p>
                     </div>

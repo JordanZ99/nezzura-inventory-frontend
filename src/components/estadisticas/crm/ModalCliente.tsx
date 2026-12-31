@@ -46,7 +46,7 @@ export default function ModalCliente({
             <h3 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>
                 {editandoId ? "Editar cliente" : "Añadir cliente"}
             </h3>
-            <p style={{ margin: "0 0 16px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+            <p style={{ margin: "0 0 16px", fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                 {editandoId
                     ? `Actualiza los datos de ${editandoNombre}.`
                     : "El nombre es obligatorio; los demás campos según cómo configuraste Mi Negocio."}
@@ -144,7 +144,7 @@ export default function ModalCliente({
             )}
 
             {intentoGuardar && faltantesObligatorios.length > 0 && (
-                <p style={{ margin: "0 0 4px", fontSize: "0.78rem", fontWeight: 700, color: "var(--error-text)", display: "flex", alignItems: "center", gap: 6 }}>
+                <p style={{ margin: "0 0 4px", fontSize: "0.78rem", fontWeight: 700, color: "var(--status-error-text)", display: "flex", alignItems: "center", gap: 6 }}>
                     <Icon name="TriangleAlert" size={14} /> Falta: {faltantesObligatorios.join(", ")}
                 </p>
             )}

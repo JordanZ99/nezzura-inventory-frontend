@@ -40,10 +40,10 @@ export default function FormEditarLotes({
     if (tipoProducto === "servicio") {
         return (
             <div className="card fade-up" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
-                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
-                    <Icon name="Package" size={20} color="var(--primary-mid)" /> Servicio sin inventario
+                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
+                    <Icon name="Package" size={20} color="var(--text-accent)" /> Servicio sin inventario
                 </h2>
-                <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
                     Este es un servicio: no tiene lotes ni stock. Se vende sin límite y no descuenta inventario.
                 </p>
             </div>
@@ -53,10 +53,10 @@ export default function FormEditarLotes({
     if (tipoProducto === "compuesto") {
         return (
             <div className="card fade-up" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
-                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name="Layers" size={20} color="var(--primary-mid)" /> Compuesto sin inventario propio
+                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                    <Icon name="Layers" size={20} color="var(--text-accent)" /> Compuesto sin inventario propio
                 </h2>
-                <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
                     Este producto no tiene lotes: al venderlo, el gestor descuenta automáticamente el stock de los materiales definidos en su receta (ver "Materiales" arriba).
                 </p>
             </div>
@@ -74,22 +74,22 @@ export default function FormEditarLotes({
                         margin: "0 0 4px",
                         fontSize: "1rem",
                         fontWeight: 800,
-                        color: "var(--text-main)",
+                        color: "var(--text-primary)",
                         display: "flex",
                         alignItems: "center",
                         gap: 8,
                     }}
                 >
-                    <Icon name="Package" size={20} color="var(--primary-mid)" />
+                    <Icon name="Package" size={20} color="var(--text-accent)" />
                     Lotes de {prodEditar}
-                    <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)", marginLeft: "auto" }}>
+                    <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)", marginLeft: "auto" }}>
                         {lotesDelProducto.length} lote(s)
                     </span>
                 </h2>
                 <ScrollableTable>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
                         <thead>
-                            <tr style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border-light)" }}>
+                            <tr style={{ color: "var(--text-secondary)", borderBottom: "1px solid var(--border-subtle)" }}>
                                 {["ID", "Variación", "Etiqueta", "Costo unit.", "Precio venta", "Stock", "Margen", ""].map((h) => (
                                     <th
                                         key={h}
@@ -117,11 +117,11 @@ export default function FormEditarLotes({
                                 return (
                                     <tr
                                         key={lote.id_lote}
-                                        style={{ borderBottom: "1px solid var(--border-light)" }}
-                                        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-card2)")}
+                                        style={{ borderBottom: "1px solid var(--border-subtle)" }}
+                                        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-sunken)")}
                                         onMouseLeave={(e) => (e.currentTarget.style.background = "")}
                                     >
-                                        <td style={{ padding: "8px 12px", fontSize: "0.72rem", color: "var(--text-muted)" }}>
+                                        <td style={{ padding: "8px 12px", fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                                             #{lote.id_lote}
                                         </td>
                                         <td style={{ padding: "8px 12px", whiteSpace: "nowrap" }}>
@@ -141,11 +141,11 @@ export default function FormEditarLotes({
                                                     ))}
                                                 </select>
                                             ) : lote.variacion ? (
-                                                <span style={{ fontWeight: 700, color: "var(--primary-dark)" }}>
+                                                <span style={{ fontWeight: 700, color: "var(--text-brand)" }}>
                                                     {lote.variacion}
                                                 </span>
                                             ) : (
-                                                <span style={{ color: "var(--text-muted)" }}>Base</span>
+                                                <span style={{ color: "var(--text-secondary)" }}>Base</span>
                                             )}
                                         </td>
                                         <td style={{ padding: "8px 12px" }}>
@@ -183,7 +183,7 @@ export default function FormEditarLotes({
                                                 fmtMoneda(lote.costo)
                                             )}
                                         </td>
-                                        <td style={{ padding: "8px 12px", fontWeight: 700, color: "var(--text-main)" }}>
+                                        <td style={{ padding: "8px 12px", fontWeight: 700, color: "var(--text-primary)" }}>
                                             {editando ? (
                                                 <input
                                                     type="number"
@@ -246,9 +246,9 @@ export default function FormEditarLotes({
                                                         }}
                                                     >
                                                         {guardando ? (
-                                                            <Icon name="Hourglass" size={16} color="var(--primary-dark)" />
+                                                            <Icon name="Hourglass" size={16} color="var(--text-brand)" />
                                                         ) : (
-                                                            <Icon name="Save" size={16} color="var(--primary-dark)" />
+                                                            <Icon name="Save" size={16} color="var(--text-brand)" />
                                                         )}
                                                     </button>
                                                     <button
@@ -261,10 +261,10 @@ export default function FormEditarLotes({
                                                             border: "none",
                                                             cursor: "pointer",
                                                             padding: 4,
-                                                            color: "var(--text-muted)",
+                                                            color: "var(--text-secondary)",
                                                         }}
                                                     >
-                                                        <Icon name="X" size={16} color="var(--text-muted)" />
+                                                        <Icon name="X" size={16} color="var(--text-secondary)" />
                                                     </button>
                                                 </div>
                                             ) : (
@@ -283,7 +283,7 @@ export default function FormEditarLotes({
                                                         style={{
                                                             background: "none",
                                                             border: "none",
-                                                            color: "var(--primary-mid)",
+                                                            color: "var(--text-accent)",
                                                             fontWeight: 700,
                                                             fontSize: "0.78rem",
                                                             cursor: "pointer",
@@ -320,7 +320,7 @@ export default function FormEditarLotes({
                                         style={{
                                             textAlign: "center",
                                             padding: "24px 12px",
-                                            color: "var(--text-muted)",
+                                            color: "var(--text-secondary)",
                                             fontSize: "0.8rem",
                                         }}
                                     >
@@ -358,7 +358,7 @@ export default function FormEditarLotes({
                             display: "flex",
                             flexDirection: "column",
                             boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                            border: "1px solid var(--border-light)",
+                            border: "1px solid var(--border-subtle)",
                         }}
                     >
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -377,16 +377,16 @@ export default function FormEditarLotes({
                                 <Icon name="TriangleAlert" size={24} color="#ad4955ff" />
                             </div>
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                     Dar de baja lote
                                 </h3>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     #{loteEliminarConfirm}
                                 </p>
                             </div>
                         </div>
 
-                        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-main)", lineHeight: 1.5, fontWeight: 500 }}>
+                        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-primary)", lineHeight: 1.5, fontWeight: 500 }}>
                             ¿Estás seguro de que quieres dar de baja este lote? Esta acción marcará el lote como inactivo y pondrá
                             su stock en 0.
                         </p>
@@ -425,9 +425,9 @@ export default function FormEditarLotes({
                                 style={{
                                     padding: "10px 20px",
                                     borderRadius: 10,
-                                    border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)",
-                                    color: "var(--text-main)",
+                                    border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)",
+                                    color: "var(--text-primary)",
                                     fontWeight: 700,
                                     fontSize: "0.82rem",
                                     cursor: guardando ? "not-allowed" : "pointer",

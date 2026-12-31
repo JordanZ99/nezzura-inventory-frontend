@@ -27,7 +27,7 @@ const fmtFechaCorta = (v: string | null) => {
 }
 
 const AGING: { clave: keyof NonNullable<NonNullable<ReturnType<typeof useResumenCobros>["resumen"]>["aging"]>; etiqueta: string; color: string }[] = [
-    { clave: "actual", etiqueta: "Por vencer", color: "var(--primary-alter)" },
+    { clave: "actual", etiqueta: "Por vencer", color: "var(--text-accent-alt)" },
     { clave: "d30", etiqueta: "1–30 días", color: "#f9a825" },
     { clave: "d60", etiqueta: "31–60 días", color: "#fb8c00" },
     { clave: "d90", etiqueta: "61–90 días", color: "#e53935" },
@@ -95,9 +95,9 @@ export default function DashboardServicios() {
 
             <div style={{ padding: "0 16px", marginTop: -60, position: "relative", zIndex: 1, paddingBottom: 40 }}>
                 {cargando ? (
-                    <div style={{ height: 160, borderRadius: 16, background: "var(--bg-card)", boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }} />
+                    <div style={{ height: 160, borderRadius: 16, background: "var(--surface-card)", boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }} />
                 ) : !resumen ? (
-                    <div style={{ padding: 30, borderRadius: 16, background: "var(--bg-card)", color: "var(--text-muted)", fontWeight: 600, textAlign: "center" }}>
+                    <div style={{ padding: 30, borderRadius: 16, background: "var(--surface-card)", color: "var(--text-secondary)", fontWeight: 600, textAlign: "center" }}>
                         No se pudo cargar el resumen.
                     </div>
                 ) : (
@@ -106,12 +106,12 @@ export default function DashboardServicios() {
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 20 }}>
                             <div style={kpiStyle}>
                                 <p style={kpiLabel}>Cobrado {resumen.periodo}</p>
-                                <p style={{ ...kpiValor, color: "var(--primary-alter)" }}>{fmt(resumen.cobrado_periodo)}</p>
+                                <p style={{ ...kpiValor, color: "var(--text-accent-alt)" }}>{fmt(resumen.cobrado_periodo)}</p>
                             </div>
                             <div style={kpiStyle}>
                                 <p style={kpiLabel}>Clientes con saldo</p>
-                                <p style={{ ...kpiValor, color: "var(--text-main)" }}>{resumen.deudores.length}</p>
-                                <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                <p style={{ ...kpiValor, color: "var(--text-primary)" }}>{resumen.deudores.length}</p>
+                                <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                     {resumen.num_pendientes} cobro(s) abierto(s)
                                 </p>
                             </div>
@@ -120,13 +120,13 @@ export default function DashboardServicios() {
                         {/* ── Agenda del día (mig 080): a quién cobrar hoy ── */}
                         {!cargandoCartera && agendaHoy.length > 0 && (
                             <div style={{
-                                borderRadius: 16, background: "var(--bg-card)", padding: 16,
+                                borderRadius: 16, background: "var(--surface-card)", padding: 16,
                                 boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
                                 border: "1px solid rgba(229,57,53,0.25)", marginBottom: 16,
                             }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
                                     <Icon name="AlarmClock" size={18} color="#c62828" />
-                                    <h3 style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: "var(--text-main)", letterSpacing: 0.4 }}>
+                                    <h3 style={{ margin: 0, fontSize: "0.8rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: 0.4 }}>
                                         A quién cobrar hoy
                                     </h3>
                                     <span style={{
@@ -136,7 +136,7 @@ export default function DashboardServicios() {
                                         {agendaHoy.length}
                                     </span>
                                     <Link href="/cobros"
-                                        style={{ marginLeft: "auto", fontSize: "0.72rem", fontWeight: 800, color: "var(--primary-mid)", textDecoration: "none" }}>
+                                        style={{ marginLeft: "auto", fontSize: "0.72rem", fontWeight: 800, color: "var(--text-accent)", textDecoration: "none" }}>
                                         Ver todo →
                                     </Link>
                                 </div>
@@ -155,15 +155,15 @@ export default function DashboardServicios() {
                                                     {esHoy ? "HOY" : `${c.dias_vencido}d`}
                                                 </span>
                                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                         {c.cliente_nombre}
                                                     </p>
-                                                    <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                    <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                         {c.concepto}
                                                         {c.promesa_fecha ? " · prometió pagar" : ""}
                                                     </p>
                                                 </div>
-                                                <span style={{ fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)", whiteSpace: "nowrap" }}>
+                                                <span style={{ fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)", whiteSpace: "nowrap" }}>
                                                     {fmt(c.saldo)}
                                                 </span>
                                                 <button
@@ -188,7 +188,7 @@ export default function DashboardServicios() {
                                         )
                                     })}
                                     {agendaHoy.length > 8 && (
-                                        <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                             Y {agendaHoy.length - 8} más (ver en Cobros)
                                         </p>
                                     )}
@@ -204,18 +204,18 @@ export default function DashboardServicios() {
                                 background: "rgba(249,168,37,0.08)", padding: "12px 16px", marginBottom: 16,
                             }}>
                                 <Icon name="CalendarClock" size={20} color="#b45309" />
-                                <p style={{ margin: 0, flex: 1, minWidth: 200, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)" }}>
+                                <p style={{ margin: 0, flex: 1, minWidth: 200, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                     Tienes {cuotasActivas.length} cuota(s) activa(s) y el {periodo} aún no tiene cobros generados.
                                 </p>
                                 <button onClick={generarMes} disabled={generando}
                                     style={{
                                         padding: "9px 16px", borderRadius: 10, border: "none", cursor: generando ? "wait" : "pointer",
-                                        background: "var(--primary-mid)", color: "#fff", fontSize: "0.78rem", fontWeight: 800,
+                                        background: "var(--accent-fill)", color: "var(--text-on-brand)", fontSize: "0.78rem", fontWeight: 800,
                                     }}>
                                     {generando ? "Generando..." : "Generar mes"}
                                 </button>
                                 {msgGenerar && (
-                                    <p style={{ margin: 0, width: "100%", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                    <p style={{ margin: 0, width: "100%", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                         {msgGenerar}
                                     </p>
                                 )}
@@ -224,8 +224,8 @@ export default function DashboardServicios() {
 
                         {/* Aging + deudores */}
                         <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-                            <div style={{ flex: "1 1 300px", borderRadius: 16, background: "var(--bg-card)", padding: 16, boxShadow: "0 2px 10px rgba(0,0,0,0.05)", minWidth: 0 }}>
-                                <h3 style={{ margin: "0 0 12px", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-main)", letterSpacing: 0.4 }}>
+                            <div style={{ flex: "1 1 300px", borderRadius: 16, background: "var(--surface-card)", padding: 16, boxShadow: "0 2px 10px rgba(0,0,0,0.05)", minWidth: 0 }}>
+                                <h3 style={{ margin: "0 0 12px", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: 0.4 }}>
                                     Antigüedad de lo pendiente
                                 </h3>
                                 {AGING.map(a => {
@@ -233,10 +233,10 @@ export default function DashboardServicios() {
                                     return (
                                         <div key={a.clave} style={{ marginBottom: 10 }}>
                                             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)" }}>{a.etiqueta}</span>
-                                                <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-main)" }}>{fmt(monto)}</span>
+                                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)" }}>{a.etiqueta}</span>
+                                                <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-primary)" }}>{fmt(monto)}</span>
                                             </div>
-                                            <div style={{ height: 6, borderRadius: 3, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                            <div style={{ height: 6, borderRadius: 3, background: "var(--surface-sunken)", overflow: "hidden" }}>
                                                 <div style={{ height: "100%", width: `${Math.min(100, (monto / base) * 100)}%`, background: a.color, borderRadius: 3, transition: "width 0.3s" }} />
                                             </div>
                                         </div>
@@ -246,13 +246,13 @@ export default function DashboardServicios() {
 
                             {/* Próximos pagos (requiere backend con 'proximos' en resumen) */}
                             {resumen.proximos && (
-                                <div style={{ flex: "1 1 300px", borderRadius: 16, background: "var(--bg-card)", padding: 16, boxShadow: "0 2px 10px rgba(0,0,0,0.05)", minWidth: 0 }}>
-                                    <h3 style={{ margin: "0 0 12px", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-main)", letterSpacing: 0.4 }}>
+                                <div style={{ flex: "1 1 300px", borderRadius: 16, background: "var(--surface-card)", padding: 16, boxShadow: "0 2px 10px rgba(0,0,0,0.05)", minWidth: 0 }}>
+                                    <h3 style={{ margin: "0 0 12px", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: 0.4 }}>
                                         Próximos pagos
                                     </h3>
                                     {resumen.proximos.length === 0 ? (
-                                        <div style={{ padding: "18px 0", textAlign: "center", color: "var(--text-muted)", fontWeight: 600, fontSize: "0.85rem" }}>
-                                            <Icon name="CalendarCheck" size={30} color="var(--primary-alter)" />
+                                        <div style={{ padding: "18px 0", textAlign: "center", color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.85rem" }}>
+                                            <Icon name="CalendarCheck" size={30} color="var(--text-accent-alt)" />
                                             <p style={{ margin: "8px 0 0" }}>Nada por vencer</p>
                                         </div>
                                     ) : (
@@ -261,26 +261,26 @@ export default function DashboardServicios() {
                                                 <div key={`${p.cliente_id}-${p.concepto}-${i}`} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                                     <span style={{
                                                         minWidth: 56, padding: "4px 8px", borderRadius: 8,
-                                                        background: "var(--bg-card2)", fontWeight: 800, fontSize: "0.7rem",
-                                                        color: "var(--text-main)", textAlign: "center", whiteSpace: "nowrap",
+                                                        background: "var(--surface-sunken)", fontWeight: 800, fontSize: "0.7rem",
+                                                        color: "var(--text-primary)", textAlign: "center", whiteSpace: "nowrap",
                                                     }}>
                                                         {fmtFechaCorta(p.vencimiento)}
                                                     </span>
                                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                                        <p style={{ margin: 0, fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                        <p style={{ margin: 0, fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                             {p.cliente_nombre}
                                                         </p>
-                                                        <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                        <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                             {p.concepto}
                                                         </p>
                                                     </div>
-                                                    <span style={{ fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)", whiteSpace: "nowrap" }}>
+                                                    <span style={{ fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)", whiteSpace: "nowrap" }}>
                                                         {fmt(p.saldo)}
                                                     </span>
                                                 </div>
                                             ))}
                                             <Link href="/cobros"
-                                                style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--primary-mid)", textDecoration: "none", textAlign: "center" }}>
+                                                style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-accent)", textDecoration: "none", textAlign: "center" }}>
                                                 Ver y abonar en Cobros →
                                             </Link>
                                         </div>
@@ -295,21 +295,21 @@ export default function DashboardServicios() {
                                 <Icon name="Wrench" size={18} color="#fff" />
                                 Ir a Órdenes
                             </Link>
-                            <Link href="/cobros" style={{ ...linkStyle, background: "var(--bg-card)", color: "var(--text-main)" }}>
-                                <Icon name="Wallet" size={18} color="var(--primary-mid)" />
+                            <Link href="/cobros" style={{ ...linkStyle, background: "var(--surface-card)", color: "var(--text-primary)" }}>
+                                <Icon name="Wallet" size={18} color="var(--text-accent)" />
                                 Cobros
                             </Link>
-                            <Link href="/estadisticas" style={{ ...linkStyle, background: "var(--bg-card)", color: "var(--text-main)" }}>
-                                <Icon name="Users" size={18} color="var(--primary-mid)" />
+                            <Link href="/estadisticas" style={{ ...linkStyle, background: "var(--surface-card)", color: "var(--text-primary)" }}>
+                                <Icon name="Users" size={18} color="var(--text-accent)" />
                                 Cartera (CRM)
                             </Link>
-                            <Link href="/estadisticas?tab=gastos" style={{ ...linkStyle, background: "var(--bg-card)", color: "var(--text-main)" }}>
-                                <Icon name="Receipt" size={18} color="var(--primary-mid)" />
+                            <Link href="/estadisticas?tab=gastos" style={{ ...linkStyle, background: "var(--surface-card)", color: "var(--text-primary)" }}>
+                                <Icon name="Receipt" size={18} color="var(--text-accent)" />
                                 Gastos
                             </Link>
                         </div>
 
-                        {tenant && <p style={{ color: "var(--text-muted)", fontSize: "0.7rem", marginTop: 18, fontWeight: 600 }}>
+                        {tenant && <p style={{ color: "var(--text-secondary)", fontSize: "0.7rem", marginTop: 18, fontWeight: 600 }}>
                             {tenant.empresa} — giro servicios
                         </p>}
                     </>
@@ -320,13 +320,13 @@ export default function DashboardServicios() {
 }
 
 const kpiStyle: React.CSSProperties = {
-    background: "var(--bg-card)", borderRadius: 16, padding: "16px 18px",
+    background: "var(--surface-card)", borderRadius: 16, padding: "16px 18px",
     boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
 }
 
 const kpiLabel: React.CSSProperties = {
     margin: 0, fontSize: "0.68rem", fontWeight: 700, letterSpacing: 1,
-    textTransform: "uppercase", color: "var(--text-muted)",
+    textTransform: "uppercase", color: "var(--text-secondary)",
 }
 
 const kpiValor: React.CSSProperties = {
@@ -335,7 +335,7 @@ const kpiValor: React.CSSProperties = {
 
 const linkStyle: React.CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: 8,
-    background: "var(--primary-mid)", color: "#fff", fontWeight: 800,
+    background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800,
     fontSize: "0.85rem", padding: "12px 20px", borderRadius: 12,
     textDecoration: "none",
 }

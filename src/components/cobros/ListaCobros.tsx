@@ -93,7 +93,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
         return (
             <div style={{
                 padding: "40px 20px", textAlign: "center", borderRadius: 16,
-                background: "var(--bg-card)", color: "var(--text-muted)", fontWeight: 600,
+                background: "var(--surface-card)", color: "var(--text-secondary)", fontWeight: 600,
             }}>
                 <Icon name="Wallet" size={34} color="var(--primary-light)" />
                 <p style={{ margin: "10px 0 0", fontSize: "0.9rem" }}>
@@ -157,7 +157,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                                         </span>
                                         {cobro.origen === "extra" && (
                                             <button onClick={() => onEditarExtra(cobro)}
-                                                style={{ marginLeft: 6, border: "none", background: "none", cursor: "pointer", color: "var(--primary-mid)", padding: 0 }}>
+                                                style={{ marginLeft: 6, border: "none", background: "none", cursor: "pointer", color: "var(--text-accent)", padding: 0 }}>
                                                 <Icon name="Pencil" size={13} />
                                             </button>
                                         )}
@@ -168,7 +168,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                                     <p style={estiloMonto}>{fmt(cobro.monto)}</p>
                                     <p style={{
                                         ...estiloSaldo,
-                                        color: cobro.saldo > 0 ? "var(--text-muted)" : "var(--primary-alter)",
+                                        color: cobro.saldo > 0 ? "var(--text-secondary)" : "var(--text-accent-alt)",
                                     }}>
                                         Saldo: {fmt(cobro.saldo)}
                                     </p>
@@ -246,7 +246,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                                 <p style={estiloMonto}>{fmt(totalMonto)}</p>
                                 <p style={{
                                     ...estiloSaldo,
-                                    color: totalSaldo > 0 ? "var(--text-muted)" : "var(--primary-alter)",
+                                    color: totalSaldo > 0 ? "var(--text-secondary)" : "var(--text-accent-alt)",
                                 }}>
                                     Saldo: {fmt(totalSaldo)}
                                 </p>
@@ -276,9 +276,9 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
 
                         {/* Cobros del grupo desplegados */}
                         {abiertos && (
-                            <div style={{ marginTop: 12, borderTop: "1px dashed var(--border-primary)", paddingTop: 10 }}>
+                            <div style={{ marginTop: 12, borderTop: "1px dashed var(--border-default)", paddingTop: 10 }}>
                                 {referencia.notas && (
-                                    <p style={{ margin: "0 0 8px", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                                    <p style={{ margin: "0 0 8px", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                                         {referencia.notas}
                                     </p>
                                 )}
@@ -287,7 +287,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                                     return (
                                         <div key={cobro.id} style={{
                                             display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-                                            padding: "6px 0", borderTop: "1px solid var(--border-light)",
+                                            padding: "6px 0", borderTop: "1px solid var(--border-subtle)",
                                         }}>
                                             <span style={estiloFechaGrupo}>{fechaCorta(cobro.vencimiento)}</span>
                                             <span style={{
@@ -297,7 +297,7 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                                                 {est.texto}
                                             </span>
                                             {chipPromesa(cobro)}
-                                            <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                            <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                                 {fmt(cobro.pagado)} de {fmt(cobro.monto)}
                                                 {cobro.vencido ? ` · ${cobro.dias_vencido} día(s) vencido` : ""}
                                             </span>
@@ -348,17 +348,17 @@ export default function ListaCobros({ cobros, cargando, onRegistrarPago, onEdita
                     background: "rgba(0,0,0,0.5)", padding: 24,
                 }}>
                     <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             ¿Quitar este abono?
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                             El saldo del cobro volverá a reflejar el monto pendiente. Úsalo para corregir abonos mal capturados.
                         </p>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                             <button onClick={() => setQuitarIndice(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
@@ -390,7 +390,7 @@ function DetalleCobro({ cobro, onQuitar, compacto = false, onEditarAbono, onEnvi
 }) {
     const mora = cobro.moratorios ?? 0
     return (
-        <div style={compacto ? { marginTop: 0 } : { marginTop: 12, borderTop: "1px dashed var(--border-primary)", paddingTop: 10 }}>
+        <div style={compacto ? { marginTop: 0 } : { marginTop: 12, borderTop: "1px dashed var(--border-default)", paddingTop: 10 }}>
             {mora > 0 && cobro.vencido && (
                 <div style={{
                     display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
@@ -417,7 +417,7 @@ function DetalleCobro({ cobro, onQuitar, compacto = false, onEditarAbono, onEnvi
                 </p>
             )}
             {cobro.notas && !compacto && (
-                <p style={{ margin: "0 0 8px", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 8px", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                     {cobro.notas}
                 </p>
             )}
@@ -426,25 +426,25 @@ function DetalleCobro({ cobro, onQuitar, compacto = false, onEditarAbono, onEnvi
                     <button onClick={() => onPromesa(cobro)}
                         style={{
                             padding: "6px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                            background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.7rem", fontWeight: 800,
+                            background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.7rem", fontWeight: 800,
                         }}>
                         {cobro.promesa_fecha ? "Cambiar/quitar promesa de pago" : "Promesa de pago"}
                     </button>
                 </div>
             )}
             {cobro.pagos.length === 0 ? (
-                <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontStyle: "italic" }}>
+                <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontStyle: "italic" }}>
                     Sin abonos registrados.
                 </p>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {cobro.pagos.map((abono, indice) => (
                         <div key={indice} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Check" size={14} color="var(--primary-alter)" />
-                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)" }}>
+                            <Icon name="Check" size={14} color="var(--text-accent-alt)" />
+                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                 {fmt(abono.monto)}
                             </span>
-                            <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+                            <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                                 {abono.fecha}{abono.metodo ? ` · ${abono.metodo}` : ""}
                             </span>
                             <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
@@ -456,13 +456,13 @@ function DetalleCobro({ cobro, onQuitar, compacto = false, onEditarAbono, onEnvi
                                 )}
                                 {onEditarAbono && (
                                     <button onClick={() => onEditarAbono(cobro, indice)} title="Editar abono (monto/fecha/método)"
-                                        style={{ border: "none", background: "none", cursor: "pointer", color: "var(--primary-mid)", padding: 0 }}>
+                                        style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-accent)", padding: 0 }}>
                                         <Icon name="Pencil" size={13} />
                                     </button>
                                 )}
                                 <button onClick={() => onQuitar({ id: cobro.id, indice })}
                                     title="Quitar abono (corrección)"
-                                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}>
+                                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-secondary)", padding: 0 }}>
                                     <Icon name="Trash2" size={13} />
                                 </button>
                             </div>
@@ -479,28 +479,28 @@ function DetalleCobro({ cobro, onQuitar, compacto = false, onEditarAbono, onEnvi
 function estiloCard(vencido: boolean): React.CSSProperties {
     return {
         borderRadius: 14,
-        background: "var(--bg-card)",
+        background: "var(--surface-card)",
         boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
-        border: vencido ? "1px solid rgba(229,57,53,0.35)" : "1px solid var(--border-light)",
+        border: vencido ? "1px solid rgba(229,57,53,0.35)" : "1px solid var(--border-subtle)",
         padding: "14px 16px",
     }
 }
 
 const estiloNombre: React.CSSProperties = {
-    margin: 0, fontWeight: 800, fontSize: "0.92rem", color: "var(--text-main)",
+    margin: 0, fontWeight: 800, fontSize: "0.92rem", color: "var(--text-primary)",
 }
 
 const estiloConcepto: React.CSSProperties = {
-    margin: "3px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600,
+    margin: "3px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600,
 }
 
 const estiloChip: React.CSSProperties = {
     marginLeft: 8, padding: "1px 8px", borderRadius: 20,
-    background: "var(--bg-card2)", fontSize: "0.65rem", letterSpacing: 0.5,
+    background: "var(--surface-sunken)", fontSize: "0.65rem", letterSpacing: 0.5,
 }
 
 const estiloMonto: React.CSSProperties = {
-    margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)",
+    margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)",
 }
 
 const estiloSaldo: React.CSSProperties = {
@@ -523,7 +523,7 @@ const estiloVencido: React.CSSProperties = {
 
 const estiloBtnIcono: React.CSSProperties = {
     border: "none", borderRadius: 10, padding: "8px 10px", cursor: "pointer",
-    background: "var(--bg-card2)", color: "var(--text-main)",
+    background: "var(--surface-sunken)", color: "var(--text-primary)",
 }
 
 const estiloBtnPeligro: React.CSSProperties = {
@@ -533,12 +533,12 @@ const estiloBtnPeligro: React.CSSProperties = {
 
 const estiloBtnAbonar: React.CSSProperties = {
     border: "none", borderRadius: 10, padding: "8px 14px", cursor: "pointer",
-    background: "var(--primary-mid)", color: "#fff",
+    background: "var(--accent-fill)", color: "var(--text-on-brand)",
     fontSize: "0.75rem", fontWeight: 800,
 }
 
 const estiloFechaGrupo: React.CSSProperties = {
     minWidth: 56, padding: "3px 8px", borderRadius: 8,
-    background: "var(--bg-card2)", fontWeight: 800, fontSize: "0.7rem",
-    color: "var(--text-main)", textAlign: "center", whiteSpace: "nowrap",
+    background: "var(--surface-sunken)", fontWeight: 800, fontSize: "0.7rem",
+    color: "var(--text-primary)", textAlign: "center", whiteSpace: "nowrap",
 }

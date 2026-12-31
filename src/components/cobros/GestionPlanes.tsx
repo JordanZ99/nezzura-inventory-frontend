@@ -136,13 +136,13 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
     return (
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
             {/* Formulario */}
-            <div style={{ flex: "1 1 300px", maxWidth: 400, minWidth: 0, borderRadius: 16, background: "var(--bg-card)", padding: 18, boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
+            <div style={{ flex: "1 1 300px", maxWidth: 400, minWidth: 0, borderRadius: 16, background: "var(--surface-card)", padding: 18, boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         {editandoId ? "Editar anotación" : "Nueva anotación"}
                     </h3>
                     {editandoId && (
-                        <button onClick={iniciarAlta} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--primary-mid)", fontWeight: 700, fontSize: "0.75rem" }}>
+                        <button onClick={iniciarAlta} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-accent)", fontWeight: 700, fontSize: "0.75rem" }}>
                             + Nueva
                         </button>
                     )}
@@ -184,14 +184,14 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                 <input value={form.notas} onChange={e => setForm({ ...form, notas: e.target.value })}
                     placeholder="Detalle del acuerdo" style={estilosInput} />
 
-                <p style={{ margin: "10px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: "10px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     Este registro es solo tu control personal: no genera cobros. Para cobrarle, crea la cuota en la pestaña "Cuotas y ventas".
                 </p>
 
                 <button onClick={guardar} disabled={guardando}
                     style={{
                         width: "100%", marginTop: 6, padding: "12px", border: "none", borderRadius: 12,
-                        background: "var(--primary-mid)", color: "#fff", fontWeight: 800, fontSize: "0.85rem",
+                        background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800, fontSize: "0.85rem",
                         cursor: guardando ? "wait" : "pointer",
                     }}>
                     {guardando ? "Guardando..." : editandoId ? "Guardar cambios" : "Crear anotación"}
@@ -205,8 +205,8 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                         <button key={f} onClick={() => setFiltro(f)}
                             style={{
                                 padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer",
-                                background: filtro === f ? "var(--primary-mid)" : "var(--bg-card2)",
-                                color: filtro === f ? "#fff" : "var(--text-main)",
+                                background: filtro === f ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                color: filtro === f ? "var(--text-on-brand)" : "var(--text-primary)",
                                 fontSize: "0.72rem", fontWeight: 800,
                             }}>
                             {f === "todos" ? "Todos" : ESTILO_ESTADO[f].texto}
@@ -219,7 +219,7 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                 ) : visibles.length === 0 ? (
                     <div style={{
                         padding: "34px 20px", textAlign: "center", borderRadius: 16,
-                        background: "var(--bg-card)", color: "var(--text-muted)", fontWeight: 600, fontSize: "0.9rem",
+                        background: "var(--surface-card)", color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.9rem",
                     }}>
                         <Icon name="NotebookPen" size={32} color="var(--primary-light)" />
                         <p style={{ margin: "10px 0 0" }}>
@@ -235,25 +235,25 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                             const vieja = p.otorgado ? (Date.now() - new Date(`${p.otorgado}T00:00:00`).getTime()) / 86400000 : 0
                             return (
                                 <div key={p.id} style={{
-                                    borderRadius: 14, background: "var(--bg-card)", padding: "14px 16px",
-                                    border: "1px solid var(--border-light)",
+                                    borderRadius: 14, background: "var(--surface-card)", padding: "14px 16px",
+                                    border: "1px solid var(--border-subtle)",
                                 }}>
                                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                                         <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                                                 {p.cliente_nombre}
                                             </p>
-                                            <p style={{ margin: "3px 0 0", fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                            <p style={{ margin: "3px 0 0", fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                 Plan {p.plan} · desde {fechaCorta(p.otorgado)}
                                                 {vieja > 60 ? ` (${Math.floor(vieja / 30)} meses)` : ""}
                                             </p>
                                             {p.notas && (
-                                                <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                                                <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                                                     {p.notas}
                                                 </p>
                                             )}
                                         </div>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                                             {p.monto_acordado != null ? fmt(p.monto_acordado) : ""}
                                         </p>
                                         <span style={{
@@ -267,7 +267,7 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                                             <button onClick={() => iniciarEdicion(p)} title="Editar"
                                                 style={{
                                                     border: "none", borderRadius: 10, padding: "8px 10px", cursor: "pointer",
-                                                    background: "var(--bg-card2)", color: "var(--text-main)",
+                                                    background: "var(--surface-sunken)", color: "var(--text-primary)",
                                                 }}>
                                                 <Icon name="Pencil" size={16} />
                                             </button>
@@ -294,17 +294,17 @@ export default function GestionPlanes({ mostrarMsg, clientes }: { mostrarMsg: (o
                     background: "rgba(0,0,0,0.5)", padding: 24,
                 }}>
                     <div className="card" style={{ maxWidth: 430, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             ¿Borrar la anotación del plan {confirmandoEliminar.plan} de {confirmandoEliminar.cliente_nombre}?
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                             Solo se borra del cuaderno. Si le tienes cuota o cobros, esos no se tocan.
                         </p>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                             <button onClick={() => setConfirmandoEliminar(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
@@ -330,7 +330,7 @@ const estilosLabel: React.CSSProperties = {
 
 const estilosInput: React.CSSProperties = {
     width: "100%", padding: "10px 12px", borderRadius: 10,
-    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontSize: "0.85rem", fontWeight: 600,
+    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+    color: "var(--text-primary)", fontSize: "0.85rem", fontWeight: 600,
     boxSizing: "border-box",
 }

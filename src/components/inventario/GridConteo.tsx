@@ -67,13 +67,13 @@ function StepperConteo({ fila, contado, onMarcar }: { fila: FilaConteo; contado:
                 title="Restar 1"
                 disabled={contado === null || contado <= 0}
                 style={{
-                    width: 30, height: 30, borderRadius: 8, border: "1px solid var(--border-primary)",
-                    background: "var(--bg-card2)", color: "var(--text-main)", cursor: "pointer",
+                    width: 30, height: 30, borderRadius: 8, border: "1px solid var(--border-default)",
+                    background: "var(--surface-sunken)", color: "var(--text-primary)", cursor: "pointer",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     opacity: contado === null || contado <= 0 ? 0.4 : 1,
                 }}
             >
-                <Icon name="Minus" size={15} color="var(--text-main)" />
+                <Icon name="Minus" size={15} color="var(--text-primary)" />
             </button>
             <input
                 type="number"
@@ -88,8 +88,8 @@ function StepperConteo({ fila, contado, onMarcar }: { fila: FilaConteo; contado:
                 onKeyDown={e => { if (e.key === "Enter") { confirmar(borrador); e.currentTarget.blur() } }}
                 style={{
                     width: 64, textAlign: "center", padding: "5px 2px", borderRadius: 8,
-                    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                    color: "var(--text-main)", fontWeight: 800, fontSize: "0.9rem", outline: "none",
+                    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                    color: "var(--text-primary)", fontWeight: 800, fontSize: "0.9rem", outline: "none",
                 }}
             />
             <button
@@ -191,7 +191,7 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
             {/* Buscador + orden + modo a ciegas */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 200 }}>
-                    <Icon name="Search" size={20} color="var(--text-muted)" />
+                    <Icon name="Search" size={20} color="var(--text-secondary)" />
                     <input
                         className="input-primary"
                         style={{ border: "none", padding: 0, boxShadow: "none", fontSize: "0.9rem" }}
@@ -200,10 +200,10 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                         onChange={e => setBuscador(e.target.value)}
                     />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-default)", paddingLeft: 12 }}>
                     <select
                         className="input-primary"
-                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--primary-dark)" }}
+                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--text-brand)" }}
                         value={orden}
                         onChange={e => setOrden(e.target.value)}
                     >
@@ -216,9 +216,9 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                         title={aCiegas ? "Mostrar el stock esperado" : "Ocultar el stock esperado (conteo a ciegas: tu ojo no redondea hacia lo que 'debería' haber)"}
                         style={{
                             display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 10,
-                            border: `1px solid ${aCiegas ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                            background: aCiegas ? "var(--primary-bg)" : "var(--bg-card2)",
-                            color: "var(--primary-dark)", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer",
+                            border: `1px solid ${aCiegas ? "var(--border-accent)" : "var(--border-default)"}`,
+                            background: aCiegas ? "var(--primary-bg)" : "var(--surface-sunken)",
+                            color: "var(--text-brand)", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer",
                         }}
                     >
                         <Icon name={aCiegas ? "EyeOff" : "Eye"} size={15} /> {aCiegas ? "A ciegas" : "Ver esperado"}
@@ -232,8 +232,8 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                     onClick={() => setModalManual(true)}
                     style={{
                         display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 10,
-                        border: "1px dashed var(--border-primary)", background: "var(--bg-card)",
-                        color: "var(--primary-dark)", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer",
+                        border: "1px dashed var(--border-default)", background: "var(--surface-card)",
+                        color: "var(--text-brand)", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer",
                     }}
                 >
                     <Icon name="PackagePlus" size={14} /> Agregar producto no registrado
@@ -243,10 +243,10 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
             {/* Grid de renglones */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
                 {visibles.length === 0 ? (
-                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)", marginTop: 20 }}>
+                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "60px 20px", background: "var(--surface-card)", borderRadius: 16, border: "2px dashed var(--border-subtle)", marginTop: 20 }}>
                         <span style={{ fontSize: "4rem", display: "block", marginBottom: 16, opacity: 0.3 }}>—</span>
-                        <h2 style={{ fontSize: "1.5rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
-                        <p style={{ fontSize: "1rem", color: "var(--text-main)", fontWeight: 600, margin: 0 }}>Intenta con otra búsqueda o categoría</p>
+                        <h2 style={{ fontSize: "1.5rem", color: "var(--text-brand)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
+                        <p style={{ fontSize: "1rem", color: "var(--text-primary)", fontWeight: 600, margin: 0 }}>Intenta con otra búsqueda o categoría</p>
                     </div>
                 ) : (
                     visibles.map(fila => {
@@ -275,26 +275,26 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                                             loading="lazy"
                                         />
                                     ) : (
-                                        <Icon name="Package" size={32} color="var(--text-muted)" />
+                                        <Icon name="Package" size={32} color="var(--text-secondary)" />
                                     )}
                                 </div>
-                                <p style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)", margin: "0 0 2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                <p style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)", margin: "0 0 2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                     {fila.producto}
                                 </p>
                                 {fila.origen === "manual" && (
-                                    <span style={{ display: "inline-block", fontSize: "0.62rem", fontWeight: 800, color: "var(--primary-dark)", background: "var(--primary-bg)", border: "1px solid var(--border-primary)", borderRadius: 6, padding: "1px 6px", marginBottom: 2 }}>
+                                    <span style={{ display: "inline-block", fontSize: "0.62rem", fontWeight: 800, color: "var(--text-brand)", background: "var(--primary-bg)", border: "1px solid var(--border-default)", borderRadius: 6, padding: "1px 6px", marginBottom: 2 }}>
                                         No registrado
                                     </span>
                                 )}
                                 {fila.variacion && (
-                                    <span style={{ display: "inline-block", fontSize: "0.62rem", fontWeight: 700, color: "var(--primary-dark)", background: "var(--bg-card2)", borderRadius: 6, padding: "2px 6px", marginBottom: 2 }}>
+                                    <span style={{ display: "inline-block", fontSize: "0.62rem", fontWeight: 700, color: "var(--text-brand)", background: "var(--surface-sunken)", borderRadius: 6, padding: "2px 6px", marginBottom: 2 }}>
                                         {fila.variacion}
                                     </span>
                                 )}
                                 <StepperConteo fila={fila} contado={contado} onMarcar={onMarcar} />
                                 {!aCiegas && (
                                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                             {fila.origen === "manual"
                                                 ? `Inicial: ${fila.inicial ?? "—"}`
                                                 : `Sistema: ${fila.esperado}`}
@@ -302,8 +302,8 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                                         {delta !== null && (
                                             <span style={{
                                                 fontSize: "0.62rem", fontWeight: 800, borderRadius: 6, padding: "2px 6px",
-                                                background: delta === 0 ? "var(--bg-card2)" : delta < 0 ? "var(--error-bg)" : "var(--success-bg)",
-                                                color: delta === 0 ? "var(--text-muted)" : delta < 0 ? "var(--error-text)" : "var(--success-text)",
+                                                background: delta === 0 ? "var(--surface-sunken)" : delta < 0 ? "var(--status-error-bg)" : "var(--status-success-bg)",
+                                                color: delta === 0 ? "var(--text-secondary)" : delta < 0 ? "var(--status-error-text)" : "var(--status-success-text)",
                                             }}>
                                                 {delta > 0 ? `+${delta}` : delta}
                                             </span>
@@ -314,9 +314,9 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                                     <button
                                         onClick={() => onMarcar(fila.producto, fila.variacion, null)}
                                         title="Quitar captura (dejar sin contar)"
-                                        style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 6, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}
+                                        style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 6, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}
                                     >
-                                        <Icon name="RotateCcw" size={12} color="var(--text-muted)" /> Descontar
+                                        <Icon name="RotateCcw" size={12} color="var(--text-secondary)" /> Descontar
                                     </button>
                                 )}
                             </div>
@@ -330,41 +330,41 @@ export default function GridConteo({ items, inv, capturas, onMarcar, onAgregarMa
                 <div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 24 }}
                     onClick={() => !agregandoManual && setModalManual(false)}
                 >
-                    <div className="card" onClick={e => e.stopPropagation()} style={{ maxWidth: 420, width: "100%", padding: 24, gap: 14, display: "flex", flexDirection: "column", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-light)" }}>
+                    <div className="card" onClick={e => e.stopPropagation()} style={{ maxWidth: 420, width: "100%", padding: 24, gap: 14, display: "flex", flexDirection: "column", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-subtle)" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--gradient-1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                 <Icon name="PackagePlus" size={24} color="#fff" />
                             </div>
-                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>Producto no registrado</h3>
+                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>Producto no registrado</h3>
                         </div>
-                        <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.5 }}>
                             Para mercancía que nunca diste de alta: cuenta lo que queda y,
                             al cerrar, se dará de alta con el costo/precio que indiques.
                         </p>
                         <div>
-                            <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 4 }}>Nombre *</label>
+                            <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>Nombre *</label>
                             <input className="input-primary" autoFocus maxLength={200}
                                 placeholder="Ej. Collar artesanal azul"
                                 value={nombreManual}
                                 onChange={e => setNombreManual(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") agregarManual() }}
-                                style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.85rem", outline: "none" }} />
+                                style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.85rem", outline: "none" }} />
                         </div>
                         <div>
-                            <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 4 }}>¿Cuánto había al inicio? (opcional)</label>
+                            <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>¿Cuánto había al inicio? (opcional)</label>
                             <input type="number" inputMode="decimal" min={0} step="1"
                                 placeholder="Para estimar cuánto vendió al cerrar"
                                 value={inicialManual}
                                 onChange={e => setInicialManual(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") agregarManual() }}
-                                style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.85rem", outline: "none" }} />
-                            <p style={{ margin: "6px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.85rem", outline: "none" }} />
+                            <p style={{ margin: "6px 0 0", fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                 Si lo pones y queda menos, al cerrar se declara la venta de la diferencia con el precio que captures.
                             </p>
                         </div>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
                             <button onClick={() => setModalManual(false)} disabled={agregandoManual}
-                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
+                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
                                 Cancelar
                             </button>
                             <button className="btn-primary" onClick={agregarManual} disabled={!nombreManual.trim() || agregandoManual}>

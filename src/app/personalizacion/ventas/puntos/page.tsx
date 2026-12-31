@@ -34,9 +34,9 @@ function chip(seleccionado: boolean): React.CSSProperties {
     return {
         display: "inline-flex", alignItems: "center", gap: 6,
         padding: "9px 14px", borderRadius: 10, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer",
-        border: seleccionado ? "1.5px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-        background: seleccionado ? "var(--primary-mid)" : "var(--bg-card2)",
-        color: seleccionado ? "var(--on-primary)" : "var(--text-muted)",
+        border: seleccionado ? "1.5px solid var(--border-accent)" : "1px solid var(--border-default)",
+        background: seleccionado ? "var(--accent-fill)" : "var(--surface-sunken)",
+        color: seleccionado ? "var(--text-on-brand)" : "var(--text-secondary)",
     }
 }
 
@@ -245,7 +245,7 @@ export default function PuntosAjustesPage() {
                 </div>
 
                 <div className="ajustes-fila-control" style={{ flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
-                    <p style={{ margin: 0, fontSize: "0.86rem", fontWeight: 700, color: "var(--text-main)" }}>
+                    <p style={{ margin: 0, fontSize: "0.86rem", fontWeight: 700, color: "var(--text-primary)" }}>
                         Ejemplo: una venta de ${VENTA_PREVIEW} daría <strong>{previewGanancia} pts</strong>
                         {previewValorPunto > 0 && <> (valen ≈ <strong>${previewValorCanje}</strong> al canjear)</>}
                     </p>

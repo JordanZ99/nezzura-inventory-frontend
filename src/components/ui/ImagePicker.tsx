@@ -125,7 +125,7 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <label style={{
-                fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)",
+                fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)",
                 textTransform: "uppercase", letterSpacing: 0.8
             }}>
                 {label}
@@ -173,12 +173,12 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
                         position: "relative",
                         borderRadius: 12,
                         overflow: "hidden",
-                        background: "var(--bg-card2)",
+                        background: "var(--surface-sunken)",
                         aspectRatio: "16/9",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        border: "1px solid var(--border-light)",
+                        border: "1px solid var(--border-subtle)",
                         cursor: "pointer",
                         transition: "border-color 0.2s"
                     }}
@@ -258,12 +258,12 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
                 /* Placeholder cuando no hay imagen — también es cliqueable */
                 <div
                     onClick={handleGalleryClick}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--primary-mid)"; e.currentTarget.style.background = "var(--border-light)" }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-light)"; e.currentTarget.style.background = "var(--bg-card2)" }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--border-accent)"; e.currentTarget.style.background = "var(--border-subtle)" }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-subtle)"; e.currentTarget.style.background = "var(--surface-sunken)" }}
                     style={{
                         borderRadius: 12,
-                        background: "var(--bg-card2)",
-                        border: "2px dashed var(--border-light)",
+                        background: "var(--surface-sunken)",
+                        border: "2px dashed var(--border-subtle)",
                         aspectRatio: "16/9",
                         display: "flex",
                         flexDirection: "column",
@@ -275,8 +275,8 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
                         transition: "all 0.15s"
                     }}
                 >
-                    <Icon name="Image" size={32} color="var(--text-muted)" />
-                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "center" }}>
+                    <Icon name="Image" size={32} color="var(--text-secondary)" />
+                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600, textAlign: "center" }}>
                         Haz clic o presiona Subir foto
                     </p>
                 </div>
@@ -295,24 +295,24 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
                         gap: 8,
                         padding: "10px 16px",
                         borderRadius: 12,
-                        border: "1px solid var(--border-primary)",
-                        background: "var(--bg-card2)",
-                        color: "var(--text-main)",
+                        border: "1px solid var(--border-default)",
+                        background: "var(--surface-sunken)",
+                        color: "var(--text-primary)",
                         fontWeight: 700,
                         fontSize: "0.8rem",
                         cursor: "pointer",
                         transition: "all 0.15s"
                     }}
                     onMouseEnter={e => {
-                        e.currentTarget.style.background = "var(--border-light)"
-                        e.currentTarget.style.borderColor = "var(--primary-mid)"
+                        e.currentTarget.style.background = "var(--border-subtle)"
+                        e.currentTarget.style.borderColor = "var(--border-accent)"
                     }}
                     onMouseLeave={e => {
-                        e.currentTarget.style.background = "var(--bg-card2)"
-                        e.currentTarget.style.borderColor = "var(--border-primary)"
+                        e.currentTarget.style.background = "var(--surface-sunken)"
+                        e.currentTarget.style.borderColor = "var(--border-default)"
                     }}
                 >
-                    <Icon name="FolderOpen" size={18} color="var(--primary-mid)" />
+                    <Icon name="FolderOpen" size={18} color="var(--text-accent)" />
                     Subir foto
                 </button>
                 <button
@@ -326,24 +326,24 @@ export default function ImagePicker({ onImageSelected, currentImageUrl, label = 
                         gap: 8,
                         padding: "10px 16px",
                         borderRadius: 12,
-                        border: "1px solid var(--border-primary)",
-                        background: "var(--bg-card2)",
-                        color: "var(--text-main)",
+                        border: "1px solid var(--border-default)",
+                        background: "var(--surface-sunken)",
+                        color: "var(--text-primary)",
                         fontWeight: 700,
                         fontSize: "0.8rem",
                         cursor: "pointer",
                         transition: "all 0.15s"
                     }}
                     onMouseEnter={e => {
-                        e.currentTarget.style.background = "var(--border-light)"
-                        e.currentTarget.style.borderColor = "var(--primary-mid)"
+                        e.currentTarget.style.background = "var(--border-subtle)"
+                        e.currentTarget.style.borderColor = "var(--border-accent)"
                     }}
                     onMouseLeave={e => {
-                        e.currentTarget.style.background = "var(--bg-card2)"
-                        e.currentTarget.style.borderColor = "var(--border-primary)"
+                        e.currentTarget.style.background = "var(--surface-sunken)"
+                        e.currentTarget.style.borderColor = "var(--border-default)"
                     }}
                 >
-                    <Icon name="Camera" size={18} color="var(--primary-mid)" />
+                    <Icon name="Camera" size={18} color="var(--text-accent)" />
                     Tomar foto
                 </button>
             </div>

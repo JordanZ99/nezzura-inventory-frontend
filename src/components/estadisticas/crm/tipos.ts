@@ -28,8 +28,8 @@ export const FORM_VACIO: FormCliente = {
 }
 
 export const META_INTERACCION: Record<TipoInteraccion, { label: string; icon: string; color: string }> = {
-    nota: { label: "Nota", icon: "FileText", color: "var(--primary-alter)" },
+    nota: { label: "Nota", icon: "FileText", color: "var(--text-accent-alt)" },
     llamada: { label: "Llamada", icon: "Phone", color: "rgb(var(--chart-2))" },
-    visita: { label: "Visita", icon: "MapPin", color: "var(--primary-dark)" },
+    visita: { label: "Visita", icon: "MapPin", color: "var(--text-brand)" },
     promo: { label: "Promo", icon: "Megaphone", color: "rgb(var(--chart-4))" },
 }

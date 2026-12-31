@@ -72,10 +72,10 @@ export default function CatalogoProductosEstadisticas({
             {/* Heading */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name="ChartBar" size={20} color="var(--primary-mid)" />
+                    <Icon name="ChartBar" size={20} color="var(--text-accent)" />
                     Estadísticas por Producto
                 </h2>
-                <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>{productosFiltrados.length} producto(s)</span>
+                <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>{productosFiltrados.length} producto(s)</span>
             </div>
 
             {/* Pills de categorías con Sliding Pill */}
@@ -90,7 +90,7 @@ export default function CatalogoProductosEstadisticas({
             {/* Buscador + Orden — réplica del diseño de Restock */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 200 }}>
-                    <Icon name="Search" size={20} color="var(--text-muted)" />
+                    <Icon name="Search" size={20} color="var(--text-secondary)" />
                     <input
                         className="input-primary"
                         style={{ border: "none", padding: 0, boxShadow: "none", fontSize: "0.9rem" }}
@@ -100,7 +100,7 @@ export default function CatalogoProductosEstadisticas({
                         onChange={e => setBusquedaProd(e.target.value)}
                     />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-default)", paddingLeft: 12 }}>
                     <button
                         type="button"
                         onClick={() => setOrdenProd(prev => invertirOrden(prev))}
@@ -112,16 +112,16 @@ export default function CatalogoProductosEstadisticas({
                             borderRadius: 6, display: "flex", alignItems: "center",
                             transition: "all 0.15s"
                         }}
-                        onMouseEnter={e => { e.currentTarget.style.background = "var(--bg-card2)" }}
+                        onMouseEnter={e => { e.currentTarget.style.background = "var(--surface-sunken)" }}
                         onMouseLeave={e => { e.currentTarget.style.background = "none" }}
                     >
-                        <Icon name="ArrowUpDown" size={20} color="var(--text-muted)" />
+                        <Icon name="ArrowUpDown" size={20} color="var(--text-secondary)" />
                     </button>
                     <select
                         className="input-primary"
                         aria-label="Ordenar productos por"
                         title="Ordenar productos por"
-                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--primary-dark)" }}
+                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--text-brand)" }}
                         value={campo}
                         onChange={e => setOrdenProd(armarOrden(e.target.value, ascendente))}
                     >
@@ -134,14 +134,14 @@ export default function CatalogoProductosEstadisticas({
 
             {/* Grid de productos */}
             {cargando ? (
-                <div className="card" style={{ borderRadius: 16, border: "2px dashed var(--border-light)" }}>
+                <div className="card" style={{ borderRadius: 16, border: "2px dashed var(--border-subtle)" }}>
                     <CargandoBloque mensaje="Cargando productos…" tamano="lg" style={{ padding: "56px 20px" }} />
                 </div>
             ) : productosFiltrados.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)" }}>
+                <div style={{ textAlign: "center", padding: "60px 20px", background: "var(--surface-card)", borderRadius: 16, border: "2px dashed var(--border-subtle)" }}>
                     <span style={{ fontSize: "4rem", display: "block", marginBottom: 16, opacity: 0.3 }}>—</span>
-                    <h2 style={{ fontSize: "1.5rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
-                    <p style={{ fontSize: "1rem", color: "var(--text-main)", fontWeight: 600, margin: 0 }}>
+                    <h2 style={{ fontSize: "1.5rem", color: "var(--text-brand)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
+                    <p style={{ fontSize: "1rem", color: "var(--text-primary)", fontWeight: 600, margin: 0 }}>
                         Intenta con otra búsqueda o categoría
                     </p>
                 </div>

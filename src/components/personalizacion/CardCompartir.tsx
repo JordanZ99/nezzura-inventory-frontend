@@ -131,7 +131,7 @@ export function CardCompartir({
             {/* Estado del catálogo */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: activo ? "#4caf50" : "#e53935" }} />
-                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: activo ? "var(--success-text)" : "var(--error-text)" }}>
+                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: activo ? "var(--status-success-text)" : "var(--status-error-text)" }}>
                     {activo ? `${Nombre} activo` : `${Nombre} inactivo`}
                 </span>
             </div>
@@ -156,7 +156,7 @@ export function CardCompartir({
                                 className="btn-primary"
                                 style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", fontSize: "0.8rem", whiteSpace: "nowrap", flexShrink: 0 }}
                             >
-                                <Icon name={linkCopiado ? "Check" : "Copy"} size={14} color="var(--on-primary)" />
+                                <Icon name={linkCopiado ? "Check" : "Copy"} size={14} color="var(--text-on-brand)" />
                                 {linkCopiado ? "Copiado" : "Copiar"}
                             </button>
                             {!editandoSlug && (
@@ -174,24 +174,24 @@ export function CardCompartir({
                         {editandoSlug && (
                             <div style={{
                                 marginTop: 10, padding: "12px 14px", borderRadius: 12,
-                                border: "1px solid var(--border-light)", background: "var(--bg-card2)",
+                                border: "1px solid var(--border-subtle)", background: "var(--surface-sunken)",
                                 display: "flex", flexDirection: "column", gap: 8,
                             }}>
                                 <label htmlFor="catalogo-slug-input" className="ajustes-etiqueta">
                                     Nuevo enlace público
                                 </label>
-                                <p id="catalogo-slug-hint" style={{ margin: 0, fontSize: "0.74rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.4 }}>
+                                <p id="catalogo-slug-hint" style={{ margin: 0, fontSize: "0.74rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.4 }}>
                                     Escribe el nombre corto de tu negocio. Se convierten mayúsculas y acentos a minúsculas y guiones.
                                 </p>
                                 <div style={{
                                     display: "flex", alignItems: "stretch", borderRadius: 10, overflow: "hidden",
-                                    border: `1.5px solid ${slugInvalido ? "var(--error-text)" : "var(--border-primary)"}`,
-                                    background: "var(--bg-card)",
+                                    border: `1.5px solid ${slugInvalido ? "var(--status-error-text)" : "var(--border-default)"}`,
+                                    background: "var(--surface-card)",
                                 }}>
                                     <span aria-hidden="true" style={{
                                         display: "flex", alignItems: "center", padding: "0 10px",
-                                        fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)",
-                                        background: "var(--bg-card2)", borderRight: "1px solid var(--border-light)",
+                                        fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)",
+                                        background: "var(--surface-sunken)", borderRight: "1px solid var(--border-subtle)",
                                         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                                     }}>
                                         /catalogo/
@@ -210,7 +210,7 @@ export function CardCompartir({
                                         aria-invalid={slugInvalido || undefined}
                                         style={{
                                             flex: 1, minWidth: 0, border: "none", outline: "none",
-                                            background: "transparent", color: "var(--text-main)",
+                                            background: "transparent", color: "var(--text-primary)",
                                             padding: "9px 10px", fontSize: "0.86rem", fontWeight: 700,
                                             fontFamily: "monospace",
                                         }}
@@ -223,20 +223,20 @@ export function CardCompartir({
                                     aria-live="polite"
                                     style={{
                                         margin: 0, fontSize: "0.78rem", fontWeight: 700, lineHeight: 1.4,
-                                        color: errorSlug || slugInvalido ? "var(--error-text)" : "var(--success-text)",
+                                        color: errorSlug || slugInvalido ? "var(--status-error-text)" : "var(--status-success-text)",
                                         display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap",
                                     }}
                                 >
                                     {verificandoSlug ? (
-                                        <span style={{ color: "var(--text-muted)" }}>Comprobando disponibilidad…</span>
+                                        <span style={{ color: "var(--text-secondary)" }}>Comprobando disponibilidad…</span>
                                     ) : errorSlug ? (
                                         errorSlug
                                     ) : !slugInput.trim() ? (
-                                        <span style={{ color: "var(--text-muted)" }}>Escribe un enlace para comprobar si está libre.</span>
+                                        <span style={{ color: "var(--text-secondary)" }}>Escribe un enlace para comprobar si está libre.</span>
                                     ) : estadoSlug ? (
                                         estadoSlug.disponible ? (
                                             estadoSlug.mismo
-                                                ? <span style={{ color: "var(--text-muted)" }}>Ese ya es tu enlace actual.</span>
+                                                ? <span style={{ color: "var(--text-secondary)" }}>Ese ya es tu enlace actual.</span>
                                                 : <>
                                                     <Icon name="Check" size={14} />
                                                     Disponible: /catalogo/{estadoSlug.slug_normalizado}
@@ -268,7 +268,7 @@ export function CardCompartir({
                                         disabled={!puedeGuardarSlug}
                                         style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", padding: "8px 12px" }}
                                     >
-                                        <Icon name="Save" size={14} color="var(--on-primary)" />
+                                        <Icon name="Save" size={14} color="var(--text-on-brand)" />
                                         {guardandoSlug ? "Guardando…" : "Guardar enlace"}
                                     </button>
                                     <button
@@ -281,7 +281,7 @@ export function CardCompartir({
                                         Cancelar
                                     </button>
                                 </div>
-                                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.4 }}>
+                                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.4 }}>
                                     Los enlaces y códigos QR anteriores seguirán funcionando: apuntan al mismo {nombreMin}.
                                 </p>
                             </div>
@@ -310,7 +310,7 @@ export function CardCompartir({
                                 className="btn-primary"
                                 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 14px", fontSize: "0.8rem" }}
                             >
-                                <Icon name={qrDescargado ? "Check" : "Download"} size={15} color="var(--on-primary)" />
+                                <Icon name={qrDescargado ? "Check" : "Download"} size={15} color="var(--text-on-brand)" />
                                 {qrDescargado ? "Descargado" : "Descargar QR"}
                             </button>
                             <button
@@ -334,7 +334,7 @@ export function CardCompartir({
                                 width: "100%", padding: "11px 14px", fontSize: "0.84rem", textDecoration: "none",
                             }}
                         >
-                            <Icon name="ExternalLink" size={16} color="var(--on-primary)" /> Abrir {nombreMin}
+                            <Icon name="ExternalLink" size={16} color="var(--text-on-brand)" /> Abrir {nombreMin}
                         </a>
                     </div>
                 </>

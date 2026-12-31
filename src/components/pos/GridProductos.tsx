@@ -55,7 +55,7 @@ export function GridProductos({
             {/* ── Toolbar: búsqueda + orden + Venta libre ── */}
             <div className="pos-toolbar" role="search">
                 <div className="pos-search-wrap">
-                    <Icon name="Search" size={18} color="var(--text-muted)" />
+                    <Icon name="Search" size={18} color="var(--text-secondary)" />
                     <input
                         className="pos-search-input"
                         type="search"
@@ -129,7 +129,7 @@ export function GridProductos({
                                 <p>Agrega tu primer producto en <strong>Inventario</strong> y aparecerá aquí listo para cobrar.</p>
                                 <a href="/inventario" className="btn-primary" style={{
                                     display: "inline-flex", alignItems: "center", gap: 8,
-                                    textDecoration: "none", color: "var(--on-primary)",
+                                    textDecoration: "none", color: "var(--text-on-brand)",
                                 }}>
                                     <Icon name="PackagePlus" size={17} /> Ir al Inventario
                                 </a>

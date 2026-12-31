@@ -33,9 +33,9 @@ const inputStyle = {
     fontSize: "0.75rem",
     padding: "6px 8px",
     borderRadius: 8,
-    border: "1px solid var(--border-primary)",
-    background: "var(--bg-card2)",
-    color: "var(--text-main)",
+    border: "1px solid var(--border-default)",
+    background: "var(--surface-sunken)",
+    color: "var(--text-primary)",
     outline: "none",
     fontWeight: 600,
 } as const
@@ -132,7 +132,7 @@ function base64DeTexto(texto: string): string {
 const pasoStyle = {
     fontSize: "0.7rem",
     fontWeight: 600,
-    color: "var(--text-main)",
+    color: "var(--text-primary)",
     lineHeight: 1.4,
 } as const
 
@@ -338,13 +338,13 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
-            <p style={{ margin: 0, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)" }}>
+            <p style={{ margin: 0, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                 Fotos por comando: cuando le envías una foto y escribes el comando (o pides quitar el fondo /
                 retocarla), el agente aplica el prompt del preset y la adjunta. Es del negocio, no de esta clave.
             </p>
 
             {presets.map(p => (
-                <div key={p.clave} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--bg-card2)", border: "1px solid var(--border-primary)", display: "flex", flexDirection: "column", gap: 6 }}>
+                <div key={p.clave} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--surface-sunken)", border: "1px solid var(--border-default)", display: "flex", flexDirection: "column", gap: 6 }}>
                     <form
                         onSubmit={e => {
                             e.preventDefault()
@@ -359,10 +359,10 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
                             title="Comando que escribes en el chat"
                             style={{ ...inputStyle, width: 90, fontWeight: 700 }}
                         />
-                        <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--text-main)", flex: 1 }}>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--text-primary)", flex: 1 }}>
                             {p.nombre}
                             {p.es_default && p.editado && (
-                                <span style={{ fontSize: "0.56rem", fontWeight: 700, color: "var(--text-muted)", marginLeft: 6 }}>
+                                <span style={{ fontSize: "0.56rem", fontWeight: 700, color: "var(--text-secondary)", marginLeft: 6 }}>
                                     (editado)
                                 </span>
                             )}
@@ -371,7 +371,7 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
                             Guardar
                         </button>
                         <button type="button" disabled={ocupado} onClick={() => eliminar(p)} title={p.es_default ? "Restaurar el prompt recomendado" : "Eliminar preset"} style={botonIcono}>
-                            <Icon name={p.es_default ? "RotateCcw" : "Trash2"} size={14} color={p.es_default ? "var(--text-muted)" : "#b71c1c"} />
+                            <Icon name={p.es_default ? "RotateCcw" : "Trash2"} size={14} color={p.es_default ? "var(--text-secondary)" : "#b71c1c"} />
                         </button>
                     </form>
                     <textarea
@@ -386,7 +386,7 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
                             type="button"
                             disabled={ocupado}
                             onClick={() => setBorradores(prev => ({ ...prev, [p.clave]: p.prompt_recomendado as string }))}
-                            style={{ alignSelf: "flex-start", background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: "0.64rem", fontWeight: 700, color: "var(--primary-dark)" }}
+                            style={{ alignSelf: "flex-start", background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: "0.64rem", fontWeight: 700, color: "var(--text-brand)" }}
                         >
                             Restaurar prompt recomendado
                         </button>
@@ -395,7 +395,7 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
             ))}
 
             {anadiendo ? (
-                <form onSubmit={crear} style={{ display: "flex", flexDirection: "column", gap: 6, padding: "8px 10px", borderRadius: 8, background: "var(--bg-card)", border: "1px dashed var(--border-primary)" }}>
+                <form onSubmit={crear} style={{ display: "flex", flexDirection: "column", gap: 6, padding: "8px 10px", borderRadius: 8, background: "var(--surface-card)", border: "1px dashed var(--border-default)" }}>
                     <div style={{ display: "flex", gap: 6 }}>
                         <input name="nuevo-comando" placeholder="/detalle" maxLength={20} style={{ ...inputStyle, width: 110, fontWeight: 700 }} />
                         <input name="nuevo-nombre" placeholder="Nombre (ej. Detalle macro)" maxLength={40} style={{ ...inputStyle, flex: 1 }} />
@@ -420,7 +420,7 @@ function SeccionEstilosFoto({ mostrarMsg }: { mostrarMsg: (ok: boolean, msg: str
                 <button
                     type="button"
                     onClick={() => setAnadiendo(true)}
-                    style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: "none", border: "1px dashed var(--border-primary)", borderRadius: 8, cursor: "pointer", padding: "6px 12px", fontSize: "0.7rem", fontWeight: 800, color: "var(--primary-dark)" }}
+                    style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: "none", border: "1px dashed var(--border-default)", borderRadius: 8, cursor: "pointer", padding: "6px 12px", fontSize: "0.7rem", fontWeight: 800, color: "var(--text-brand)" }}
                 >
                     <Icon name="Plus" size={14} /> Añadir otro comando
                 </button>
@@ -755,40 +755,40 @@ export function CardConectarMuse() {
     return (
         <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
             {/* ── OAuth 2.1: ChatGPT, Claude y clientes MCP remotos ── */}
-            <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", marginBottom: 16 }}>
-                <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 800, color: "var(--primary-dark)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", marginBottom: 16 }}>
+                <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 800, color: "var(--text-brand)", textTransform: "uppercase", letterSpacing: 0.5 }}>
                     Conexión con OAuth (ChatGPT, Claude…)
                 </p>
-                <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                     ChatGPT no acepta claves API: se conecta con OAuth. Copia esta URL, pégala como servidor MCP en la app
                     del agente y elige OAuth. Al autorizar volverás aquí para elegir los roles de esa conexión.
                 </p>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-                    <code style={{ flex: 1, fontSize: "0.7rem", wordBreak: "break-all", fontFamily: "monospace", background: "var(--bg-card)", padding: "6px 8px", borderRadius: 6 }}>
+                    <code style={{ flex: 1, fontSize: "0.7rem", wordBreak: "break-all", fontFamily: "monospace", background: "var(--surface-card)", padding: "6px 8px", borderRadius: 6 }}>
                         {BASE_URL}/mcp
                     </code>
                     <button type="button" onClick={copiarUrlOAuth} title="Copiar URL del conector" style={botonIcono}>
-                        <Icon name={copiado === "url" ? "Check" : "Copy"} size={16} color="var(--primary-dark)" />
+                        <Icon name={copiado === "url" ? "Check" : "Copy"} size={16} color="var(--text-brand)" />
                     </button>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
                     <button
                         type="button"
                         onClick={() => conectarOAuth("chatgpt")}
-                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-primary)", background: "var(--bg-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-main)" }}
+                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-default)", background: "var(--surface-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-primary)" }}
                     >
                         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#10a37f" }} />
                         Conectar ChatGPT (OAuth)
-                        <Icon name="ExternalLink" size={12} color="var(--text-muted)" />
+                        <Icon name="ExternalLink" size={12} color="var(--text-secondary)" />
                     </button>
                     <button
                         type="button"
                         onClick={() => conectarOAuth("claude")}
-                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-primary)", background: "var(--bg-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-main)" }}
+                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 20, cursor: "pointer", border: "1px solid var(--border-default)", background: "var(--surface-card)", fontSize: "0.74rem", fontWeight: 800, color: "var(--text-primary)" }}
                     >
                         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#d97706" }} />
                         Conectar Claude (OAuth)
-                        <Icon name="ExternalLink" size={12} color="var(--text-muted)" />
+                        <Icon name="ExternalLink" size={12} color="var(--text-secondary)" />
                     </button>
                 </div>
                 <ol style={{ margin: "0 0 8px", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -799,15 +799,15 @@ export function CardConectarMuse() {
                 {conexionesOAuth.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         {conexionesOAuth.map(c => (
-                            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 9px", borderRadius: 8, background: "var(--bg-card)", border: "1px solid var(--border-primary)" }}>
+                            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 9px", borderRadius: 8, background: "var(--surface-card)", border: "1px solid var(--border-default)" }}>
                                 <div style={{ minWidth: 0 }}>
-                                    <p style={{ margin: 0, fontSize: "0.76rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                    <p style={{ margin: 0, fontSize: "0.76rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                         {c.client_name}
-                                        <span style={{ fontSize: "0.6rem", fontWeight: 800, padding: "1px 7px", borderRadius: 20, background: "var(--primary-mid)", color: "white", marginLeft: 6 }}>
+                                        <span style={{ fontSize: "0.6rem", fontWeight: 800, padding: "1px 7px", borderRadius: 20, background: "var(--accent-fill)", color: "var(--text-on-brand)", marginLeft: 6 }}>
                                             OAuth · {c.roles.map(r => ROLES_CLAVE[r]?.nombre ?? r).join(" + ")}
                                         </span>
                                     </p>
-                                    <p style={{ margin: "2px 0 0", fontSize: "0.64rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                    <p style={{ margin: "2px 0 0", fontSize: "0.64rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                         {c.llamadas_hoy} llamadas hoy · último uso {formatearFecha(c.ultimo_uso_en, tenant?.zona_horaria)}
                                     </p>
                                 </div>
@@ -828,24 +828,24 @@ export function CardConectarMuse() {
 
             {/* ── Clave recién creada: se muestra UNA sola vez ── */}
             {claveNueva && (
-                <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--primary-mid)", background: "var(--bg-card2)", marginBottom: 16 }}>
-                    <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, color: "var(--primary-dark)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border-accent)", background: "var(--surface-sunken)", marginBottom: 16 }}>
+                    <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, color: "var(--text-brand)", textTransform: "uppercase", letterSpacing: 0.5 }}>
                         Tu nueva clave — guárdala ahora
                     </p>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
-                        <code style={{ flex: 1, fontSize: "0.72rem", wordBreak: "break-all", fontFamily: "monospace", background: "var(--bg-card)", padding: "6px 8px", borderRadius: 6 }}>
+                        <code style={{ flex: 1, fontSize: "0.72rem", wordBreak: "break-all", fontFamily: "monospace", background: "var(--surface-card)", padding: "6px 8px", borderRadius: 6 }}>
                             {claveNueva}
                         </code>
                         <button onClick={() => copiarYavisar("clave")} title="Copiar clave" style={botonIcono}>
-                            <Icon name={copiado === "clave" ? "Check" : "Copy"} size={16} color="var(--primary-dark)" />
+                            <Icon name={copiado === "clave" ? "Check" : "Copy"} size={16} color="var(--text-brand)" />
                         </button>
                     </div>
 
                     {/* ── Conéctalo a tu agente… ── */}
-                    <p style={{ margin: "0 0 2px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <p style={{ margin: "0 0 2px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         Conéctalo a tu agente…
                     </p>
-                    <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                    <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                         Elige el tuyo: el botón copia lo necesario y lo abre. Si tu agente no está en la lista, usa el
                         prompt de abajo.
                     </p>
@@ -859,14 +859,14 @@ export function CardConectarMuse() {
                                 style={{
                                     display: "flex", alignItems: "center", gap: 7,
                                     padding: "7px 12px", borderRadius: 20, cursor: "pointer",
-                                    border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card)",
-                                    fontSize: "0.74rem", fontWeight: 800, color: "var(--text-main)",
+                                    border: "1px solid var(--border-default)",
+                                    background: "var(--surface-card)",
+                                    fontSize: "0.74rem", fontWeight: 800, color: "var(--text-primary)",
                                 }}
                             >
                                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: c.color, flexShrink: 0 }} />
                                 {c.nombre}
-                                <Icon name="ExternalLink" size={12} color="var(--text-muted)" />
+                                <Icon name="ExternalLink" size={12} color="var(--text-secondary)" />
                             </button>
                         ))}
                     </div>
@@ -887,7 +887,7 @@ export function CardConectarMuse() {
                             {pruebas[idNueva]?.texto && (
                                 <span style={{
                                     fontSize: "0.68rem", fontWeight: 700,
-                                    color: pruebas[idNueva]?.conectado ? "var(--primary-dark)" : "var(--text-muted)",
+                                    color: pruebas[idNueva]?.conectado ? "var(--text-brand)" : "var(--text-secondary)",
                                 }}>
                                     {pruebas[idNueva].texto}
                                 </span>
@@ -896,16 +896,16 @@ export function CardConectarMuse() {
                     )}
 
                     {/* ── Respaldo universal: el prompt ── */}
-                    <div style={{ borderTop: "1px solid var(--border-primary)", paddingTop: 10 }}>
-                        <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, color: "var(--primary-dark)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    <div style={{ borderTop: "1px solid var(--border-default)", paddingTop: 10 }}>
+                        <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, color: "var(--text-brand)", textTransform: "uppercase", letterSpacing: 0.5 }}>
                             O copia y pega este prompt
                         </p>
                         <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                            <pre style={{ flex: 1, margin: 0, fontSize: "0.66rem", whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "monospace", background: "var(--bg-card)", padding: "8px 10px", borderRadius: 6, maxHeight: 170, overflow: "auto" }}>
+                            <pre style={{ flex: 1, margin: 0, fontSize: "0.66rem", whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "monospace", background: "var(--surface-card)", padding: "8px 10px", borderRadius: 6, maxHeight: 170, overflow: "auto" }}>
                                 {promptConector(claveNueva, rolesNuevaCreada, comandosFoto)}
                             </pre>
                             <button onClick={() => copiarYavisar("prompt")} title="Copiar prompt completo" style={botonIcono}>
-                                <Icon name={copiado === "prompt" ? "Check" : "Copy"} size={16} color="var(--primary-dark)" />
+                                <Icon name={copiado === "prompt" ? "Check" : "Copy"} size={16} color="var(--text-brand)" />
                             </button>
                         </div>
                         <ol style={{ margin: "10px 0 0", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 3 }}>
@@ -914,7 +914,7 @@ export function CardConectarMuse() {
                             <li style={pasoStyle}>Vuelve aquí y toca “Probar conexión” para confirmar que ya te ve.</li>
                         </ol>
                     </div>
-                    <p style={{ margin: "10px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "10px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Esta clave es como una contraseña: no la compartas. Por seguridad no se vuelve a mostrar; si la
                         pierdes, usa “Regenerar”.
                     </p>
@@ -924,7 +924,7 @@ export function CardConectarMuse() {
             {/* ── Lista de claves ── */}
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
                 {claves.length === 0 && (
-                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                         Sin agentes conectados. Activa los roles y genera una clave para conectar el primero.
                     </p>
                 )}
@@ -933,22 +933,23 @@ export function CardConectarMuse() {
                     const escritura = activos.some(r => ROLES_CLAVE[r]?.escritura)
                     const defaults = DEFAULTS_LIMITES[c.nivel] ?? DEFAULTS_LIMITES[1]
                     return (
-                        <div key={c.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)" }}>
+                        <div key={c.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                                 <div style={{ minWidth: 0 }}>
-                                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                                         {c.nombre}
                                         <span style={{
                                             fontSize: "0.6rem", fontWeight: 800, padding: "1px 7px", borderRadius: 20,
-                                            background: escritura ? "var(--primary-alter)" : "var(--primary-mid)", color: "white",
+                                            background: escritura ? "var(--surface-accent-strong)" : "var(--surface-sunken)",
+                    color: escritura ? "var(--text-on-accent)" : "var(--text-primary)",
                                         }}>
                                             {nombresDeRoles(c.roles)}
                                         </span>
                                     </p>
-                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600, fontFamily: "monospace" }}>
+                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600, fontFamily: "monospace" }}>
                                         {c.key_prefix}
                                     </p>
-                                    <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                    <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                         {c.llamadas_hoy} llamadas hoy{escritura ? ` · ${c.escrituras_hoy} escrituras` : ""} · último uso {formatearFecha(c.ultimo_uso_en, tenant?.zona_horaria)}
                                     </p>
                                 </div>
@@ -958,14 +959,14 @@ export function CardConectarMuse() {
                                         title="Límites avanzados"
                                         style={botonIcono}
                                     >
-                                        <Icon name="Settings2" size={15} color="var(--text-muted)" />
+                                        <Icon name="Settings2" size={15} color="var(--text-secondary)" />
                                     </button>
                                     <button
                                         onClick={() => setModalRegenerar(c)}
                                         title="Regenerar clave (la anterior deja de funcionar)"
                                         style={botonIcono}
                                     >
-                                        <Icon name="RefreshCw" size={15} color="var(--text-muted)" />
+                                        <Icon name="RefreshCw" size={15} color="var(--text-secondary)" />
                                     </button>
                                     <button onClick={() => setModalEliminar({ id: c.id, nombre: c.nombre })} title="Eliminar (desconecta a la IA)" style={botonIcono}>
                                         <Icon name="Trash2" size={15} color="#b71c1c" />
@@ -980,14 +981,14 @@ export function CardConectarMuse() {
                                     type="button"
                                     onClick={() => probarConexion(c.id)}
                                     disabled={pruebas[c.id]?.cargando}
-                                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: "0.68rem", fontWeight: 800, color: "var(--primary-dark)" }}
+                                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: "0.68rem", fontWeight: 800, color: "var(--text-brand)" }}
                                 >
                                     {pruebas[c.id]?.cargando ? "Probando conexión…" : "Probar conexión"}
                                 </button>
                                 {pruebas[c.id]?.texto && (
                                     <span style={{
                                         fontSize: "0.68rem", fontWeight: 700,
-                                        color: pruebas[c.id]?.conectado ? "var(--primary-dark)" : "var(--text-muted)",
+                                        color: pruebas[c.id]?.conectado ? "var(--text-brand)" : "var(--text-secondary)",
                                     }}>
                                         {pruebas[c.id].texto}
                                     </span>
@@ -1007,9 +1008,9 @@ export function CardConectarMuse() {
                                             style={{
                                                 fontSize: "0.64rem", fontWeight: 800, cursor: "pointer",
                                                 padding: "3px 10px", borderRadius: 20,
-                                                border: activo ? "none" : "1px solid var(--border-primary)",
-                                                background: activo ? "var(--primary-mid)" : "var(--bg-card)",
-                                                color: activo ? "white" : "var(--text-muted)",
+                                                border: activo ? "none" : "1px solid var(--border-default)",
+                                                background: activo ? "var(--accent-fill)" : "var(--surface-card)",
+                                                color: activo ? "var(--text-on-brand)" : "var(--text-secondary)",
                                             }}
                                         >
                                             {info.nombre}
@@ -1020,8 +1021,8 @@ export function CardConectarMuse() {
 
                             {/* Límites avanzados (colapsable) */}
                             {limitesAbiertos === c.id && (
-                                <div style={{ marginTop: 8, padding: "8px 10px", borderRadius: 8, background: "var(--bg-card)", display: "flex", flexDirection: "column", gap: 6 }}>
-                                    <p style={{ margin: 0, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                <div style={{ marginTop: 8, padding: "8px 10px", borderRadius: 8, background: "var(--surface-card)", display: "flex", flexDirection: "column", gap: 6 }}>
+                                    <p style={{ margin: 0, fontSize: "0.66rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                         Límites por día de ESTA clave (vacío = default de sus roles:
                                         {` ${defaults.llamadas} llamadas / ${defaults.escrituras} escrituras`})
                                     </p>
@@ -1058,13 +1059,13 @@ export function CardConectarMuse() {
                                             checked={c.ver_costos}
                                             disabled={ocupado}
                                             onChange={e => cambiarVerCostos(c, e.target.checked)}
-                                            style={{ marginTop: 2, accentColor: "var(--primary-alter)" }}
+                                            style={{ marginTop: 2, accentColor: "var(--control-accent)" }}
                                         />
                                         <span>
-                                            <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--text-main)", display: "block" }}>
+                                            <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--text-primary)", display: "block" }}>
                                                 El agente puede ver costos internos
                                             </span>
-                                            <span style={{ fontSize: "0.64rem", fontWeight: 600, color: "var(--text-muted)", display: "block", lineHeight: 1.4 }}>
+                                            <span style={{ fontSize: "0.64rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", lineHeight: 1.4 }}>
                                                 Le muestra el costo promedio y el margen de cada producto/venta. Actívalo solo en una clave de tu máxima confianza — el agente nunca lo pone en publicaciones (datos_para_publicar jamás lo incluye).
                                             </span>
                                         </span>
@@ -1074,7 +1075,7 @@ export function CardConectarMuse() {
                                         rol de foto — estilos_foto no existe para
                                         las demás. El preset vive en el negocio. */}
                                     {activos.some(r => r === "disenador" || r === "inventario") && (
-                                        <div style={{ borderTop: "1px solid var(--border-primary)", paddingTop: 8, marginTop: 2 }}>
+                                        <div style={{ borderTop: "1px solid var(--border-default)", paddingTop: 8, marginTop: 2 }}>
                                             <SeccionEstilosFoto mostrarMsg={mostrarMsg} />
                                         </div>
                                     )}
@@ -1086,7 +1087,7 @@ export function CardConectarMuse() {
             </div>
 
             {/* ── Alta de clave: toggles de rol + nombre ── */}
-            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
                 Conectar un agente — activa los roles de su clave
             </span>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
@@ -1100,35 +1101,35 @@ export function CardConectarMuse() {
                             onClick={() => alternarRolNueva(rol)}
                             style={{
                                 textAlign: "left", cursor: "pointer", padding: "10px 12px", borderRadius: 10,
-                                border: elegido ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                background: elegido ? "var(--bg-card2)" : "var(--bg-card)",
+                                border: elegido ? "2px solid var(--border-accent)" : "1px solid var(--border-default)",
+                                background: elegido ? "var(--surface-sunken)" : "var(--surface-card)",
                                 display: "flex", gap: 10, alignItems: "flex-start",
                             }}
                         >
                             <span style={{
                                 width: 16, height: 16, borderRadius: 4, flexShrink: 0, marginTop: 2,
-                                border: elegido ? "none" : "2px solid var(--border-primary)",
-                                background: elegido ? "var(--primary-mid)" : "transparent",
+                                border: elegido ? "none" : "2px solid var(--border-default)",
+                                background: elegido ? "var(--accent-fill)" : "transparent",
                                 display: "flex", alignItems: "center", justifyContent: "center",
                             }}>
-                                {elegido && <Icon name="Check" size={11} color="white" />}
+                                {elegido && <Icon name="Check" size={11} color="var(--text-on-brand)" />}
                             </span>
                             <span style={{ minWidth: 0 }}>
                                 <span style={{
                                     margin: 0, fontWeight: 800, fontSize: "0.8rem", display: "flex", gap: 6, alignItems: "center",
-                                    color: elegido ? "var(--primary-dark)" : "var(--text-main)",
+                                    color: elegido ? "var(--text-brand)" : "var(--text-primary)",
                                 }}>
                                     {info.nombre}
                                     {info.escritura && (
                                         <span style={{
                                             fontSize: "0.56rem", fontWeight: 800, padding: "1px 6px", borderRadius: 20,
-                                            background: "var(--primary-alter)", color: "white", textTransform: "uppercase",
+                                            background: "var(--surface-accent-strong)", color: "white", textTransform: "uppercase",
                                         }}>
                                             modifica datos
                                         </span>
                                     )}
                                 </span>
-                                <span style={{ margin: "2px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600, display: "block" }}>
+                                <span style={{ margin: "2px 0 0", fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600, display: "block" }}>
                                     {info.descripcion}
                                 </span>
                             </span>
@@ -1150,7 +1151,7 @@ export function CardConectarMuse() {
                     <Icon name="KeyRound" size={15} /> Generar clave
                 </button>
                 {rolesNueva.length === 0 && (
-                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                         Activa al menos un rol: una clave sin roles no ve ninguna herramienta
                     </span>
                 )}
@@ -1173,7 +1174,7 @@ export function CardConectarMuse() {
                     contenido={
                         <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6 }}>
                             {ROLES_CLAVE[modalRol.rol].permisos.map((p, i) => (
-                                <li key={i} style={{ fontSize: "0.78rem", color: "var(--text-main)", lineHeight: 1.4 }}>
+                                <li key={i} style={{ fontSize: "0.78rem", color: "var(--text-primary)", lineHeight: 1.4 }}>
                                     {p}
                                 </li>
                             ))}
@@ -1193,12 +1194,12 @@ export function CardConectarMuse() {
                 <ModalConfirmacion
                     icon="RefreshCw"
                     iconBg="#e8eef9"
-                    iconColor="var(--primary-dark)"
+                    iconColor="var(--text-brand)"
                     titulo={`¿Regenerar la clave "${modalRegenerar.nombre}"?`}
                     mensaje="Se crea una clave nueva con los mismos roles, límites y permisos, y la actual deja de funcionar al instante."
                     aviso="Úsalo si perdiste la clave antes de conectarla o si quieres cortar el acceso: tendrás que volver a pegarla en el agente (el resto de la configuración se conserva)."
                     btnConfirmar="Regenerar clave"
-                    btnColor="var(--primary-dark)"
+                    btnColor="var(--text-brand)"
                     onCancelar={() => setModalRegenerar(null)}
                     onConfirmar={() => regenerar(modalRegenerar)}
                 />

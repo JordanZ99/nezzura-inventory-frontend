@@ -617,7 +617,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                 style={{
                     position: "absolute",
                     inset: 0,
-                    background: "var(--bg-card)",
+                    background: "var(--surface-card)",
                     zIndex: 0,
                     pointerEvents: "none",
                     filter: "drop-shadow(0 -5px 16px rgba(15, 23, 42, 0.09))",
@@ -655,7 +655,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                         willChange: "transform",
                     }}
                 >
-                    <path d={domePaths.fill} fill="var(--bg-card)" />
+                    <path d={domePaths.fill} fill="var(--surface-card)" />
                     {/* Sin contorno en el domo (prueba visual): el relleno tapa
                         el border-top de la barra en su ancho y la curva sube
                         solo con el color de superficie. Si convence, se queda
@@ -717,7 +717,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                             <Icon
                                 name={item.icon as never}
                                 size={21}
-                                color={activo ? "var(--primary-icons)" : "var(--text-muted)"}
+                                color={activo ? "var(--primary-icons)" : "var(--text-secondary)"}
                             />
                         </span>
                         <span
@@ -725,7 +725,7 @@ export default function MobileBottomNav({ items, pathname }: Props) {
                                 fontSize: items.length > 5 ? "0.56rem" : "0.61rem",
                                 fontWeight: activo ? 800 : 600,
                                 lineHeight: 1.15,
-                                color: activo ? "var(--primary-icons)" : "var(--text-muted)",
+                                color: activo ? "var(--primary-icons)" : "var(--text-secondary)",
                                 letterSpacing: 0.15,
                                 maxWidth: "100%",
                                 overflow: "hidden",

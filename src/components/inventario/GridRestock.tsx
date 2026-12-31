@@ -42,7 +42,7 @@ export default function GridRestock({
 
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 200 }}>
-                    <Icon name="Search" size={20} color="var(--text-muted)" />
+                    <Icon name="Search" size={20} color="var(--text-secondary)" />
                     <input
                         className="input-primary"
                         style={{ border: "none", padding: 0, boxShadow: "none", fontSize: "0.9rem" }}
@@ -51,7 +51,7 @@ export default function GridRestock({
                         onChange={e => setRestockBuscador(e.target.value)}
                     />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid var(--border-default)", paddingLeft: 12 }}>
                     <button
                         onClick={() => setRestockOrdenamiento(prev => invertirOrden(prev))}
                         title="Invertir orden"
@@ -61,14 +61,14 @@ export default function GridRestock({
                             borderRadius: 6, display: "flex", alignItems: "center",
                             transition: "all 0.15s"
                         }}
-                        onMouseEnter={e => { e.currentTarget.style.background = "var(--bg-card2)" }}
+                        onMouseEnter={e => { e.currentTarget.style.background = "var(--surface-sunken)" }}
                         onMouseLeave={e => { e.currentTarget.style.background = "none" }}
                     >
-                        <Icon name="ArrowUpDown" size={20} color="var(--text-muted)" />
+                        <Icon name="ArrowUpDown" size={20} color="var(--text-secondary)" />
                     </button>
                     <select
                         className="input-primary"
-                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--primary-dark)" }}
+                        style={{ border: "none", padding: "4px 8px", fontSize: "0.85rem", background: "transparent", cursor: "pointer", fontWeight: 700, color: "var(--text-brand)" }}
                         value={restockOrdenamiento}
                         onChange={e => setRestockOrdenamiento(e.target.value)}
                     >
@@ -81,10 +81,10 @@ export default function GridRestock({
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
                 {productosRestock.length === 0 ? (
-                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)", marginTop: 20 }}>
+                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "60px 20px", background: "var(--surface-card)", borderRadius: 16, border: "2px dashed var(--border-subtle)", marginTop: 20 }}>
                         <span style={{ fontSize: "4rem", display: "block", marginBottom: 16, opacity: 0.3 }}>—</span>
-                        <h2 style={{ fontSize: "1.5rem", color: "var(--primary-dark)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
-                        <p style={{ fontSize: "1rem", color: "var(--text-main)", fontWeight: 600, margin: 0 }}>Intenta con otra búsqueda o categoría</p>
+                        <h2 style={{ fontSize: "1.5rem", color: "var(--text-brand)", fontWeight: 800, margin: "0 0 8px" }}>Sin resultados</h2>
+                        <p style={{ fontSize: "1rem", color: "var(--text-primary)", fontWeight: 600, margin: 0 }}>Intenta con otra búsqueda o categoría</p>
                     </div>
                 ) : (
                     productosRestock.map(prod => (

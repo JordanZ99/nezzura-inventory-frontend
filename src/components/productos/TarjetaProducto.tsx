@@ -90,13 +90,13 @@ export function TarjetaProducto({
                         loading="lazy"
                     />
                 ) : (
-                    fallback ?? <Icon name="Package" size={32} color="var(--text-muted)" />
+                    fallback ?? <Icon name="Package" size={32} color="var(--text-secondary)" />
                 )}
             </div>
-            <p style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)", margin: "0 0 2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <p style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)", margin: "0 0 2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {prod.producto}
             </p>
-            <p style={{ fontWeight: 800, fontSize: "1rem", color: "var(--primary-dark)", margin: 0 }}>
+            <p style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-brand)", margin: 0 }}>
                 {modoPrecio === "catalogo"
                     ? (prod.variaciones || []).length > 0
                         ? `Desde ${fmtMoneda(Math.min(...(prod.variaciones || []).map(v => v.precio)))}`
@@ -109,7 +109,7 @@ export function TarjetaProducto({
                         e.stopPropagation();
                         onCategoriaClick(prod.categoria?.[0] || "General");
                     } : undefined}
-                    style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--primary-dark)", background: "var(--bg-card2)", borderRadius: 6, padding: "2px 6px", cursor: onCategoriaClick ? "pointer" : "default" }}
+                    style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-brand)", background: "var(--surface-sunken)", borderRadius: 6, padding: "2px 6px", cursor: onCategoriaClick ? "pointer" : "default" }}
                 >
                     {(prod.categoria || ["General"]).join(", ")}
                 </span>
@@ -131,7 +131,7 @@ export function TarjetaProducto({
                     </>
                 )}
                 {mostrarStock && (
-                    <span style={{ fontSize: "0.62rem", fontWeight: 700, color: prod.stock_total <= 0 ? "var(--error-text)" : "var(--success-text)", background: prod.stock_total <= 0 ? "var(--error-bg)" : "var(--success-bg)", borderRadius: 6, padding: "2px 6px" }}>
+                    <span style={{ fontSize: "0.62rem", fontWeight: 700, color: prod.stock_total <= 0 ? "var(--status-error-text)" : "var(--status-success-text)", background: prod.stock_total <= 0 ? "var(--status-error-bg)" : "var(--status-success-bg)", borderRadius: 6, padding: "2px 6px" }}>
                         Stock: {prod.stock_total}
                     </span>
                 )}

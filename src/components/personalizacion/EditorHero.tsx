@@ -296,8 +296,8 @@ function CanvaSet({
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {/* Cabecera del canva */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: "0.8rem", color: "var(--text-main)" }}>
-                    <Icon name={modo === "escritorio" ? "Monitor" : "Smartphone"} size={16} color="var(--primary-mid)" />
+                <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: "0.8rem", color: "var(--text-primary)" }}>
+                    <Icon name={modo === "escritorio" ? "Monitor" : "Smartphone"} size={16} color="var(--text-accent)" />
                     {modo === "escritorio" ? "Canva de escritorio" : "Canva móvil"}
                 </span>
                 {lista.length > 0 && (
@@ -306,14 +306,14 @@ function CanvaSet({
                             <button
                                 onClick={onClonarOtro}
                                 title="Reemplazar este canva con una copia del de escritorio"
-                                style={{ padding: "4px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.7rem", fontWeight: 700, border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 4 }}
+                                style={{ padding: "4px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.7rem", fontWeight: 700, border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 4 }}
                             >
                                 <Icon name="Copy" size={12} /> Clonar del escritorio
                             </button>
                         )}
                         <button
                             onClick={onVaciar}
-                            style={{ padding: "4px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.7rem", fontWeight: 700, border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)", color: "#e53935", display: "flex", alignItems: "center", gap: 4 }}
+                            style={{ padding: "4px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.7rem", fontWeight: 700, border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)", color: "#e53935", display: "flex", alignItems: "center", gap: 4 }}
                         >
                             <Icon name="Trash2" size={12} /> {modo === "movil" ? "Descartar" : "Vaciar"}
                         </button>
@@ -323,7 +323,7 @@ function CanvaSet({
 
             {/* Barra de herramientas */}
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Añadir</span>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Añadir</span>
                 {([
                     { tipo: "texto" as const, label: "Texto", icono: "Type" },
                     { tipo: "logo" as const, label: "Logo", icono: "CircleUserRound" },
@@ -335,11 +335,11 @@ function CanvaSet({
                         style={{
                             display: "flex", alignItems: "center", gap: 6, padding: "7px 12px",
                             borderRadius: 10, cursor: "pointer", fontSize: "0.78rem", fontWeight: 700,
-                            border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
-                            color: "var(--text-main)", transition: "all 0.15s",
+                            border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
+                            color: "var(--text-primary)", transition: "all 0.15s",
                         }}
                     >
-                        <Icon name={b.icono as any} size={15} color="var(--primary-mid)" />
+                        <Icon name={b.icono as any} size={15} color="var(--text-accent)" />
                         {b.label}
                     </button>
                 ))}
@@ -351,11 +351,11 @@ function CanvaSet({
                         display: "flex", alignItems: "center", gap: 6, padding: "7px 12px",
                         borderRadius: 10, cursor: redesDisponibles.length === 0 ? "not-allowed" : "pointer",
                         fontSize: "0.78rem", fontWeight: 700, opacity: redesDisponibles.length === 0 ? 0.45 : 1,
-                        border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
-                        color: "var(--text-main)",
+                        border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
+                        color: "var(--text-primary)",
                     }}
                 >
-                    <Icon name="Share2" size={15} color="var(--primary-mid)" />
+                    <Icon name="Share2" size={15} color="var(--text-accent)" />
                     {redesDisponibles.length ? `Redes (${redesDisponibles.length})` : "Redes"}
                 </button>
             </div>
@@ -368,15 +368,15 @@ function CanvaSet({
                     style={{
                         position: "relative", width: "100%", aspectRatio: modo === "movil" ? "390 / 844" : "16 / 9",
                         borderRadius: 12, overflow: "hidden", boxSizing: "border-box",
-                        border: "1.5px solid var(--border-primary)",
+                        border: "1.5px solid var(--border-default)",
                         background: heroUrl
                             ? `url(${optimizarImagenCloudinary(heroUrl, 1280)}) center / cover no-repeat`
-                            : "var(--bg-app)",
+                            : "var(--surface-page)",
                         userSelect: "none", touchAction: "none",
                     }}
                 >
                     {lista.length === 0 && (
-                        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center", color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 600, zIndex: 3 }}>
+                        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center", color: "var(--text-secondary)", fontSize: "0.78rem", fontWeight: 600, zIndex: 3 }}>
                             {paginaVacia}
                         </div>
                     )}
@@ -386,15 +386,15 @@ function CanvaSet({
                         <div
                             key={`${g.axis}${g.pos}`}
                             style={g.axis === "v"
-                                ? { position: "absolute", left: `${g.pos}%`, top: 0, bottom: 0, width: 1, background: "var(--primary-mid)", opacity: 0.85, pointerEvents: "none", zIndex: 10 }
-                                : { position: "absolute", top: `${g.pos}%`, left: 0, right: 0, height: 1, background: "var(--primary-mid)", opacity: 0.85, pointerEvents: "none", zIndex: 10 }
+                                ? { position: "absolute", left: `${g.pos}%`, top: 0, bottom: 0, width: 1, background: "var(--accent-fill)", opacity: 0.85, pointerEvents: "none", zIndex: 10 }
+                                : { position: "absolute", top: `${g.pos}%`, left: 0, right: 0, height: 1, background: "var(--accent-fill)", opacity: 0.85, pointerEvents: "none", zIndex: 10 }
                             }
                         />
                     ))}
 
                     {lista.map(el => {
                         const activoSel = sel === el.id
-                        const borde = activoSel ? "var(--primary-mid)" : "transparent"
+                        const borde = activoSel ? "var(--text-accent)" : "transparent"
                         return (
                             <div
                                 key={el.id}
@@ -471,9 +471,9 @@ function CanvaSet({
                                         <div style={{
                                             padding: `${fs * 0.65}px ${fs * 1.7}px`,
                                             borderRadius: el.radio ?? 999,
-                                            background: fantasma ? "rgba(255,255,255,0.08)" : (el.color || "var(--primary-mid)"),
+                                            background: fantasma ? "rgba(255,255,255,0.08)" : (el.color || "var(--accent-fill)"),
                                             border: "none",
-                                            boxShadow: fantasma ? `inset 0 0 0 ${Math.max(2, fs * 0.09)}px ${el.color || "var(--primary-mid)"}` : undefined,
+                                            boxShadow: fantasma ? `inset 0 0 0 ${Math.max(2, fs * 0.09)}px ${el.color || "var(--accent-fill)"}` : undefined,
                                             backdropFilter: fantasma ? "blur(6px)" : undefined,
                                             color: colorTextoBoton(el),
                                             fontWeight: 800, fontSize: `${fs}px`,
@@ -491,7 +491,7 @@ function CanvaSet({
                                         style={{
                                             position: "absolute", right: -6, bottom: -6,
                                             width: 12, height: 12, borderRadius: 3,
-                                            background: "var(--primary-mid)", border: "2px solid #fff",
+                                            background: "var(--accent-fill)", border: "2px solid #fff",
                                             cursor: "ew-resize",
                                         }}
                                     />
@@ -526,9 +526,9 @@ function CanvaSet({
                 <BotonPanel el={selEl} mapsDato={mapsDato} onActualizar={actualizar} onQuitar={quitar} />
             )}
             {selEl && selEl.tipo === "red" && (
-                <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                             {ETIQUETAS_RED[selEl.red ?? "instagram"]}
                         </span>
                         <button onClick={() => quitar(selEl.id)} style={{ border: "none", background: "none", color: "#e53935", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}>
@@ -539,13 +539,13 @@ function CanvaSet({
                         type="range" min={20} max={80} step={2}
                         value={selEl.tamano ?? 40}
                         onChange={e => actualizar(selEl.id, { tamano: Number(e.target.value) })}
-                        style={{ width: "100%", accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                        style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
                     />
                 </div>
             )}
             {selEl && (selEl.tipo === "logo" || selEl.tipo === "redes") && (
-                <div style={{ padding: "10px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
-                    <p style={{ margin: 0, fontSize: "0.74rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <div style={{ padding: "10px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+                    <p style={{ margin: 0, fontSize: "0.74rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {selEl.tipo === "logo"
                             ? "Logo del negocio — escálalo con la manija inferior-derecha."
                             : "Redes sociales — fila clásica con las redes del negocio."}
@@ -593,9 +593,9 @@ export function EditorHero({
                                 flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                                 padding: "8px 6px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem",
                                 fontWeight: on ? 800 : 700, transition: "all 0.15s",
-                                border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                color: on ? "var(--primary-mid)" : "var(--text-muted)",
+                                border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                color: on ? "var(--text-accent)" : "var(--text-secondary)",
                             }}
                         >
                             <Icon name={v.icono as any} size={15} />
@@ -653,9 +653,9 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
     onQuitar: (id: string) => void
 }) {
     return (
-        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Propiedades del texto</span>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Propiedades del texto</span>
                 <button onClick={() => onQuitar(el.id)} style={{ border: "none", background: "none", color: "#e53935", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}>
                     <Icon name="Trash2" size={13} /> Eliminar
                 </button>
@@ -670,7 +670,7 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
             />
 
             <div>
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Tipografía</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Tipografía</span>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {FUENTES_CANVA.map(k => {
                         const f = FUENTES_CATALOGO[k]
@@ -682,9 +682,9 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
                                 style={{
                                     padding: "6px 12px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem",
                                     fontWeight: on ? 800 : 600, fontFamily: f.stack, transition: "all 0.15s",
-                                    border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: on ? "var(--primary-mid)" : "var(--text-main)",
+                                    border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: on ? "var(--text-accent)" : "var(--text-primary)",
                                 }}
                             >
                                 {f.label.replace(/ \(serif\)/, "")}
@@ -697,14 +697,14 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
             <div style={{ display: "flex", gap: 14, alignItems: "flex-end", flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 150 }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Tamaño</span>
-                        <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--primary-mid)" }}>{el.tamano ?? 56}px</span>
+                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Tamaño</span>
+                        <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--text-accent)" }}>{el.tamano ?? 56}px</span>
                     </div>
                     <input
                         type="range" min={16} max={maxTamano} step={2}
                         value={el.tamano ?? 56}
                         onChange={e => onActualizar(el.id, { tamano: Number(e.target.value) })}
-                        style={{ width: "100%", accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                        style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
                     />
                 </div>
                 <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
@@ -713,7 +713,7 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
                         onChange={e => onActualizar(el.id, { color: e.target.value })}
                         style={{ width: 24, height: 24, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                     />
-                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>Color</span>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>Color</span>
                 </label>
                 <div style={{ display: "flex", gap: 4 }}>
                     {(["left", "center", "right"] as const).map(a => {
@@ -725,9 +725,9 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
                                 title={a}
                                 style={{
                                     width: 28, height: 28, borderRadius: 8, cursor: "pointer",
-                                    border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: on ? "var(--primary-mid)" : "var(--text-muted)",
+                                    border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: on ? "var(--text-accent)" : "var(--text-secondary)",
                                     display: "flex", alignItems: "center", justifyContent: "center",
                                 }}
                             >
@@ -745,9 +745,9 @@ function TextoPanel({ el, maxTamano, onActualizar, onQuitar }: {
                                 onClick={() => onActualizar(el.id, { peso: w })}
                                 style={{
                                     padding: "4px 8px", borderRadius: 8, cursor: "pointer", fontSize: "0.72rem", fontWeight: on ? 800 : 600,
-                                    border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: on ? "var(--primary-mid)" : "var(--text-muted)",
+                                    border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: on ? "var(--text-accent)" : "var(--text-secondary)",
                                 }}
                             >
                                 {w === "400" ? "Fina" : w === "600" ? "Normal" : w === "700" ? "Bold" : "Extra"}
@@ -772,9 +772,9 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
     const estiloActual = el.estilo ?? "solido"
     const accionActual = el.accion ?? "catalogo"
     return (
-        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Propiedades del botón</span>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Propiedades del botón</span>
                 <button onClick={() => onQuitar(el.id)} style={{ border: "none", background: "none", color: "#e53935", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}>
                     <Icon name="Trash2" size={13} /> Eliminar
                 </button>
@@ -790,7 +790,7 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
 
             {/* Función: bajar al catálogo o abrir Google Maps con la ubicación */}
             <div>
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Función</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Función</span>
                 <div style={{ display: "flex", gap: 8 }}>
                     <button
                         onClick={() => onActualizar(el.id, { accion: "catalogo" })}
@@ -798,9 +798,9 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                         style={{
                             flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                             padding: "8px 6px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
-                            border: `1.5px solid ${accionActual === "catalogo" ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                            background: accionActual === "catalogo" ? "var(--primary-soft)" : "var(--bg-card2)",
-                            color: accionActual === "catalogo" ? "var(--primary-mid)" : "var(--text-muted)",
+                            border: `1.5px solid ${accionActual === "catalogo" ? "var(--border-accent)" : "var(--border-default)"}`,
+                            background: accionActual === "catalogo" ? "var(--primary-soft)" : "var(--surface-sunken)",
+                            color: accionActual === "catalogo" ? "var(--text-accent)" : "var(--text-secondary)",
                         }}
                     >
                         <Icon name="List" size={15} /> Ver el catálogo
@@ -813,9 +813,9 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                             flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                             padding: "8px 6px", borderRadius: 10, cursor: mapsDato ? "pointer" : "not-allowed", fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
                             opacity: mapsDato ? 1 : 0.45,
-                            border: `1.5px solid ${accionActual === "maps" ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                            background: accionActual === "maps" ? "var(--primary-soft)" : "var(--bg-card2)",
-                            color: accionActual === "maps" ? "var(--primary-mid)" : "var(--text-muted)",
+                            border: `1.5px solid ${accionActual === "maps" ? "var(--border-accent)" : "var(--border-default)"}`,
+                            background: accionActual === "maps" ? "var(--primary-soft)" : "var(--surface-sunken)",
+                            color: accionActual === "maps" ? "var(--text-accent)" : "var(--text-secondary)",
                         }}
                     >
                         <Icon name="MapPin" size={15} /> Cómo llegar
@@ -825,7 +825,7 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
 
             {/* Estilo: sólido (fondo lleno) o fantasma (outline) */}
             <div>
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Estilo</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Estilo</span>
                 <div style={{ display: "flex", gap: 8 }}>
                     {([
                         { key: "solido", label: "Sólido" },
@@ -839,13 +839,13 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                                 style={{
                                     flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                                     padding: "8px 6px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem", fontWeight: 700, transition: "all 0.15s",
-                                    border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: on ? "var(--primary-mid)" : "var(--text-muted)",
+                                    border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: on ? "var(--text-accent)" : "var(--text-secondary)",
                                 }}
                             >
-                                {e.key === "solido" && <span style={{ width: 14, height: 14, borderRadius: 999, background: el.color || "var(--primary-mid)", border: "1.5px solid var(--border-primary)" }} />}
-                                {e.key === "outline" && <span style={{ width: 14, height: 14, borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `2px solid ${el.color || "var(--primary-mid)"}` }} />}
+                                {e.key === "solido" && <span style={{ width: 14, height: 14, borderRadius: 999, background: el.color || "var(--accent-fill)", border: "1.5px solid var(--border-default)" }} />}
+                                {e.key === "outline" && <span style={{ width: 14, height: 14, borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `2px solid ${el.color || "var(--accent-fill)"}` }} />}
                                 {e.label}
                             </button>
                         )
@@ -855,7 +855,7 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
 
             {/* Tipografía: las mismas 7 display del canva (Tema = la del catálogo) */}
             <div>
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Tipografía</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Tipografía</span>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {FUENTES_ORDEN.map(k => {
                         const f = FUENTES_CATALOGO[k]
@@ -867,9 +867,9 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                                 style={{
                                     padding: "6px 12px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem",
                                     fontWeight: on ? 800 : 600, fontFamily: f.stack, transition: "all 0.15s",
-                                    border: `1.5px solid ${on ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: on ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: on ? "var(--primary-mid)" : "var(--text-main)",
+                                    border: `1.5px solid ${on ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: on ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: on ? "var(--text-accent)" : "var(--text-primary)",
                                 }}
                             >
                                 {k === "sistema" ? "Tema" : f.label.replace(/ \(serif\)/, "")}
@@ -883,14 +883,14 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
             <div style={{ display: "flex", gap: 14, alignItems: "flex-end" }}>
                 <div style={{ flex: 1, minWidth: 150 }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Tamaño</span>
-                        <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--primary-mid)" }}>{el.tamano ?? 15}px</span>
+                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Tamaño</span>
+                        <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--text-accent)" }}>{el.tamano ?? 15}px</span>
                     </div>
                     <input
                         type="range" min={10} max={160} step={1}
                         value={el.tamano ?? 15}
                         onChange={e => onActualizar(el.id, { tamano: Number(e.target.value) })}
-                        style={{ width: "100%", accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                        style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
                     />
                 </div>
                 <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
@@ -899,19 +899,19 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                         onChange={e => onActualizar(el.id, { color: e.target.value })}
                         style={{ width: 24, height: 24, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                     />
-                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>Color</span>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>Color</span>
                 </label>
                 <button
                     onClick={() => onActualizar(el.id, { color: "" })}
                     title="Usar el color del tema"
                     style={{
                         padding: "5px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
-                        border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
-                        color: el.color ? "var(--text-muted)" : "var(--primary-mid)",
+                        border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
+                        color: el.color ? "var(--text-secondary)" : "var(--text-accent)",
                         display: "flex", alignItems: "center", gap: 6,
                     }}
                 >
-                    <span style={{ width: 14, height: 14, borderRadius: "50%", background: "linear-gradient(135deg, var(--bg-app) 0%, var(--primary-mid) 100%)", border: "1.5px solid var(--border-primary)" }} />
+                    <span style={{ width: 14, height: 14, borderRadius: "50%", background: "linear-gradient(135deg, var(--surface-page) 0%, var(--accent-fill) 100%)", border: "1.5px solid var(--border-default)" }} />
                     Tema
                 </button>
             </div>
@@ -919,28 +919,28 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
             {/* Redondeo: slider 0-40px + preset píldora */}
             <div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Redondeo</span>
-                    <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--primary-mid)" }}>{esPildora ? "Píldora" : `${el.radio ?? 999}px`}</span>
+                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Redondeo</span>
+                    <span style={{ fontWeight: 800, fontSize: "0.74rem", color: "var(--text-accent)" }}>{esPildora ? "Píldora" : `${el.radio ?? 999}px`}</span>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <input
                         type="range" min={0} max={40} step={2}
                         value={esPildora ? 40 : (el.radio ?? 999)}
                         onChange={e => onActualizar(el.id, { radio: Number(e.target.value) })}
-                        style={{ flex: 1, accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                        style={{ flex: 1, accentColor: "var(--control-accent)", cursor: "pointer" }}
                     />
                     <button
                         onClick={() => onActualizar(el.id, { radio: esPildora ? 16 : 999 })}
                         title="Píldora (totalmente redondeado)"
                         style={{
                             padding: "5px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
-                            border: `1.5px solid ${esPildora ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                            background: esPildora ? "var(--primary-soft)" : "var(--bg-card2)",
-                            color: esPildora ? "var(--primary-mid)" : "var(--text-muted)",
+                            border: `1.5px solid ${esPildora ? "var(--border-accent)" : "var(--border-default)"}`,
+                            background: esPildora ? "var(--primary-soft)" : "var(--surface-sunken)",
+                            color: esPildora ? "var(--text-accent)" : "var(--text-secondary)",
                             display: "flex", alignItems: "center", gap: 6,
                         }}
                     >
-                        <span style={{ width: 18, height: 12, borderRadius: 999, background: "var(--primary-mid)" }} />
+                        <span style={{ width: 18, height: 12, borderRadius: 999, background: "var(--accent-fill)" }} />
                         Píldora
                     </button>
                 </div>
@@ -954,16 +954,16 @@ function BotonPanel({ el, mapsDato, onActualizar, onQuitar }: {
                         onChange={e => onActualizar(el.id, { color_texto: e.target.value })}
                         style={{ width: 24, height: 24, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                     />
-                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>Color del texto</span>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>Color del texto</span>
                 </label>
                 <button
                     onClick={() => onActualizar(el.id, { color_texto: "" })}
                     title="Automático: negro o blanco según el contraste"
                     style={{
                         padding: "5px 10px", borderRadius: 8, cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
-                        border: `1.5px solid ${el.color_texto ? "var(--border-primary)" : "var(--primary-mid)"}`,
-                        background: el.color_texto ? "var(--bg-card2)" : "var(--primary-soft)",
-                        color: el.color_texto ? "var(--text-muted)" : "var(--primary-mid)",
+                        border: `1.5px solid ${el.color_texto ? "var(--border-default)" : "var(--border-accent)"}`,
+                        background: el.color_texto ? "var(--surface-sunken)" : "var(--primary-soft)",
+                        color: el.color_texto ? "var(--text-secondary)" : "var(--text-accent)",
                     }}
                 >
                     Auto

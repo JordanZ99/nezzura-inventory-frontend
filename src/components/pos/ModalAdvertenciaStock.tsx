@@ -27,7 +27,7 @@ export function ModalAdvertenciaStock({ nombres, onConfirmar, onCancelar }: Prop
             </div>
             <div className="ui-modal-body">
                 <div className="pos-advertencia-icon">
-                    <Icon name="TriangleAlert" size={30} color="var(--error-text)" />
+                    <Icon name="TriangleAlert" size={30} color="var(--status-error-text)" />
                 </div>
                 <p className="pos-hint" style={{ textAlign: "center", fontWeight: 700 }}>
                     No hay stock suficiente de:
@@ -35,7 +35,7 @@ export function ModalAdvertenciaStock({ nombres, onConfirmar, onCancelar }: Prop
                 <p className="pos-advertencia-names">{nombres}</p>
                 <p className="pos-hint" style={{ textAlign: "center" }}>
                     ¿Deseas proceder con la venta de todas formas?
-                    El inventario quedará en <strong style={{ color: "var(--error-text)" }}>negativo</strong>.
+                    El inventario quedará en <strong style={{ color: "var(--status-error-text)" }}>negativo</strong>.
                 </p>
             </div>
             <div className="ui-modal-foot">

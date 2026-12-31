@@ -491,7 +491,7 @@ export default function ImageCropperModal({
                     display: "flex",
                     flexDirection: "column",
                     boxShadow: "0 24px 80px rgba(0,0,0,0.5)",
-                    border: "1px solid var(--border-light)",
+                    border: "1px solid var(--border-subtle)",
                 }}
             >
                 {/* ── Header ── */}
@@ -501,23 +501,23 @@ export default function ImageCropperModal({
                         display: "flex",
                         alignItems: "center",
                         gap: 10,
-                        borderBottom: "1px solid var(--border-light)",
+                        borderBottom: "1px solid var(--border-subtle)",
                     }}
                 >
-                    <Icon name="Crop" size={20} color="var(--primary-mid)" />
-                    <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                    <Icon name="Crop" size={20} color="var(--text-accent)" />
+                    <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                         Recortar foto
                     </span>
                     {dimensionLabel && (
                         <span style={{
                             padding: "3px 10px", borderRadius: 999,
-                            background: "var(--primary-soft)", color: "var(--primary-mid)",
+                            background: "var(--primary-soft)", color: "var(--text-accent)",
                             fontSize: "0.68rem", fontWeight: 800, letterSpacing: 0.3,
                         }}>
                             {dimensionLabel}
                         </span>
                     )}
-                    <span style={{ marginLeft: "auto", fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <span style={{ marginLeft: "auto", fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Arrastra para posicionar
                     </span>
                 </div>
@@ -562,7 +562,7 @@ export default function ImageCropperModal({
                 >
                     {/* Slider de zoom — 0 a 100% */}
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                        <Icon name="ZoomOut" size={18} color="var(--text-muted)" />
+                        <Icon name="ZoomOut" size={18} color="var(--text-secondary)" />
                         <input
                             type="range"
                             min={0}
@@ -575,19 +575,19 @@ export default function ImageCropperModal({
                                 height: 4,
                                 appearance: "none",
                                 WebkitAppearance: "none",
-                                background: `linear-gradient(to right, var(--primary-mid) ${sliderValue}%, var(--border-light) ${sliderValue}%)`,
+                                background: `linear-gradient(to right, var(--accent-fill) ${sliderValue}%, var(--border-subtle) ${sliderValue}%)`,
                                 borderRadius: 2,
                                 outline: "none",
                                 cursor: "pointer",
                             }}
                         />
-                        <Icon name="ZoomIn" size={18} color="var(--text-muted)" />
+                        <Icon name="ZoomIn" size={18} color="var(--text-secondary)" />
                     </div>
 
                     {/* Fondo del área vacía (transparencia PNG o zoom-out).
                         Sin rellenar, el JPEG exporta esas zonas en negro. */}
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        <span style={{ fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
                             Fondo
                         </span>
                         <button
@@ -597,7 +597,7 @@ export default function ImageCropperModal({
                             style={{
                                 width: 26, height: 26, borderRadius: "50%", cursor: "pointer",
                                 background: "#ffffff",
-                                border: fondo === "blanco" ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
+                                border: fondo === "blanco" ? "2px solid var(--border-accent)" : "1px solid var(--border-default)",
                                 boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.15)",
                             }}
                         />
@@ -608,7 +608,7 @@ export default function ImageCropperModal({
                             style={{
                                 width: 26, height: 26, borderRadius: "50%", cursor: "pointer",
                                 background: "#111111",
-                                border: fondo === "negro" ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
+                                border: fondo === "negro" ? "2px solid var(--border-accent)" : "1px solid var(--border-default)",
                             }}
                         />
                     </div>
@@ -618,7 +618,7 @@ export default function ImageCropperModal({
                         style={{
                             margin: 0,
                             fontSize: "0.7rem",
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             fontWeight: 600,
                             textAlign: "center",
                         }}
@@ -661,9 +661,9 @@ export default function ImageCropperModal({
                                 flex: 1,
                                 padding: "12px 16px",
                                 borderRadius: 12,
-                                border: "1px solid var(--border-primary)",
-                                background: "var(--bg-card2)",
-                                color: "var(--text-main)",
+                                border: "1px solid var(--border-default)",
+                                background: "var(--surface-sunken)",
+                                color: "var(--text-primary)",
                                 fontWeight: 700,
                                 fontSize: "0.85rem",
                                 cursor: procesando ? "not-allowed" : "pointer",
@@ -674,7 +674,7 @@ export default function ImageCropperModal({
                                 transition: "all 0.15s",
                             }}
                         >
-                            <Icon name="X" size={18} color="var(--text-muted)" />
+                            <Icon name="X" size={18} color="var(--text-secondary)" />
                             Cancelar
                         </button>
                         <button
@@ -686,8 +686,8 @@ export default function ImageCropperModal({
                                 padding: "12px 16px",
                                 borderRadius: 12,
                                 border: "none",
-                                background: procesando ? "var(--border-light)" : "var(--gradient-1)",
-                                color: procesando ? "var(--text-muted)" : "#fff",
+                                background: procesando ? "var(--border-subtle)" : "var(--gradient-1)",
+                                color: procesando ? "var(--text-secondary)" : "#fff",
                                 fontWeight: 700,
                                 fontSize: "0.85rem",
                                 cursor: procesando ? "not-allowed" : "pointer",
@@ -700,7 +700,7 @@ export default function ImageCropperModal({
                         >
                             {procesando ? (
                                 <>
-                                    <Icon name="Hourglass" size={18} color="var(--text-muted)" />
+                                    <Icon name="Hourglass" size={18} color="var(--text-secondary)" />
                                     Procesando...
                                 </>
                             ) : (

@@ -21,7 +21,7 @@ export default function MaterialRecetaRow({ material, disabled, onGuardar, onEli
 
     return (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <span style={{ flex: 1, minWidth: 120, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>
+            <span style={{ flex: 1, minWidth: 120, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>
                 {material.material}
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -33,7 +33,7 @@ export default function MaterialRecetaRow({ material, disabled, onGuardar, onEli
                     placeholder="1"
                     onChange={e => setCantidad(e.target.value)}
                 />
-                <span style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--text-muted)", whiteSpace: "nowrap" }}>por unidad</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>por unidad</span>
             </div>
             <button
                 className="btn-primary"

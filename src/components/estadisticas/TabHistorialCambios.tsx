@@ -54,13 +54,13 @@ const ETIQUETAS_DOMINIO: Record<DominioActividad, string> = {
 // Colores por dominio/acción: tokens del tema (antes hex fijos que se leían mal
 // en los temas oscuros). El fondo tintado se deriva con color-mix.
 const COLOR_DOMINIO: Record<DominioActividad, string> = {
-    producto: "var(--primary-alter)",
+    producto: "var(--text-accent-alt)",
     cliente: "rgb(var(--chart-1))",
-    cobro: "var(--success-text)",
-    venta: "var(--warning-text)",
-    gasto: "var(--error-text)",
+    cobro: "var(--status-success-text)",
+    venta: "var(--status-warning-text)",
+    gasto: "var(--status-error-text)",
     plan: "rgb(var(--chart-4))",
-    orden: "var(--primary-mid)",
+    orden: "var(--text-accent)",
 }
 
 const ETIQUETAS_ACCION: Record<AccionActividad, string> = {
@@ -74,13 +74,13 @@ const ETIQUETAS_ACCION: Record<AccionActividad, string> = {
 }
 
 const COLOR_ACCION: Record<AccionActividad, string> = {
-    crear: "var(--success-text)",
-    editar: "var(--primary-alter)",
-    eliminar: "var(--error-text)",
-    abonar: "var(--success-text)",
-    quitar_abono: "var(--warning-text)",
+    crear: "var(--status-success-text)",
+    editar: "var(--text-accent-alt)",
+    eliminar: "var(--status-error-text)",
+    abonar: "var(--status-success-text)",
+    quitar_abono: "var(--status-warning-text)",
     generar: "rgb(var(--chart-1))",
-    ajustar_puntos: "var(--warning-text)",
+    ajustar_puntos: "var(--status-warning-text)",
 }
 
 const ETIQUETAS_ORIGEN: Record<OrigenMovimiento, string> = {
@@ -94,9 +94,9 @@ const ETIQUETAS_ORIGEN: Record<OrigenMovimiento, string> = {
 }
 
 const COLOR_TIPO: Record<TipoMovimiento, string> = {
-    entrada: "var(--success-text)",
-    salida: "var(--error-text)",
-    ajuste: "var(--warning-text)",
+    entrada: "var(--status-success-text)",
+    salida: "var(--status-error-text)",
+    ajuste: "var(--status-warning-text)",
 }
 
 // Etiquetas legibles para las llaves del JSONB `detalle` (062).
@@ -166,8 +166,8 @@ function Paginacion(props: {
     const { total, totalPaginas, pagina, visibles, onPrev, onNext } = props
     if (total <= ELEMENTOS_POR_PAGINA) return null
     return (
-        <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border-primary)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+        <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border-default)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                 Mostrando {Math.min((pagina - 1) * ELEMENTOS_POR_PAGINA + visibles, total)} de {total} registros
             </span>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -175,23 +175,23 @@ function Paginacion(props: {
                     onClick={onPrev}
                     disabled={pagina <= 1}
                     style={{
-                        padding: "6px 14px", borderRadius: 8, border: "1px solid var(--border-primary)",
-                        background: pagina <= 1 ? "var(--bg-card2)" : "var(--bg-card)",
-                        color: pagina <= 1 ? "var(--text-muted)" : "var(--text-main)",
+                        padding: "6px 14px", borderRadius: 8, border: "1px solid var(--border-default)",
+                        background: pagina <= 1 ? "var(--surface-sunken)" : "var(--surface-card)",
+                        color: pagina <= 1 ? "var(--text-secondary)" : "var(--text-primary)",
                         cursor: pagina <= 1 ? "not-allowed" : "pointer",
                         fontWeight: 600, fontSize: "0.8rem", opacity: pagina <= 1 ? 0.5 : 1,
                     }}
                 >
                     Anterior
                 </button>
-                <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 700 }}>Página {pagina} de {totalPaginas}</span>
+                <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", fontWeight: 700 }}>Página {pagina} de {totalPaginas}</span>
                 <button
                     onClick={onNext}
                     disabled={pagina >= totalPaginas}
                     style={{
-                        padding: "6px 14px", borderRadius: 8, border: "1px solid var(--border-primary)",
-                        background: pagina >= totalPaginas ? "var(--bg-card2)" : "var(--bg-card)",
-                        color: pagina >= totalPaginas ? "var(--text-muted)" : "var(--text-main)",
+                        padding: "6px 14px", borderRadius: 8, border: "1px solid var(--border-default)",
+                        background: pagina >= totalPaginas ? "var(--surface-sunken)" : "var(--surface-card)",
+                        color: pagina >= totalPaginas ? "var(--text-secondary)" : "var(--text-primary)",
                         cursor: pagina >= totalPaginas ? "not-allowed" : "pointer",
                         fontWeight: 600, fontSize: "0.8rem", opacity: pagina >= totalPaginas ? 0.5 : 1,
                     }}
@@ -269,8 +269,8 @@ export default function TabHistorialCambios() {
     }
 
     const estilosInput = {
-        padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border-primary)",
-        background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.8rem",
+        padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border-default)",
+        background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.8rem",
         fontWeight: 600, outline: "none",
     } as const
 
@@ -293,11 +293,11 @@ export default function TabHistorialCambios() {
             <div className="card" style={{ padding: "16px 20px", marginBottom: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <Icon name="History" size={16} color="var(--primary-alter)" />
+                        <Icon name="History" size={16} color="var(--text-accent-alt)" />
                         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>Registro de cambios</h3>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                             Desde
                             <input
                                 type="date"
@@ -307,7 +307,7 @@ export default function TabHistorialCambios() {
                                 aria-label="Desde (ventana del registro)"
                             />
                         </label>
-                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                             Hasta
                             <input
                                 type="date"
@@ -324,7 +324,7 @@ export default function TabHistorialCambios() {
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
                     {!esInventario && (
                         <>
-                            <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>Mostrar</span>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)" }}>Mostrar</span>
                             <SlidingPills
                                 items={[
                                     { value: "actividad", label: "Todo" },
@@ -334,8 +334,8 @@ export default function TabHistorialCambios() {
                                 value={vista}
                                 onChange={v => setVista(v as Vista)}
                                 ariaLabel="Filtrar actividad por dominio"
-                                activeBackground="var(--primary-mid)"
-                                activeColor="var(--on-primary)"
+                                activeBackground="var(--accent-fill)"
+                                activeColor="var(--text-on-brand)"
                                 radius={10}
                                 padding="6px 12px"
                                 gap={4}
@@ -371,7 +371,7 @@ export default function TabHistorialCambios() {
                     )}
                 </div>
 
-                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                <p style={{ margin: "8px 0 0", fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                     {esInventario
                         ? "Cada entrada, salida o ajuste de stock, con su origen y el stock que queda en el lote. Abre una fila para ver el detalle."
                         : "Lo que se creó, editó o eliminó en el negocio: productos, clientes, cobros y puntos. Abre una fila para ver qué cambió."}
@@ -385,9 +385,9 @@ export default function TabHistorialCambios() {
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem", minWidth: 720 }}>
                             <thead>
-                                <tr style={{ background: "var(--bg-card2)" }}>
+                                <tr style={{ background: "var(--surface-sunken)" }}>
                                     {["Fecha", "Producto", "Movimiento", "Cantidad", "Stock en lote", "Concepto", ""].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                                             {h}
                                         </th>
                                     ))}
@@ -409,7 +409,7 @@ export default function TabHistorialCambios() {
                                 )}
                                 {!movimientosQuery.isPending && !movimientosQuery.isError && movimientos.length === 0 && (
                                     <tr>
-                                        <td colSpan={7} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>
+                                        <td colSpan={7} style={{ padding: 28, textAlign: "center", color: "var(--text-secondary)" }}>
                                             {tipoFiltro || origenFiltro
                                                 ? "Sin movimientos que coincidan con el filtro."
                                                 : "Aún no hay movimientos en la ventana elegida."}
@@ -424,20 +424,20 @@ export default function TabHistorialCambios() {
                                                 tabIndex={0}
                                                 aria-expanded={abierto}
                                                 className="fila-expandible"
-                                                style={{ borderTop: "1px solid var(--border-primary)" }}
+                                                style={{ borderTop: "1px solid var(--border-default)" }}
                                                 onClick={() => setExpandido(abierto ? null : m.id)}
                                                 onKeyDown={e => alternarConTeclado(e, m.id)}
                                             >
-                                                <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{fmtFechaHora(m.fecha, zona)}</td>
+                                                <td style={{ padding: "10px 14px", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{fmtFechaHora(m.fecha, zona)}</td>
                                                 <td style={{ padding: "10px 14px", fontWeight: 800 }}>
                                                     {m.producto}
-                                                    {m.variacion && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}> · {m.variacion}</span>}
+                                                    {m.variacion && <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}> · {m.variacion}</span>}
                                                 </td>
                                                 <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
                                                     <span style={{ fontWeight: 800, color: COLOR_TIPO[m.tipo] }}>
                                                         {m.tipo === "entrada" ? "Entrada" : m.tipo === "salida" ? "Salida" : "Ajuste"}
                                                     </span>
-                                                    <span style={{ color: "var(--text-muted)", fontWeight: 600, marginLeft: 8 }}>
+                                                    <span style={{ color: "var(--text-secondary)", fontWeight: 600, marginLeft: 8 }}>
                                                         · {ETIQUETAS_ORIGEN[m.origen] ?? m.origen}
                                                     </span>
                                                 </td>
@@ -445,21 +445,21 @@ export default function TabHistorialCambios() {
                                                     {fmtCantidad(Number(m.cantidad))}
                                                 </td>
                                                 <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>{fmtStock(m.stock_resultante === null ? null : Number(m.stock_resultante))}</td>
-                                                <td style={{ padding: "10px 14px", color: "var(--text-muted)", fontWeight: 600 }}>
+                                                <td style={{ padding: "10px 14px", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                     {m.concepto || "—"}
                                                 </td>
-                                                <td style={{ padding: "10px 14px", whiteSpace: "nowrap", color: "var(--text-muted)" }}>
+                                                <td style={{ padding: "10px 14px", whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
                                                     <Icon name={abierto ? "ChevronUp" : "ChevronDown"} size={15} />
                                                 </td>
                                             </tr>
                                             {abierto && (
-                                                <tr style={{ background: "var(--bg-card2)" }}>
+                                                <tr style={{ background: "var(--surface-sunken)" }}>
                                                     <td colSpan={7} style={{ padding: "8px 18px" }}>
                                                         <details>
-                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                                                 Ver detalle técnico
                                                             </summary>
-                                                            <p style={{ margin: "6px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                                                            <p style={{ margin: "6px 0 0", fontSize: "0.75rem", color: "var(--text-secondary)", fontFamily: "monospace" }}>
                                                                 producto_id: {String(m.producto_id ?? "—")}
                                                                 {m.id_lote ? ` · id_lote: ${m.id_lote}` : ""}
                                                                 {m.referencia_id ? ` · referencia_id: ${m.referencia_id}` : ""}
@@ -488,9 +488,9 @@ export default function TabHistorialCambios() {
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem", minWidth: 640 }}>
                             <thead>
-                                <tr style={{ background: "var(--bg-card2)" }}>
+                                <tr style={{ background: "var(--surface-sunken)" }}>
                                     {["Fecha", "Dominio", "Acción", "Detalle"].map(h => (
-                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                        <th key={h} style={{ textAlign: "left", padding: "10px 14px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                                             {h}
                                         </th>
                                     ))}
@@ -512,7 +512,7 @@ export default function TabHistorialCambios() {
                                 )}
                                 {!cargando && !errorActividad && eventos.length === 0 && (
                                     <tr>
-                                        <td colSpan={4} style={{ padding: 28, textAlign: "center", color: "var(--text-muted)" }}>
+                                        <td colSpan={4} style={{ padding: 28, textAlign: "center", color: "var(--text-secondary)" }}>
                                             Sin actividad en la ventana elegida: aparecerá al editar productos, clientes y cobros.
                                         </td>
                                     </tr>
@@ -526,11 +526,11 @@ export default function TabHistorialCambios() {
                                                 tabIndex={0}
                                                 aria-expanded={abierto}
                                                 className="fila-expandible"
-                                                style={{ borderTop: "1px solid var(--border-primary)" }}
+                                                style={{ borderTop: "1px solid var(--border-default)" }}
                                                 onClick={() => setExpandido(abierto ? null : ev.id)}
                                                 onKeyDown={e => alternarConTeclado(e, ev.id)}
                                             >
-                                                <td style={{ padding: "10px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                                <td style={{ padding: "10px 14px", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                                                     {fmtFechaHora(ev.fecha, zona)}
                                                 </td>
                                                 <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
@@ -551,7 +551,7 @@ export default function TabHistorialCambios() {
                                                         <span style={{ fontWeight: 700, flex: 1, minWidth: 0 }}>
                                                             {ev.resumen}
                                                             {campos.length > 0 && !abierto && (
-                                                                <span style={{ color: "var(--text-muted)", fontWeight: 700, marginLeft: 6 }}>
+                                                                <span style={{ color: "var(--text-secondary)", fontWeight: 700, marginLeft: 6 }}>
                                                                     · {campos.length} campo{campos.length > 1 ? "s" : ""}
                                                                 </span>
                                                             )}
@@ -561,18 +561,18 @@ export default function TabHistorialCambios() {
                                                 </td>
                                             </tr>
                                             {abierto && (
-                                                <tr style={{ background: "var(--bg-card2)" }}>
+                                                <tr style={{ background: "var(--surface-sunken)" }}>
                                                     <td colSpan={4} style={{ padding: "10px 18px" }}>
                                                         {campos.length > 0 ? (
                                                             <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                                                                 {campos.map(([campo, valor]) => (
                                                                     <li key={campo} style={{ padding: "3px 0", fontSize: "0.78rem" }}>
-                                                                        <span style={{ color: "var(--text-muted)", fontWeight: 800 }}>{ETIQUETAS_CAMPO[campo] ?? campo}:</span>{" "}
+                                                                        <span style={{ color: "var(--text-secondary)", fontWeight: 800 }}>{ETIQUETAS_CAMPO[campo] ?? campo}:</span>{" "}
                                                                         {Array.isArray(valor) && valor.length === 2 ? (
                                                                             <>
-                                                                                <span style={{ color: "var(--error-text)", textDecoration: "line-through" }}>{fmtValor(valor[0])}</span>
-                                                                                <Icon name="ArrowRight" size={12} color="var(--text-muted)" />
-                                                                                <span style={{ color: "var(--success-text)", fontWeight: 700 }}>{fmtValor(valor[1])}</span>
+                                                                                <span style={{ color: "var(--status-error-text)", textDecoration: "line-through" }}>{fmtValor(valor[0])}</span>
+                                                                                <Icon name="ArrowRight" size={12} color="var(--text-secondary)" />
+                                                                                <span style={{ color: "var(--status-success-text)", fontWeight: 700 }}>{fmtValor(valor[1])}</span>
                                                                             </>
                                                                         ) : (
                                                                             <span style={{ fontWeight: 700 }}>{fmtValor(valor)}</span>
@@ -581,13 +581,13 @@ export default function TabHistorialCambios() {
                                                                 ))}
                                                             </ul>
                                                         ) : (
-                                                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Sin detalle adicional.</span>
+                                                            <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Sin detalle adicional.</span>
                                                         )}
                                                         <details style={{ marginTop: 8 }}>
-                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                                            <summary style={{ cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                                                 Ver detalle técnico
                                                             </summary>
-                                                            <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                                                            <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--text-secondary)", fontFamily: "monospace" }}>
                                                                 {ev.entidad && ev.entidad.length > 4 ? `${ev.dominio}/${ev.entidad}` : ev.dominio}
                                                                 {ev.entidad_id ? ` · id: ${ev.entidad_id}` : ""}
                                                             </p>

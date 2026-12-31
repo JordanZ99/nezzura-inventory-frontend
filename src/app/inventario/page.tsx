@@ -184,9 +184,9 @@ export default function Inventario() {
                 subtituloStyle={{ color: "var(--text-label)", fontSize: "0.8rem", fontWeight: 600, letterSpacing: 1, marginBottom: 4 }}
                 titulo="Inventario"
                 icono="Package"
-                iconoColor="var(--primary-dark)"
+                iconoColor="var(--text-brand)"
                 tituloClase=""
-                tituloStyle={{ color: "var(--primary-dark)", fontSize: "1.7rem", fontWeight: 800, margin: 0, display: "flex", alignItems: "center", gap: "12px" }}
+                tituloStyle={{ color: "var(--text-brand)", fontSize: "1.7rem", fontWeight: 800, margin: 0, display: "flex", alignItems: "center", gap: "12px" }}
             />
 
             <div style={{ padding: "0 24px", marginTop: -60, overflowX: "hidden" }}>
@@ -223,17 +223,17 @@ export default function Inventario() {
                     inventario — nadie migra nada de la nube por diseño, así que
                     se le dice claro y se le manda al alta de producto. */}
                 {obtenerModo() === "local" && !cargandoInv && inv.length === 0 && (
-                    <div className="card fade-up" style={{ padding: "26px 24px", marginBottom: 16, textAlign: "center", border: "2px dashed var(--border-primary)" }}>
+                    <div className="card fade-up" style={{ padding: "26px 24px", marginBottom: 16, textAlign: "center", border: "2px dashed var(--border-default)" }}>
                         <div style={{
                             width: 56, height: 56, borderRadius: 16, margin: "0 auto 14px",
                             background: "var(--gradient-1)", display: "flex", alignItems: "center", justifyContent: "center",
                         }}>
                             <Icon name="PackagePlus" size={28} color="#fff" />
                         </div>
-                        <h3 style={{ margin: "0 0 8px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: "0 0 8px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Este teléfono empieza con inventario nuevo
                         </h3>
-                        <p style={{ margin: "0 auto 16px", maxWidth: 460, fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.55 }}>
+                        <p style={{ margin: "0 auto 16px", maxWidth: 460, fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.55 }}>
                             Lo que tenías en la nube se queda en la nube, sin cambios.
                             En este aparato armás tu inventario desde cero: registra tu
                             primer producto en la pestaña <b>Nuevo</b> y luego mételo stock
@@ -262,16 +262,16 @@ export default function Inventario() {
                             display: "flex", alignItems: "center", justifyContent: "center",
                             flex: 1, minWidth: 80, padding: "8px 12px", gap: 8, borderRadius: 10, border: "none",
                             background: tab === t.id ? "var(--gradient-1)" : "transparent",
-                            color: tab === t.id ? "#fff" : "var(--text-muted)",
+                            color: tab === t.id ? "#fff" : "var(--text-secondary)",
                             fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", transition: "all 0.2s",
                         }}>
-                            <Icon name={t.icon as any} size={22} color={tab === t.id ? "#fff" : "var(--text-muted)"} /> {t.label}
+                            <Icon name={t.icon as any} size={22} color={tab === t.id ? "#fff" : "var(--text-secondary)"} /> {t.label}
                             {/* Badge: hay una sesión de conteo abierta (como la pastilla del turno abierto) */}
                             {t.id === "conteo" && conteo && conteo.sesionAbierta && (
                                 <span title="Hay un conteo abierto" style={{
                                     position: "absolute", top: 6, right: 10,
                                     width: 9, height: 9, borderRadius: "50%", background: "#4caf50",
-                                    boxShadow: "0 0 0 2px var(--bg-card), 0 0 8px #4caf50"
+                                    boxShadow: "0 0 0 2px var(--surface-card), 0 0 8px #4caf50"
                                 }} />
                             )}
                         </button>
@@ -460,7 +460,7 @@ export default function Inventario() {
                             maxWidth: 440, width: "100%", padding: 28, gap: 20,
                             display: "flex", flexDirection: "column",
                             boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                            border: "1px solid var(--border-light)"
+                            border: "1px solid var(--border-subtle)"
                         }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                                 <div style={{
@@ -470,20 +470,20 @@ export default function Inventario() {
                                 }}>
                                     <Icon name="TriangleAlert" size={24} color="#ad4955ff" />
                                 </div>
-                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                     Eliminar categoría
                                 </h3>
                             </div>
 
-                            <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-main)", lineHeight: 1.5, fontWeight: 500 }}>
+                            <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-primary)", lineHeight: 1.5, fontWeight: 500 }}>
                                 ¿Estás seguro de eliminar la categoría <strong>"{confirmEliminarCat}"</strong>? Se eliminará de todos los productos.
                             </p>
 
                             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
                                 <button onClick={() => setConfirmEliminarCat(null)}
                                     style={{
-                                        padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                        background: "var(--bg-card2)", color: "var(--text-main)",
+                                        padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                        background: "var(--surface-sunken)", color: "var(--text-primary)",
                                         fontWeight: 700, fontSize: "0.82rem", cursor: "pointer",
                                         transition: "all 0.15s"
                                     }}
@@ -544,9 +544,9 @@ export default function Inventario() {
                                     width: "100%",
                                     padding: 28,
                                     borderRadius: 20,
-                                    background: "var(--bg-card)",
+                                    background: "var(--surface-card)",
                                     boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                                    border: "1px solid var(--border-primary)",
+                                    border: "1px solid var(--border-default)",
                                     display: "flex",
                                     flexDirection: "column",
                                     gap: 16
@@ -563,10 +563,10 @@ export default function Inventario() {
                                         <Icon name={iconoKPI as any} size={24} color="var(--primary-soft)" />
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                             ¿Qué significa?
                                         </h3>
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--primary-mid)" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--text-accent)" }}>
                                             {kpiExplicacion}
                                         </p>
                                     </div>
@@ -576,14 +576,14 @@ export default function Inventario() {
                                 <div style={{
                                     padding: "14px 18px",
                                     borderRadius: 12,
-                                    background: "var(--bg-card2)",
-                                    border: "1px solid var(--border-primary)",
+                                    background: "var(--surface-sunken)",
+                                    border: "1px solid var(--border-default)",
                                 }}>
                                     <p style={{
                                         margin: "0 0 4px",
                                         fontSize: "0.66rem",
                                         fontWeight: 800,
-                                        color: "var(--text-muted)",
+                                        color: "var(--text-secondary)",
                                         textTransform: "uppercase",
                                         letterSpacing: 0.6,
                                     }}>
@@ -593,7 +593,7 @@ export default function Inventario() {
                                         margin: 0,
                                         fontWeight: 800,
                                         fontSize: "1.35rem",
-                                        color: "var(--text-main)",
+                                        color: "var(--text-primary)",
                                         fontVariantNumeric: "tabular-nums",
                                         wordBreak: "break-word",
                                     }}>
@@ -605,10 +605,10 @@ export default function Inventario() {
                                 <div style={{
                                     padding: "16px 20px",
                                     borderRadius: 12,
-                                    background: "var(--bg-card2)",
+                                    background: "var(--surface-sunken)",
                                     lineHeight: 1.6,
                                     fontSize: "0.88rem",
-                                    color: "var(--text-main)",
+                                    color: "var(--text-primary)",
                                     fontWeight: 500
                                 }}>
                                     {info.descripcion}
@@ -619,16 +619,16 @@ export default function Inventario() {
                                     padding: "12px 16px",
                                     borderRadius: 10,
                                     background: "var(--primary-bg)",
-                                    border: "1px solid var(--border-primary)",
+                                    border: "1px solid var(--border-default)",
                                     display: "flex",
                                     alignItems: "center",
                                     gap: 10
                                 }}>
-                                    <Icon name="Calculator" size={18} color="var(--primary-mid)" />
+                                    <Icon name="Calculator" size={18} color="var(--text-accent)" />
                                     <span style={{
                                         fontSize: "0.82rem",
                                         fontWeight: 700,
-                                        color: "var(--primary-dark)",
+                                        color: "var(--text-brand)",
                                         fontFamily: "monospace"
                                     }}>
                                         {info.formula}

@@ -130,12 +130,12 @@ export function useConfigCatalogo(tab: string) {
     function renderGuardado(campo: string) {
         if (campoGuardando !== campo) return null
         return (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.65rem", fontWeight: 700, color: "var(--primary-mid)", whiteSpace: "nowrap" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.65rem", fontWeight: 700, color: "var(--text-accent)", whiteSpace: "nowrap" }}>
                 <style>{`@keyframes cataSpin { to { transform: rotate(360deg) } }`}</style>
                 <div style={{
                     width: 11, height: 11, borderRadius: "50%",
-                    border: "2px solid var(--border-light)",
-                    borderTopColor: "var(--primary-mid)",
+                    border: "2px solid var(--border-subtle)",
+                    borderTopColor: "var(--border-accent)",
                     animation: "cataSpin 0.8s linear infinite",
                 }} />
                 Guardando…

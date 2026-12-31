@@ -43,7 +43,7 @@ export default function FormEditarInfo({
                 <button
                     onClick={onVolver}
                     style={{
-                        background: "var(--bg-card2)",
+                        background: "var(--surface-sunken)",
                         border: "none",
                         borderRadius: 10,
                         padding: "6px 10px",
@@ -53,13 +53,13 @@ export default function FormEditarInfo({
                         gap: 6,
                         fontSize: "0.78rem",
                         fontWeight: 700,
-                        color: "var(--text-main)",
+                        color: "var(--text-primary)",
                     }}
                 >
-                    <Icon name="ArrowLeft" size={18} color="var(--text-main)" /> Volver
+                    <Icon name="ArrowLeft" size={18} color="var(--text-primary)" /> Volver
                 </button>
-                <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-muted)" }}>
-                    Editando: <strong style={{ color: "var(--text-main)" }}>{prodEditar}</strong>
+                <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+                    Editando: <strong style={{ color: "var(--text-primary)" }}>{prodEditar}</strong>
                 </span>
             </div>
 
@@ -88,7 +88,7 @@ export default function FormEditarInfo({
                     style={{
                         fontSize: "0.72rem",
                         fontWeight: 700,
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                         textTransform: "uppercase",
                         letterSpacing: 0.8,
                         display: "block",
@@ -110,8 +110,8 @@ export default function FormEditarInfo({
                                     }))
                                 }
                                 style={{
-                                    background: activa ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: activa ? "#fff" : "var(--text-main)",
+                                    background: activa ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: activa ? "var(--text-on-brand)" : "var(--text-primary)",
                                     border: "none",
                                     borderRadius: 12,
                                     padding: "6px 14px",
@@ -126,7 +126,7 @@ export default function FormEditarInfo({
                         )
                     })}
                 </div>
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 4, marginBottom: 0 }}>
+                <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", marginTop: 4, marginBottom: 0 }}>
                     Selecciona las categorías que aplican a este producto
                 </p>
             </div>
@@ -150,13 +150,13 @@ export default function FormEditarInfo({
                 style={{
                     padding: "10px 14px",
                     borderRadius: 12,
-                    background: editProdVal.tipo_producto !== "stock" ? "rgba(156,39,176,0.08)" : "var(--bg-card2)",
+                    background: editProdVal.tipo_producto !== "stock" ? "rgba(156,39,176,0.08)" : "var(--surface-sunken)",
                     border: `1px solid ${
-                        editProdVal.tipo_producto !== "stock" ? "rgba(156,39,176,0.3)" : "var(--border-light)"
+                        editProdVal.tipo_producto !== "stock" ? "rgba(156,39,176,0.3)" : "var(--border-subtle)"
                     }`,
                     fontSize: "0.78rem",
                     fontWeight: 700,
-                    color: "var(--text-main)",
+                    color: "var(--text-primary)",
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
@@ -215,7 +215,7 @@ export default function FormEditarInfo({
                 <p
                     style={{
                         fontSize: "0.68rem",
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                         margin: 0,
                         display: "flex",
                         alignItems: "center",
@@ -232,7 +232,7 @@ export default function FormEditarInfo({
                     style={{
                         fontSize: "0.72rem",
                         fontWeight: 700,
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                         textTransform: "uppercase",
                         letterSpacing: 0.8,
                     }}
@@ -252,7 +252,7 @@ export default function FormEditarInfo({
                     style={{
                         fontSize: "0.72rem",
                         fontWeight: 700,
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                         textTransform: "uppercase",
                         letterSpacing: 0.8,
                     }}
@@ -276,7 +276,7 @@ export default function FormEditarInfo({
                         style={{
                             fontSize: "0.72rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -298,7 +298,7 @@ export default function FormEditarInfo({
                         style={{
                             fontSize: "0.72rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}

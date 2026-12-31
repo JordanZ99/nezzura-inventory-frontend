@@ -54,10 +54,10 @@ export function ModalPagoTerminal({ pago }: { pago: PosPago }) {
     })()
 
     const icono = pt.estado === "aprobado" || pt.estado === "finalizando"
-        ? <Icon name="CircleCheck" size={30} color="var(--success-text)" />
+        ? <Icon name="CircleCheck" size={30} color="var(--status-success-text)" />
         : esFallo
-            ? <Icon name="CircleX" size={30} color="var(--error-text)" />
-            : <Icon name="LoaderCircle" size={30} color="var(--primary-dark)" className="carga-girar" />
+            ? <Icon name="CircleX" size={30} color="var(--status-error-text)" />
+            : <Icon name="LoaderCircle" size={30} color="var(--text-brand)" className="carga-girar" />
 
     return (
         <Modal
@@ -83,14 +83,14 @@ export function ModalPagoTerminal({ pago }: { pago: PosPago }) {
             </div>
 
             <div className="ui-modal-body" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
-                <div aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", background: "var(--bg-card2)" }}>
+                <div aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", background: "var(--surface-sunken)" }}>
                     {icono}
                 </div>
                 <div>
-                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.4 }}>
                         {pt.terminalNombre}
                     </p>
-                    <p style={{ margin: "2px 0 0", fontSize: "2rem", fontWeight: 800, color: "var(--text-main)", lineHeight: 1.1 }}>
+                    <p style={{ margin: "2px 0 0", fontSize: "2rem", fontWeight: 800, color: "var(--text-primary)", lineHeight: 1.1 }}>
                         {fmtMoneda(pt.monto)}
                     </p>
                 </div>
@@ -102,13 +102,13 @@ export function ModalPagoTerminal({ pago }: { pago: PosPago }) {
                         fontSize: "0.86rem",
                         fontWeight: 600,
                         lineHeight: 1.5,
-                        color: pt.error || esFallo ? "var(--error-text)" : "var(--text-muted)",
+                        color: pt.error || esFallo ? "var(--status-error-text)" : "var(--text-secondary)",
                     }}
                 >
                     {mensaje}
                 </p>
                 {enEspera && !esFallo && (
-                    <p style={{ margin: 0, fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.74rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                         La venta se registra automáticamente cuando la terminal confirme el pago.
                     </p>
                 )}

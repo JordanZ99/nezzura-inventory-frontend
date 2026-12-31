@@ -88,8 +88,8 @@ interface CargandoPantallaProps {
 export function CargandoPantalla({
     mensaje = "Cargando…",
     detalle,
-    fondo = "var(--bg-app)",
-    colorTexto = "var(--text-main)",
+    fondo = "var(--surface-page)",
+    colorTexto = "var(--text-primary)",
     colorBarra,
     fondoBarra,
     minHeight = "100vh",
@@ -185,7 +185,7 @@ export function CargandoBloque({
                 padding: compacto ? "8px 0" : "28px 16px",
                 boxSizing: "border-box",
                 textAlign: "center",
-                color: "var(--text-muted)",
+                color: "var(--text-secondary)",
                 ...style,
             }}
         >

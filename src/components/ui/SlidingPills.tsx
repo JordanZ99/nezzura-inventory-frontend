@@ -51,7 +51,7 @@ export interface SlidingPillsProps<T extends string = string> {
     activeBackground?: string
     /** Color del texto activo (default #fff) */
     activeColor?: string
-    /** Color del texto inactivo (default var(--text-muted)) */
+    /** Color del texto inactivo (default var(--text-secondary)) */
     inactiveColor?: string
     /** Radio de las pills en px o string CSS (default 20) */
     radius?: number | string
@@ -90,7 +90,7 @@ export default function SlidingPills<T extends string = string>({
     buttonStyle,
     activeBackground = "var(--gradient-1)",
     activeColor = "#fff",
-    inactiveColor = "var(--text-muted)",
+    inactiveColor = "var(--text-secondary)",
     radius = 20,
     padding = "6px 14px",
     gap = 8,

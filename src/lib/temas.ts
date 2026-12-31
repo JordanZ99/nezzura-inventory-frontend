@@ -23,7 +23,7 @@ export const TEMAS_INFO: TemaGestorInfo[] = [
     { clave: "default", nombre: "Steel Slate", gradiente: "linear-gradient(135deg, #6f7375 0%, #5e87a4 100%)" },
     { clave: "midnightSlate", nombre: "Midnight Slate", gradiente: "linear-gradient(135deg, #1f2321 0%, #1e6456 100%)" },
     { clave: "strawberry", nombre: "Strawberry Pink", gradiente: "linear-gradient(135deg, #f33376 0%, #fa30df 100%)" },
-    { clave: "cozyYellow", nombre: "Cozy Yellow", gradiente: "linear-gradient(135deg, #ffd05b 0%, #eb7456 100%)" },
+    { clave: "cozyYellow", nombre: "Cozy Yellow", gradiente: "linear-gradient(135deg, #FEED90 0%, #D5553F 100%)" },
     { clave: "botanical", nombre: "Botanic Green", gradiente: "linear-gradient(135deg, #24a85b 0%, #5ec967 100%)" },
     { clave: "cottonCandy", nombre: "Cotton Candy", gradiente: "linear-gradient(135deg, #f472b6 0%, #7dd3fc 100%)" },
     { clave: "blackGrill", nombre: "Black Grill", gradiente: "linear-gradient(135deg, #1b1b1b 0%, #3b3b3b 100%)" },

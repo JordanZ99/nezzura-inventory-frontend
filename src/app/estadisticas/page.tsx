@@ -178,7 +178,7 @@ export default function Estadisticas() {
                 subtitulo={empresa}
                 subtituloClase="md:hidden"
                 subtituloStyle={{
-                    color: "var(--on-primary)",
+                    color: "var(--text-on-brand)",
                     fontSize: "0.72rem",
                     fontWeight: 700,
                     letterSpacing: 1.1,
@@ -190,10 +190,10 @@ export default function Estadisticas() {
                 }}
                 titulo="Estadísticas"
                 icono="ChartPie"
-                iconoColor="var(--on-primary)"
+                iconoColor="var(--text-on-brand)"
                 tituloClase=""
                 tituloStyle={{
-                    color: "var(--on-primary)",
+                    color: "var(--text-on-brand)",
                     fontSize: "1.5rem",
                     fontWeight: 800,
                     lineHeight: 1.2,

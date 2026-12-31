@@ -108,14 +108,14 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>
+            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8 }}>
                 Variaciones
             </label>
-            <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0 }}>
                 Presentaciones con precio propio (ej. S/M/L, Sencilla/Doble). Se crean junto al producto y aparecen en el catálogo como "desde $X".
             </p>
             {tipoStock && (
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0 }}>
                     Cada variación lleva su <strong>propio lote</strong> (stock, costo y precio). El stock inicial arranca en 1; pon <strong>0</strong> si la quieres agotada desde el inicio.
                 </p>
             )}
@@ -128,14 +128,14 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                     style={{
                         width: 44, height: 44, borderRadius: 10,
                         cursor: disabled ? "default" : "pointer", flexShrink: 0,
-                        background: "var(--bg-card2)", border: "1px dashed var(--border-color, #d0d5dd)",
+                        background: "var(--surface-sunken)", border: "1px dashed var(--border-color, #d0d5dd)",
                         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden",
                     }}
                 >
                     {fotoPendiente ? (
                         <img src={fotoPendiente.preview} alt="Foto de la variación" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     ) : (
-                        <Icon name="Image" size={18} color="var(--text-muted)" />
+                        <Icon name="Image" size={18} color="var(--text-secondary)" />
                     )}
                 </div>
                 {fotoPendiente && (
@@ -179,7 +179,7 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                 )}
                 {tipoStock && (
                     <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>$</span>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>$</span>
                         <input
                             className="input-primary"
                             style={{ width: 90 }}
@@ -205,7 +205,7 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                     />
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>$</span>
+                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>$</span>
                     <input
                         className="input-primary"
                         style={{ width: 90 }}
@@ -220,8 +220,8 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                     onClick={agregar}
                     disabled={disabled || !puede}
                     style={{
-                        background: !disabled && puede ? "var(--primary-mid)" : "var(--bg-card2)",
-                        color: !disabled && puede ? "#fff" : "var(--text-muted)",
+                        background: !disabled && puede ? "var(--accent-fill)" : "var(--surface-sunken)",
+                        color: !disabled && puede ? "var(--text-on-brand)" : "var(--text-secondary)",
                         border: "none", borderRadius: 10, padding: "8px 14px",
                         fontWeight: 700, fontSize: "0.75rem", cursor: !disabled && puede ? "pointer" : "not-allowed",
                         display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
@@ -262,9 +262,9 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                             : "Carga los datos del producto como una variación más (para venderlo tal cual además de sus variaciones)"}
                         style={{
                             alignSelf: "flex-start",
-                            background: "var(--bg-card2)",
-                            color: !disabled && !baseBloqueada ? "var(--primary-mid)" : "var(--text-muted)",
-                            border: "1px dashed " + (!disabled && !baseBloqueada ? "var(--primary-mid)" : "var(--border-primary)"),
+                            background: "var(--surface-sunken)",
+                            color: !disabled && !baseBloqueada ? "var(--text-accent)" : "var(--text-secondary)",
+                            border: "1px dashed " + (!disabled && !baseBloqueada ? "var(--border-accent)" : "var(--border-default)"),
                             borderRadius: 10, padding: "6px 12px",
                             fontWeight: 700, fontSize: "0.72rem",
                             cursor: !disabled && !baseBloqueada ? "pointer" : "not-allowed",
@@ -275,7 +275,7 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
                         <Icon name="PackagePlus" size={14} /> Añadir producto base
                     </button>
                     {baseBloqueada && (
-                        <span style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>
+                        <span style={{ fontSize: "0.66rem", color: "var(--text-secondary)" }}>
                             Llena primero el precio y la cantidad del producto para usar esta opción.
                         </span>
                     )}
@@ -284,31 +284,31 @@ export default function AltaVariaciones({ lista, tipoStock = false, disabled = f
             {lista.length > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {lista.map((v, i) => (
-                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg-card2)", borderRadius: 10, padding: "6px 10px" }}>
+                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--surface-sunken)", borderRadius: 10, padding: "6px 10px" }}>
                             {/* Miniatura de la foto pendiente (36px): solo informativa —
                                 el picker de arriba es para la variación en composición */}
                             <div
                                 title={v.fotoPreview ? "Esta variación llevará esta foto" : "Esta variación usará la foto del producto"}
                                 style={{
                                     width: 36, height: 36, borderRadius: 8, flexShrink: 0, overflow: "hidden",
-                                    background: "var(--bg-card)", border: "1px solid var(--border-color, #d0d5dd)",
+                                    background: "var(--surface-card)", border: "1px solid var(--border-color, #d0d5dd)",
                                     display: "flex", alignItems: "center", justifyContent: "center",
                                 }}
                             >
                                 {v.fotoPreview ? (
                                     <img src={v.fotoPreview} alt={v.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                 ) : (
-                                    <Icon name="Image" size={14} color="var(--text-muted)" />
+                                    <Icon name="Image" size={14} color="var(--text-secondary)" />
                                 )}
                             </div>
-                            <span style={{ flex: 1, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>{v.nombre}</span>
+                            <span style={{ flex: 1, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>{v.nombre}</span>
                             {typeof v.tamano_cm === "number" && v.tamano_cm > 0 && (
-                                <span style={{ fontWeight: 700, fontSize: "0.7rem", color: "var(--text-muted)" }}>{v.tamano_cm} cm</span>
+                                <span style={{ fontWeight: 700, fontSize: "0.7rem", color: "var(--text-secondary)" }}>{v.tamano_cm} cm</span>
                             )}
                             {tipoStock && typeof v.stock_inicial === "number" && v.stock_inicial > 0 && (
                                 <span style={{ fontWeight: 700, fontSize: "0.72rem", color: "#2e7d32" }}>{v.stock_inicial} uds</span>
                             )}
-                            <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--primary-dark)" }}>{fmtMoneda(v.precio)}</span>
+                            <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--text-brand)" }}>{fmtMoneda(v.precio)}</span>
                             <button onClick={() => quitarFila(i)} title="Quitar" style={{ background: "none", border: "none", cursor: "pointer", color: "#e53935", padding: 4 }}>
                                 <Icon name="Trash" size={15} />
                             </button>

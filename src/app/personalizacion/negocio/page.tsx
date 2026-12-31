@@ -215,15 +215,15 @@ export default function PerfilNegocioAjustesPage() {
                         <div
                             style={{
                                 width: 76, height: 76, borderRadius: "50%",
-                                border: "2px solid var(--border-primary)", overflow: "hidden",
-                                background: "var(--bg-card2)", flexShrink: 0,
+                                border: "2px solid var(--border-default)", overflow: "hidden",
+                                background: "var(--surface-sunken)", flexShrink: 0,
                                 display: "flex", alignItems: "center", justifyContent: "center",
                             }}
                         >
                             {tenant?.logo ? (
                                 <img src={tenant.logo} alt="Logo del negocio" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                             ) : (
-                                <Icon name="ImageOff" size={28} color="var(--text-muted)" />
+                                <Icon name="ImageOff" size={28} color="var(--text-secondary)" />
                             )}
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start", minWidth: 0 }}>
@@ -241,7 +241,7 @@ export default function PerfilNegocioAjustesPage() {
                                 disabled={subiendoLogo}
                                 style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: "0.82rem", padding: "9px 14px" }}
                             >
-                                <Icon name="Camera" size={16} color="var(--on-primary)" />
+                                <Icon name="Camera" size={16} color="var(--text-on-brand)" />
                                 {subiendoLogo ? "Subiendo…" : tenant?.logo ? "Cambiar logo" : "Subir logo"}
                             </button>
                             <span className="ajustes-ayuda">Se recorta en círculo y se optimiza a WebP automáticamente.</span>

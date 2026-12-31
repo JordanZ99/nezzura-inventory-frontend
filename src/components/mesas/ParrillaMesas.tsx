@@ -78,7 +78,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
             }}
         >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {mesa.nombre}
                 </p>
                 {puedeGestionar && (
@@ -88,7 +88,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
                         title="Editar mesa"
                         style={{ background: "none", border: "none", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}
                     >
-                        <Icon name="Pencil" size={14} color="var(--text-muted)" />
+                        <Icon name="Pencil" size={14} color="var(--text-secondary)" />
                     </button>
                 )}
             </div>
@@ -101,14 +101,14 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
             </span>
             {mesa.estado !== "Libre" ? (
                 <div style={{ marginTop: "auto" }}>
-                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                         {mesa.num_items} artículo(s)
                     </p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--text-brand)" }}>
                         {fmtMoneda(mesa.total)}
                     </p>
                     {mesa.mesero_nombre && (
-                        <p style={{ margin: "2px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <p style={{ margin: "2px 0 0", fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             <Icon name="UserRound" size={11} /> {mesa.mesero_nombre}
                         </p>
                     )}
@@ -117,7 +117,7 @@ function TarjetaMesa({ mesa, onAbrir, onEditar, puedeGestionar, puedeArrastrar }
                 // La pill ya dice "Disponible": aquí solo se muestra la
                 // capacidad si existe, para no repetir la misma palabra.
                 mesa.capacidad ? (
-                    <p style={{ margin: "auto 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                    <p style={{ margin: "auto 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                         {mesa.capacidad} pax
                     </p>
                 ) : null
@@ -189,17 +189,17 @@ export function ParrillaMesas({ mesas, cargando, onAbrirMesa, onNuevaMesa, onEdi
                                 padding: 12,
                                 cursor: "pointer",
                                 borderRadius: 16,
-                                border: "2px dashed var(--border-primary)",
-                                background: "var(--bg-card)",
+                                border: "2px dashed var(--border-default)",
+                                background: "var(--surface-card)",
                                 display: "flex", flexDirection: "column",
                                 alignItems: "center", justifyContent: "center",
                                 minHeight: 118, gap: 8,
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--primary-mid)" }}
-                            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-primary)" }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--border-accent)" }}
+                            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-default)" }}
                         >
-                            <Icon name="Plus" size={30} color="var(--primary-mid)" />
-                            <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>Mesa</span>
+                            <Icon name="Plus" size={30} color="var(--text-accent)" />
+                            <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>Mesa</span>
                         </button>
                     )}
                 </div>

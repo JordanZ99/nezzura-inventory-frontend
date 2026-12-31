@@ -176,10 +176,10 @@ export default function HorarioAjustesPage() {
 
                 <div className="ajustes-fila-control">
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-                        <Icon name="Clock" size={20} color="var(--primary-mid)" />
+                        <Icon name="Clock" size={20} color="var(--text-accent)" />
                         <span>
                             <span className="ajustes-fila-control-titulo" style={{ display: "block" }}>Hora en tu negocio</span>
-                            <span className="ajustes-fila-control-sub" style={{ display: "block", fontVariantNumeric: "tabular-nums", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                            <span className="ajustes-fila-control-sub" style={{ display: "block", fontVariantNumeric: "tabular-nums", fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                 {reloj}
                             </span>
                         </span>
@@ -210,9 +210,9 @@ export default function HorarioAjustesPage() {
                                     padding: "9px 16px", borderRadius: 999, minHeight: 40,
                                     cursor: "pointer",
                                     fontSize: "0.84rem", fontWeight: 800, transition: "all 0.15s",
-                                    border: `1.5px solid ${activo ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: activo ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: activo ? "var(--primary-dark)" : "var(--text-muted)",
+                                    border: `1.5px solid ${activo ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: activo ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: activo ? "var(--text-brand)" : "var(--text-secondary)",
                                 }}
                             >
                                 {d.etiqueta}

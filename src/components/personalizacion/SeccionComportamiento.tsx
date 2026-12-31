@@ -18,11 +18,11 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
             {/* Agrupar por categoría */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Agrupar por categoría</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Agrupar por categoría</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Separa los productos por secciones ("Peluches", "Bolsas"...). Desactiva la paginación.
                     </p>
                     {renderGuardado("agrupar_por_categoria")}
@@ -40,10 +40,10 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
 
             {/* Relación de las imágenes (global) */}
             <div style={{
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
-                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Relación de las imágenes</span>
-                <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Relación de las imágenes</span>
+                <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     Se aplica a todas las fotos de producto: {nombreMin}, punto de venta, gestor y al recortarlas.
                 </p>
                 {renderGuardado("relacion_imagen")}
@@ -59,9 +59,9 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
                                 }}
                                 disabled={campoGuardando === "relacion_imagen"}
                                 style={{
-                                    background: activo ? "var(--primary-mid)" : "var(--bg-card)",
-                                    color: activo ? "#fff" : "var(--text-main)",
-                                    border: "1px solid var(--border-primary)",
+                                    background: activo ? "var(--accent-fill)" : "var(--surface-card)",
+                                    color: activo ? "var(--text-on-brand)" : "var(--text-primary)",
+                                    border: "1px solid var(--border-default)",
                                     borderRadius: 12,
                                     padding: "8px 14px",
                                     fontSize: "0.78rem",
@@ -80,11 +80,11 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
             {/* Permitir descargar fotos */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Descargar fotos</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Descargar fotos</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Permite que tus clientes descarguen las fotos de los productos desde el {nombreMin}.
                     </p>
                     {renderGuardado("permitir_descarga")}
@@ -103,7 +103,7 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
             {/* Productos por fila en móvil */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                         Productos por fila en móvil
                     </span>
                     {renderGuardado("columnas_movil")}
@@ -122,20 +122,20 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
                                 style={{
                                     display: "flex", alignItems: "center", gap: 14,
                                     padding: "12px 14px", borderRadius: 12,
-                                    border: `2px solid ${activo ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: activo ? "var(--primary-soft)" : "var(--bg-card2)",
+                                    border: `2px solid ${activo ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: activo ? "var(--primary-soft)" : "var(--surface-sunken)",
                                     cursor: "pointer", textAlign: "left", transition: "all 0.2s",
                                     width: "100%",
                                 }}
                             >
-                                <Icon name={op.icon as any} size={20} color={activo ? "var(--primary-mid)" : "var(--text-muted)"} />
+                                <Icon name={op.icon as any} size={20} color={activo ? "var(--text-accent)" : "var(--text-secondary)"} />
                                 <div>
-                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>{op.label}</span>
-                                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>{op.desc}</p>
+                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>{op.label}</span>
+                                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>{op.desc}</p>
                                 </div>
                                 {activo && (
                                     <div style={{ marginLeft: "auto" }}>
-                                        <Icon name="CircleCheck" size={18} color="var(--primary-mid)" />
+                                        <Icon name="CircleCheck" size={18} color="var(--text-accent)" />
                                     </div>
                                 )}
                             </button>

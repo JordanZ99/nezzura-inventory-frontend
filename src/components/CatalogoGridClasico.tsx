@@ -115,7 +115,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                         />
                     ) : (
                         <div style={{ opacity: 0.2, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <Icon name="Package" size={40} color="var(--text-muted)" />
+                            <Icon name="Package" size={40} color="var(--text-secondary)" />
                         </div>
                     )}
                     {/* Badge de stock (los servicios no se agotan) */}

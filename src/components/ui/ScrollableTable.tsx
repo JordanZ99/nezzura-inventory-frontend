@@ -67,7 +67,7 @@ export default function ScrollableTable({ children }: Props) {
                     style={{
                         height: 4,
                         borderRadius: 2,
-                        background: "var(--border-light)",
+                        background: "var(--border-subtle)",
                         marginTop: 4,
                         position: "relative",
                     }}

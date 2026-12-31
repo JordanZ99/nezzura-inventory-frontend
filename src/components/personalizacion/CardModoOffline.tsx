@@ -179,8 +179,8 @@ export function CardModoOffline() {
     const modalDecision = datosPrevios !== null ? (
         <ModalConfirmacion
             icon="Database"
-            iconBg="var(--warning-bg)"
-            iconColor="var(--warning-text)"
+            iconBg="var(--status-warning-bg)"
+            iconColor="var(--status-warning-text)"
             titulo="Ya hay datos offline en este dispositivo"
             mensaje={`Este dispositivo guarda ${datosPrevios} producto(s) de una sesión anterior de modo offline. Elige qué hacer con ellos antes de activar el modo offline.`}
             contenido={
@@ -195,7 +195,7 @@ export function CardModoOffline() {
             aviso="La nube no se toca en ninguno de los dos casos: «Conservar y subir» los mantiene y los sube en la primera sincronización."
             btnConfirmar="Conservar y subir"
             btnCancelar="Cancelar"
-            btnColor="var(--primary-dark)"
+            btnColor="var(--text-brand)"
             onCancelar={() => setDatosPrevios(null)}
             onConfirmar={() => void aplicarActivacion(false)}
         />
@@ -206,7 +206,7 @@ export function CardModoOffline() {
         return (
             <>
                 <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
-                    <p className="ajustes-ayuda" style={{ color: "var(--text-main)" }}>
+                    <p className="ajustes-ayuda" style={{ color: "var(--text-primary)" }}>
                         Trabaja <strong>sin internet</strong>: cobra, restockea y edita con los datos guardados en tu
                         teléfono. Al reconectar, tus ventas y gastos suben solos a la nube y los cambios hechos en la
                         web bajan al teléfono. <strong>Nunca pierdes una venta por falta de señal.</strong>
@@ -218,7 +218,7 @@ export function CardModoOffline() {
                         className="btn btn-primary"
                         style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                     >
-                        <Icon name="Download" size={16} color="var(--on-primary)" /> Activar Modo Offline
+                        <Icon name="Download" size={16} color="var(--text-on-brand)" /> Activar Modo Offline
                     </button>
                 </div>
                 {modalDecision}
@@ -230,22 +230,22 @@ export function CardModoOffline() {
     return (
         <>
             <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
-                <p className="ajustes-ayuda" style={{ color: "var(--text-main)" }}>
+                <p className="ajustes-ayuda" style={{ color: "var(--text-primary)" }}>
                     Tus datos viven en este teléfono y se sincronizan con la nube cuando hay internet.
                 </p>
                 <div style={{
                     padding: "12px 14px", borderRadius: 12,
-                    border: "1px solid var(--border-light)", background: "var(--bg-card2)",
+                    border: "1px solid var(--border-subtle)", background: "var(--surface-sunken)",
                     fontSize: "0.8rem", display: "flex", flexDirection: "column", gap: 5,
                 }}>
-                    <span style={{ fontWeight: 700, color: pendientes ? "var(--text-main)" : "var(--text-muted)" }}>
+                    <span style={{ fontWeight: 700, color: pendientes ? "var(--text-primary)" : "var(--text-secondary)" }}>
                         {pendientes === null
                             ? "Calculando cambios pendientes…"
                             : pendientes === 0
                                 ? "No hay cambios pendientes de subir."
                                 : `${pendientes} cambio(s) pendiente(s) de subir.`}
                     </span>
-                    <span style={{ color: "var(--text-muted)" }}>
+                    <span style={{ color: "var(--text-secondary)" }}>
                         {productos === null
                             ? "Revisando los datos guardados en este dispositivo…"
                             : `${productos} producto(s) y ${lotes ?? 0} lote(s) guardados en este dispositivo.`}
@@ -254,23 +254,23 @@ export function CardModoOffline() {
                         POS abriría vacío al quedarse sin internet. Hay que avisar
                         ANTES de que el dueño salga a vender sin señal. */}
                     {productos === 0 && (
-                        <span style={{ color: "var(--error-text)", fontWeight: 700 }}>
+                        <span style={{ color: "var(--status-error-text)", fontWeight: 700 }}>
                             No hay datos descargados en este dispositivo. Conéctate a internet y pulsa
                             “Sincronizar ahora” antes de salir a vender sin señal.
                         </span>
                     )}
                     {!enLinea && (
-                        <span style={{ color: "var(--text-muted)" }}>
+                        <span style={{ color: "var(--text-secondary)" }}>
                             Sin conexión: puedes vender; los cambios subirán al reconectar.
                         </span>
                     )}
                     {errorSync && (
-                        <span style={{ color: "var(--error-text)", fontWeight: 700 }}>
+                        <span style={{ color: "var(--status-error-text)", fontWeight: 700 }}>
                             La última sincronización falló: {errorSync} Intenta de nuevo con el botón.
                         </span>
                     )}
                     {ultima && (
-                        <span style={{ color: "var(--text-muted)" }}>Última sincronización: {haceCuando(ultima)}.</span>
+                        <span style={{ color: "var(--text-secondary)" }}>Última sincronización: {haceCuando(ultima)}.</span>
                     )}
                 </div>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -281,7 +281,7 @@ export function CardModoOffline() {
                         className="btn btn-primary"
                         style={{ flex: "1 1 200px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: ocupado ? 0.6 : 1, cursor: ocupado ? "wait" : "pointer" }}
                     >
-                        <Icon name={ocupado ? "Loader" : "RefreshCw"} size={16} color="var(--on-primary)" /> {ocupado ? "Sincronizando…" : "Sincronizar ahora"}
+                        <Icon name={ocupado ? "Loader" : "RefreshCw"} size={16} color="var(--text-on-brand)" /> {ocupado ? "Sincronizando…" : "Sincronizar ahora"}
                     </button>
                     <button
                         type="button"

@@ -50,7 +50,7 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
                     title={tieneFoto ? "Cambiar foto de esta variación" : "Subir foto de esta variación"}
                     style={{
                         width: 44, height: 44, borderRadius: 10, cursor: disabled ? "default" : "pointer",
-                        background: "var(--bg-card2)", border: "1px dashed var(--border-color, #d0d5dd)",
+                        background: "var(--surface-sunken)", border: "1px dashed var(--border-color, #d0d5dd)",
                         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden",
                     }}
                 >
@@ -58,7 +58,7 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
                         /* Miniatura de 44 px: w_200 de Cloudinary en vez del original */
                         <img src={optimizarImagenCloudinary(variacion.foto, 200)} alt={variacion.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     ) : (
-                        <Icon name="Image" size={18} color="var(--text-muted)" />
+                        <Icon name="Image" size={18} color="var(--text-secondary)" />
                     )}
                 </div>
                 {tieneFoto && (
@@ -108,10 +108,10 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
                         onCambiar(variacion.id, nombre, Number(precio === "" ? 0 : precio), v === "" || Number(v) <= 0 ? undefined : Number(v))
                     }}
                 />
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>cm</span>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>cm</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>$</span>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>$</span>
                 <input
                     className="input-primary"
                     style={{ width: 90 }}
@@ -132,13 +132,13 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
                         fontSize: "0.68rem", fontWeight: 800,
                         borderRadius: 10, padding: "5px 10px",
                         border: "1.5px dashed var(--border-color, #d0d5dd)",
-                        background: "var(--bg-card2)",
+                        background: "var(--surface-sunken)",
                         color: (variacion.stock ?? 0) > 0 ? "#2e7d32" : "#ad4955ff",
                         cursor: disabled ? "default" : "pointer",
                         transition: "background 0.15s",
                     }}
-                    onMouseEnter={e => { if (!disabled) e.currentTarget.style.background = "var(--border-light)" }}
-                    onMouseLeave={e => { if (!disabled) e.currentTarget.style.background = "var(--bg-card2)" }}
+                    onMouseEnter={e => { if (!disabled) e.currentTarget.style.background = "var(--border-subtle)" }}
+                    onMouseLeave={e => { if (!disabled) e.currentTarget.style.background = "var(--surface-sunken)" }}
                 >
                     <Icon name="Plus" size={12} />
                     Ajustar stock {(variacion.stock ?? 0) > 0 ? `(${variacion.stock} uds)` : "(Agotado)"}
@@ -156,7 +156,7 @@ export default function VariacionRow({ variacion, disabled, stockVisible = false
             {pendiente && (
                 <span
                     title="Cambios sin guardar en esta variación"
-                    style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--primary-mid)", flexShrink: 0 }}
+                    style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--accent-fill)", flexShrink: 0 }}
                 />
             )}
         </div>

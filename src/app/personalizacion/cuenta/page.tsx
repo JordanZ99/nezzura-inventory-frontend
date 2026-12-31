@@ -28,9 +28,9 @@ export default function CuentaAjustesPage() {
                     <span className="ajustes-etiqueta">
                         {esSesionEmpleado ? "Sesión de empleado" : "Correo electrónico"}
                     </span>
-                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--text-main)", wordBreak: "break-word" }}>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--text-primary)", wordBreak: "break-word" }}>
                         {esSesionEmpleado ? (
-                            <>{empleado?.nombre} <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>· {rol}</span></>
+                            <>{empleado?.nombre} <span style={{ color: "var(--text-secondary)", fontWeight: 500 }}>· {rol}</span></>
                         ) : cargandoEmail ? (
                             <LoaderInline mensaje="Cargando…" size={12} />
                         ) : (

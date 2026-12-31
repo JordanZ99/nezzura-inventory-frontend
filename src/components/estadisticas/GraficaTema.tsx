@@ -32,29 +32,29 @@ export function TooltipTema({ active, payload, label, formatter }: TooltipTemaPr
 
     return (
         <div style={{
-            background: "var(--bg-card2)",
-            border: "1px solid var(--border-primary)",
+            background: "var(--surface-sunken)",
+            border: "1px solid var(--border-default)",
             borderRadius: 10,
             padding: "8px 10px",
             boxShadow: "var(--card-shadow)",
             fontSize: "0.75rem",
-            color: "var(--text-main)",
+            color: "var(--text-primary)",
             maxWidth: 260,
         }}>
             {label !== undefined && label !== null && (
-                <p style={{ margin: "0 0 4px", fontWeight: 800, color: "var(--text-main)", wordBreak: "break-word" }}>
+                <p style={{ margin: "0 0 4px", fontWeight: 800, color: "var(--text-primary)", wordBreak: "break-word" }}>
                     {label}
                 </p>
             )}
             {payload.map((item, i) => {
-                const color = item.color ?? item.payload?.fill ?? "var(--primary-mid)"
+                const color = item.color ?? item.payload?.fill ?? "var(--accent-fill)"
                 const texto = formatter && item.value !== undefined
                     ? formatter(item.value)
                     : String(item.value ?? "")
                 return (
                     <div key={`${item.dataKey ?? item.name ?? i}`} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: i === 0 ? 0 : 3 }}>
                         <span style={{ width: 8, height: 8, borderRadius: 99, background: color, flexShrink: 0 }} />
-                        <span style={{ color: "var(--text-muted)" }}>{item.name}:</span>
+                        <span style={{ color: "var(--text-secondary)" }}>{item.name}:</span>
                         <strong style={{ fontVariantNumeric: "tabular-nums" }}>{texto}</strong>
                     </div>
                 )
@@ -68,7 +68,7 @@ export function LeyendaSeries({ items }: { items: { nombre: string; color: strin
     return (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginBottom: 8 }}>
             {items.map(item => (
-                <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 99, background: item.color, flexShrink: 0 }} />
                     {item.nombre}
                 </span>

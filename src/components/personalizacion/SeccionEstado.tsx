@@ -16,11 +16,11 @@ export function SeccionEstado({ catalogoConfig, setCatalogoConfig, autoguardar, 
             {/* Activar / Desactivar */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>{Nombre} público</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>{Nombre} público</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         {catalogoConfig?.activo ? `Tu ${nombreMin} es visible para cualquier persona con el link.` : "Actívalo para que tus clientes puedan verlo."}
                     </p>
                     {renderGuardado("activo")}

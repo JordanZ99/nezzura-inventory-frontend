@@ -64,7 +64,7 @@ export default function KpiInventarioCard({
                 padding: "12px 14px",
                 cursor: "pointer",
                 transition: "all 0.15s",
-                border: activo ? "2px solid var(--primary-mid)" : "2px solid transparent",
+                border: activo ? "2px solid var(--border-accent)" : "2px solid transparent",
                 minWidth: 0,
             }}
             onMouseEnter={e => {
@@ -93,7 +93,7 @@ export default function KpiInventarioCard({
                 <p style={{
                     margin: 0,
                     fontSize: "0.65rem",
-                    color: "var(--text-muted)",
+                    color: "var(--text-secondary)",
                     fontWeight: 600,
                     textTransform: "uppercase",
                     letterSpacing: 0.8,
@@ -108,7 +108,7 @@ export default function KpiInventarioCard({
                     lineHeight: 1.1,
                     letterSpacing: "-0.02em",
                     fontVariantNumeric: "tabular-nums",
-                    color: alerta ? "#b45309" : "var(--text-main)",
+                    color: alerta ? "#b45309" : "var(--text-primary)",
                     whiteSpace: "nowrap",
                 }}>
                     {valorMostrado}

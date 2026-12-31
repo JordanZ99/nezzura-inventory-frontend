@@ -64,8 +64,8 @@ const esTemporal = (id: string) => id.startsWith("tmp-")
 const estiloChip: CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: 5,
     padding: "6px 11px", borderRadius: 999,
-    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer",
+    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+    color: "var(--text-primary)", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer",
 }
 
 const estiloPeligro: CSSProperties = {
@@ -80,15 +80,15 @@ const estiloCuenta: CSSProperties = {
 
 const estiloPrimario: CSSProperties = {
     padding: "8px 18px", borderRadius: 10, border: "none",
-    background: "var(--primary-mid)", color: "var(--on-primary)",
+    background: "var(--accent-fill)", color: "var(--text-on-brand)",
     fontWeight: 800, fontSize: "0.82rem", cursor: "pointer",
 }
 
 const estiloOrdenar: CSSProperties = {
     marginTop: 12, width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
     minHeight: 48, padding: "10px 16px", borderRadius: 12, border: "none",
-    background: "linear-gradient(135deg, var(--primary-mid), var(--primary-dark))",
-    color: "var(--on-primary)", fontWeight: 800, fontSize: "0.92rem", cursor: "pointer",
+    background: "var(--action-primary-bg)",
+    color: "var(--text-on-brand)", fontWeight: 800, fontSize: "0.92rem", cursor: "pointer",
 }
 
 const soloLector: CSSProperties = {
@@ -114,15 +114,15 @@ function RenglonOrden({ it, onQuitar, onNota }: {
     // El encabezado de la cuenta ya dice cuántos faltan por ordenar: aquí solo
     // se marca lo que realmente aporta (guardando o ya en cocina).
     const estado = guardando ? "Guardando…" : "En cocina"
-    const colorEstado = guardando ? "var(--text-muted)" : "#2e7d32"
+    const colorEstado = guardando ? "var(--text-secondary)" : "#2e7d32"
 
     return (
-        <li style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--border-light)", listStyle: "none" }}>
+        <li style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--border-subtle)", listStyle: "none" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {nombre}
                 </p>
-                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     {Number(it.cantidad)} × {fmtMoneda(Number(it.precio_unitario))}
                     {it.variacion ? ` · ${it.variacion}` : ""}
                     {it.producto === NOMBRE_VENTA_LIBRE ? (it.categoria ? ` · ${it.categoria}` : " · venta libre") : ""}
@@ -139,7 +139,7 @@ function RenglonOrden({ it, onQuitar, onNota }: {
                     </p>
                 )}
             </div>
-            <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "var(--primary-dark)", whiteSpace: "nowrap" }}>
+            <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "var(--text-brand)", whiteSpace: "nowrap" }}>
                 {fmtMoneda(Number(it.cantidad) * Number(it.precio_unitario))}
             </span>
             {/* Nota para cocina ("sin cebolla", "extra queso"...). */}
@@ -153,9 +153,9 @@ function RenglonOrden({ it, onQuitar, onNota }: {
                     width: 40, height: 40, flexShrink: 0,
                     display: "grid", placeItems: "center",
                     borderRadius: 10,
-                    border: it.notas?.trim() ? "1px solid var(--primary-mid)" : "1px solid var(--border-light)",
-                    background: it.notas?.trim() ? "var(--primary-soft)" : "var(--bg-card2)",
-                    color: it.notas?.trim() ? "var(--primary-dark)" : "var(--text-muted)",
+                    border: it.notas?.trim() ? "1px solid var(--border-accent)" : "1px solid var(--border-subtle)",
+                    background: it.notas?.trim() ? "var(--primary-soft)" : "var(--surface-sunken)",
+                    color: it.notas?.trim() ? "var(--text-brand)" : "var(--text-secondary)",
                     cursor: guardando ? "default" : "pointer",
                     opacity: guardando ? 0.4 : 1,
                 }}
@@ -172,9 +172,9 @@ function RenglonOrden({ it, onQuitar, onNota }: {
                 style={{
                     width: 40, height: 40, flexShrink: 0,
                     display: "grid", placeItems: "center",
-                    borderRadius: 10, border: "1px solid var(--border-light)",
-                    background: "var(--bg-card2)",
-                    color: guardando ? "var(--text-muted)" : "#b71c1c",
+                    borderRadius: 10, border: "1px solid var(--border-subtle)",
+                    background: "var(--surface-sunken)",
+                    color: guardando ? "var(--text-secondary)" : "#b71c1c",
                     cursor: guardando ? "default" : "pointer",
                     opacity: guardando ? 0.4 : 1,
                 }}
@@ -303,11 +303,11 @@ export function PanelMesa({
                         type="button"
                         onClick={onVolver}
                         title="Volver a las mesas"
-                        style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", color: "var(--primary-dark)", fontWeight: 800, fontSize: "0.85rem", gap: 4 }}
+                        style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", color: "var(--text-brand)", fontWeight: 800, fontSize: "0.85rem", gap: 4 }}
                     >
                         <Icon name="ArrowLeft" size={18} /> Mesas
                     </button>
-                    <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         {mesa.nombre}
                     </h2>
                     <span style={{
@@ -319,14 +319,14 @@ export function PanelMesa({
                         {etiquetaEstadoMesa(mesa.estado)}
                     </span>
                     {mesa.abierta_en && (
-                        <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                             {haceCuanto(mesa.abierta_en)}
                         </span>
                     )}
                     {mesa.mesero_nombre && (
                         <span style={{
                             display: "inline-flex", alignItems: "center", gap: 4,
-                            fontSize: "0.7rem", fontWeight: 700, color: "var(--primary-dark)",
+                            fontSize: "0.7rem", fontWeight: 700, color: "var(--text-brand)",
                             background: "var(--primary-soft)", borderRadius: 6, padding: "2px 8px",
                         }}>
                             <Icon name="UserRound" size={12} /> {mesa.mesero_nombre}
@@ -350,7 +350,7 @@ export function PanelMesa({
             {/* ── Cuenta abierta de la mesa ── */}
             <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 14 }}>
                 <h3 style={{ margin: "0 0 10px", fontSize: "0.95rem", fontWeight: 800 }}>
-                    Cuenta de la mesa {items.length > 0 && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>· {totalArticulos} artículo(s)</span>}
+                    Cuenta de la mesa {items.length > 0 && <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>· {totalArticulos} artículo(s)</span>}
                     {items.length > 0 && (
                         <span style={{ marginLeft: 8, fontSize: "0.7rem", fontWeight: 700, color: porOrdenar > 0 ? "#b45309" : "#2e7d32" }}>
                             {porOrdenar > 0 ? `${porOrdenar} por ordenar` : `${enCocina} en cocina`}
@@ -358,14 +358,14 @@ export function PanelMesa({
                     )}
                 </h3>
                 {items.length === 0 ? (
-                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
                         Nada pedido todavía — toca los platillos del menú de abajo para agregarlos a la cuenta.
                     </p>
                 ) : (
                     <>
                         <ListaRenglones items={items} onQuitar={manejarQuitar} onNota={manejarNota} />
                         <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: 10 }}>
-                            <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--primary-dark)" }}>
+                            <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-brand)" }}>
                                 Total: {fmtMoneda(total)}
                             </span>
                         </div>
@@ -381,7 +381,7 @@ export function PanelMesa({
                                     disabled={enviandoCocina}
                                     style={{ ...estiloOrdenar, marginTop: 0, cursor: enviandoCocina ? "wait" : "pointer", opacity: enviandoCocina ? 0.7 : 1 }}
                                 >
-                                    <Icon name="Send" size={16} color="var(--on-primary)" />
+                                    <Icon name="Send" size={16} color="var(--text-on-brand)" />
                                     {enviandoCocina ? "Ordenando…" : `Ordenar (${porOrdenar})`}
                                 </button>
                             ) : (
@@ -390,7 +390,7 @@ export function PanelMesa({
                                     onClick={solicitarCobrar}
                                     style={{ ...estiloOrdenar, marginTop: 0 }}
                                 >
-                                    <Icon name="CreditCard" size={16} color="var(--on-primary)" />
+                                    <Icon name="CreditCard" size={16} color="var(--text-on-brand)" />
                                     Cobrar · {fmtMoneda(total)}
                                 </button>
                             )}
@@ -403,10 +403,10 @@ export function PanelMesa({
             {enCuenta ? (
                 <div className="card fade-up" style={{ padding: "22px 18px", textAlign: "center" }}>
                     <Icon name="Receipt" size={30} color="#6d28d9" />
-                    <p style={{ margin: "8px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                    <p style={{ margin: "8px 0 0", fontWeight: 800, color: "var(--text-primary)" }}>
                         La mesa está en cuenta
                     </p>
-                    <p style={{ margin: "4px 0 12px", fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "4px 0 12px", fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Ya se pidió la cuenta. Regrésala a Ocupada si van a pedir algo más.
                     </p>
                     <button type="button" onClick={() => void regresarAOcupada(mesa.id)} style={estiloCuenta}>
@@ -616,7 +616,7 @@ export function PanelMesa({
                                     Ya se ordenó a cocina: la nota nueva no saldrá en la comanda impresa hasta que reimprimas la comanda.
                                 </p>
                             )}
-                            <label htmlFor={idInputNota} style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)" }}>
+                            <label htmlFor={idInputNota} style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                 Instrucción para cocina (opcional)
                             </label>
                             <textarea
@@ -631,12 +631,12 @@ export function PanelMesa({
                                 style={{
                                     width: "100%", boxSizing: "border-box", resize: "vertical",
                                     padding: "10px 12px", borderRadius: 10,
-                                    border: "1.5px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)",
+                                    border: "1.5px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)",
                                     fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.4,
                                 }}
                             />
-                            <p id={idAyudaNota} style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.4 }}>
+                            <p id={idAyudaNota} style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.4 }}>
                                 La nota no cambia el precio ni el inventario: solo le indica a cocina cómo prepararlo. Si el extra se cobra, agrégalo como otro platillo.
                             </p>
                         </div>

@@ -50,14 +50,14 @@ function RenglonCocina({ it, zona }: { it: ItemMesa; zona?: string }) {
         <div style={{
             display: "flex", alignItems: "flex-start", gap: 8,
             padding: "7px 10px", borderRadius: 8, marginBottom: 4,
-            background: reciente ? "#fff8e1" : "var(--bg-card2)",
+            background: reciente ? "#fff8e1" : "var(--surface-sunken)",
             border: reciente ? "1px solid #fcd34d" : "1px solid transparent",
         }}>
-            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--primary-dark)", minWidth: 34 }}>
+            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-brand)", minWidth: 34 }}>
                 {Number(it.cantidad) % 1 === 0 ? Number(it.cantidad) : Number(it.cantidad).toFixed(2)}×
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "var(--text-main)", lineHeight: 1.3 }}>
+                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "var(--text-primary)", lineHeight: 1.3 }}>
                     {it.descripcion || it.producto}
                     {it.variacion ? ` · ${it.variacion}` : ""}
                 </p>
@@ -67,12 +67,12 @@ function RenglonCocina({ it, zona }: { it: ItemMesa; zona?: string }) {
                     </p>
                 )}
                 {it.producto === NOMBRE_VENTA_LIBRE && (
-                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {it.categoria ? `(venta libre · ${it.categoria})` : "(venta libre)"}
                     </p>
                 )}
             </div>
-            <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", whiteSpace: "nowrap", paddingTop: 2 }}>
+            <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", whiteSpace: "nowrap", paddingTop: 2 }}>
                 {horaDe(it.creado_en, zona)}
             </span>
         </div>
@@ -103,13 +103,13 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
         <div>
             {/* ── Encabezado: resumen + refresco manual ── */}
             <div className="card fade-up" style={{ padding: "12px 16px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <Icon name="ChefHat" size={20} color="var(--primary-mid)" />
+                <Icon name="ChefHat" size={20} color="var(--text-accent)" />
                 <span style={{ fontWeight: 800, fontSize: "0.92rem" }}>
                     {abiertas.length === 0
                         ? "Sin órdenes abiertas"
                         : `${abiertas.length} mesa(s) · ${totalPlatillos} platillo(s) en cocina`}
                 </span>
-                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     Se actualiza solo cada 30 s
                 </span>
                 <button
@@ -118,8 +118,8 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                     title="Actualizar ahora"
                     style={{
                         marginLeft: "auto", display: "flex", alignItems: "center", gap: 6,
-                        padding: "7px 14px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                        background: "var(--bg-card2)", color: "var(--text-main)",
+                        padding: "7px 14px", borderRadius: 10, border: "1px solid var(--border-default)",
+                        background: "var(--surface-sunken)", color: "var(--text-primary)",
                         fontWeight: 700, fontSize: "0.78rem",
                         cursor: actualizando ? "wait" : "pointer", opacity: actualizando ? 0.6 : 1,
                     }}
@@ -129,14 +129,14 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
             </div>
 
             {abiertas.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "60px 20px", background: "var(--bg-card)", borderRadius: 16, border: "2px dashed var(--border-light)" }}>
+                <div style={{ textAlign: "center", padding: "60px 20px", background: "var(--surface-card)", borderRadius: 16, border: "2px dashed var(--border-subtle)" }}>
                     <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-                        <Icon name="ChefHat" size={56} color="var(--primary-alter)" />
+                        <Icon name="ChefHat" size={56} color="var(--text-accent-alt)" />
                     </div>
-                    <h2 style={{ fontSize: "1.4rem", color: "var(--primary-dark)", fontWeight: 800, margin: 0 }}>
+                    <h2 style={{ fontSize: "1.4rem", color: "var(--text-brand)", fontWeight: 800, margin: 0 }}>
                         Todo tranquilo
                     </h2>
-                    <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", fontWeight: 600, margin: "8px 0 0" }}>
+                    <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", fontWeight: 600, margin: "8px 0 0" }}>
                         No hay órdenes abiertas en este momento.
                     </p>
                 </div>
@@ -161,7 +161,7 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                                 }}
                             >
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 2 }}>
-                                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--text-main)" }}>
+                                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1.05rem", color: "var(--text-primary)" }}>
                                         {mesa.nombre}
                                     </p>
                                     <span style={{
@@ -173,7 +173,7 @@ export function VistaCocina({ mesas, cargando, actualizando, onActualizar }: Pro
                                 </div>
                                 <p style={{
                                     margin: "0 0 10px", fontSize: "0.72rem", fontWeight: 700,
-                                    color: mins >= 20 ? "#b71c1c" : "var(--text-muted)",
+                                    color: mins >= 20 ? "#b71c1c" : "var(--text-secondary)",
                                 }}>
                                     Abierta {horaDe(mesa.abierta_en, zona)} · hace {mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`}
                                 </p>

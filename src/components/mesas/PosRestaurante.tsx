@@ -160,7 +160,7 @@ function PosRestaurantePOS() {
     )
 
     return (
-        <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
+        <div style={{ minHeight: "100vh", background: "var(--surface-page)" }}>
 
             {/* ── Barra superior fina (compartida con el POS clásico) ── */}
             <PosTopbar />
@@ -175,18 +175,18 @@ function PosRestaurantePOS() {
                     <div className="card fade-up" style={{
                         padding: "12px 16px", marginBottom: 14,
                         display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-                        borderLeft: "4px solid var(--primary-mid)",
+                        borderLeft: "4px solid var(--border-accent)",
                     }}>
-                        <Icon name="UtensilsCrossed" size={18} color="var(--primary-mid)" />
-                        <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                        <Icon name="UtensilsCrossed" size={18} color="var(--text-accent)" />
+                        <span style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                             Cobrando {mesaCobrandoNombre || "mesa"}
                         </span>
-                        <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             Estos artículos son el ticket de la mesa; al cobrar queda disponible automáticamente.
                         </span>
                         <button
                             onClick={posCarrito.cancelarCobroMesa}
-                            style={{ marginLeft: "auto", padding: "7px 14px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
+                            style={{ marginLeft: "auto", padding: "7px 14px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer" }}
                         >
                             Cancelar cobro
                         </button>
@@ -208,8 +208,8 @@ function PosRestaurantePOS() {
                                     display: "flex", alignItems: "center", gap: 5,
                                     padding: "8px 16px", borderRadius: 20, border: "none", fontWeight: 700, fontSize: "0.8rem",
                                     cursor: "pointer", transition: "all 0.2s",
-                                    background: vistaEfectiva === v.valor ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: vistaEfectiva === v.valor ? "#fff" : "var(--primary-dark)",
+                                    background: vistaEfectiva === v.valor ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: vistaEfectiva === v.valor ? "var(--text-on-brand)" : "var(--text-brand)",
                                     boxShadow: vistaEfectiva === v.valor ? "0 2px 6px var(--primary-glow)" : "none",
                                 }}
                             >
@@ -217,7 +217,7 @@ function PosRestaurantePOS() {
                             </button>
                         ))}
                         {vistaEfectiva === "mesas" && !mesas.mesa && (
-                            <span style={{ marginLeft: "auto", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                            <span style={{ marginLeft: "auto", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                 {ocupadas > 0
                                     ? `${ocupadas} mesa(s) con orden abierta`
                                     : mesas.mesas.length > 0 ? "Todas las mesas disponibles" : "Sin mesas"}
@@ -229,11 +229,11 @@ function PosRestaurantePOS() {
                 {/* ── Cuerpo por vista ── */}
                 {sinAccesoPos ? (
                     <div className="card fade-up" style={{ padding: 28, textAlign: "center" }}>
-                        <Icon name="ShieldCheck" size={32} color="var(--text-muted)" />
-                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                        <Icon name="ShieldCheck" size={32} color="var(--text-secondary)" />
+                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-primary)" }}>
                             Tu rol no tiene acceso al punto de venta
                         </p>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                             Pide al dueño que active los permisos de Punto de Venta o Mesas en tu rol.
                         </p>
                     </div>

@@ -107,21 +107,21 @@ export default function FichaClientePanel({
                 className="card"
                 style={{
                     width: "min(580px, 100vw)", height: "100vh", maxHeight: "100vh",
-                    borderRadius: 0, border: "none", borderLeft: "1px solid var(--border-primary)",
+                    borderRadius: 0, border: "none", borderLeft: "1px solid var(--border-default)",
                     display: "flex", flexDirection: "column", padding: 0, overflow: "hidden",
                     boxShadow: "-16px 0 48px rgba(0,0,0,0.28)",
                 }}
                 onClick={e => e.stopPropagation()}
             >
                 {/* Encabezado fijo */}
-                <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid var(--border-primary)", flexShrink: 0 }}>
+                <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid var(--border-default)", flexShrink: 0 }}>
                     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
                         <div style={{ minWidth: 0 }}>
                             <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {ficha?.nombre ?? "Ficha del cliente"}
                             </h3>
                             {ficha && (
-                                <p style={{ margin: "4px 0 0", fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                <p style={{ margin: "4px 0 0", fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                     {ficha.telefono || "—"}{ficha.email ? ` · ${ficha.email}` : ""}
                                     {!ficha.activo && " · dado de baja"}
                                 </p>
@@ -167,19 +167,19 @@ export default function FichaClientePanel({
                         <>
                             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 12 }}>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Compras</span>
+                                    <span style={{ color: "var(--text-secondary)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Compras</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{ficha.compras}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Gasto</span>
+                                    <span style={{ color: "var(--text-secondary)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Gasto</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtDinero(ficha.total_gastado)}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Puntos</span>
+                                    <span style={{ color: "var(--text-secondary)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>Puntos</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtPuntos(ficha.saldo_puntos)}</strong>
                                 </div>
                                 <div>
-                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>LTV proy.</span>
+                                    <span style={{ color: "var(--text-secondary)", display: "block", fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700 }}>LTV proy.</span>
                                     <strong style={{ fontSize: "0.9rem", fontVariantNumeric: "tabular-nums" }}>{fmtDinero(ltvProyectado ?? 0)}</strong>
                                 </div>
                             </div>
@@ -191,8 +191,8 @@ export default function FichaClientePanel({
                                     <Icon name="Coins" size={13} /> Puntos
                                 </button>
                                 {ficha.activo ? (
-                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px", color: "var(--error-text)" }} onClick={onDarDeBaja}>
-                                        <Icon name="UserX" size={13} color="var(--error-text)" /> Dar de baja
+                                    <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px", color: "var(--status-error-text)" }} onClick={onDarDeBaja}>
+                                        <Icon name="UserX" size={13} color="var(--status-error-text)" /> Dar de baja
                                     </button>
                                 ) : (
                                     <button className="btn-ghost" style={{ ...btnPlano, fontSize: "0.75rem", padding: "6px 10px" }} onClick={onReactivar}>
@@ -206,7 +206,7 @@ export default function FichaClientePanel({
 
                 {/* Pestañas con subrayado (no pills: las pills quedan para filtros/etiquetas) */}
                 {ficha && (
-                    <div role="tablist" aria-label="Secciones de la ficha" style={{ display: "flex", gap: 0, padding: "0 20px", borderBottom: "1px solid var(--border-primary)", flexShrink: 0 }}>
+                    <div role="tablist" aria-label="Secciones de la ficha" style={{ display: "flex", gap: 0, padding: "0 20px", borderBottom: "1px solid var(--border-default)", flexShrink: 0 }}>
                         {([
                             { id: "resumen" as TabFicha, label: "Resumen" },
                             { id: "actividad" as TabFicha, label: `Actividad${(ficha.interacciones?.length ?? 0) > 0 ? ` (${ficha.interacciones.length})` : ""}` },
@@ -221,9 +221,9 @@ export default function FichaClientePanel({
                                     onClick={() => setTab(t.id)}
                                     style={{
                                         padding: "10px 14px", background: "none", border: "none",
-                                        borderBottom: activo ? "2px solid var(--primary-mid)" : "2px solid transparent",
+                                        borderBottom: activo ? "2px solid var(--border-accent)" : "2px solid transparent",
                                         marginBottom: -1,
-                                        color: activo ? "var(--text-main)" : "var(--text-muted)",
+                                        color: activo ? "var(--text-primary)" : "var(--text-secondary)",
                                         fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
                                         transition: "color 0.15s, border-color 0.15s",
                                     }}
@@ -240,27 +240,27 @@ export default function FichaClientePanel({
                     {cargando ? (
                         <CargandoBloque mensaje="Cargando ficha…" detalle="Consultando compras y seguimiento." />
                     ) : !ficha ? (
-                        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)", textAlign: "center", padding: "24px 0" }}>
+                        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center", padding: "24px 0" }}>
                             No se pudo cargar la ficha del cliente.
                         </p>
                     ) : tab === "resumen" ? (
                         <>
                             {(ficha.cumpleanos || ficha.origen) && (
                                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
-                                    {ficha.cumpleanos && <Badge icon="Cake" texto={`Cumpleaños ${fmtFechaNegocio(ficha.cumpleanos, zona)}`} color="var(--primary-alter)" />}
-                                    {ficha.origen && <Badge icon="Network" texto={ficha.origen} color="var(--primary-alter)" />}
+                                    {ficha.cumpleanos && <Badge icon="Cake" texto={`Cumpleaños ${fmtFechaNegocio(ficha.cumpleanos, zona)}`} color="var(--text-accent-alt)" />}
+                                    {ficha.origen && <Badge icon="Network" texto={ficha.origen} color="var(--text-accent-alt)" />}
                                 </div>
                             )}
 
                             {ficha.notas && (
-                                <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-card2)", marginBottom: 14 }}>
-                                    <p style={{ margin: "0 0 3px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Notas</p>
-                                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-main)" }}>{ficha.notas}</p>
+                                <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--surface-sunken)", marginBottom: 14 }}>
+                                    <p style={{ margin: "0 0 3px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase" }}>Notas</p>
+                                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-primary)" }}>{ficha.notas}</p>
                                 </div>
                             )}
 
                             <div>
-                                <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>Etiquetas</p>
+                                <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase" }}>Etiquetas</p>
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                                     {etiquetasCargando && <LoaderInline mensaje="Cargando…" size={12} />}
                                     {etiquetas.map(e => {
@@ -279,20 +279,20 @@ export default function FichaClientePanel({
                                                 style={{
                                                     display: "inline-flex", alignItems: "center", gap: 5,
                                                     padding: "4px 10px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700,
-                                                    cursor: "pointer", border: "1px solid var(--border-primary)",
-                                                    background: asignada ? "var(--primary-mid)" : "var(--bg-card2)",
-                                                    color: asignada ? "#fff" : "var(--text-main)",
+                                                    cursor: "pointer", border: "1px solid var(--border-default)",
+                                                    background: asignada ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                                    color: asignada ? "var(--text-on-brand)" : "var(--text-primary)",
                                                     opacity: guardandoFicha ? 0.6 : 1,
                                                 }}
                                             >
                                                 <span style={{ width: 7, height: 7, borderRadius: 999, background: asignada ? "#fff" : e.color, display: "inline-block" }} />
                                                 {e.nombre}
-                                                {asignada && <Icon name="Check" size={11} color="#fff" />}
+                                                {asignada && <Icon name="Check" size={11} color="var(--text-on-brand)" />}
                                             </button>
                                         )
                                     })}
                                     {etiquetas.length === 0 && (
-                                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Crea la primera etiqueta abajo</span>
+                                        <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>Crea la primera etiqueta abajo</span>
                                     )}
                                 </div>
                                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
@@ -307,7 +307,7 @@ export default function FichaClientePanel({
                                         type="color"
                                         value={nuevaEtiquetaColor}
                                         onChange={e => setNuevaEtiquetaColor(e.target.value)}
-                                        style={{ width: 34, height: 30, padding: 0, border: "1px solid var(--border-primary)", borderRadius: 8, background: "var(--bg-card2)", cursor: "pointer" }}
+                                        style={{ width: 34, height: 30, padding: 0, border: "1px solid var(--border-default)", borderRadius: 8, background: "var(--surface-sunken)", cursor: "pointer" }}
                                         title="Color del chip"
                                     />
                                     <button
@@ -353,7 +353,7 @@ export default function FichaClientePanel({
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                 {(ficha.interacciones ?? []).length === 0 && (
-                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                                         Sin seguimiento todavía — registra la primera interacción arriba.
                                     </p>
                                 )}
@@ -364,18 +364,18 @@ export default function FichaClientePanel({
                                             key={i.id}
                                             style={{
                                                 display: "flex", gap: 10, padding: "8px 12px", borderRadius: 8,
-                                                background: "var(--bg-card2)", fontSize: "0.76rem", alignItems: "flex-start",
+                                                background: "var(--surface-sunken)", fontSize: "0.76rem", alignItems: "flex-start",
                                             }}
                                         >
                                             <span style={{ marginTop: 1 }}><Icon name={meta.icon as never} size={14} color={meta.color} /></span>
                                             <div style={{ flex: 1, minWidth: 0 }}>
                                                 <p style={{ margin: 0, fontWeight: 700 }}>
                                                     {meta.label}
-                                                    {i.creado_por ? <span style={{ color: "var(--text-muted)", fontWeight: 600 }}> · {i.creado_por}</span> : null}
+                                                    {i.creado_por ? <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}> · {i.creado_por}</span> : null}
                                                 </p>
-                                                <p style={{ margin: "1px 0 0", color: "var(--text-main)", wordBreak: "break-word" }}>{i.texto}</p>
+                                                <p style={{ margin: "1px 0 0", color: "var(--text-primary)", wordBreak: "break-word" }}>{i.texto}</p>
                                             </div>
-                                            <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap", fontSize: "0.75rem" }}>{fmtFechaNegocio(i.fecha, zona)}</span>
+                                            <span style={{ color: "var(--text-secondary)", whiteSpace: "nowrap", fontSize: "0.75rem" }}>{fmtFechaNegocio(i.fecha, zona)}</span>
                                         </div>
                                     )
                                 })}

@@ -179,13 +179,13 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
     return (
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
             {/* Formulario */}
-            <div style={{ flex: "1 1 300px", maxWidth: 400, minWidth: 0, borderRadius: 16, background: "var(--bg-card)", padding: 18, boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
+            <div style={{ flex: "1 1 300px", maxWidth: 400, minWidth: 0, borderRadius: 16, background: "var(--surface-card)", padding: 18, boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         {editandoId ? (form.tipo === "venta" ? "Editar venta" : "Editar cuota") : "Nueva"}
                     </h3>
                     {editandoId && (
-                        <button onClick={iniciarAlta} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--primary-mid)", fontWeight: 700, fontSize: "0.75rem" }}>
+                        <button onClick={iniciarAlta} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-accent)", fontWeight: 700, fontSize: "0.75rem" }}>
                             + Nueva
                         </button>
                     )}
@@ -244,7 +244,7 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
                     </>
                 )}
                 {form.frecuencia === "quincenal" && (
-                    <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Se generan 2 cobros cada mes: el día 1 y el día 15.
                     </p>
                 )}
@@ -256,7 +256,7 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
                     onChange={e => setForm({ ...form, monto_meta: e.target.value })}
                     placeholder={form.tipo === "venta" ? "Ej. 7000 — lo que pagará en total" : "Ej. 7000 — sin límite si va vacío"}
                     style={estilosInput} />
-                <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     {form.tipo === "venta"
                         ? "El generador deja de emitir abonos al cubrir el precio y el último sale ajustado al restante."
                         : "Con meta, el generador deja de emitir al alcanzar el total y el último cobro sale ajustado al restante."}
@@ -278,7 +278,7 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
                 <button onClick={guardar} disabled={guardando}
                     style={{
                         width: "100%", marginTop: 6, padding: "12px", border: "none", borderRadius: 12,
-                        background: "var(--primary-mid)", color: "#fff", fontWeight: 800, fontSize: "0.85rem",
+                        background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800, fontSize: "0.85rem",
                         cursor: guardando ? "wait" : "pointer",
                     }}>
                     {guardando ? "Guardando..." : editandoId ? "Guardar cambios" : form.tipo === "venta" ? "Crear venta" : "Crear cuota"}
@@ -292,7 +292,7 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
                 ) : cuotas.length === 0 ? (
                     <div style={{
                         padding: "34px 20px", textAlign: "center", borderRadius: 16,
-                        background: "var(--bg-card)", color: "var(--text-muted)", fontWeight: 600, fontSize: "0.9rem",
+                        background: "var(--surface-card)", color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.9rem",
                     }}>
                         <Icon name="CalendarClock" size={32} color="var(--primary-light)" />
                         <p style={{ margin: "10px 0 0" }}>Aún no tienes cuotas ni ventas. Crea la primera y con "Generar mes" se emiten sus cobros.</p>
@@ -336,18 +336,18 @@ export default function GestionCuotas({ mostrarMsg }: { mostrarMsg: (ok: boolean
                     background: "rgba(0,0,0,0.5)", padding: 24,
                 }}>
                     <div className="card" style={{ maxWidth: 430, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             ¿Eliminar la {confirmandoEliminar.tipo === "venta" ? "venta" : "cuota"} de {confirmandoEliminar.cliente_nombre}?
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                             Los cobros ya generados se conservan (quedan huérfanos pero sigue su historial y saldo).
                             Las siguientes generaciones ya no los emitirán.
                         </p>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                             <button onClick={() => setConfirmandoEliminar(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
@@ -376,13 +376,13 @@ function TarjetaCuota({ cuota: cuota, onAlternar, onEditar, onEliminar }: {
     const esVenta = (cuota.tipo || "cuota") === "venta"
     return (
         <div style={{
-            borderRadius: 14, background: "var(--bg-card)", padding: "14px 16px",
-            border: "1px solid var(--border-light)",
+            borderRadius: 14, background: "var(--surface-card)", padding: "14px 16px",
+            border: "1px solid var(--border-subtle)",
             opacity: cuota.activo ? 1 : 0.55,
         }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                         {cuota.cliente_nombre}
                         {esVenta && (
                             <span style={{
@@ -394,11 +394,11 @@ function TarjetaCuota({ cuota: cuota, onAlternar, onEditar, onEliminar }: {
                             </span>
                         )}
                     </p>
-                    <p style={{ margin: "3px 0 0", fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "3px 0 0", fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {cuota.concepto} · {textoRecurrencia(cuota.frecuencia, cuota)}
                     </p>
                     {esVenta && cuota.costo != null && Number(cuota.costo) > 0 && cuota.monto_meta != null && (
-                        <p style={{ margin: "4px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                             Costo {fmt(Number(cuota.costo))} · Ganancia{" "}
                             <span style={{ color: cuota.ganancia != null && cuota.ganancia >= 0 ? "#2e7d32" : "#c62828" }}>
                                 {cuota.ganancia != null ? fmt(cuota.ganancia) : "—"}
@@ -407,11 +407,11 @@ function TarjetaCuota({ cuota: cuota, onAlternar, onEditar, onEliminar }: {
                     )}
                     {cuota.monto_meta != null && Number(cuota.monto_meta) > 0 && (
                         <div style={{ marginTop: 6 }}>
-                            <div style={{ height: 5, borderRadius: 4, background: "var(--bg-card2)", overflow: "hidden" }}>
+                            <div style={{ height: 5, borderRadius: 4, background: "var(--surface-sunken)", overflow: "hidden" }}>
                                 <div style={{
                                     height: "100%",
                                     width: `${Math.min(100, Math.max(0, (Number(cuota.abonado_meta) / Number(cuota.monto_meta)) * 100))}%`,
-                                    background: Number(cuota.abonado_meta) >= Number(cuota.monto_meta) ? "#2e7d32" : "var(--primary-mid)",
+                                    background: Number(cuota.abonado_meta) >= Number(cuota.monto_meta) ? "#2e7d32" : "var(--accent-fill)",
                                     borderRadius: 4,
                                 }} />
                             </div>
@@ -422,7 +422,7 @@ function TarjetaCuota({ cuota: cuota, onAlternar, onEditar, onEliminar }: {
                                         {fmt(Number(cuota.abonado_meta))} de {fmt(Number(cuota.monto_meta))}
                                     </span>
                                 ) : (
-                                    <span style={{ color: "var(--text-muted)" }}>
+                                    <span style={{ color: "var(--text-secondary)" }}>
                                         Abonado {fmt(Number(cuota.abonado_meta))} de {fmt(Number(cuota.monto_meta))}
                                         {Number(cuota.programado_meta) >= Number(cuota.monto_meta)
                                             ? " · plan ya emitido completo"
@@ -433,22 +433,22 @@ function TarjetaCuota({ cuota: cuota, onAlternar, onEditar, onEliminar }: {
                         </div>
                     )}
                 </div>
-                <p style={{ margin: 0, fontWeight: 800, color: "var(--text-main)" }}>
+                <p style={{ margin: 0, fontWeight: 800, color: "var(--text-primary)" }}>
                     {fmt(cuota.monto)}{cuota.frecuencia === "semanal" ? "/semana" : cuota.frecuencia === "quincenal" ? "/quincena" : "/mes"}
                 </p>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <button onClick={() => onAlternar(cuota)} title={cuota.activo ? "Desactivar" : "Activar"}
                         style={{
                             border: "none", borderRadius: 10, padding: "8px 10px", cursor: "pointer",
-                            background: cuota.activo ? "rgba(76,175,80,0.12)" : "var(--bg-card2)",
-                            color: cuota.activo ? "#2e7d32" : "var(--text-muted)",
+                            background: cuota.activo ? "rgba(76,175,80,0.12)" : "var(--surface-sunken)",
+                            color: cuota.activo ? "#2e7d32" : "var(--text-secondary)",
                         }}>
                         <Icon name={cuota.activo ? "ToggleRight" : "ToggleLeft"} size={18} />
                     </button>
                     <button onClick={() => onEditar(cuota)} title="Editar"
                         style={{
                             border: "none", borderRadius: 10, padding: "8px 10px", cursor: "pointer",
-                            background: "var(--bg-card2)", color: "var(--text-main)",
+                            background: "var(--surface-sunken)", color: "var(--text-primary)",
                         }}>
                         <Icon name="Pencil" size={16} />
                     </button>
@@ -486,7 +486,7 @@ const estilosLabel: React.CSSProperties = {
 
 const estilosInput: React.CSSProperties = {
     width: "100%", padding: "10px 12px", borderRadius: 10,
-    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontSize: "0.85rem", fontWeight: 600,
+    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+    color: "var(--text-primary)", fontSize: "0.85rem", fontWeight: 600,
     boxSizing: "border-box",
 }

@@ -216,17 +216,17 @@ export function ModalClientePos({ campos, valorPunto, onSeleccionar, onCancelar 
                                             style={{
                                                 display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10,
                                                 minHeight: 48, padding: "10px 12px", borderRadius: 10, cursor: "pointer",
-                                                border: "1px solid var(--border-light)", background: "var(--bg-card2)", textAlign: "left",
-                                                color: "var(--text-main)",
+                                                border: "1px solid var(--border-subtle)", background: "var(--surface-sunken)", textAlign: "left",
+                                                color: "var(--text-primary)",
                                             }}
                                         >
                                             <span style={{ minWidth: 0 }}>
-                                                <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 800, color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nombre}</span>
-                                                <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                                <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 800, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nombre}</span>
+                                                <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                     {c.telefono || c.email || "sin contacto"}
                                                 </span>
                                             </span>
-                                            <span className="pos-hint" style={{ fontWeight: 800, whiteSpace: "nowrap", color: "var(--primary-dark)" }}>
+                                            <span className="pos-hint" style={{ fontWeight: 800, whiteSpace: "nowrap", color: "var(--text-brand)" }}>
                                                 {c.saldo_puntos} pts
                                             </span>
                                         </button>

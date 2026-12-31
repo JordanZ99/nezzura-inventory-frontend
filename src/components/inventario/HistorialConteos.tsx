@@ -22,12 +22,12 @@ const ETIQUETA_RESOLUCION: Record<ResolucionConteo, string> = {
 }
 
 const TONO_RESOLUCION: Record<ResolucionConteo, { color: string; fondo: string }> = {
-    merma: { color: "var(--error-text)", fondo: "var(--error-bg)" },
-    venta: { color: "var(--primary-dark)", fondo: "var(--primary-bg)" },
+    merma: { color: "var(--status-error-text)", fondo: "var(--status-error-bg)" },
+    venta: { color: "var(--text-brand)", fondo: "var(--primary-bg)" },
     error_sistema: { color: "#b45309", fondo: "#fef3c7" },
-    entrada_no_registrada: { color: "var(--success-text)", fondo: "var(--success-bg)" },
-    cuadrado: { color: "var(--success-text)", fondo: "var(--success-bg)" },
-    sin_contar: { color: "var(--text-muted)", fondo: "var(--bg-card2)" },
+    entrada_no_registrada: { color: "var(--status-success-text)", fondo: "var(--status-success-bg)" },
+    cuadrado: { color: "var(--status-success-text)", fondo: "var(--status-success-bg)" },
+    sin_contar: { color: "var(--text-secondary)", fondo: "var(--surface-sunken)" },
 }
 
 interface Props {
@@ -39,7 +39,7 @@ function ChipResumen({ etiqueta, tono }: { etiqueta: string; tono?: { color: str
     return (
         <span style={{
             fontSize: "0.68rem", fontWeight: 700, borderRadius: 6, padding: "3px 7px",
-            color: tono?.color ?? "var(--text-main)", background: tono?.fondo ?? "var(--bg-card2)",
+            color: tono?.color ?? "var(--text-primary)", background: tono?.fondo ?? "var(--surface-sunken)",
             whiteSpace: "nowrap",
         }}>
             {etiqueta}
@@ -82,7 +82,7 @@ export default function HistorialConteos({ historial, cargando }: Props) {
 
     if (historial.length === 0) {
         return (
-            <p style={{ margin: "8px 0", fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>
+            <p style={{ margin: "8px 0", fontSize: "0.8rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                 Todavía no has cerrado ningún conteo.
             </p>
         )
@@ -96,16 +96,16 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                 return (
                     <div key={c.id} className="card fade-up" style={{ padding: "14px 16px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)", display: "flex", alignItems: "center", gap: 6 }}>
-                                <Icon name="ClipboardList" size={15} color="var(--primary-alter)" />
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6 }}>
+                                <Icon name="ClipboardList" size={15} color="var(--text-accent-alt)" />
                                 {c.cerrado_at ? fmtFecha(c.cerrado_at, tenant?.zona_horaria) : "—"}
-                                {r?.n_ticket ? <span style={{ color: "var(--text-muted)", fontWeight: 600, fontSize: "0.75rem" }}>· ticket #{r.n_ticket}</span> : null}
+                                {r?.n_ticket ? <span style={{ color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.75rem" }}>· ticket #{r.n_ticket}</span> : null}
                             </p>
                             <button
                                 onClick={() => setAbiertoId(expandido ? null : c.id)}
-                                style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: "0.72rem", color: "var(--primary-dark)" }}
+                                style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: "0.72rem", color: "var(--text-brand)" }}
                             >
-                                {expandido ? "Ocultar" : "Detalle"} <Icon name={expandido ? "ChevronUp" : "ChevronDown"} size={14} color="var(--primary-dark)" />
+                                {expandido ? "Ocultar" : "Detalle"} <Icon name={expandido ? "ChevronUp" : "ChevronDown"} size={14} color="var(--text-brand)" />
                             </button>
                         </div>
                         {c.alcance && textoAlcance(c.alcance) && (
@@ -126,14 +126,14 @@ export default function HistorialConteos({ historial, cargando }: Props) {
 
                         {/* Detalle expandido: veredicto renglón por renglón */}
                         {expandido && (
-                            <div style={{ marginTop: 10, maxHeight: 320, overflowY: "auto", borderTop: "1px solid var(--border-light)", paddingTop: 8 }}>
+                            <div style={{ marginTop: 10, maxHeight: 320, overflowY: "auto", borderTop: "1px solid var(--border-subtle)", paddingTop: 8 }}>
                                 {cargandoDetalle ? (
                                     <CargandoBloque mensaje="Cargando detalle…" tamano="sm" compacto style={{ padding: "6px 0" }} />
                                 ) : detalle && abiertoId === detalle.conteo.id ? (
                                     detalle.items
                                         .filter(it => it.resolucion && it.resolucion !== "cuadrado" && it.resolucion !== "sin_contar")
                                         .length === 0 ? (
-                                            <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                            <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                 Todo cuadró — ningún renglón necesitó resolución.
                                             </p>
                                         ) : (
@@ -142,12 +142,12 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                                                 .map(it => {
                                                     const tono = TONO_RESOLUCION[it.resolucion as ResolucionConteo] ?? TONO_RESOLUCION.sin_contar
                                                     return (
-                                                        <div key={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border-light)" }}>
-                                                            <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-main)" }}>
-                                                                {it.producto}{it.variacion ? <span style={{ color: "var(--text-muted)", fontWeight: 600 }}> · {it.variacion}</span> : null}
+                                                        <div key={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+                                                            <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                                                                {it.producto}{it.variacion ? <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}> · {it.variacion}</span> : null}
                                                             </p>
                                                             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                                                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                                                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                                                                     {it.vivo ?? "?"} → {it.contado ?? "—"}
                                                                 </span>
                                                                 <span style={{ fontSize: "0.66rem", fontWeight: 800, borderRadius: 6, padding: "2px 6px", color: tono.color, background: tono.fondo, whiteSpace: "nowrap" }}>
@@ -159,7 +159,7 @@ export default function HistorialConteos({ historial, cargando }: Props) {
                                                 })
                                         )
                                 ) : (
-                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>No se pudo cargar el detalle.</p>
+                                    <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>No se pudo cargar el detalle.</p>
                                 )}
                             </div>
                         )}

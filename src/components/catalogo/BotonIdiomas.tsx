@@ -91,8 +91,8 @@ export default function BotonIdiomas() {
                         minWidth: 156,
                         padding: 6,
                         borderRadius: 14,
-                        background: "var(--bg-card)",
-                        border: "1px solid var(--border-primary)",
+                        background: "var(--surface-card)",
+                        border: "1px solid var(--border-default)",
                         boxShadow: "0 12px 36px rgba(0,0,0,0.3)",
                         display: "flex",
                         flexDirection: "column",
@@ -120,9 +120,9 @@ export default function BotonIdiomas() {
                                     borderRadius: 9,
                                     border: "none",
                                     background: activo
-                                        ? "color-mix(in srgb, var(--primary-mid) 12%, transparent)"
+                                        ? "color-mix(in srgb, var(--accent-fill) 12%, transparent)"
                                         : "transparent",
-                                    color: "var(--text-main)",
+                                    color: "var(--text-primary)",
                                     fontWeight: activo ? 800 : 600,
                                     fontSize: "0.82rem",
                                     textAlign: "left",
@@ -130,7 +130,7 @@ export default function BotonIdiomas() {
                                 }}
                             >
                                 <span>{opt.nombre}</span>
-                                {activo && <Icon name="Check" size={15} color="var(--primary-mid)" />}
+                                {activo && <Icon name="Check" size={15} color="var(--text-accent)" />}
                             </button>
                         )
                     })}

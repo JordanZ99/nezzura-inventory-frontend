@@ -215,23 +215,23 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
             {/* Stats */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
                 <div className="card fade-up" style={{ padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
-                    <Icon name="Repeat" size={32} color="var(--primary-alter)" />
+                    <Icon name="Repeat" size={32} color="var(--text-accent-alt)" />
                     <div>
-                        <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>
+                        <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>
                             Reglas Creadas
                         </p>
-                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-alter)" }}>
+                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--text-accent-alt)" }}>
                             {reglas.length}
                         </p>
                     </div>
                 </div>
                 <div className="card fade-up" style={{ padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
-                    <Icon name="BanknoteArrowDown" size={32} color="var(--primary-pale)" />
+                    <Icon name="BanknoteArrowDown" size={32} color="var(--text-accent-alt)" />
                     <div>
-                        <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>
+                        <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>
                             Total Fijo/Mes
                         </p>
-                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--primary-pale)" }}>
+                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.25rem", color: "var(--text-accent-alt)" }}>
                             {fmtMoneda(totalMensual)}
                         </p>
                     </div>
@@ -261,7 +261,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                     </h2>
                     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 Nombre
                             </label>
                             <input
@@ -273,7 +273,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                         </div>
 
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 Tipo
                             </label>
                             <select
@@ -286,7 +286,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                         </div>
 
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 {form.tipo === "porcentaje" ? "Porcentaje (%)" : "Monto ($)"}
                             </label>
                             <input
@@ -299,14 +299,14 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                 onChange={e => setForm(f => ({ ...f, valor: e.target.value }))}
                             />
                             {form.tipo === "porcentaje" && (
-                                <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: 2 }}>
+                                <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)", marginTop: 2 }}>
                                     El porcentaje se calcula sobre la ganancia neta del período.
                                 </span>
                             )}
                         </div>
 
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 Frecuencia
                             </label>
                             <div style={{ display: "flex", gap: 6 }}>
@@ -320,14 +320,14 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                             padding: "8px 0",
                                             borderRadius: 10,
                                             border: form.frecuencia === f
-                                                ? "2px solid var(--primary-mid)"
-                                                : "1.5px solid var(--border-primary)",
+                                                ? "2px solid var(--border-accent)"
+                                                : "1.5px solid var(--border-default)",
                                             background: form.frecuencia === f
                                                 ? "var(--primary-pale)"
                                                 : "transparent",
                                             color: form.frecuencia === f
-                                                ? "var(--primary-dark)"
-                                                : "var(--text-muted)",
+                                                ? "var(--text-brand)"
+                                                : "var(--text-secondary)",
                                             fontWeight: 700,
                                             fontSize: "0.75rem",
                                             cursor: "pointer",
@@ -341,7 +341,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                         </div>
 
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 Próxima Fecha
                             </label>
                             <input
@@ -376,8 +376,8 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                 <div className="card fade-up" style={{ flex: "1 1 420px", overflow: "hidden" }}>
                     <div style={{
                         padding: "14px 20px",
-                        borderBottom: "1px solid var(--border-primary)",
-                        backgroundColor: "var(--bg-card)",
+                        borderBottom: "1px solid var(--border-default)",
+                        backgroundColor: "var(--surface-card)",
                     }}>
                         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>
                             <span style={{ marginRight: 6, verticalAlign: "middle", display: "inline-flex" }}>
@@ -389,7 +389,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
                             <thead>
-                                <tr style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border-primary)" }}>
+                                <tr style={{ color: "var(--text-secondary)", borderBottom: "1px solid var(--border-default)" }}>
                                     {["Nombre", "Tipo", "Valor", "Frecuencia", "Próx. Fecha", "Acciones"].map(h => (
                                         <th key={h} style={{
                                             padding: "10px 14px", textAlign: "left",
@@ -409,9 +409,9 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                     </tr>
                                 )}
                                 {reglas.map(g => (
-                                    <tr key={g.id} style={{ borderBottom: "1px solid var(--bg-card)" }} className="hover:bg-primary-50/20">
+                                    <tr key={g.id} style={{ borderBottom: "1px solid var(--surface-card)" }} className="hover:bg-primary-50/20">
                                         <td style={{ padding: "12px 14px", fontWeight: 600 }}>{g.nombre}</td>
-                                        <td style={{ padding: "12px 14px", color: "var(--text-muted)" }}>
+                                        <td style={{ padding: "12px 14px", color: "var(--text-secondary)" }}>
                                             {tipoLabel(g)}
                                         </td>
                                         <td style={{ padding: "12px 14px", fontWeight: 700 }}>
@@ -426,7 +426,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                                 {frecuenciaLabel(g.frecuencia)}
                                             </span>
                                         </td>
-                                        <td style={{ padding: "12px 14px", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                        <td style={{ padding: "12px 14px", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                                             {g.proxima_fecha.split('-').reverse().join('/')}
                                         </td>
                                         <td style={{ padding: "12px 14px" }}>
@@ -442,11 +442,11 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                                     padding: "6px 12px", borderRadius: 8,
                                                     border: "none",
                                                     background: ejecutando === g.id
-                                                        ? "var(--border-primary)"
+                                                        ? "var(--border-default)"
                                                         : "var(--primary-pale)",
                                                     color: ejecutando === g.id
-                                                        ? "var(--text-muted)"
-                                                        : "var(--primary-dark)",
+                                                        ? "var(--text-secondary)"
+                                                        : "var(--text-brand)",
                                                     fontWeight: 700, fontSize: "0.75rem",
                                                     cursor: ejecutando === g.id ? "not-allowed" : "pointer",
                                                     transition: "all 0.15s",
@@ -466,7 +466,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                 ))}
                                 {reglas.length === 0 && !cargando && (
                                     <tr>
-                                        <td colSpan={6} style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>
+                                        <td colSpan={6} style={{ padding: 40, textAlign: "center", color: "var(--text-secondary)" }}>
                                             <span style={{ display: "block", margin: "0 auto 8px", opacity: 0.4, textAlign: "center" }}>
                                                 <Icon name="CalendarX" size={32} />
                                             </span>
@@ -493,7 +493,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                         maxWidth: 440, width: "100%", padding: 28, gap: 20,
                         display: "flex", flexDirection: "column",
                         boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                        border: "1px solid var(--border-light)"
+                        border: "1px solid var(--border-subtle)"
                     }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{
@@ -504,10 +504,10 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                 <Icon name="DollarSign" size={24} color="#0284c7" />
                             </div>
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                     Pagar gasto programado
                                 </h3>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     {pagoConfirmar.nombre}
                                 </p>
                             </div>
@@ -515,18 +515,18 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
 
                         <div style={{
                             padding: "16px 20px", borderRadius: 10,
-                            background: "var(--bg-card2)", border: "1px solid var(--border-light)",
+                            background: "var(--surface-sunken)", border: "1px solid var(--border-subtle)",
                             display: "flex", flexDirection: "column", gap: 10
                         }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>Monto a descontar</span>
-                                <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)" }}>Monto a descontar</span>
+                                <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                     {fmtMoneda(pagoConfirmar.montoEstimado)}
                                 </span>
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>Fecha programada</span>
-                                <span style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--text-main)" }}>
+                                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)" }}>Fecha programada</span>
+                                <span style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                     {pagoConfirmar.fechaPago}
                                 </span>
                             </div>
@@ -559,8 +559,8 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                 onClick={() => setPagoConfirmar(null)}
                                 disabled={ejecutando !== null}
                                 style={{
-                                    padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)",
+                                    padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)",
                                     fontWeight: 700, fontSize: "0.82rem", cursor: ejecutando !== null ? "not-allowed" : "pointer",
                                     transition: "all 0.15s"
                                 }}
@@ -572,7 +572,7 @@ export default function GestionGastosProgramados({ onCambio }: Props = {}) {
                                 disabled={ejecutando !== null}
                                 style={{
                                     padding: "10px 20px", borderRadius: 10, border: "none",
-                                    background: ejecutando !== null ? "#ccc" : "var(--primary-mid)",
+                                    background: ejecutando !== null ? "#ccc" : "var(--accent-fill)",
                                     color: ejecutando !== null ? "#999" : "#fff",
                                     fontWeight: 700, fontSize: "0.82rem",
                                     cursor: ejecutando !== null ? "not-allowed" : "pointer",

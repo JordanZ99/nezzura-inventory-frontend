@@ -168,7 +168,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
             <div
                 onClick={e => e.stopPropagation()}
                 style={{
-                    background: "var(--bg-card)",
+                    background: "var(--surface-card)",
                     width: "100%", maxWidth: 440,
                     maxHeight: "88vh", overflowY: "auto", scrollbarWidth: "none",
                     // Bottom sheet en móvil (solo top redondeado); modal completo en escritorio
@@ -183,11 +183,11 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                 <div style={{
                     display: "flex", alignItems: "center", gap: 10,
                     padding: "14px 16px",
-                    borderBottom: "1px solid var(--border-light)",
-                    position: "sticky", top: 0, background: "var(--bg-card)",
+                    borderBottom: "1px solid var(--border-subtle)",
+                    position: "sticky", top: 0, background: "var(--surface-card)",
                 }}>
-                    <Icon name="ShoppingBasket" size={20} color="var(--primary-mid)" />
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", flex: 1 }}>
+                    <Icon name="ShoppingBasket" size={20} color="var(--text-accent)" />
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", flex: 1 }}>
                         {t("canasta.tu_canasta")}
                     </p>
                     {items.length > 0 && (
@@ -195,7 +195,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                             onClick={vaciar}
                             style={{
                                 border: "none", background: "transparent", cursor: "pointer",
-                                fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)",
+                                fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)",
                                 padding: "4px 8px", borderRadius: 8,
                             }}
                         >
@@ -208,7 +208,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                         style={{
                             width: 32, height: 32, borderRadius: "50%",
                             border: "none", background: "var(--bg)",
-                            color: "var(--text-muted)", cursor: "pointer",
+                            color: "var(--text-secondary)", cursor: "pointer",
                             display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                         }}
                     >
@@ -218,8 +218,8 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
 
                 {/* Lista de items */}
                 {items.length === 0 ? (
-                    <div style={{ textAlign: "center", padding: "48px 24px", color: "var(--text-muted)" }}>
-                        <Icon name="ShoppingBasket" size={44} color="var(--border-light)" />
+                    <div style={{ textAlign: "center", padding: "48px 24px", color: "var(--text-secondary)" }}>
+                        <Icon name="ShoppingBasket" size={44} color="var(--border-subtle)" />
                         <p style={{ margin: "12px 0 0", fontSize: "0.9rem", fontWeight: 600 }}>
                             {t("canasta.vacia")}
                         </p>
@@ -235,7 +235,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                 <div key={clave} style={{
                                     display: "flex", alignItems: "center", gap: 12,
                                     padding: "12px 0",
-                                    borderBottom: "1px solid var(--border-light)",
+                                    borderBottom: "1px solid var(--border-subtle)",
                                 }}>
                                     {/* Miniatura (si el item trae foto) */}
                                     {item.imagen && item.imagen !== "No hay foto" ? (
@@ -255,23 +255,23 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                             background: "var(--bg)", display: "flex",
                                             alignItems: "center", justifyContent: "center", opacity: 0.4,
                                         }}>
-                                            <Icon name="Package" size={20} color="var(--text-muted)" />
+                                            <Icon name="Package" size={20} color="var(--text-secondary)" />
                                         </div>
                                     )}
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <p style={{
                                             margin: 0, fontWeight: 700, fontSize: "0.85rem",
-                                            color: "var(--text-main)",
+                                            color: "var(--text-primary)",
                                             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                                         }}>
                                             {item.producto}
                                         </p>
                                         {item.variacion && (
-                                            <p style={{ margin: "1px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                            <p style={{ margin: "1px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                 {item.variacion}
                                             </p>
                                         )}
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-dark)" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.8rem", fontWeight: 700, color: "var(--text-brand)" }}>
                                             {fmt(item.precio)}{item.sufijo_precio ? ` ${item.sufijo_precio}` : ""}
                                         </p>
                                         {/* Cambiar variación desde el drawer (mig 083):
@@ -292,9 +292,9 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                                             disabled={agotada}
                                                             style={{
                                                                 padding: "3px 9px", borderRadius: 999,
-                                                                border: `1px solid ${activa ? "var(--primary-mid)" : "var(--border-light)"}`,
-                                                                background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
-                                                                color: agotada ? "var(--text-muted)" : "var(--text-main)",
+                                                                border: `1px solid ${activa ? "var(--border-accent)" : "var(--border-subtle)"}`,
+                                                                background: activa ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                                                color: agotada ? "var(--text-secondary)" : "var(--text-primary)",
                                                                 fontWeight: 700, fontSize: "0.64rem",
                                                                 cursor: agotada ? "not-allowed" : "pointer",
                                                                 opacity: agotada ? 0.55 : 1,
@@ -315,14 +315,14 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                             aria-label={t("canasta.quitar_uno")}
                                             style={{
                                                 width: 28, height: 28, borderRadius: 8,
-                                                border: "1px solid var(--border-light)",
-                                                background: "var(--bg-card2)", color: "var(--text-main)",
+                                                border: "1px solid var(--border-subtle)",
+                                                background: "var(--surface-sunken)", color: "var(--text-primary)",
                                                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                                             }}
                                         >
                                             <Icon name="Minus" size={14} />
                                         </button>
-                                        <span style={{ minWidth: 20, textAlign: "center", fontWeight: 800, fontSize: "0.9rem", color: "var(--text-main)" }}>
+                                        <span style={{ minWidth: 20, textAlign: "center", fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                                             {item.cantidad}
                                         </span>
                                         <button
@@ -330,8 +330,8 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                             aria-label={t("canasta.agregar_uno")}
                                             style={{
                                                 width: 28, height: 28, borderRadius: 8,
-                                                border: "1px solid var(--border-light)",
-                                                background: "var(--bg-card2)", color: "var(--text-main)",
+                                                border: "1px solid var(--border-subtle)",
+                                                background: "var(--surface-sunken)", color: "var(--text-primary)",
                                                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                                             }}
                                         >
@@ -359,10 +359,10 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                             display: "flex", justifyContent: "space-between", alignItems: "center",
                             padding: "14px 0",
                         }}>
-                            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6 }}>
                                 {t("canasta.total")}
                             </span>
-                            <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                            <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                                 {fmt(totalPrecio)}
                             </span>
                         </div>
@@ -371,7 +371,7 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                         {aviso && (
                             <p style={{
                                 margin: "0 0 10px", padding: "10px 12px", borderRadius: 10,
-                                background: "var(--primary-soft)", color: "var(--primary-dark)",
+                                background: "var(--primary-soft)", color: "var(--text-brand)",
                                 fontSize: "0.78rem", fontWeight: 600, lineHeight: 1.5,
                             }}>
                                 {aviso}
@@ -397,8 +397,8 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                             style={{
                                 width: "100%", boxSizing: "border-box",
                                 padding: "10px 12px", marginBottom: 10,
-                                border: "1px solid var(--border-light)", borderRadius: 10,
-                                background: "var(--bg)", color: "var(--text-main)",
+                                border: "1px solid var(--border-subtle)", borderRadius: 10,
+                                background: "var(--bg)", color: "var(--text-primary)",
                                 fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 500,
                                 resize: "none", outline: "none",
                             }}
@@ -412,8 +412,8 @@ export default function CatalogoCanasta({ titulo, contacto, destino, mensaje, va
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                                 width: "100%", padding: "13px 16px", marginBottom: 16,
                                 border: "none", borderRadius: 14,
-                                background: puedeComprar ? "var(--primary-mid)" : "var(--border-light)",
-                                color: puedeComprar ? "var(--on-primary)" : "var(--text-muted)",
+                                background: puedeComprar ? "var(--accent-fill)" : "var(--border-subtle)",
+                                color: puedeComprar ? "var(--text-on-brand)" : "var(--text-secondary)",
                                 fontWeight: 800, fontSize: "0.9rem",
                                 cursor: puedeComprar ? "pointer" : "not-allowed",
                                 transition: "filter 0.15s",

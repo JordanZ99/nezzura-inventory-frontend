@@ -87,11 +87,11 @@ export default function AccesoEmpleadoPage() {
         }}>
             <div className="fade-up" style={{
                 width: "100%", maxWidth: 420,
-                background: "var(--bg-card)",
+                background: "var(--surface-card)",
                 borderRadius: 24,
                 padding: "30px 26px 26px",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.28)",
-                border: "1px solid var(--border-primary)",
+                border: "1px solid var(--border-default)",
             }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 22 }}>
                     <img
@@ -99,13 +99,13 @@ export default function AccesoEmpleadoPage() {
                         alt="Nezzura Digital"
                         style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: "3px solid var(--primary-soft)", background: "#fff" }}
                     />
-                    <p style={{ margin: 0, fontSize: "0.72rem", fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.72rem", fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "var(--text-secondary)" }}>
                         Nezzura Digital
                     </p>
-                    <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
+                    <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800, color: "var(--text-primary)", textAlign: "center" }}>
                         Soy empleado
                     </h1>
-                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                         Entra con la passkey de este teléfono: Face ID, huella o el desbloqueo del dispositivo.
                     </p>
                 </div>
@@ -165,28 +165,28 @@ export default function AccesoEmpleadoPage() {
                             </p>
                         )}
 
-                        <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-light)" }}>
-                            <p style={{ margin: 0, fontSize: "0.76rem", fontWeight: 700, color: "var(--text-main)", textAlign: "center" }}>
+                        <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-subtle)" }}>
+                            <p style={{ margin: 0, fontSize: "0.76rem", fontWeight: 700, color: "var(--text-primary)", textAlign: "center" }}>
                                 ¿Primera vez en este teléfono?
                             </p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.74rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.74rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                                 Pide a tu dueño o gerente un <strong>código QR</strong> de vinculación y ábrelo con la cámara de este teléfono.
                             </p>
                             <a
                                 href={RUTA_VINCULAR}
                                 style={{
                                     marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                                    fontSize: "0.76rem", fontWeight: 700, color: "var(--primary-dark)", textDecoration: "none",
+                                    fontSize: "0.76rem", fontWeight: 700, color: "var(--text-brand)", textDecoration: "none",
                                 }}
                             >
-                                <Icon name="QrCode" size={15} color="var(--primary-dark)" />
+                                <Icon name="QrCode" size={15} color="var(--text-brand)" />
                                 Ya tengo un enlace de vinculación
                             </a>
                         </div>
                     </>
                 )}
 
-                <p style={{ margin: "18px 0 0", textAlign: "center", fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                <p style={{ margin: "18px 0 0", textAlign: "center", fontSize: "0.7rem", color: "var(--text-secondary)" }}>
                     <a href="/login" style={{ color: "inherit", fontWeight: 600 }}>
                         Soy dueño o administrador
                     </a>

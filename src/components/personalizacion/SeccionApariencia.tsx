@@ -82,10 +82,10 @@ export function SeccionApariencia({
                 opciones, cada una en su tipografía para previsualizarla. */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Tipografía</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Tipografía</span>
                     {renderGuardado("fuente")}
                 </div>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0 0 10px", fontWeight: 500 }}>
+                <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: "0 0 10px", fontWeight: 500 }}>
                     Se aplica a nombres, precios y títulos. Los textos informativos quedan en la fuente neutral.
                 </p>
 
@@ -99,7 +99,7 @@ export function SeccionApariencia({
                             style={{
                                 display: "flex", alignItems: "center", gap: 12,
                                 padding: "12px 14px", borderRadius: 12,
-                                border: `2px solid var(--primary-mid)`,
+                                border: `2px solid var(--border-accent)`,
                                 background: "var(--primary-soft)",
                                 cursor: "pointer", textAlign: "left", transition: "all 0.2s",
                                 width: "100%",
@@ -108,7 +108,7 @@ export function SeccionApariencia({
                             <span style={{
                                 fontFamily: fActiva.stack === "inherit" ? undefined : fActiva.stack,
                                 fontWeight: 700, fontSize: "1.2rem",
-                                color: "var(--primary-mid)",
+                                color: "var(--text-accent)",
                                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                                 flexShrink: 1, minWidth: 0,
                             }}>
@@ -116,10 +116,10 @@ export function SeccionApariencia({
                             </span>
                             <div style={{ marginLeft: "auto", flexShrink: 0, display: "flex", alignItems: "center", gap: 10 }}>
                                 <div style={{ textAlign: "right", maxWidth: 160 }}>
-                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.35 }}>{fActiva.desc}</p>
+                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.35 }}>{fActiva.desc}</p>
                                 </div>
-                                <Icon name="CircleCheck" size={18} color="var(--primary-mid)" />
-                                <Icon name={fuenteDesglosada ? "ChevronUp" : "ChevronDown"} size={18} color="var(--text-muted)" />
+                                <Icon name="CircleCheck" size={18} color="var(--text-accent)" />
+                                <Icon name={fuenteDesglosada ? "ChevronUp" : "ChevronDown"} size={18} color="var(--text-secondary)" />
                             </div>
                         </button>
                     )
@@ -141,8 +141,8 @@ export function SeccionApariencia({
                                     style={{
                                         display: "flex", alignItems: "center", gap: 12,
                                         padding: "12px 14px", borderRadius: 12,
-                                        border: "2px solid var(--border-primary)",
-                                        background: "var(--bg-card2)",
+                                        border: "2px solid var(--border-default)",
+                                        background: "var(--surface-sunken)",
                                         cursor: "pointer", textAlign: "left", transition: "all 0.2s",
                                         width: "100%",
                                     }}
@@ -150,14 +150,14 @@ export function SeccionApariencia({
                                     <span style={{
                                         fontFamily: f.stack === "inherit" ? undefined : f.stack,
                                         fontWeight: 700, fontSize: "1.2rem",
-                                        color: "var(--text-main)",
+                                        color: "var(--text-primary)",
                                         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                                         flexShrink: 1, minWidth: 0,
                                     }}>
                                         {f.label}
                                     </span>
                                     <div style={{ marginLeft: "auto", flexShrink: 0 }}>
-                                        <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.35 }}>{f.desc}</p>
+                                        <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.35 }}>{f.desc}</p>
                                     </div>
                                 </button>
                             )
@@ -169,7 +169,7 @@ export function SeccionApariencia({
             {/* ── Estilo del hero ── */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Estilo de la portada</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Estilo de la portada</span>
                     {renderGuardado("hero_estilo")}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -185,20 +185,20 @@ export function SeccionApariencia({
                             style={{
                                 display: "flex", alignItems: "center", gap: 14,
                                 padding: "12px 14px", borderRadius: 12,
-                                border: `2px solid ${(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                background: (catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-soft)" : "var(--bg-card2)",
+                                border: `2px solid ${(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--border-accent)" : "var(--border-default)"}`,
+                                background: (catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-soft)" : "var(--surface-sunken)",
                                 cursor: "pointer", textAlign: "left", transition: "all 0.2s",
                                 width: "100%",
                             }}
                         >
-                            <Icon name={h.key === "imagen" ? "Image" : h.key === "hero" ? "MonitorPlay" : h.key === "portada" ? "BookOpen" : "Palette"} size={20} color={(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--primary-mid)" : "var(--text-muted)"} />
+                            <Icon name={h.key === "imagen" ? "Image" : h.key === "hero" ? "MonitorPlay" : h.key === "portada" ? "BookOpen" : "Palette"} size={20} color={(catalogoConfig?.hero_estilo || "gradiente") === h.key ? "var(--text-accent)" : "var(--text-secondary)"} />
                             <div>
-                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>{h.label}</span>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>{h.desc}</p>
+                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>{h.label}</span>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>{h.desc}</p>
                             </div>
                             {(catalogoConfig?.hero_estilo || "gradiente") === h.key && (
                                 <div style={{ marginLeft: "auto" }}>
-                                    <Icon name="CircleCheck" size={18} color="var(--primary-mid)" />
+                                    <Icon name="CircleCheck" size={18} color="var(--text-accent)" />
                                 </div>
                             )}
                         </button>
@@ -208,7 +208,7 @@ export function SeccionApariencia({
                 {/* ── Logo limpio de la portada editorial (migración 102) ── */}
                 {catalogoConfig?.hero_estilo === "portada" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
-                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 500 }}>
                             La portada usa el fondo del tema con el logo centrado y el título al pie.
                             Sube aquí un logo con fondo transparente; si lo dejas vacío se usa el logo del negocio.
                         </p>
@@ -236,10 +236,10 @@ export function SeccionApariencia({
                 {catalogoConfig?.hero_estilo === "hero" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Imagen del Hero</span>
+                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Imagen del Hero</span>
                             {renderGuardado("hero_url")}
                         </div>
-                        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 500 }}>
                             Ocupa todo el viewport al abrir el {nombreMin}. Sube el recorte de cada tamaño abajo.
                         </p>
 
@@ -274,9 +274,9 @@ export function SeccionApariencia({
                         />
 
                         {/* Velo: color o gradiente + opacidad */}
-                        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Velo sobre la imagen</span>
+                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Velo sobre la imagen</span>
                                 {renderGuardado("hero_color")}
                             </div>
                             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -284,21 +284,21 @@ export function SeccionApariencia({
                                     onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: "" } : prev); autoguardar("hero_color", { hero_color: "" }) }}
                                     style={{
                                         display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
-                                        border: `2px solid ${!(catalogoConfig?.hero_color) ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                        background: "var(--bg-card2)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)",
+                                        border: `2px solid ${!(catalogoConfig?.hero_color) ? "var(--border-accent)" : "var(--border-default)"}`,
+                                        background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
                                         transition: "all 0.15s",
                                     }}
                                 >
                                     <div style={{
                                         width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
-                                        background: "linear-gradient(135deg, var(--bg-app) 0%, var(--primary-mid) 100%)",
-                                        border: "1.5px solid var(--border-primary)",
+                                        background: "linear-gradient(135deg, var(--surface-page) 0%, var(--accent-fill) 100%)",
+                                        border: "1.5px solid var(--border-default)",
                                     }} />
                                     Gradiente del tema
                                 </button>
                                 <label style={{
                                     display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 10, cursor: "pointer",
-                                    border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
+                                    border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
                                 }}>
                                     <input
                                         type="color"
@@ -306,15 +306,15 @@ export function SeccionApariencia({
                                         onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: e.target.value } : prev); autoguardar("hero_color", { hero_color: e.target.value }) }}
                                         style={{ width: 22, height: 22, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                                     />
-                                    <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>Otro color</span>
+                                    <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>Otro color</span>
                                 </label>
                             </div>
 
                             {/* Opacidad del velo (0-100) */}
                             <div style={{ marginTop: 4 }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Opacidad del velo</span>
-                                    <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--primary-mid)", minWidth: 42, textAlign: "right" }}>
+                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Opacidad del velo</span>
+                                    <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--text-accent)", minWidth: 42, textAlign: "right" }}>
                                         {catalogoConfig?.hero_opacidad ?? 40}%
                                     </span>
                                     {renderGuardado("hero_opacidad")}
@@ -330,7 +330,7 @@ export function SeccionApariencia({
                                         setCatalogoConfig(prev => prev ? { ...prev, hero_opacidad: v } : null)
                                         autoguardarDebounce("hero_opacidad", () => ({ hero_opacidad: v }))
                                     }}
-                                    style={{ width: "100%", accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                                    style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
                                 />
                             </div>
                         </div>
@@ -342,7 +342,7 @@ export function SeccionApariencia({
                             cuando NO hay elementos de canva. */}
                         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Composición del Hero</span>
+                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Composición del Hero</span>
                                 {renderGuardado("hero_layout")}
                             </div>
                         {/* Redes con link llenado: para añadir botones independientes */}
@@ -371,8 +371,8 @@ export function SeccionApariencia({
                             toggles. Solo aplica cuando NO hay elementos del
                             mini Canva (el render público prioriza estos). */}
                         {!(catalogoConfig?.hero_layout?.elementos?.length) && (
-                            <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 12, opacity: 0.9 }}>
-                                <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Composición clásica</p>
+                            <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 12, opacity: 0.9 }}>
+                                <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Composición clásica</p>
                         {(() => {
                             const layout = catalogoConfig?.hero_layout || {}
                             const guardarLayout = (cambios: NonNullable<typeof catalogoConfig.hero_layout>) => {
@@ -386,15 +386,15 @@ export function SeccionApariencia({
                             ]
                             const posActual: string = layout.texto_posicion || "centro"
                             return (
-                                <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 12 }}>
+                                <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 12 }}>
                                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                                        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Composición</span>
+                                        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Composición</span>
                                         {renderGuardado("hero_layout")}
                                     </div>
 
                                     {/* Posición del bloque de texto */}
                                     <div>
-                                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 8 }}>Posición del texto</span>
+                                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 8 }}>Posición del texto</span>
                                         <div style={{ display: "flex", gap: 8 }}>
                                             {posiciones.map(p => (
                                                 <button
@@ -404,9 +404,9 @@ export function SeccionApariencia({
                                                         flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                                                         padding: "8px 6px", borderRadius: 10, cursor: "pointer", fontSize: "0.78rem",
                                                         fontWeight: 700, transition: "all 0.15s",
-                                                        border: `1.5px solid ${posActual === p.key ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                                        background: posActual === p.key ? "var(--primary-soft)" : "var(--bg-card2)",
-                                                        color: posActual === p.key ? "var(--primary-mid)" : "var(--text-muted)",
+                                                        border: `1.5px solid ${posActual === p.key ? "var(--border-accent)" : "var(--border-default)"}`,
+                                                        background: posActual === p.key ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                                        color: posActual === p.key ? "var(--text-accent)" : "var(--text-secondary)",
                                                     }}
                                                 >
                                                     <Icon name={p.icono as any} size={15} />
@@ -430,8 +430,8 @@ export function SeccionApariencia({
                                         return (
                                             <div key={item.clave} style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "space-between" }}>
                                                 <div>
-                                                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>{item.label}</p>
-                                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 500 }}>{item.desc}</p>
+                                                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>{item.label}</p>
+                                                    <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 500 }}>{item.desc}</p>
                                                 </div>
                                                 <Switch
                                                     checked={checked}
@@ -455,10 +455,10 @@ export function SeccionApariencia({
                     variable, para mezclarse con el color elegido. */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Fondo del {nombreMin}</span>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Fondo del {nombreMin}</span>
                         {renderGuardado("fondo_url")}
                     </div>
-                    <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 500 }}>
+                    <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 500 }}>
                         Textura o imagen opcional detrás de todo el {nombreMin}. Bájale la opacidad para mezclarla con el color de fondo.
                     </p>
 
@@ -492,25 +492,25 @@ export function SeccionApariencia({
                                         style={{
                                             flex: 1, display: "flex", alignItems: "center", gap: 10,
                                             padding: "10px 12px", borderRadius: 10,
-                                            border: `2px solid ${(catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                            background: (catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--primary-soft)" : "var(--bg-card2)",
+                                            border: `2px solid ${(catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--border-accent)" : "var(--border-default)"}`,
+                                            background: (catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--primary-soft)" : "var(--surface-sunken)",
                                             cursor: "pointer", textAlign: "left",
                                         }}
                                     >
-                                        <Icon name={m.icono as any} size={16} color={(catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--primary-mid)" : "var(--text-muted)"} />
+                                        <Icon name={m.icono as any} size={16} color={(catalogoConfig?.fondo_modo || "cover") === m.key ? "var(--text-accent)" : "var(--text-secondary)"} />
                                         <div>
-                                            <span style={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--text-main)" }}>{m.label}</span>
-                                            <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: 500 }}>{m.desc}</p>
+                                            <span style={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--text-primary)" }}>{m.label}</span>
+                                            <p style={{ margin: 0, fontSize: "0.65rem", color: "var(--text-secondary)", fontWeight: 500 }}>{m.desc}</p>
                                         </div>
                                     </button>
                                 ))}
                             </div>
 
                             {/* Opacidad de la imagen (0-100): se mezcla con el color de fondo */}
-                            <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+                            <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 6 }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Opacidad de la imagen</span>
-                                    <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--primary-mid)", minWidth: 42, textAlign: "right" }}>
+                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Opacidad de la imagen</span>
+                                    <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--text-accent)", minWidth: 42, textAlign: "right" }}>
                                         {catalogoConfig?.fondo_opacidad ?? 100}%
                                     </span>
                                     {renderGuardado("fondo_opacidad")}
@@ -526,17 +526,17 @@ export function SeccionApariencia({
                                         setCatalogoConfig(prev => prev ? { ...prev, fondo_opacidad: v } : null)
                                         autoguardarDebounce("fondo_opacidad", () => ({ fondo_opacidad: v }))
                                     }}
-                                    style={{ width: "100%", accentColor: "var(--primary-mid)", cursor: "pointer" }}
+                                    style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
                                 />
-                                <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                     Al 0% solo se ve el color de fondo; al 100% la imagen cubre el color.
                                 </p>
                             </div>
 
                             {/* Color de fondo bajo la imagen */}
-                            <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                            <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>Color de fondo</span>
+                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Color de fondo</span>
                                     {renderGuardado("fondo_color")}
                                 </div>
                                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -544,21 +544,21 @@ export function SeccionApariencia({
                                         onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, fondo_color: "" } : prev); autoguardar("fondo_color", { fondo_color: "" }) }}
                                         style={{
                                             display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
-                                            border: `2px solid ${!catalogoConfig?.fondo_color ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                            background: "var(--bg-card2)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)",
+                                            border: `2px solid ${!catalogoConfig?.fondo_color ? "var(--border-accent)" : "var(--border-default)"}`,
+                                            background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
                                             transition: "all 0.15s",
                                         }}
                                     >
                                         <div style={{
                                             width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
-                                            background: "linear-gradient(135deg, var(--bg-app) 0%, var(--primary-mid) 100%)",
-                                            border: "1.5px solid var(--border-primary)",
+                                            background: "linear-gradient(135deg, var(--surface-page) 0%, var(--accent-fill) 100%)",
+                                            border: "1.5px solid var(--border-default)",
                                         }} />
                                         Tema
                                     </button>
                                     <label style={{
                                         display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 10, cursor: "pointer",
-                                        border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
+                                        border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
                                     }}>
                                         <input
                                             type="color"
@@ -566,10 +566,10 @@ export function SeccionApariencia({
                                             onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, fondo_color: e.target.value } : prev); autoguardarDebounce("fondo_color", () => ({ fondo_color: e.target.value })) }}
                                             style={{ width: 22, height: 22, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                                         />
-                                        <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>Otro color</span>
+                                        <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>Otro color</span>
                                     </label>
                                 </div>
-                                <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                     Color que se ve bajo la imagen cuando le bajas la opacidad. "Tema" usa el color del tema elegido.
                                 </p>
                             </div>
@@ -583,7 +583,7 @@ export function SeccionApariencia({
                         {/* ── Banner / Hero ── */}
                         <div>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Banner / Imagen de portada</span>
+                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Banner / Imagen de portada</span>
                                 {renderGuardado("banner_url")}
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -624,7 +624,7 @@ export function SeccionApariencia({
                         {/* Color del texto sobre el banner */}
                         <div>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Color del texto</span>
+                                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Color del texto</span>
                                 {renderGuardado("banner_texto_color")}
                             </div>
                             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -632,29 +632,29 @@ export function SeccionApariencia({
                                     onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, banner_texto_color: "#ffffff" } : prev); autoguardar("banner_texto_color", { banner_texto_color: "#ffffff" }) }}
                                     style={{
                                         display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
-                                        border: `2px solid ${(catalogoConfig?.banner_texto_color || "#ffffff") === "#ffffff" ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                        background: "var(--bg-card2)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)",
+                                        border: `2px solid ${(catalogoConfig?.banner_texto_color || "#ffffff") === "#ffffff" ? "var(--border-accent)" : "var(--border-default)"}`,
+                                        background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
                                         transition: "all 0.15s",
                                     }}
                                 >
-                                    <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#ffffff", border: "1.5px solid var(--border-primary)", flexShrink: 0 }} />
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#ffffff", border: "1.5px solid var(--border-default)", flexShrink: 0 }} />
                                     Blanco
                                 </button>
                                 <button
                                     onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, banner_texto_color: "#1e293b" } : prev); autoguardar("banner_texto_color", { banner_texto_color: "#1e293b" }) }}
                                     style={{
                                         display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
-                                        border: `2px solid ${(catalogoConfig?.banner_texto_color || "#ffffff") === "#1e293b" ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                        background: "var(--bg-card2)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)",
+                                        border: `2px solid ${(catalogoConfig?.banner_texto_color || "#ffffff") === "#1e293b" ? "var(--border-accent)" : "var(--border-default)"}`,
+                                        background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
                                         transition: "all 0.15s",
                                     }}
                                 >
-                                    <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#1e293b", border: "1.5px solid var(--border-primary)", flexShrink: 0 }} />
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#1e293b", border: "1.5px solid var(--border-default)", flexShrink: 0 }} />
                                     Negro
                                 </button>
                                 <label style={{
                                     display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 10, cursor: "pointer",
-                                    border: "1.5px solid var(--border-primary)", background: "var(--bg-card2)",
+                                    border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
                                 }}>
                                     <input
                                         type="color"
@@ -662,7 +662,7 @@ export function SeccionApariencia({
                                         onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, banner_texto_color: e.target.value } : prev); autoguardarDebounce("banner_texto_color", () => ({ banner_texto_color: e.target.value })) }}
                                         style={{ width: 22, height: 22, border: "none", background: "none", padding: 0, cursor: "pointer" }}
                                     />
-                                    <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>Otro color</span>
+                                    <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>Otro color</span>
                                 </label>
                             </div>
                         </div>
@@ -670,11 +670,11 @@ export function SeccionApariencia({
                         {/* Mostrar título sobre el banner */}
                         <div style={{
                             display: "flex", justifyContent: "space-between", alignItems: "center",
-                            padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                            padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
                         }}>
                             <div>
-                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Mostrar título sobre el banner</span>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Mostrar título sobre el banner</span>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                     Apágalo para mostrar solo la imagen del banner, sin texto encima.
                                 </p>
                                 {renderGuardado("banner_mostrar_texto")}
@@ -693,11 +693,11 @@ export function SeccionApariencia({
                         {/* Mostrar logo sobre el banner */}
                         <div style={{
                             display: "flex", justifyContent: "space-between", alignItems: "center",
-                            padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                            padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
                         }}>
                             <div>
-                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Mostrar logo sobre el banner</span>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Mostrar logo sobre el banner</span>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                     Muestra el logo del negocio encima del título del banner (por defecto activo).
                                 </p>
                                 {renderGuardado("banner_mostrar_logo")}
@@ -716,11 +716,11 @@ export function SeccionApariencia({
                         {/* Redes sociales sobre el banner (migración 059) */}
                         <div style={{
                             display: "flex", justifyContent: "space-between", alignItems: "center",
-                            padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                            padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
                         }}>
                             <div>
-                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Redes sociales sobre el banner</span>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Redes sociales sobre el banner</span>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                     Iconos de Instagram, Facebook, TikTok y WhatsApp del negocio en la esquina del banner (por defecto activo).
                                 </p>
                                 {renderGuardado("banner_mostrar_redes")}

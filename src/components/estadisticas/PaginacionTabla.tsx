@@ -20,8 +20,8 @@ interface Props {
 export default function PaginacionTabla({ totalVentas, ITEMS_POR_PAGINA, paginaActual, setPaginaActual, totalPaginas, isMobile, getPaginationRange }: Props) {
     if (totalVentas <= ITEMS_POR_PAGINA) return null
     return (
-        <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border-primary)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+        <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border-default)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                 Mostrando {Math.min(paginaActual * ITEMS_POR_PAGINA, totalVentas)} de {totalVentas} ventas
             </span>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -31,23 +31,23 @@ export default function PaginacionTabla({ totalVentas, ITEMS_POR_PAGINA, paginaA
                     style={{
                         padding: "6px 14px",
                         borderRadius: 8,
-                        border: "1px solid var(--border-primary)",
-                        background: paginaActual <= 1 ? "var(--bg-card2)" : "var(--bg-card)",
-                        color: paginaActual <= 1 ? "var(--text-muted)" : "var(--text-main)",
+                        border: "1px solid var(--border-default)",
+                        background: paginaActual <= 1 ? "var(--surface-sunken)" : "var(--surface-card)",
+                        color: paginaActual <= 1 ? "var(--text-secondary)" : "var(--text-primary)",
                         cursor: paginaActual <= 1 ? "not-allowed" : "pointer",
                         fontWeight: 600,
                         fontSize: "0.8rem",
                         transition: "all 0.15s",
                         opacity: paginaActual <= 1 ? 0.5 : 1
                     }}
-                    onMouseOver={e => { if (paginaActual > 1) e.currentTarget.style.background = "var(--bg-card2)" }}
-                    onMouseOut={e => e.currentTarget.style.background = "var(--bg-card)"}
+                    onMouseOver={e => { if (paginaActual > 1) e.currentTarget.style.background = "var(--surface-sunken)" }}
+                    onMouseOut={e => e.currentTarget.style.background = "var(--surface-card)"}
                 >
                     ← Anterior
                 </button>
                 {getPaginationRange(paginaActual, totalPaginas, isMobile).map((item, idx) =>
                     item === "ellipsis" ? (
-                        <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "var(--text-muted)", fontSize: "0.8rem" }}>…</span>
+                        <span key={`ellipsis-${idx}`} style={{ padding: "0 4px", color: "var(--text-secondary)", fontSize: "0.8rem" }}>…</span>
                     ) : (
                         <button
                             key={item}
@@ -55,9 +55,9 @@ export default function PaginacionTabla({ totalVentas, ITEMS_POR_PAGINA, paginaA
                             style={{
                                 padding: "6px 12px",
                                 borderRadius: 6,
-                                border: item === paginaActual ? "2px solid var(--primary-main)" : "1px solid var(--border-primary)",
-                                background: item === paginaActual ? "var(--primary-bg)" : "var(--bg-card)",
-                                color: item === paginaActual ? "var(--primary-main)" : "var(--text-main)",
+                                border: item === paginaActual ? "2px solid var(--primary-main)" : "1px solid var(--border-default)",
+                                background: item === paginaActual ? "var(--primary-bg)" : "var(--surface-card)",
+                                color: item === paginaActual ? "var(--primary-main)" : "var(--text-primary)",
                                 cursor: "pointer",
                                 fontWeight: item === paginaActual ? 800 : 600,
                                 fontSize: "0.8rem",
@@ -74,17 +74,17 @@ export default function PaginacionTabla({ totalVentas, ITEMS_POR_PAGINA, paginaA
                     style={{
                         padding: "6px 14px",
                         borderRadius: 8,
-                        border: "1px solid var(--border-primary)",
-                        background: paginaActual >= totalPaginas ? "var(--bg-card2)" : "var(--bg-card)",
-                        color: paginaActual >= totalPaginas ? "var(--text-muted)" : "var(--text-main)",
+                        border: "1px solid var(--border-default)",
+                        background: paginaActual >= totalPaginas ? "var(--surface-sunken)" : "var(--surface-card)",
+                        color: paginaActual >= totalPaginas ? "var(--text-secondary)" : "var(--text-primary)",
                         cursor: paginaActual >= totalPaginas ? "not-allowed" : "pointer",
                         fontWeight: 600,
                         fontSize: "0.8rem",
                         transition: "all 0.15s",
                         opacity: paginaActual >= totalPaginas ? 0.5 : 1
                     }}
-                    onMouseOver={e => { if (paginaActual < totalPaginas) e.currentTarget.style.background = "var(--bg-card2)" }}
-                    onMouseOut={e => e.currentTarget.style.background = "var(--bg-card)"}
+                    onMouseOver={e => { if (paginaActual < totalPaginas) e.currentTarget.style.background = "var(--surface-sunken)" }}
+                    onMouseOut={e => e.currentTarget.style.background = "var(--surface-card)"}
                 >
                     Siguiente →
                 </button>

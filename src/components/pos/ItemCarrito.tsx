@@ -164,7 +164,7 @@ export function ItemCarrito({ item, prod, variante, pago }: PropsItemCarrito) {
                 {pago.modoDescuento ? (
                     <input
                         className="pos-price-input"
-                        style={{ width: 112, borderColor: "var(--primary-mid)", color: "var(--primary-dark)", fontWeight: 800 }}
+                        style={{ width: 112, borderColor: "var(--border-accent)", color: "var(--text-brand)", fontWeight: 800 }}
                         aria-label={`Total de ${nombreMostrar}`}
                         type="text"
                         inputMode="decimal"

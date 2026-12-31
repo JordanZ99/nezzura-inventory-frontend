@@ -51,16 +51,16 @@ export default function FormEditarVariaciones({
                     margin: "0 0 2px",
                     fontSize: "1rem",
                     fontWeight: 800,
-                    color: "var(--text-main)",
+                    color: "var(--text-primary)",
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
                 }}
             >
-                <Icon name="Layers" size={20} color="var(--primary-mid)" />
+                <Icon name="Layers" size={20} color="var(--text-accent)" />
                 Variaciones
             </h2>
-            <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0 }}>
                 Presentaciones con su propio precio para este producto (ej. Sencilla $60 / Doble $95, talla S/M/L, Corte Caballero/Dama).
                 Aparecen como selector en el POS, en el catálogo ("desde $X") y se registran en cada venta.
             </p>
@@ -83,7 +83,7 @@ export default function FormEditarVariaciones({
                 </div>
             )}
             {editVariaciones.length === 0 && (
-                <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0 }}>
                     Sin variaciones todavía. Este producto se vende con un solo precio.
                 </p>
             )}
@@ -94,7 +94,7 @@ export default function FormEditarVariaciones({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -118,7 +118,7 @@ export default function FormEditarVariaciones({
                             style={{
                                 fontSize: "0.68rem",
                                 fontWeight: 700,
-                                color: "var(--text-muted)",
+                                color: "var(--text-secondary)",
                                 textTransform: "uppercase",
                                 letterSpacing: 0.8,
                             }}
@@ -146,7 +146,7 @@ export default function FormEditarVariaciones({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -172,7 +172,7 @@ export default function FormEditarVariaciones({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -203,7 +203,7 @@ export default function FormEditarVariaciones({
                 </button>
             </div>
             {tipoProducto === "stock" && (
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0 }}>
                     La cantidad inicial crea el lote propio de la variación; pon <strong>0</strong> si la quieres agotada desde el inicio.
                 </p>
             )}

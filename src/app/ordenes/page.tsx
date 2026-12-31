@@ -260,16 +260,16 @@ function Ordenes() {
                 {/* Barra de control: filtros + nueva orden */}
                 <div style={{
                     display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap",
-                    background: "var(--bg-card)", borderRadius: 14, padding: "12px 14px", marginBottom: 14,
-                    border: "1px solid var(--border-light)",
+                    background: "var(--surface-card)", borderRadius: 14, padding: "12px 14px", marginBottom: 14,
+                    border: "1px solid var(--border-subtle)",
                 }}>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", flex: 1 }}>
                         {FILTROS.map(f => (
                             <button key={f} onClick={() => setFiltro(f)}
                                 style={{
                                     padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer",
-                                    background: filtro === f ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: filtro === f ? "#fff" : "var(--text-main)",
+                                    background: filtro === f ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: filtro === f ? "var(--text-on-brand)" : "var(--text-primary)",
                                     fontSize: "0.72rem", fontWeight: 800,
                                 }}>
                                 {ETIQUETA_FILTRO[f]}
@@ -279,7 +279,7 @@ function Ordenes() {
                     <button onClick={abrirNueva}
                         style={{
                             padding: "9px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                            background: "var(--primary-mid)", color: "#fff",
+                            background: "var(--accent-fill)", color: "var(--text-on-brand)",
                             fontSize: "0.78rem", fontWeight: 800,
                         }}>
                         + Nueva orden
@@ -306,9 +306,9 @@ function Ordenes() {
                 }}>
                     <div className="card" style={{
                         maxWidth: 480, width: "100%", padding: 24, display: "flex", flexDirection: "column",
-                        border: "1px solid var(--border-light)", maxHeight: "90vh", overflowY: "auto",
+                        border: "1px solid var(--border-subtle)", maxHeight: "90vh", overflowY: "auto",
                     }}>
-                        <h3 style={{ margin: "0 0 14px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: "0 0 14px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             {modoOrden === "editar" ? "Editar orden" : "Nueva orden"}
                         </h3>
 
@@ -377,15 +377,15 @@ function Ordenes() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
                             <button onClick={() => setModoOrden(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             <button onClick={guardarOrden} disabled={guardando}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-mid)", color: "#fff", fontWeight: 800,
+                                    background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800,
                                     cursor: guardando ? "wait" : "pointer",
                                 }}>
                                 {guardando ? "Guardando..." : "Guardar"}
@@ -401,11 +401,11 @@ function Ordenes() {
                     position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
                     background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
                 }}>
-                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", border: "1px solid var(--border-light)", maxHeight: "90vh", overflowY: "auto" }}>
-                        <h3 style={{ margin: "0 0 4px", fontSize: "1.02rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", border: "1px solid var(--border-subtle)", maxHeight: "90vh", overflowY: "auto" }}>
+                        <h3 style={{ margin: "0 0 4px", fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Cobrar "{cobrarPara.titulo}"
                         </h3>
-                        <p style={{ margin: "0 0 12px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <p style={{ margin: "0 0 12px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             A {cobrarPara.cliente_nombre || "sin cliente"} · el dinero vive en Cobros; aquí queda el enlace.
                         </p>
 
@@ -445,15 +445,15 @@ function Ordenes() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
                             <button onClick={() => setCobrarPara(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             <button onClick={guardarCobro} disabled={cobrando}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-alter)", color: "#fff", fontWeight: 800,
+                                    background: "var(--surface-accent-strong)", color: "#fff", fontWeight: 800,
                                     cursor: cobrando ? "wait" : "pointer",
                                 }}>
                                 {cobrando ? "Creando..." : "Crear cobro"}
@@ -494,7 +494,7 @@ const estLabel: React.CSSProperties = {
 
 const estInput: React.CSSProperties = {
     width: "100%", padding: "10px 12px", borderRadius: 10,
-    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontSize: "0.85rem", fontWeight: 600,
+    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+    color: "var(--text-primary)", fontSize: "0.85rem", fontWeight: 600,
     boxSizing: "border-box",
 }

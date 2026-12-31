@@ -29,7 +29,7 @@ export default function Switch({ checked, onChange, disabled, ariaLabel }: Switc
                 borderRadius: 14,
                 border: "none",
                 cursor: disabled ? "not-allowed" : "pointer",
-                background: checked ? "var(--primary-mid)" : "var(--border-primary)",
+                background: checked ? "var(--accent-fill)" : "var(--border-default)",
                 transition: "background 0.25s",
                 flexShrink: 0,
             }}

@@ -65,7 +65,7 @@ export default function NavCategorias({
                 onChange={onChange}
                 ariaLabel={ariaLabel}
                 activeBackground={tema.primary}
-                activeColor="var(--on-primary)"
+                activeColor="var(--text-on-accent)"
                 inactiveColor={tema.textMuted}
                 radius={20}
                 padding="8px 16px"

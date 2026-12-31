@@ -27,7 +27,7 @@ function fmtCreditos(n: number): string {
 function colorCreditos(pct: number): string {
     if (pct >= 95) return "#e53935"
     if (pct >= 80) return "#fb8c00"
-    return "var(--primary-mid)"
+    return "var(--text-accent)"
 }
 
 function fmtFecha(valor?: string | null): string {
@@ -59,20 +59,20 @@ function Metrica({
     return (
         <div style={{
             padding: "11px 12px", borderRadius: 12,
-            background: "var(--bg-card2)",
-            border: "1px solid var(--border-light)",
+            background: "var(--surface-sunken)",
+            border: "1px solid var(--border-subtle)",
             minWidth: 0,
         }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-                <Icon name={icono} size={15} color="var(--primary-mid)" />
-                <span style={{ fontSize: "0.66rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                <Icon name={icono} size={15} color="var(--text-accent)" />
+                <span style={{ fontSize: "0.66rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.4 }}>
                     {nombre}
                 </span>
             </div>
-            <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                 {valor}
             </div>
-            <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginTop: 2 }}>
+            <div style={{ fontSize: "0.65rem", color: "var(--text-secondary)", marginTop: 2 }}>
                 {detalle}
             </div>
         </div>
@@ -94,15 +94,15 @@ export default function CardCloudinaryGlobal() {
         <div className="card fade-up" style={{ padding: "22px 24px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <Icon name="Cloud" size={22} color="var(--primary-mid)" />
-                    <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <Icon name="Cloud" size={22} color="var(--text-accent)" />
+                    <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         Uso global de Cloudinary
                     </h2>
                 </div>
                 {data.plan && (
                     <span style={{
-                        fontSize: "0.68rem", fontWeight: 800, color: "var(--primary-mid)",
-                        background: "var(--bg-card2)", border: "1px solid var(--border-light)",
+                        fontSize: "0.68rem", fontWeight: 800, color: "var(--text-accent)",
+                        background: "var(--surface-sunken)", border: "1px solid var(--border-subtle)",
                         padding: "4px 9px", borderRadius: 999,
                     }}>
                         Plan {data.plan}
@@ -110,7 +110,7 @@ export default function CardCloudinaryGlobal() {
                 )}
             </div>
 
-            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 14px", lineHeight: 1.5 }}>
+            <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: "0 0 14px", lineHeight: 1.5 }}>
                 Consumo de <strong>toda la cuenta de Cloudinary</strong> (todos los negocios), no solo
                 de tu plan. Es informativo: no cambia tu cuota ni bloquea tus subidas. Cloudinary
                 actualiza el uso una vez al día, así que el dato puede tener retraso.
@@ -119,15 +119,15 @@ export default function CardCloudinaryGlobal() {
             {/* Créditos del periodo (el límite real del plan) */}
             <div style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 5 }}>
-                    <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.4 }}>
                         Créditos del periodo
                     </span>
-                    <span style={{ fontSize: "0.8rem", fontWeight: 800, color: pct >= 80 ? color : "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ fontSize: "0.8rem", fontWeight: 800, color: pct >= 80 ? color : "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                         {fmtCreditos(Number(data.credits_usados) || 0)} / {fmtCreditos(Number(data.credits_limite) || 0)}
                         <span style={{ color, marginLeft: 6 }}>({pct.toFixed(1)}%)</span>
                     </span>
                 </div>
-                <div style={{ height: 9, borderRadius: 5, background: "var(--border-light)", overflow: "hidden" }}>
+                <div style={{ height: 9, borderRadius: 5, background: "var(--border-subtle)", overflow: "hidden" }}>
                     <div style={{
                         width: `${pct}%`, height: "100%", borderRadius: 5,
                         background: color, transition: "width 0.4s ease",
@@ -164,17 +164,17 @@ export default function CardCloudinaryGlobal() {
                 marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between",
                 gap: 10, flexWrap: "wrap",
                 padding: "9px 12px", borderRadius: 10,
-                background: "var(--bg-card2)", border: "1px solid var(--border-light)",
+                background: "var(--surface-sunken)", border: "1px solid var(--border-subtle)",
             }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                    <Icon name="Info" size={15} color="var(--text-muted)" />
-                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <Icon name="Info" size={15} color="var(--text-secondary)" />
+                    <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {fmtNumero(Number(data.requests) || 0)} solicitudes
                         {corte ? ` · último corte de Cloudinary: ${corte}` : ""}
                     </span>
                 </div>
                 {actualizado && (
-                    <span style={{ fontSize: "0.66rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <span style={{ fontSize: "0.66rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Caché actualizada {actualizado}
                     </span>
                 )}

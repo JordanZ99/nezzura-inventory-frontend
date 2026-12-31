@@ -48,14 +48,14 @@ const etiquetaCampo: React.CSSProperties = {
     marginBottom: 6,
     fontSize: "0.7rem",
     fontWeight: 700,
-    color: "var(--text-muted)",
+    color: "var(--text-secondary)",
     textTransform: "uppercase",
 }
 
 const ayudaCampo: React.CSSProperties = {
     margin: "4px 0 0",
     fontSize: "0.68rem",
-    color: "var(--text-muted)",
+    color: "var(--text-secondary)",
     fontWeight: 500,
     lineHeight: 1.45,
 }
@@ -68,9 +68,9 @@ const botonSecundario: React.CSSProperties = {
     minHeight: 38,
     padding: "8px 12px",
     borderRadius: 10,
-    border: "1px solid var(--border-primary)",
-    background: "var(--bg-card2)",
-    color: "var(--text-main)",
+    border: "1px solid var(--border-default)",
+    background: "var(--surface-sunken)",
+    color: "var(--text-primary)",
     fontSize: "0.76rem",
     fontWeight: 700,
     cursor: "pointer",
@@ -185,14 +185,14 @@ export function SeccionEditorial({
             <fieldset style={{ border: "none", padding: 0, margin: "6px 0 0", display: "flex", flexDirection: "column", gap: 14 }}>
                 <legend style={{ padding: 0, margin: 0, width: "100%" }}>
                     <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)" }}>Test de recomendación</span>
+                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)" }}>Test de recomendación</span>
                         {renderGuardado("editorial_guia")}
                     </span>
                 </legend>
 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
                     <div style={{ minWidth: 0 }}>
-                        <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)" }}>
+                        <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)" }}>
                             Mostrar test de recomendación
                         </span>
                         <p style={ayudaCampo}>
@@ -279,7 +279,7 @@ export function SeccionEditorial({
                                             title="Quitar resultado"
                                             style={{ ...botonSecundario, width: 38, padding: 0, flexShrink: 0 }}
                                         >
-                                            <Icon name="X" size={16} color="var(--text-muted)" />
+                                            <Icon name="X" size={16} color="var(--text-secondary)" />
                                         </button>
                                     </div>
                                 ))}
@@ -319,12 +319,12 @@ export function SeccionEditorial({
                                                 gap: 10,
                                                 padding: 12,
                                                 borderRadius: 12,
-                                                border: "1px solid var(--border-primary)",
-                                                background: "var(--bg-card2)",
+                                                border: "1px solid var(--border-default)",
+                                                background: "var(--surface-sunken)",
                                             }}
                                         >
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                                                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                                                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                                     Opción {i + 1}
                                                 </span>
                                                 <button
@@ -334,7 +334,7 @@ export function SeccionEditorial({
                                                     title="Quitar opción"
                                                     style={{ ...botonSecundario, width: 34, minHeight: 34, padding: 0 }}
                                                 >
-                                                    <Icon name="Trash2" size={15} color="var(--text-muted)" />
+                                                    <Icon name="Trash2" size={15} color="var(--text-secondary)" />
                                                 </button>
                                             </div>
 

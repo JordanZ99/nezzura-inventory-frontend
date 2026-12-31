@@ -129,13 +129,13 @@ function Consentimiento() {
                 <h1 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
                     Autorizar a {clientName}
                 </h1>
-                <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
                     <strong>{clientName}</strong> quiere conectarse a tu gestor de inventario
                     como agente MCP. Elige qué trabajo podrá hacer; podrás revocarlo cuando
                     quieras desde Ajustes → Negocio → Conectar mi IA.
                 </p>
                 {!cargando && !token && (
-                    <div style={{ padding: "10px 12px", borderRadius: 8, background: "var(--bg-card2)", border: "1px solid var(--border-primary)" }}>
+                    <div style={{ padding: "10px 12px", borderRadius: 8, background: "var(--surface-sunken)", border: "1px solid var(--border-default)" }}>
                         <p style={{ margin: "0 0 8px", fontSize: "0.76rem" }}>
                             Necesitas iniciar sesión en el gestor para autorizar esta conexión.
                         </p>
@@ -152,7 +152,7 @@ function Consentimiento() {
                 {token && !faltaInfo && (
                     <>
                         <div>
-                            <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)" }}>
+                            <p style={{ margin: "0 0 6px", fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-secondary)" }}>
                                 Roles de esta conexión
                             </p>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -160,7 +160,7 @@ function Consentimiento() {
                                     const info = ROLES_CLAVE[rol]
                                     const activo = roles.includes(rol)
                                     return (
-                                        <label key={rol} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "7px 9px", borderRadius: 8, border: "1px solid var(--border-primary)", background: activo ? "var(--bg-card2)" : "transparent", cursor: "pointer" }}>
+                                        <label key={rol} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "7px 9px", borderRadius: 8, border: "1px solid var(--border-default)", background: activo ? "var(--surface-sunken)" : "transparent", cursor: "pointer" }}>
                                             <input type="checkbox" checked={activo} onChange={() => alternarRol(rol)} style={{ marginTop: 2 }} />
                                             <span>
                                                 <span style={{ display: "block", fontSize: "0.76rem", fontWeight: 800 }}>
@@ -169,7 +169,7 @@ function Consentimiento() {
                                                         <span style={{ marginLeft: 6, fontSize: "0.58rem", fontWeight: 800, color: "#b71c1c" }}>ESCRITURA</span>
                                                     )}
                                                 </span>
-                                                <span style={{ display: "block", fontSize: "0.66rem", color: "var(--text-muted)", lineHeight: 1.35 }}>
+                                                <span style={{ display: "block", fontSize: "0.66rem", color: "var(--text-secondary)", lineHeight: 1.35 }}>
                                                     {info.descripcion}
                                                 </span>
                                             </span>
@@ -208,7 +208,7 @@ function Consentimiento() {
 
 export default function OAuthConsentPage() {
     return (
-        <Suspense fallback={<CargandoPantalla mensaje="Cargando…" fondo="var(--bg-app)" colorTexto="var(--text-main)" />}>
+        <Suspense fallback={<CargandoPantalla mensaje="Cargando…" fondo="var(--surface-page)" colorTexto="var(--text-primary)" />}>
             <GuardSoloNube titulo="Conectar tu IA (MCP)">
                 <Consentimiento />
             </GuardSoloNube>

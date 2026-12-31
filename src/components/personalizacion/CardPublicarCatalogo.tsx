@@ -98,9 +98,9 @@ export function CardPublicarCatalogo() {
     return (
         <div className="ajustes-seccion">
             <h2 className="ajustes-seccion-titulo" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="Globe" size={20} color="var(--primary-dark)" /> Publicar {nombreMin} online
+                <Icon name="Globe" size={20} color="var(--text-brand)" /> Publicar {nombreMin} online
             </h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 16px" }}>
+            <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: "0 0 16px" }}>
                 Comparte tu tienda con un link: tus clientes ven los productos, precios y fotos en un {nombreMin}
                 web elegante (con vista previa al compartirlo por WhatsApp). <strong>Solo se sube lo público</strong> —
                 tus costos y ganancias se quedan en tu teléfono. Si solo cambió un precio, solo ese cambio viaja.
@@ -109,20 +109,20 @@ export function CardPublicarCatalogo() {
             {/* ── Estado ── */}
             <div style={{
                 padding: "12px 14px", borderRadius: 10, marginBottom: 14,
-                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
+                border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
                 fontSize: "0.75rem", display: "flex", flexDirection: "column", gap: 4,
             }}>
                 {nunca ? (
-                    <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
+                    <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>
                         Aún no has publicado tu {nombreMin}.
                     </span>
                 ) : (
-                    <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
+                    <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>
                         Publicado {publicadoHace}.
                     </span>
                 )}
                 {delta && !nunca && (
-                    <span style={{ color: "var(--text-muted)" }}>
+                    <span style={{ color: "var(--text-secondary)" }}>
                         {alDia
                             ? `Todo al día con tu ${nombreMin} local.`
                             : `${delta.cambios > 0 ? `${delta.cambios} cambio(s)` : ""}` +
@@ -135,7 +135,7 @@ export function CardPublicarCatalogo() {
                         href={urlCatalogo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: "var(--primary-dark)", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                        style={{ color: "var(--text-brand)", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
                     >
                         <Icon name="ExternalLink" size={13} /> Ver {nombreMin}
                     </a>
@@ -144,7 +144,7 @@ export function CardPublicarCatalogo() {
 
             {/* ── Progreso de fotos ── */}
             {etiquetaFase && (
-                <div style={{ marginBottom: 12, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <div style={{ marginBottom: 12, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     {etiquetaFase}
                 </div>
             )}
@@ -159,7 +159,7 @@ export function CardPublicarCatalogo() {
             </button>
 
             {alDia && (
-                <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center" }}>
+                <p style={{ margin: "10px 0 0", fontSize: "0.7rem", color: "var(--text-secondary)", textAlign: "center" }}>
                     Tu {nombreMin} online refleja exactamente tu inventario local.
                 </p>
             )}

@@ -15,15 +15,15 @@ export function CardKpi({ label, valor, detalle, borde, ayuda }: { label: string
     return (
         <div style={{
             padding: "12px 16px", borderRadius: 12, minWidth: 0,
-            background: `color-mix(in srgb, ${borde} 7%, var(--bg-card2))`,
-            border: `1px solid color-mix(in srgb, ${borde} 28%, var(--border-primary))`,
+            background: `color-mix(in srgb, ${borde} 7%, var(--surface-sunken))`,
+            border: `1px solid color-mix(in srgb, ${borde} 28%, var(--border-default))`,
         }}>
-            <p style={{ margin: "0 0 3px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 4 }}>
+            <p style={{ margin: "0 0 3px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 4 }}>
                 {label}
                 {ayuda && <InfoTip texto={ayuda} etiqueta={label} />}
             </p>
-            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{valor}</p>
-            <p style={{ margin: "3px 0 0", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>{detalle}</p>
+            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{valor}</p>
+            <p style={{ margin: "3px 0 0", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>{detalle}</p>
         </div>
     )
 }
@@ -36,17 +36,17 @@ export function ChipSegmento({ activo, onClick, label, conteo, descripcion }: { 
             title={descripcion}
             style={{
                 padding: "5px 11px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700, cursor: "pointer",
-                border: "1px solid var(--border-primary)",
-                background: activo ? "var(--primary-mid)" : "var(--bg-card2)",
-                color: activo ? "#fff" : "var(--text-main)",
+                border: "1px solid var(--border-default)",
+                background: activo ? "var(--accent-fill)" : "var(--surface-sunken)",
+                color: activo ? "var(--text-on-brand)" : "var(--text-primary)",
                 display: "inline-flex", alignItems: "center", gap: 6,
                 transition: "background 0.15s, border-color 0.15s",
             }}
         >
             {label}
             <span style={{
-                background: activo ? "rgba(255,255,255,0.25)" : "var(--primary-mid)",
-                color: "#fff",
+                background: activo ? "rgba(255,255,255,0.25)" : "var(--accent-fill)",
+                color: "var(--text-on-brand)",
                 borderRadius: 999, padding: "1px 7px", fontSize: "0.75rem",
             }}>{conteo}</span>
         </button>
@@ -58,8 +58,8 @@ export function ChipEtiqueta({ etiqueta }: { etiqueta: Etiqueta }) {
         <span style={{
             display: "inline-flex", alignItems: "center", gap: 5,
             padding: "2px 8px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700,
-            background: "var(--bg-card2)", border: `1px solid ${etiqueta.color}`,
-            color: "var(--text-main)", whiteSpace: "nowrap",
+            background: "var(--surface-sunken)", border: `1px solid ${etiqueta.color}`,
+            color: "var(--text-primary)", whiteSpace: "nowrap",
         }}>
             <span style={{ width: 7, height: 7, borderRadius: 999, background: etiqueta.color, display: "inline-block", flexShrink: 0 }} />
             {etiqueta.nombre}
@@ -72,7 +72,7 @@ export function Badge({ icon, texto, color }: { icon: string; texto: string; col
         <span style={{
             display: "inline-flex", alignItems: "center", gap: 4,
             padding: "3px 9px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700,
-            background: "var(--bg-card2)", border: "1px solid var(--border-primary)",
+            background: "var(--surface-sunken)", border: "1px solid var(--border-default)",
             color,
         }}>
             <Icon name={icon as never} size={11} color={color} /> {texto}
@@ -83,12 +83,12 @@ export function Badge({ icon, texto, color }: { icon: string; texto: string; col
 export function Campo({ label, requerido, error, children }: { label: string; requerido: boolean; error?: string; children: ReactNode }) {
     return (
         <div style={{ marginBottom: 12 }}>
-            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
-                {label}{requerido && <span style={{ color: "var(--error-text)" }}> *</span>}
+            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 4 }}>
+                {label}{requerido && <span style={{ color: "var(--status-error-text)" }}> *</span>}
             </span>
             {children}
             {error && (
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--error-text)", display: "inline-flex", alignItems: "center", gap: 4, marginTop: 4 }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--status-error-text)", display: "inline-flex", alignItems: "center", gap: 4, marginTop: 4 }}>
                     <Icon name="TriangleAlert" size={11} /> {error}
                 </span>
             )}
@@ -110,7 +110,7 @@ export function Overlay({ children, onClose, ancho = 480 }: { children: ReactNod
                 className="card"
                 style={{
                     maxWidth: ancho, width: "100%", padding: 24, maxHeight: "88vh", overflowY: "auto",
-                    display: "block", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-light)",
+                    display: "block", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-subtle)",
                 }}
                 onClick={e => e.stopPropagation()}
             >
@@ -125,9 +125,9 @@ export const inputTabla = {
     fontSize: "0.8rem",
     padding: "8px 10px",
     borderRadius: 8,
-    border: "1px solid var(--border-primary)",
-    background: "var(--bg-card2)",
-    color: "var(--text-main)",
+    border: "1px solid var(--border-default)",
+    background: "var(--surface-sunken)",
+    color: "var(--text-primary)",
     outline: "none",
     fontWeight: 600,
 } as const
@@ -135,12 +135,12 @@ export const inputTabla = {
 /** Variante con borde rojo para resaltar un campo obligatorio faltante. */
 export const inputError = {
     ...inputTabla,
-    border: "1px solid var(--error-main)",
-    background: "color-mix(in srgb, var(--error-main) 8%, transparent)",
+    border: "1px solid var(--status-error-main)",
+    background: "color-mix(in srgb, var(--status-error-main) 8%, transparent)",
 }
 
 export const btnPlano = {
     padding: "9px 18px", borderRadius: 10, fontWeight: 700, fontSize: "0.8rem",
     cursor: "pointer", display: "flex", alignItems: "center", gap: 8,
-    background: "var(--bg-card2)", color: "var(--text-main)", border: "1px solid var(--border-primary)",
+    background: "var(--surface-sunken)", color: "var(--text-primary)", border: "1px solid var(--border-default)",
 } as const

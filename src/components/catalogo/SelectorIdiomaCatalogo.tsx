@@ -42,7 +42,7 @@ export default function SelectorIdiomaCatalogo({
                     />
                 ) : (
                     <div className="cat-idioma-logo cat-idioma-logo-vacio" aria-hidden="true">
-                        <Icon name="Languages" size={34} color="var(--primary-mid)" />
+                        <Icon name="Languages" size={34} color="var(--text-accent)" />
                     </div>
                 )}
                 {nombreNegocio && (
@@ -60,7 +60,7 @@ export default function SelectorIdiomaCatalogo({
                             onClick={() => onSeleccionar(opt.codigo as IdiomaCatalogo)}
                         >
                             <span>{opt.nombre}</span>
-                            <Icon name="ChevronRight" size={18} color="var(--text-muted)" />
+                            <Icon name="ChevronRight" size={18} color="var(--text-secondary)" />
                         </button>
                     ))}
                 </div>

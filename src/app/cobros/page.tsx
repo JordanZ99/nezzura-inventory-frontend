@@ -449,8 +449,8 @@ function Cobros() {
                             style={{
                                 flex: 1, minWidth: 80,
                                 padding: "10px 16px", borderRadius: 10, border: "none", cursor: "pointer",
-                                background: tab === clave ? "var(--primary-mid)" : "transparent",
-                                color: tab === clave ? "#fff" : "var(--text-muted)",
+                                background: tab === clave ? "var(--accent-fill)" : "transparent",
+                                color: tab === clave ? "var(--text-on-brand)" : "var(--text-secondary)",
                                 fontSize: "0.85rem", fontWeight: 700, transition: "all 0.2s",
                             }}>
                             {etiqueta}
@@ -465,24 +465,24 @@ function Cobros() {
                         {/* Barra de control del periodo */}
                         <div style={{
                             display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap",
-                            background: "var(--bg-card)", borderRadius: 14, padding: "12px 14px", marginBottom: 14,
-                            border: "1px solid var(--border-light)",
+                            background: "var(--surface-card)", borderRadius: 14, padding: "12px 14px", marginBottom: 14,
+                            border: "1px solid var(--border-subtle)",
                         }}>
                             <input
                                 type="month"
                                 value={periodo}
                                 onChange={e => setPeriodo(e.target.value)}
                                 style={{
-                                    padding: "9px 12px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.8rem",
+                                    padding: "9px 12px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.8rem",
                                 }}
                             />
                             <button onClick={() => setPeriodo("")}
                                 title="Ver la cartera completa (todos los periodos)"
                                 style={{
                                     padding: "9px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                                    background: periodo === "" ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: periodo === "" ? "#fff" : "var(--text-main)",
+                                    background: periodo === "" ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: periodo === "" ? "var(--text-on-brand)" : "var(--text-primary)",
                                     fontSize: "0.78rem", fontWeight: 800,
                                 }}>
                                 Todos
@@ -492,7 +492,7 @@ function Cobros() {
                                 <button onClick={abrirConfigMora} title="Intereses moratorios"
                                     style={{
                                         padding: "9px 12px", borderRadius: 10, border: "none", cursor: "pointer",
-                                        background: "var(--bg-card2)", color: "var(--text-main)",
+                                        background: "var(--surface-sunken)", color: "var(--text-primary)",
                                         display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 800,
                                     }}>
                                     <Icon name="Percent" size={15} />
@@ -502,7 +502,7 @@ function Cobros() {
                             <button onClick={generarMes}
                                 style={{
                                     padding: "9px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                                    background: "var(--bg-card2)", color: "var(--text-main)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)",
                                     fontSize: "0.78rem", fontWeight: 800,
                                 }}>
                                 Generar mes
@@ -510,7 +510,7 @@ function Cobros() {
                             <button onClick={abrirNuevoExtra}
                                 style={{
                                     padding: "9px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                                    background: "var(--primary-mid)", color: "#fff",
+                                    background: "var(--accent-fill)", color: "var(--text-on-brand)",
                                     fontSize: "0.78rem", fontWeight: 800,
                                 }}>
                                 + Cobro puntual
@@ -528,14 +528,14 @@ function Cobros() {
                         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
                             <button onClick={() => setSoloHoy(v => !v)} style={{
                                 padding: "7px 16px", borderRadius: 20, cursor: "pointer", fontSize: "0.75rem", fontWeight: 800,
-                                border: soloHoy ? "none" : "1px solid var(--border-primary)",
-                                background: soloHoy ? "var(--primary-mid)" : "var(--bg-card)",
-                                color: soloHoy ? "#fff" : "var(--text-main)",
+                                border: soloHoy ? "none" : "1px solid var(--border-default)",
+                                background: soloHoy ? "var(--accent-fill)" : "var(--surface-card)",
+                                color: soloHoy ? "var(--text-on-brand)" : "var(--text-primary)",
                             }}>
                                 Hoy
                             </button>
                             {soloHoy && (
-                                <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     Pendientes vencidos o que vencen hoy
                                 </span>
                             )}
@@ -574,9 +574,9 @@ function Cobros() {
                 }}>
                     <div className="card" style={{
                         maxWidth: 480, width: "100%", padding: 24, display: "flex", flexDirection: "column",
-                        border: "1px solid var(--border-light)", maxHeight: "90vh", overflowY: "auto",
+                        border: "1px solid var(--border-subtle)", maxHeight: "90vh", overflowY: "auto",
                     }}>
-                        <h3 style={{ margin: "0 0 14px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: "0 0 14px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             {modoExtra === "editar" ? "Editar cobro puntual" : "Nuevo cobro puntual"}
                         </h3>
 
@@ -612,12 +612,12 @@ function Cobros() {
                                         ...prev,
                                         programa: [...prev.programa, { etiqueta: "", monto: 0, fecha: "" }],
                                     }))}
-                                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--primary-mid)", fontWeight: 800, fontSize: "0.75rem" }}>
+                                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-accent)", fontWeight: 800, fontSize: "0.75rem" }}>
                                     + Agregar pago
                                 </button>
                             </div>
                             {formExtra.programa.length === 0 && (
-                                <p style={{ margin: "6px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: "6px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     Ej.: Anticipo 50% / Entrega final 50% con sus fechas comprometidas.
                                 </p>
                             )}
@@ -640,7 +640,7 @@ function Cobros() {
                                         }} style={{ ...estInput, flex: 1.4 }} />
                                     <button title="Quitar"
                                         onClick={() => setFormExtra({ ...formExtra, programa: formExtra.programa.filter((_, j) => j !== i) })}
-                                        style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-muted)", padding: 4 }}>
+                                        style={{ border: "none", background: "none", cursor: "pointer", color: "var(--text-secondary)", padding: 4 }}>
                                         <Icon name="X" size={14} />
                                     </button>
                                 </div>
@@ -654,15 +654,15 @@ function Cobros() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
                             <button onClick={() => setModoExtra(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             <button onClick={guardarExtra} disabled={guardandoExtra}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-mid)", color: "#fff", fontWeight: 800,
+                                    background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800,
                                     cursor: guardandoExtra ? "wait" : "pointer",
                                 }}>
                                 {guardandoExtra ? "Guardando..." : "Guardar"}
@@ -678,11 +678,11 @@ function Cobros() {
                     position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
                     background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
                 }}>
-                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", border: "1px solid var(--border-light)" }}>
-                        <h3 style={{ margin: "0 0 4px", fontSize: "1.02rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", border: "1px solid var(--border-subtle)" }}>
+                        <h3 style={{ margin: "0 0 4px", fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             {modoAbono === "editar" ? "Editar abono" : `Abonar a ${pagoPara.cliente_nombre}`}
                         </h3>
-                        <p style={{ margin: "0 0 12px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <p style={{ margin: "0 0 12px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             {pagoPara.concepto}
                             {modoAbono === "editar"
                                 ? ` · abono de ${fmtMoneda(abonoEditando?.cobro.pagos[abonoEditando.indice]?.monto ?? 0)}`
@@ -698,7 +698,7 @@ function Cobros() {
                                 <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 800, color: "#b45309" }}>
                                     Pago mayor al saldo: se repartirá así
                                 </p>
-                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-main)" }}>
+                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                     {vistaPreviaReparto(
                                         cobros.filter(c => c.cuota_id === pagoPara.cuota_id),
                                         Number(formPago.monto),
@@ -733,15 +733,15 @@ function Cobros() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
                             <button onClick={() => { setPagoPara(null); setAbonoEditando(null) }}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             <button onClick={guardarPago} disabled={guardandoPago}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-alter)", color: "#fff", fontWeight: 800,
+                                    background: "var(--surface-accent-strong)", color: "#fff", fontWeight: 800,
                                     cursor: guardandoPago ? "wait" : "pointer",
                                 }}>
                                 {guardandoPago ? "Guardando..." : modoAbono === "editar" ? "Guardar cambios" : "Registrar abono"}
@@ -757,29 +757,29 @@ function Cobros() {
                     position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
                     background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
                 }}>
-                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-light)" }}>
-                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-subtle)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Abono registrado ✓
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                             {recibo.nombre} · {recibo.concepto}
                         </p>
-                        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             Abono {fmtMoneda(recibo.monto)}
-                            {" · "}Saldo restante de la cuenta: <b style={{ color: "var(--text-main)" }}>
+                            {" · "}Saldo restante de la cuenta: <b style={{ color: "var(--text-primary)" }}>
                                 {fmtMoneda(recibo.saldoRestante)}
                             </b>
                         </p>
                         {recibo.reparto.length > 1 && (
-                            <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                 Cubrió {recibo.reparto.length} cobro(s): {recibo.reparto.map(x => `${x.vencimiento?.slice(8, 10)} nov ${fmtMoneda(x.monto)}`).join(" · ")}
                             </p>
                         )}
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 6 }}>
                             <button onClick={() => setRecibo(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cerrar
                             </button>
@@ -821,11 +821,11 @@ function Cobros() {
                     position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
                     background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
                 }}>
-                    <div className="card" style={{ maxWidth: 400, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-light)" }}>
-                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <div className="card" style={{ maxWidth: 400, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-subtle)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Promesa de pago
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             {promesaPara.cliente_nombre} · {promesaPara.concepto} — mientras la promesa esté vigente, los recordatorios automáticos se pausan.
                         </p>
                         <div>
@@ -836,16 +836,16 @@ function Cobros() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 6 }}>
                             <button onClick={() => setPromesaPara(null)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             {promesaPara.promesa_fecha && (
                                 <button onClick={() => { setFormPromesa(""); guardarPromesa() }}
                                     style={{
-                                        padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                        background: "var(--bg-card2)", color: "#c62828", fontWeight: 800, cursor: "pointer",
+                                        padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                        background: "var(--surface-sunken)", color: "#c62828", fontWeight: 800, cursor: "pointer",
                                     }}>
                                     Quitar promesa
                                 </button>
@@ -853,7 +853,7 @@ function Cobros() {
                             <button onClick={guardarPromesa}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-alter)", color: "#fff", fontWeight: 800, cursor: "pointer",
+                                    background: "var(--surface-accent-strong)", color: "#fff", fontWeight: 800, cursor: "pointer",
                                 }}>
                                 Guardar
                             </button>
@@ -868,11 +868,11 @@ function Cobros() {
                     position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
                     background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
                 }}>
-                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 10, border: "1px solid var(--border-light)" }}>
-                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 10, border: "1px solid var(--border-subtle)" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Intereses moratorios
                         </h3>
-                        <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                        <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                             Interés simple diario sobre el saldo VENCIDO de cada cobro. Se muestra aparte y solo se cobra cuando tú lo cargas. Aviso: la tasa debe estar pactada con el cliente (sin pacto, la ley da 6% anual tras requerimiento).
                         </p>
                         {cargandoMora ? (
@@ -899,15 +899,15 @@ function Cobros() {
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 8 }}>
                             <button onClick={() => setConfigMora(false)}
                                 style={{
-                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                                    background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                                    padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                                    background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                                 }}>
                                 Cancelar
                             </button>
                             <button onClick={guardarConfigMora} disabled={guardandoMora || cargandoMora}
                                 style={{
                                     padding: "10px 18px", borderRadius: 10, border: "none",
-                                    background: "var(--primary-mid)", color: "#fff", fontWeight: 800,
+                                    background: "var(--accent-fill)", color: "var(--text-on-brand)", fontWeight: 800,
                                     cursor: guardandoMora ? "wait" : "pointer",
                                 }}>
                                 {guardandoMora ? "Guardando..." : "Guardar"}
@@ -967,7 +967,7 @@ const estLabel: React.CSSProperties = {
 
 const estInput: React.CSSProperties = {
     width: "100%", padding: "10px 12px", borderRadius: 10,
-    border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-    color: "var(--text-main)", fontSize: "0.85rem", fontWeight: 600,
+    border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+    color: "var(--text-primary)", fontSize: "0.85rem", fontWeight: 600,
     boxSizing: "border-box",
 }

@@ -15,11 +15,11 @@ interface SeccionHeaderProps {
 export default function SeccionHeader({ icono, titulo }: SeccionHeaderProps) {
     return (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-            <Icon name={icono as any} size={15} color="var(--primary-mid)" />
-            <span style={{ fontFamily: "var(--font-gestor-display)", fontSize: "0.82rem", fontWeight: 700, color: "var(--primary-mid)", textTransform: "uppercase", letterSpacing: 1 }}>
+            <Icon name={icono as any} size={15} color="var(--text-accent)" />
+            <span style={{ fontFamily: "var(--font-gestor-display)", fontSize: "0.82rem", fontWeight: 700, color: "var(--text-accent)", textTransform: "uppercase", letterSpacing: 1 }}>
                 {titulo}
             </span>
-            <div style={{ flex: 1, height: 1.5, background: "var(--border-primary)", borderRadius: 1 }} />
+            <div style={{ flex: 1, height: 1.5, background: "var(--border-default)", borderRadius: 1 }} />
         </div>
     )
 }

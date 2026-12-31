@@ -44,7 +44,7 @@ function fmtNumero(n: number): string {
 function colorEstado(pct: number, excedido: boolean): string {
     if (excedido || pct >= 95) return "#e53935"
     if (pct >= 80) return "#fb8c00"
-    return "var(--primary-mid)"
+    return "var(--text-accent)"
 }
 
 function etiquetaEstado(pct: number, excedido: boolean): string {
@@ -71,14 +71,14 @@ function FilaConsumo({
                 display: "flex", justifyContent: "space-between", alignItems: "baseline",
                 gap: 8, marginBottom: 4,
             }}>
-                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.4 }}>
                     {etiqueta}
                 </span>
-                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: excedido ? "#b71c1c" : "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: excedido ? "#b71c1c" : "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                     {fmtNumero(actual)} / {fmtNumero(limite)}
                 </span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: "var(--border-light)", overflow: "hidden" }}>
+            <div style={{ height: 6, borderRadius: 3, background: "var(--border-subtle)", overflow: "hidden" }}>
                 <div style={{
                     width: `${pct}%`, height: "100%", borderRadius: 3,
                     background: color, transition: "width 0.4s ease",
@@ -98,17 +98,17 @@ function BucketCard({ bucket, def }: { bucket: BloqueTrafico; def: typeof BUCKET
     return (
         <div style={{
             padding: "12px 14px", borderRadius: 12,
-            background: "var(--bg-card2)",
-            border: `1px solid ${excedido ? "#e53935" : alerta ? "#fb8c00" : "var(--border-primary)"}`,
+            background: "var(--surface-sunken)",
+            border: `1px solid ${excedido ? "#e53935" : alerta ? "#fb8c00" : "var(--border-default)"}`,
             display: "flex", flexDirection: "column", gap: 10,
         }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <Icon name={def.icono as any} size={17} color={alerta ? (excedido ? "#e53935" : "#fb8c00") : "var(--primary-mid)"} />
+                <Icon name={def.icono as any} size={17} color={alerta ? (excedido ? "#e53935" : "#fb8c00") : "var(--text-accent)"} />
                 <div style={{ minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)" }}>
+                    <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)" }}>
                         {def.nombre}
                     </p>
-                    <p style={{ margin: "1px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", lineHeight: 1.35 }}>
+                    <p style={{ margin: "1px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", lineHeight: 1.35 }}>
                         {def.descripcion}
                     </p>
                 </div>
@@ -150,10 +150,10 @@ export default function CardTrafico() {
     return (
         <div className="card fade-up" style={{ padding: "24px 28px", flex: "1 1 420px", maxWidth: 720 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <Icon name="Activity" size={22} color="var(--primary-mid)" />
+                <Icon name="Activity" size={22} color="var(--text-accent)" />
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>Tráfico del negocio</h2>
             </div>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 16px", lineHeight: 1.5 }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", margin: "0 0 16px", lineHeight: 1.5 }}>
                 Límites uniformes para todos los negocios, sin importar el plan. Son tres cupos
                 independientes: un pico de visitantes o bots en tu {nombreMin} público nunca te deja
                 sin POS ni afecta al agente. Las ventanas se cuentan en UTC (minuto y día).
@@ -175,23 +175,23 @@ export default function CardTrafico() {
                 marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between",
                 gap: 10, flexWrap: "wrap",
                 padding: "9px 12px", borderRadius: 10,
-                background: "var(--bg-card2)", border: "1px solid var(--border-light)",
+                background: "var(--surface-sunken)", border: "1px solid var(--border-subtle)",
             }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                    <Icon name="Info" size={15} color="var(--text-muted)" />
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <Icon name="Info" size={15} color="var(--text-secondary)" />
+                    <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Total del minuto: {fmtNumero(data.totales.minuto_actual)}/{fmtNumero(data.totales.minuto_limite)}
                         {" · "}hoy: {fmtNumero(data.totales.dia_actual)}/{fmtNumero(data.totales.dia_limite)}
                     </span>
                 </div>
                 {generado && (
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <span style={{ fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Actualizado {generado}
                     </span>
                 )}
             </div>
 
-            <p style={{ margin: "10px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.45 }}>
+            <p style={{ margin: "10px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.45 }}>
                 Al alcanzar un límite el servidor responde <strong>429</strong> con <strong>Retry-After</strong>.
                 Si tu contador falla, el servidor deja pasar la solicitud (fail-open) para no tumbar la caja.
             </p>

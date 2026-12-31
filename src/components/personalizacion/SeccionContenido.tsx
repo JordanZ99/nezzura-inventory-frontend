@@ -16,7 +16,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
             {/* Título */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Título del {Nombre}</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Título del {Nombre}</span>
                     {renderGuardado("titulo")}
                 </div>
                 <input
@@ -32,7 +32,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
             {/* Subtítulo */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Subtítulo</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Subtítulo</span>
                     {renderGuardado("subtitulo")}
                 </div>
                 <input
@@ -51,7 +51,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
                         <label
                             htmlFor="catalogo-frase-hero"
-                            style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}
+                            style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}
                         >
                             Frase de portada
                         </label>
@@ -71,7 +71,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                         aria-describedby="catalogo-frase-hero-ayuda"
                         style={{ fontSize: "0.85rem" }}
                     />
-                    <p id="catalogo-frase-hero-ayuda" style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <p id="catalogo-frase-hero-ayuda" style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Titular de la plantilla Editorial; la última palabra se ilumina. Vacío = usa el título del {nombreMin}.
                     </p>
                 </div>
@@ -80,7 +80,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
             {/* ── Barra de anuncios ── */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Barra de anuncios</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Barra de anuncios</span>
                     {renderGuardado("anuncio_texto")}
                 </div>
                 <input
@@ -91,7 +91,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                     maxLength={120}
                     style={{ fontSize: "0.85rem" }}
                 />
-                <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     Franja que aparece arriba del {nombreMin}. Vacío = oculta.
                 </p>
             </div>
@@ -99,7 +99,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
             {/* ── Mensaje de cierre (migración 101) ── */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Mensaje de cierre</span>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Mensaje de cierre</span>
                     {renderGuardado("mensaje_cierre")}
                 </div>
                 <input
@@ -110,7 +110,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                     maxLength={160}
                     style={{ fontSize: "0.85rem" }}
                 />
-                <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     Texto grande al final del {nombreMin} en la plantilla Menú. Vacío = no se muestra.
                 </p>
             </div>

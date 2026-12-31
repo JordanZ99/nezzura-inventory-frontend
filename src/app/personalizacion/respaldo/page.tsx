@@ -23,8 +23,8 @@ export default function RespaldoAjustesPage() {
 
     const pct = uso ? Math.min(100, Math.max(0, uso.porcentaje)) : 0
     const colorBarra = uso
-        ? (uso.excedido || pct >= 95 ? "var(--error-main)" : pct >= 80 ? "var(--warning-main)" : "var(--success-main)")
-        : "var(--success-main)"
+        ? (uso.excedido || pct >= 95 ? "var(--status-error-main)" : pct >= 80 ? "var(--status-warning-main)" : "var(--status-success-main)")
+        : "var(--status-success-main)"
 
     return (
         <AjustesPagina
@@ -36,13 +36,13 @@ export default function RespaldoAjustesPage() {
                     <h2 className="ajustes-seccion-titulo">Espacio de almacenamiento</h2>
                     <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-                            <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text-main)" }}>
+                            <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text-primary)" }}>
                                 {fmtPeso(uso.bytes_usados)}{" "}
-                                <span style={{ fontWeight: 500, color: "var(--text-muted)" }}>
+                                <span style={{ fontWeight: 500, color: "var(--text-secondary)" }}>
                                     de {fmtPeso(uso.limite_bytes)} · plan {uso.nombre}
                                 </span>
                             </span>
-                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)" }}>{Math.round(pct)}%</span>
+                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)" }}>{Math.round(pct)}%</span>
                         </div>
                         <div
                             role="progressbar"
@@ -50,7 +50,7 @@ export default function RespaldoAjustesPage() {
                             aria-valuemax={100}
                             aria-valuenow={Math.round(pct)}
                             aria-label="Uso de almacenamiento"
-                            style={{ height: 8, borderRadius: 4, background: "var(--border-light)", overflow: "hidden" }}
+                            style={{ height: 8, borderRadius: 4, background: "var(--border-subtle)", overflow: "hidden" }}
                         >
                             <div style={{ width: `${pct}%`, height: "100%", borderRadius: 4, background: colorBarra, transition: "width 0.4s ease" }} />
                         </div>
@@ -66,7 +66,7 @@ export default function RespaldoAjustesPage() {
                         style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none" }}
                     >
                         Gestionar espacio
-                        <Icon name="ChevronRight" size={16} color="var(--on-primary)" />
+                        <Icon name="ChevronRight" size={16} color="var(--text-on-brand)" />
                     </Link>
                 </div>
             )}
@@ -85,7 +85,7 @@ export default function RespaldoAjustesPage() {
                         disabled={descargando !== null}
                         style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 16px" }}
                     >
-                        <Icon name="Download" size={16} color="var(--on-primary)" />
+                        <Icon name="Download" size={16} color="var(--text-on-brand)" />
                         {descargando === "json" ? "Descargando…" : "Descargar respaldo (JSON)"}
                     </button>
                     <button
@@ -111,12 +111,12 @@ export default function RespaldoAjustesPage() {
             {tenant?.tenant_id && (
                 <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
                     <details>
-                        <summary style={{ cursor: "pointer", fontSize: "0.84rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                        <summary style={{ cursor: "pointer", fontSize: "0.84rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                             Información técnica
                         </summary>
                         <div className="ajustes-campo" style={{ marginTop: 12 }}>
                             <span className="ajustes-etiqueta">Identificador del negocio (Tenant ID)</span>
-                            <code style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "var(--text-main)", wordBreak: "break-all" }}>
+                            <code style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "var(--text-primary)", wordBreak: "break-all" }}>
                                 {tenant.tenant_id}
                             </code>
                             <p className="ajustes-ayuda">Úsalo si soporte te pide identificar tu cuenta.</p>

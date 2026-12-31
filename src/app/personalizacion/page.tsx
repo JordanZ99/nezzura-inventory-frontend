@@ -71,7 +71,7 @@ export default function AjustesPage() {
             <div className="ajustes-pagina ajustes-raiz">
                 <h1 className="ajustes-titulo" style={{ marginBottom: 14 }}>Ajustes</h1>
                 <div className="ajustes-seccion">
-                    <Icon name="Lock" size={28} color="var(--text-muted)" />
+                    <Icon name="Lock" size={28} color="var(--text-secondary)" />
                     <p className="ajustes-fila-titulo" style={{ margin: 0 }}>Tu rol no tiene permiso para ver Ajustes</p>
                     <p className="ajustes-ayuda">Pide al dueño que active el permiso «Ajustes» en tu rol.</p>
                 </div>

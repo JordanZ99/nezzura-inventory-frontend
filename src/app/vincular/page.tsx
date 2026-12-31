@@ -128,11 +128,11 @@ export default function VincularTelefonoPage() {
         }}>
             <div className="fade-up" style={{
                 width: "100%", maxWidth: 420,
-                background: "var(--bg-card)",
+                background: "var(--surface-card)",
                 borderRadius: 24,
                 padding: "30px 26px 26px",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.28)",
-                border: "1px solid var(--border-primary)",
+                border: "1px solid var(--border-default)",
             }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: 22 }}>
                     <img
@@ -140,22 +140,22 @@ export default function VincularTelefonoPage() {
                         alt="Nezzura Digital"
                         style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: "3px solid var(--primary-soft)", background: "#fff" }}
                     />
-                    <p style={{ margin: 0, fontSize: "0.72rem", fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.72rem", fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "var(--text-secondary)" }}>
                         Vincular este teléfono
                     </p>
                     {vinculacion && !esWebView ? (
                         <>
-                            <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
+                            <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", textAlign: "center" }}>
                                 {vinculacion.empleado.nombre}
                             </h1>
                             {vinculacion.empleado.empresa && (
-                                <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: "var(--text-muted)", textAlign: "center" }}>
+                                <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: "var(--text-secondary)", textAlign: "center" }}>
                                     {vinculacion.empleado.empresa}
                                 </p>
                             )}
                         </>
                     ) : (
-                        <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", textAlign: "center" }}>
+                        <h1 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", textAlign: "center" }}>
                             {esWebView ? "Abre este enlace en tu navegador" : "Acceso de empleados"}
                         </h1>
                     )}
@@ -188,7 +188,7 @@ export default function VincularTelefonoPage() {
                             <Icon name="Copy" size={16} color="#fff" />
                             {copiado ? "Enlace copiado" : "Copiar enlace"}
                         </button>
-                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                             También puedes pegar el enlace en Chrome o Safari si no ves la opción de abrir en navegador.
                         </p>
                         {error && (
@@ -201,7 +201,7 @@ export default function VincularTelefonoPage() {
                     <CargandoBloque mensaje="Validando enlace…" compacto />
                 ) : vinculacion ? (
                     <>
-                        <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                        <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                             Al continuar se creará una <strong>passkey</strong> en este teléfono.
                             La próxima vez entrarás con Face ID o huella, sin PIN ni contraseña.
                         </p>
@@ -223,7 +223,7 @@ export default function VincularTelefonoPage() {
                                 {error}
                             </p>
                         )}
-                        <p style={{ margin: "14px 0 0", fontSize: "0.7rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                        <p style={{ margin: "14px 0 0", fontSize: "0.7rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                             El enlace vence en unos minutos y solo funciona una vez. Si falla, pide uno nuevo.
                         </p>
                     </>
@@ -238,10 +238,10 @@ export default function VincularTelefonoPage() {
                             href="/empleado"
                             style={{
                                 marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                                fontSize: "0.78rem", fontWeight: 700, color: "var(--primary-dark)", textDecoration: "none",
+                                fontSize: "0.78rem", fontWeight: 700, color: "var(--text-brand)", textDecoration: "none",
                             }}
                         >
-                            <Icon name="ArrowLeft" size={15} color="var(--primary-dark)" />
+                            <Icon name="ArrowLeft" size={15} color="var(--text-brand)" />
                             Ir a “Soy empleado”
                         </a>
                     </>

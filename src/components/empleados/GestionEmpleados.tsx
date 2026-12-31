@@ -190,11 +190,11 @@ export function GestionEmpleados() {
 
             {!puedeGestionar ? (
                     <div className="card" style={{ padding: 24, textAlign: "center" }}>
-                        <Icon name="ShieldCheck" size={30} color="var(--text-muted)" />
-                        <p style={{ margin: "8px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                        <Icon name="ShieldCheck" size={30} color="var(--text-secondary)" />
+                        <p style={{ margin: "8px 0 0", fontWeight: 800, color: "var(--text-primary)" }}>
                             Tu rol no tiene permiso para gestionar empleados
                         </p>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                             Pide al dueño que active el permiso “Empleados” en tu rol o que te asigne uno con acceso.
                         </p>
                     </div>
@@ -208,8 +208,8 @@ export function GestionEmpleados() {
                                     display: "inline-flex", alignItems: "center", gap: 7,
                                     padding: "10px 18px", borderRadius: 12, border: "none", cursor: "pointer",
                                     fontWeight: 800, fontSize: "0.84rem",
-                                    background: tab === "empleados" ? "var(--primary-mid)" : "var(--bg-card)",
-                                    color: tab === "empleados" ? "#fff" : "var(--text-muted)",
+                                    background: tab === "empleados" ? "var(--accent-fill)" : "var(--surface-card)",
+                                    color: tab === "empleados" ? "var(--text-on-brand)" : "var(--text-secondary)",
                                     boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
                                 }}
                             >
@@ -221,8 +221,8 @@ export function GestionEmpleados() {
                                     display: "inline-flex", alignItems: "center", gap: 7,
                                     padding: "10px 18px", borderRadius: 12, border: "none", cursor: "pointer",
                                     fontWeight: 800, fontSize: "0.84rem",
-                                    background: tab === "roles" ? "var(--primary-mid)" : "var(--bg-card)",
-                                    color: tab === "roles" ? "#fff" : "var(--text-muted)",
+                                    background: tab === "roles" ? "var(--accent-fill)" : "var(--surface-card)",
+                                    color: tab === "roles" ? "var(--text-on-brand)" : "var(--text-secondary)",
                                     boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
                                 }}
                             >
@@ -238,10 +238,10 @@ export function GestionEmpleados() {
                                     gap: 12, flexWrap: "wrap", marginBottom: 14,
                                 }}>
                                     <div>
-                                        <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                        <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                             Tu equipo
                                         </h2>
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                                             Cada empleado entra desde su teléfono con una passkey (Face ID/huella) y solo ve lo permitido por su rol.
                                         </p>
                                     </div>
@@ -259,11 +259,11 @@ export function GestionEmpleados() {
                                     <CargandoBloque mensaje="Cargando empleados…" tamano="lg" style={{ padding: 40 }} />
                                 ) : empleados.length === 0 ? (
                                     <div className="card" style={{ padding: 30, textAlign: "center" }}>
-                                        <Icon name="Users" size={34} color="var(--text-muted)" />
-                                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                                        <Icon name="Users" size={34} color="var(--text-secondary)" />
+                                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-primary)" }}>
                                             Aún no hay empleados
                                         </p>
-                                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                                             Crea a tu primer empleado con su nombre y rol. Después genera un código QR desde su tarjeta para vincular su teléfono con Face ID o huella.
                                         </p>
                                     </div>
@@ -275,13 +275,13 @@ export function GestionEmpleados() {
                                     }}>
                                         {empleados.map(e => {
                                             const esPropietario = Boolean(e.es_propietario)
-                                            const colorTexto = esPropietario ? "#6d28d9" : "var(--primary-dark)"
+                                            const colorTexto = esPropietario ? "#6d28d9" : "var(--text-brand)"
                                             const colorFondo = esPropietario ? "#ede9fe" : "var(--primary-soft)"
                                             return (
                                                 <div key={e.id} className="card fade-up" style={{
                                                     padding: 16, display: "flex", flexDirection: "column", gap: 12,
                                                     opacity: e.activo ? 1 : 0.68,
-                                                    borderTop: `4px solid ${esPropietario ? "#6d28d9" : "var(--primary-mid)"}`,
+                                                    borderTop: `4px solid ${esPropietario ? "#6d28d9" : "var(--border-accent)"}`,
                                                 }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                                         <span style={{
@@ -293,7 +293,7 @@ export function GestionEmpleados() {
                                                             {iniciales(e.nombre)}
                                                         </span>
                                                         <div style={{ minWidth: 0, flex: 1 }}>
-                                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                                 {e.nombre}
                                                             </p>
                                                             <span style={{
@@ -309,7 +309,7 @@ export function GestionEmpleados() {
                                                     </div>
 
                                                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                                                        <span style={{ fontSize: "0.74rem", fontWeight: 700, color: e.activo ? "#2e7d32" : "var(--text-muted)" }}>
+                                                        <span style={{ fontSize: "0.74rem", fontWeight: 700, color: e.activo ? "#2e7d32" : "var(--text-secondary)" }}>
                                                             {e.activo ? "Activo" : "Inactivo"}
                                                         </span>
                                                         <Switch checked={e.activo} onChange={() => void actualizarEmpleado(e.id, { activo: !e.activo })} />
@@ -323,13 +323,13 @@ export function GestionEmpleados() {
                                                         style={{
                                                             width: "100%", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
                                                             padding: "9px 10px", borderRadius: 10, border: "none",
-                                                            background: "var(--primary-mid)", color: "#fff",
+                                                            background: "var(--accent-fill)", color: "var(--text-on-brand)",
                                                             fontWeight: 800, fontSize: "0.78rem",
                                                             cursor: !e.activo || creandoInvitacion === e.id ? "not-allowed" : "pointer",
                                                             opacity: !e.activo || creandoInvitacion === e.id ? 0.5 : 1,
                                                         }}
                                                     >
-                                                        <Icon name="QrCode" size={15} color="#fff" />
+                                                        <Icon name="QrCode" size={15} color="var(--text-on-brand)" />
                                                         {creandoInvitacion === e.id ? "Generando…" : "Vincular teléfono (QR)"}
                                                     </button>
 
@@ -341,8 +341,8 @@ export function GestionEmpleados() {
                                                             style={{
                                                                 flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
                                                                 padding: "8px 10px", borderRadius: 10,
-                                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                                                color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+                                                                border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                                                                color: "var(--text-primary)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
                                                             }}
                                                         >
                                                             <Icon name="Smartphone" size={14} /> Dispositivos
@@ -352,8 +352,8 @@ export function GestionEmpleados() {
                                                             style={{
                                                                 flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
                                                                 padding: "8px 10px", borderRadius: 10,
-                                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                                                color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+                                                                border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                                                                color: "var(--text-primary)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
                                                             }}
                                                         >
                                                             <Icon name="Pencil" size={14} /> Editar
@@ -378,8 +378,8 @@ export function GestionEmpleados() {
                                 )}
 
                                 <div className="card" style={{ marginTop: 14, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
-                                    <Icon name="ScanFace" size={18} color="var(--primary-mid)" />
-                                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                    <Icon name="ScanFace" size={18} color="var(--text-accent)" />
+                                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                         Cada empleado vincula su propio teléfono una sola vez escaneando el QR de su tarjeta. Después entra con Face ID o huella.
                                         La cuenta del dueño nunca se comparte. Si pierde o cambia el teléfono, revoca su dispositivo aquí mismo.
                                     </p>
@@ -393,10 +393,10 @@ export function GestionEmpleados() {
                                     gap: 12, flexWrap: "wrap", marginBottom: 14,
                                 }}>
                                     <div>
-                                        <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                        <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                             Roles del negocio
                                         </h2>
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                                             Crea roles propios, ajusta sus permisos, ordena su menú y elige su pantalla de inicio.
                                         </p>
                                     </div>
@@ -413,8 +413,8 @@ export function GestionEmpleados() {
                                     <CargandoBloque mensaje="Cargando roles…" tamano="lg" style={{ padding: 40 }} />
                                 ) : roles.length === 0 ? (
                                     <div className="card" style={{ padding: 30, textAlign: "center" }}>
-                                        <Icon name="ShieldCheck" size={34} color="var(--text-muted)" />
-                                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-main)" }}>
+                                        <Icon name="ShieldCheck" size={34} color="var(--text-secondary)" />
+                                        <p style={{ margin: "10px 0 0", fontWeight: 800, color: "var(--text-primary)" }}>
                                             Aún no hay roles configurados
                                         </p>
                                     </div>
@@ -434,26 +434,26 @@ export function GestionEmpleados() {
                                             return (
                                                 <div key={r.id} className="card fade-up" style={{
                                                     padding: 16, display: "flex", flexDirection: "column", gap: 10,
-                                                    borderTop: `4px solid ${esPropietario ? "#6d28d9" : "var(--primary-mid)"}`,
+                                                    borderTop: `4px solid ${esPropietario ? "#6d28d9" : "var(--border-accent)"}`,
                                                 }}>
                                                     <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
                                                         <span style={{
                                                             width: 38, height: 38, borderRadius: 12, flexShrink: 0,
                                                             display: "flex", alignItems: "center", justifyContent: "center",
                                                             background: esPropietario ? "#ede9fe" : "var(--primary-soft)",
-                                                            color: esPropietario ? "#6d28d9" : "var(--primary-dark)",
+                                                            color: esPropietario ? "#6d28d9" : "var(--text-brand)",
                                                         }}>
                                                             <Icon name={esPropietario ? "ShieldCheck" : "UserRound"} size={19} />
                                                         </span>
                                                         <div style={{ minWidth: 0, flex: 1 }}>
-                                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                                 {r.nombre}
                                                             </p>
                                                             <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 3 }}>
                                                                 <span style={{
                                                                     fontSize: "0.6rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5,
-                                                                    color: "var(--text-muted)", background: "var(--bg-card2)",
-                                                                    border: "1px solid var(--border-light)", borderRadius: 5, padding: "1px 5px",
+                                                                    color: "var(--text-secondary)", background: "var(--surface-sunken)",
+                                                                    border: "1px solid var(--border-subtle)", borderRadius: 5, padding: "1px 5px",
                                                                 }}>
                                                                     clave: {r.clave}
                                                                 </span>
@@ -467,8 +467,8 @@ export function GestionEmpleados() {
                                                                 )}
                                                                 <span style={{
                                                                     fontSize: "0.6rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5,
-                                                                    color: asignados > 0 ? "#1b5e20" : "var(--text-muted)",
-                                                                    background: asignados > 0 ? "#e8f5e9" : "var(--bg-card2)",
+                                                                    color: asignados > 0 ? "#1b5e20" : "var(--text-secondary)",
+                                                                    background: asignados > 0 ? "#e8f5e9" : "var(--surface-sunken)",
                                                                     borderRadius: 5, padding: "1px 5px",
                                                                 }}>
                                                                     {asignados} asignado(s)
@@ -478,21 +478,21 @@ export function GestionEmpleados() {
                                                     </div>
 
                                                     {r.descripcion && (
-                                                        <p style={{ margin: 0, fontSize: "0.76rem", color: "var(--text-muted)", lineHeight: 1.4 }}>
+                                                        <p style={{ margin: 0, fontSize: "0.76rem", color: "var(--text-secondary)", lineHeight: 1.4 }}>
                                                             {r.descripcion}
                                                         </p>
                                                     )}
 
                                                     <div>
-                                                        <p style={{ margin: "0 0 4px", fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                                                        <p style={{ margin: "0 0 4px", fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>
                                                             Permisos
                                                         </p>
                                                         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                                                             {permisosActivos.length === 0 ? (
-                                                                <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Sin permisos activos</span>
+                                                                <span style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>Sin permisos activos</span>
                                                             ) : permisosActivos.map(p => (
                                                                 <span key={p.clave} style={{
-                                                                    fontSize: "0.66rem", fontWeight: 700, color: "var(--primary-dark)",
+                                                                    fontSize: "0.66rem", fontWeight: 700, color: "var(--text-brand)",
                                                                     background: "var(--primary-soft)", borderRadius: 6, padding: "2px 6px",
                                                                 }}>
                                                                     {p.nombre}
@@ -502,13 +502,13 @@ export function GestionEmpleados() {
                                                     </div>
 
                                                     <div>
-                                                        <p style={{ margin: "0 0 3px", fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                                                        <p style={{ margin: "0 0 3px", fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>
                                                             Menú e inicio
                                                         </p>
-                                                        <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-main)", fontWeight: 600, lineHeight: 1.4 }}>
+                                                        <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-primary)", fontWeight: 600, lineHeight: 1.4 }}>
                                                             {secciones.length ? secciones.join(" → ") : "Sin secciones visibles"}
                                                         </p>
-                                                        <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-muted)" }}>
+                                                        <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)" }}>
                                                             Inicia en: {nombreInicio(r.inicio)}
                                                         </p>
                                                     </div>
@@ -519,8 +519,8 @@ export function GestionEmpleados() {
                                                             style={{
                                                                 flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
                                                                 padding: "8px 10px", borderRadius: 10,
-                                                                border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                                                                color: "var(--text-main)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+                                                                border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                                                                color: "var(--text-primary)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
                                                             }}
                                                         >
                                                             <Icon name="Pencil" size={14} /> Editar
@@ -548,7 +548,7 @@ export function GestionEmpleados() {
                                                         </button>
                                                     </div>
                                                     {!puedeEliminar && !esPropietario && (
-                                                        <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                                        <p style={{ margin: 0, fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                             Reasigna primero a sus empleados para poder eliminar este rol.
                                                         </p>
                                                     )}
@@ -627,22 +627,22 @@ export function GestionEmpleados() {
                         role="dialog" aria-modal="true" aria-label="Vincular teléfono"
                         className="fade-up"
                         style={{
-                            background: "var(--bg-card)", borderRadius: 20,
+                            background: "var(--surface-card)", borderRadius: 20,
                             padding: "26px 24px 22px", maxWidth: 430, width: "100%",
                             boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                            border: "1px solid var(--border-primary)", textAlign: "center",
+                            border: "1px solid var(--border-default)", textAlign: "center",
                         }}
                     >
-                        <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Vincular teléfono
                         </h3>
-                        <p style={{ margin: "0 0 14px", fontSize: "0.84rem", fontWeight: 700, color: "var(--primary-dark)" }}>
+                        <p style={{ margin: "0 0 14px", fontSize: "0.84rem", fontWeight: 700, color: "var(--text-brand)" }}>
                             {invitacion.empleado.nombre}
                         </p>
-                        <div style={{ display: "inline-block", background: "#fff", padding: 14, borderRadius: 16, border: "1px solid var(--border-light)" }}>
+                        <div style={{ display: "inline-block", background: "#fff", padding: 14, borderRadius: 16, border: "1px solid var(--border-subtle)" }}>
                             <QRCodeSVG value={invitacion.url} size={220} marginSize={2} />
                         </div>
-                        <p style={{ margin: "14px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+                        <p style={{ margin: "14px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", lineHeight: 1.45 }}>
                             Pide al empleado que escanee este QR con la cámara de su teléfono y pulse
                             <strong> “Activar Face ID / huella”</strong>.
                         </p>
@@ -676,24 +676,24 @@ export function GestionEmpleados() {
                         role="dialog" aria-modal="true" aria-label="Dispositivos vinculados"
                         className="fade-up"
                         style={{
-                            background: "var(--bg-card)", borderRadius: 20,
+                            background: "var(--surface-card)", borderRadius: 20,
                             padding: "26px 24px 22px", maxWidth: 480, width: "100%",
                             maxHeight: "calc(100vh - 40px)", overflowY: "auto",
                             boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                            border: "1px solid var(--border-primary)",
+                            border: "1px solid var(--border-default)",
                         }}
                     >
-                        <h3 style={{ margin: "0 0 4px", fontSize: "1.08rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h3 style={{ margin: "0 0 4px", fontSize: "1.08rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Dispositivos de {dispositivosModal.empleado.nombre}
                         </h3>
-                        <p style={{ margin: "0 0 14px", fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+                        <p style={{ margin: "0 0 14px", fontSize: "0.78rem", color: "var(--text-secondary)", lineHeight: 1.45 }}>
                             Cada passkey corresponde a un teléfono vinculado. Si se pierde o se cambia, revócala:
                             sus sesiones abiertas dejan de valer de inmediato.
                         </p>
                         {dispositivosModal.cargando ? (
                             <CargandoBloque mensaje="Cargando dispositivos…" tamano="sm" compacto />
                         ) : dispositivosModal.lista.length === 0 ? (
-                            <p style={{ margin: "6px 0 14px", fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
+                            <p style={{ margin: "6px 0 14px", fontSize: "0.82rem", color: "var(--text-secondary)", textAlign: "center" }}>
                                 Este empleado aún no tiene teléfonos vinculados.
                             </p>
                         ) : (
@@ -702,14 +702,14 @@ export function GestionEmpleados() {
                                     <div key={d.id} style={{
                                         display: "flex", alignItems: "center", gap: 10,
                                         padding: "10px 12px", borderRadius: 12,
-                                        border: "1px solid var(--border-light)", background: "var(--bg-card2)",
+                                        border: "1px solid var(--border-subtle)", background: "var(--surface-sunken)",
                                     }}>
-                                        <Icon name="Smartphone" size={18} color="var(--primary-mid)" />
+                                        <Icon name="Smartphone" size={18} color="var(--text-accent)" />
                                         <div style={{ flex: 1, minWidth: 0 }}>
-                                            <p style={{ margin: 0, fontSize: "0.84rem", fontWeight: 800, color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                            <p style={{ margin: 0, fontSize: "0.84rem", fontWeight: 800, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                 {d.nombre}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                            <p style={{ margin: "2px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                                 {d.ultimo_uso_en
                                                     ? `Último uso: ${new Date(d.ultimo_uso_en).toLocaleString("es-MX")}`
                                                     : `Vinculado: ${d.creado_en ? new Date(d.creado_en).toLocaleDateString("es-MX") : "—"}`}

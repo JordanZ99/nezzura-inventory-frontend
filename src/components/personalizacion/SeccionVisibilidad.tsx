@@ -51,11 +51,11 @@ export function SeccionVisibilidad({
             {/* Ocultar stock (guardado como el inverso de mostrar_stock: null/true = visible) */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Ocultar stock</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Ocultar stock</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Los clientes no verán cuántas unidades quedan de cada producto.
                     </p>
                     {renderGuardado("mostrar_stock")}
@@ -74,11 +74,11 @@ export function SeccionVisibilidad({
             {/* Ocultar productos agotados */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Ocultar productos agotados</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Ocultar productos agotados</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Los productos sin stock desaparecerán del {nombreMin}.
                     </p>
                     {renderGuardado("ocultar_agotados")}
@@ -97,10 +97,10 @@ export function SeccionVisibilidad({
             {/* ── Visibilidad de categorías ── */}
             {categoriasCatalogo.length > 0 && (
                 <div>
-                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", display: "block", marginBottom: 10 }}>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", display: "block", marginBottom: 10 }}>
                         Categorías visibles
                     </span>
-                    <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0 0 12px", fontWeight: 500 }}>
+                    <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: "0 0 12px", fontWeight: 500 }}>
                         Las categorías que ocultes no se mostrarán en el {nombreMin} público. Arrástralas para definir el orden del menú.
                     </p>
                     <ListaCategoriasVisibles

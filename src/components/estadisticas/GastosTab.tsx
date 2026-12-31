@@ -74,8 +74,8 @@ interface Props {
 }
 
 const CARD = {
-    background: "var(--bg-card)",
-    border: "1px solid var(--border-primary)",
+    background: "var(--surface-card)",
+    border: "1px solid var(--border-default)",
     borderRadius: 14,
     padding: 16,
     minWidth: 0,
@@ -85,7 +85,7 @@ const TITULO = {
     margin: "0 0 12px",
     fontSize: "0.92rem",
     fontWeight: 800,
-    color: "var(--text-main)",
+    color: "var(--text-primary)",
     display: "flex",
     alignItems: "center",
     gap: 8,
@@ -216,8 +216,8 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* ── Cabecera: título + acciones. Programados es una vista, no una sub-pestaña ── */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name={sub === "programados" ? "CalendarClock" : "Receipt"} size={18} color="var(--primary-mid)" />
+                <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                    <Icon name={sub === "programados" ? "CalendarClock" : "Receipt"} size={18} color="var(--text-accent)" />
                     {sub === "programados" ? "Gastos programados" : "Gastos del período"}
                 </h2>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -227,7 +227,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                         onClick={() => setSub(sub === "programados" ? "movimientos" : "programados")}
                         style={{
                             display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px",
-                            ...(sub === "programados" ? { background: "var(--primary-soft)", borderColor: "var(--primary-mid)" } : {}),
+                            ...(sub === "programados" ? { background: "var(--primary-soft)", borderColor: "var(--border-accent)" } : {}),
                         }}
                     >
                         <Icon name={sub === "programados" ? "ArrowLeft" : "CalendarClock"} size={15} />
@@ -253,28 +253,28 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                     {/* ── KPIs ── */}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
                         <div style={CARD}>
-                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Pagado en el período</p>
-                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPagado)}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPagados} movimiento(s)</p>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>Pagado en el período</p>
+                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPagado)}</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{numPagados} movimiento(s)</p>
                         </div>
 
                         <div style={CARD}>
-                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Pendiente de confirmar</p>
-                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--warning-text)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPendiente)}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numPendientes} por confirmar</p>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>Pendiente de confirmar</p>
+                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--status-warning-text)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(totalPendiente)}</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{numPendientes} por confirmar</p>
                         </div>
 
                         <div style={CARD}>
-                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Movimientos</p>
-                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{numPagados + numPendientes + numDescartados}</p>
-                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{numDescartados} descartado(s)</p>
+                            <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>Movimientos</p>
+                            <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>{numPagados + numPendientes + numDescartados}</p>
+                            <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{numDescartados} descartado(s)</p>
                         </div>
 
                         {pctVentas !== null && (
                             <div style={CARD}>
-                                <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>Gastos sobre ventas</p>
-                                <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>{pctVentas.toFixed(1)}%</p>
-                                <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{fmtMoneda(totalVendido ?? 0)} vendidos</p>
+                                <p style={{ margin: "0 0 5px", fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>Gastos sobre ventas</p>
+                                <p style={{ margin: 0, fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>{pctVentas.toFixed(1)}%</p>
+                                <p style={{ margin: "5px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{fmtMoneda(totalVendido ?? 0)} vendidos</p>
                             </div>
                         )}
                     </div>
@@ -283,7 +283,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 16 }}>
                         <div style={CARD}>
                             <h3 style={TITULO}>
-                                <Icon name="Tags" size={17} color="var(--primary-mid)" />
+                                <Icon name="Tags" size={17} color="var(--text-accent)" />
                                 Gastos por categoría
                             </h3>
                             {resumenQuery.isError ? (
@@ -294,7 +294,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             ) : resumenQuery.isPending ? (
                                 <CargandoBloque mensaje="Cargando gastos…" tamano="sm" compacto style={{ padding: 12 }} />
                             ) : categorias.length === 0 ? (
-                                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
+                                <p style={{ textAlign: "center", color: "var(--text-secondary)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
                                     Sin gastos registrados en el período.
                                 </p>
                             ) : (
@@ -307,24 +307,24 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                             <div key={c.categoria} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
                                                 <div style={{ minWidth: 0 }}>
                                                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                                        <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                                        <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                                             {c.categoria}
                                                         </span>
-                                                        <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                                        <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                                                             {c.num} mov.
                                                         </span>
                                                     </div>
-                                                    <div style={{ display: "flex", height: 8, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                                    <div style={{ display: "flex", height: 8, borderRadius: 99, background: "var(--surface-sunken)", overflow: "hidden" }}>
                                                         <div style={{ width: `${anchoPagado}%`, background: COLOR_GASTO }} title="Pagado" />
                                                         <div style={{ width: `${anchoPendiente}%`, background: COLOR_PENDIENTE }} title="Pendiente" />
                                                     </div>
                                                 </div>
                                                 <div style={{ textAlign: "right" }}>
-                                                    <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                                                    <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                                                         {fmtMoneda(total)}
                                                     </span>
                                                     {c.pendiente > 0 && (
-                                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--warning-text)" }}>
+                                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--status-warning-text)" }}>
                                                             {fmtMoneda(c.pendiente)} pend.
                                                         </span>
                                                     )}
@@ -333,10 +333,10 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                         )
                                     })}
                                     <div style={{ display: "flex", gap: 12, marginTop: 2 }}>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                             <span style={{ width: 8, height: 8, borderRadius: 99, background: COLOR_GASTO }} /> Pagado
                                         </span>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                             <span style={{ width: 8, height: 8, borderRadius: 99, background: COLOR_PENDIENTE }} /> Pendiente
                                         </span>
                                     </div>
@@ -346,7 +346,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
 
                         <div style={CARD}>
                             <h3 style={TITULO}>
-                                <Icon name="ChartBar" size={17} color="var(--primary-mid)" />
+                                <Icon name="ChartBar" size={17} color="var(--text-accent)" />
                                 Evolución de gastos pagados
                             </h3>
                             {resumenQuery.isError ? (
@@ -357,15 +357,15 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                             ) : resumenQuery.isPending ? (
                                 <CargandoBloque mensaje="Cargando serie…" tamano="sm" compacto style={{ padding: 12 }} />
                             ) : datosSerie.length === 0 ? (
-                                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
+                                <p style={{ textAlign: "center", color: "var(--text-secondary)", margin: "32px 0 16px", fontSize: "0.8rem" }}>
                                     Sin gastos pagados en el período.
                                 </p>
                             ) : (
                                 <ResponsiveContainer width="100%" height={230}>
                                     <BarChart data={datosSerie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                                        <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
-                                        <XAxis dataKey="etiqueta" tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} tickMargin={6} minTickGap={20} />
-                                        <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={52} tickFormatter={formatoEjeMoneda} />
+                                        <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" vertical={false} />
+                                        <XAxis dataKey="etiqueta" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} tickLine={false} axisLine={false} tickMargin={6} minTickGap={20} />
+                                        <YAxis tick={{ fill: "var(--text-secondary)", fontSize: 11 }} tickLine={false} axisLine={false} width={52} tickFormatter={formatoEjeMoneda} />
                                         <Tooltip
                                             cursor={{ fill: "rgba(127, 127, 127, 0.08)" }}
                                             content={(props: any) => <TooltipTema {...props} formatter={fmtMoneda} />}
@@ -390,9 +390,9 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                     <div style={CARD}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
                             <h3 style={{ ...TITULO, marginBottom: 0 }}>
-                                <Icon name="ListChecks" size={17} color="var(--primary-mid)" />
+                                <Icon name="ListChecks" size={17} color="var(--text-accent)" />
                                 Movimientos
-                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                     {totalMovimientos} en total
                                 </span>
                             </h3>
@@ -403,9 +403,9 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 style={{
                                     display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10,
                                     fontSize: "0.78rem", fontWeight: 700, cursor: "pointer",
-                                    border: `1px solid ${gestionando ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                                    background: gestionando ? "var(--primary-soft)" : "var(--bg-card2)",
-                                    color: gestionando ? "var(--primary-mid)" : "var(--text-main)",
+                                    border: `1px solid ${gestionando ? "var(--border-accent)" : "var(--border-default)"}`,
+                                    background: gestionando ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                    color: gestionando ? "var(--text-accent)" : "var(--text-primary)",
                                 }}
                             >
                                 <Icon name={gestionando ? "Check" : "Pencil"} size={14} />
@@ -416,7 +416,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                         {/* Filtros */}
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
                             <label className="gasto-buscador">
-                                <Icon name="Search" size={15} color="var(--text-muted)" />
+                                <Icon name="Search" size={15} color="var(--text-secondary)" />
                                 <input
                                     type="search"
                                     value={busqueda}
@@ -425,7 +425,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     aria-label="Buscar gastos"
                                 />
                             </label>
-                            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>Estado</span>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>Estado</span>
                             <SlidingPills
                                 items={[
                                     { value: "todos", label: "Todos" },
@@ -436,8 +436,8 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                 value={estadoFiltro}
                                 onChange={v => cambiarEstadoFiltro(v as EstadoFiltro)}
                                 ariaLabel="Filtrar movimientos por estado"
-                                activeBackground="var(--primary-mid)"
-                                activeColor="var(--on-primary)"
+                                activeBackground="var(--accent-fill)"
+                                activeColor="var(--text-on-brand)"
                                 radius={10}
                                 padding="6px 12px"
                                 gap={4}
@@ -463,8 +463,8 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                         ) : listaQuery.isPending ? (
                             <CargandoBloque mensaje="Cargando movimientos…" tamano="sm" compacto style={{ padding: 16 }} />
                         ) : gastosPagina.length === 0 ? (
-                            <div style={{ textAlign: "center", padding: "34px 12px", color: "var(--text-muted)" }}>
-                                <Icon name="Receipt" size={26} color="var(--text-muted)" />
+                            <div style={{ textAlign: "center", padding: "34px 12px", color: "var(--text-secondary)" }}>
+                                <Icon name="Receipt" size={26} color="var(--text-secondary)" />
                                 <p style={{ margin: "8px 0 0", fontSize: "0.82rem", fontWeight: 700 }}>
                                     {busquedaDebounced || estadoFiltro !== "todos"
                                         ? "No hay gastos que coincidan con los filtros."
@@ -508,8 +508,8 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
 
                         {/* Paginación */}
                         {!listaQuery.isPending && totalPaginas > 1 && (
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--border-light)" }}>
-                                <span style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--border-subtle)" }}>
+                                <span style={{ fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     Página {pagina} de {totalPaginas} · {totalMovimientos} movimiento(s)
                                 </span>
                                 <div style={{ display: "flex", gap: 8 }}>
@@ -531,7 +531,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                 <Modal open onClose={() => setModalRegistrar(false)} labelledBy="gasto-registrar-titulo" maxWidth={440} sheet>
                     <div className="ui-modal-head">
                         <h2 id="gasto-registrar-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Receipt" size={18} color="var(--primary-mid)" /> Registrar gasto
+                            <Icon name="Receipt" size={18} color="var(--text-accent)" /> Registrar gasto
                         </h2>
                         <button type="button" className="ui-modal-close" onClick={() => setModalRegistrar(false)} aria-label="Cerrar">
                             <Icon name="X" size={18} />
@@ -572,9 +572,9 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                         aria-pressed={form.form.estado === op}
                                         style={{
                                             padding: "10px 12px", borderRadius: 10, cursor: "pointer",
-                                            border: form.form.estado === op ? "1.5px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                            background: form.form.estado === op ? "var(--primary-soft)" : "var(--bg-card2)",
-                                            color: form.form.estado === op ? "var(--primary-dark)" : "var(--text-muted)",
+                                            border: form.form.estado === op ? "1.5px solid var(--border-accent)" : "1px solid var(--border-default)",
+                                            background: form.form.estado === op ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                            color: form.form.estado === op ? "var(--text-brand)" : "var(--text-secondary)",
                                             fontWeight: 700, fontSize: "0.8rem",
                                         }}
                                     >
@@ -582,7 +582,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                                     </button>
                                 ))}
                             </div>
-                            <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                 {form.form.estado === "pagado"
                                     ? "Sale de caja ahora y cuenta en la ganancia neta."
                                     : "Queda por confirmar; no descuenta hasta marcarlo como pagado."}
@@ -603,7 +603,7 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
                 <Modal open onClose={() => setModalCategorias(false)} labelledBy="gasto-categorias-titulo" maxWidth={480} sheet>
                     <div className="ui-modal-head">
                         <h2 id="gasto-categorias-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Tags" size={18} color="var(--primary-mid)" /> Categorías de gasto
+                            <Icon name="Tags" size={18} color="var(--text-accent)" /> Categorías de gasto
                         </h2>
                         <button type="button" className="ui-modal-close" onClick={() => setModalCategorias(false)} aria-label="Cerrar">
                             <Icon name="X" size={18} />
@@ -640,12 +640,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmEliminarGastoId !== null && (
                 <ModalConfirmacion
                     icon="Trash2"
-                    iconBg="var(--error-bg)"
-                    iconColor="var(--error-text)"
+                    iconBg="var(--status-error-bg)"
+                    iconColor="var(--status-error-text)"
                     titulo="Eliminar gasto"
                     mensaje="¿Estás seguro de eliminar este gasto? Esta acción no se puede deshacer."
                     btnConfirmar="Sí, eliminar"
-                    btnColor="var(--error-main)"
+                    btnColor="var(--status-error-main)"
                     onCancelar={() => form.setConfirmEliminarGastoId(null)}
                     onConfirmar={() => form.eliminar(form.confirmEliminarGastoId as number)}
                 />
@@ -653,12 +653,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmDescartarGastoId !== null && (
                 <ModalConfirmacion
                     icon="X"
-                    iconBg="var(--bg-card2)"
-                    iconColor="var(--text-muted)"
+                    iconBg="var(--surface-sunken)"
+                    iconColor="var(--text-secondary)"
                     titulo="Descartar gasto pendiente"
                     mensaje="¿Estás seguro de descartar este gasto pendiente? El gasto se marcará como descartado y no contará en las estadísticas."
                     btnConfirmar="Sí, descartar"
-                    btnColor="var(--text-muted)"
+                    btnColor="var(--text-secondary)"
                     onCancelar={() => form.setConfirmDescartarGastoId(null)}
                     onConfirmar={() => form.descartar(form.confirmDescartarGastoId as number)}
                 />
@@ -666,12 +666,12 @@ export default function GastosTab({ rango, todo, totalVendido }: Props) {
             {form.confirmEliminarCatGasto !== null && (
                 <ModalConfirmacion
                     icon="Trash2"
-                    iconBg="var(--error-bg)"
-                    iconColor="var(--error-text)"
+                    iconBg="var(--status-error-bg)"
+                    iconColor="var(--status-error-text)"
                     titulo="Eliminar categoría"
                     mensaje={`¿Eliminar la categoría "${form.confirmEliminarCatGasto}"? Los gastos existentes se reasignarán a "Otros".`}
                     btnConfirmar="Sí, eliminar"
-                    btnColor="var(--error-main)"
+                    btnColor="var(--status-error-main)"
                     onCancelar={() => form.setConfirmEliminarCatGasto(null)}
                     onConfirmar={form.confirmarEliminarCategoriaGasto}
                 />

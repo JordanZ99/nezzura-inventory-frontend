@@ -176,7 +176,7 @@ function Almacenamiento() {
 
                 {/* ── Resumen del medidor ── */}
                 <div style={{
-                    background: "var(--bg-card)",
+                    background: "var(--surface-card)",
                     borderRadius: 16,
                     padding: 18,
                     boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
@@ -185,7 +185,7 @@ function Almacenamiento() {
                         <>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
                                 <div>
-                                    <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--text-main, #222)" }}>
+                                    <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--text-primary, #222)" }}>
                                         {fmtPeso(uso.bytes_usados)}
                                     </div>
                                     <div style={{ fontSize: "0.78rem", color: "var(--text-label, #777)" }}>
@@ -226,7 +226,7 @@ function Almacenamiento() {
                                             return (
                                                 <span key={clave} style={{
                                                     fontSize: "0.72rem", fontWeight: 700,
-                                                    color: "var(--text-main, #333)",
+                                                    color: "var(--text-primary, #333)",
                                                     background: "rgba(0,0,0,0.05)",
                                                     padding: "6px 10px", borderRadius: 10,
                                                 }}>
@@ -257,7 +257,7 @@ function Almacenamiento() {
                             style={{
                                 display: "flex", alignItems: "center", gap: 8,
                                 padding: "10px 14px", borderRadius: 12,
-                                border: "1.5px solid var(--border-primary, rgba(0,0,0,0.12))",
+                                border: "1.5px solid var(--border-default, rgba(0,0,0,0.12))",
                                 background: "none", cursor: "pointer",
                                 fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-icons, #555)",
                             }}
@@ -271,7 +271,7 @@ function Almacenamiento() {
                             style={{
                                 display: "flex", alignItems: "center", gap: 8,
                                 padding: "10px 14px", borderRadius: 12,
-                                border: "1.5px solid var(--border-primary, rgba(0,0,0,0.12))",
+                                border: "1.5px solid var(--border-default, rgba(0,0,0,0.12))",
                                 background: "none", cursor: descargando ? "wait" : "pointer",
                                 fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-icons, #555)",
                             }}
@@ -294,7 +294,7 @@ function Almacenamiento() {
                                     display: "flex", alignItems: "center", gap: 8,
                                     padding: "10px 14px", borderRadius: 12,
                                     textDecoration: "none",
-                                    border: "1.5px solid var(--border-primary, rgba(0,0,0,0.12))",
+                                    border: "1.5px solid var(--border-default, rgba(0,0,0,0.12))",
                                     fontSize: "0.8rem", fontWeight: 700, color: "var(--primary-icons, #555)",
                                 }}
                             >
@@ -334,14 +334,14 @@ function Almacenamiento() {
                 {/* ── Lista de imágenes: SOLO bajo demanda ── */}
                 {liberarAbierto && (
                     <div style={{
-                        background: "var(--bg-card)", borderRadius: 16, marginTop: 14,
+                        background: "var(--surface-card)", borderRadius: 16, marginTop: 14,
                         boxShadow: "0 4px 20px rgba(0,0,0,0.06)", overflow: "hidden",
                     }}>
                         <div style={{
                             display: "flex", justifyContent: "space-between", alignItems: "center",
                             padding: "14px 16px", borderBottom: "1px solid rgba(0,0,0,0.06)",
                         }}>
-                            <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "var(--text-main, #222)" }}>
+                            <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "var(--text-primary, #222)" }}>
                                 Marca las fotos que ya no quieres
                             </span>
                             <span style={{ fontSize: "0.72rem", color: "var(--text-label, #777)" }}>
@@ -394,7 +394,7 @@ function Almacenamiento() {
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div style={{
                                         fontSize: "0.82rem", fontWeight: 700,
-                                        color: "var(--text-main, #222)",
+                                        color: "var(--text-primary, #222)",
                                         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                                     }}>
                                         {img.contexto}
@@ -436,12 +436,12 @@ function Almacenamiento() {
                 <div style={{
                     position: "fixed", bottom: 16, left: "50%", transform: "translateX(-50%)",
                     zIndex: 300, display: "flex", alignItems: "center", gap: 12,
-                    background: "var(--bg-card, #fff)", borderRadius: 14,
+                    background: "var(--surface-card, #fff)", borderRadius: 14,
                     padding: "10px 14px",
                     boxShadow: "0 8px 30px rgba(0,0,0,0.25)",
                     maxWidth: "92vw",
                 }}>
-                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main, #222)" }}>
+                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary, #222)" }}>
                         {seleccionadas.size} seleccionadas · {fmtPeso(pesoSeleccionado)}
                     </div>
                     <button
@@ -460,7 +460,7 @@ function Almacenamiento() {
                         disabled={liberando}
                         style={{
                             padding: "10px 12px", borderRadius: 12, border: "none",
-                            background: "rgba(0,0,0,0.06)", color: "var(--text-main, #222)",
+                            background: "rgba(0,0,0,0.06)", color: "var(--text-primary, #222)",
                             fontSize: "0.8rem", fontWeight: 700, cursor: "pointer",
                         }}
                     >
@@ -478,10 +478,10 @@ function Almacenamiento() {
                     padding: 16,
                 }}>
                     <div style={{
-                        background: "var(--bg-card, #fff)", borderRadius: 16,
+                        background: "var(--surface-card, #fff)", borderRadius: 16,
                         padding: 22, maxWidth: 420, width: "100%",
                     }}>
-                        <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--text-main, #222)", marginBottom: 8 }}>
+                        <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--text-primary, #222)", marginBottom: 8 }}>
                             ¿Liberar {seleccionadas.size} imágenes ({fmtPeso(pesoSeleccionado)})?
                         </div>
                         <p style={{ fontSize: "0.82rem", color: "var(--text-label, #555)", margin: "0 0 16px" }}>

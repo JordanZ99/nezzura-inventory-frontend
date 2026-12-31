@@ -100,17 +100,17 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                     {/* ── Banner de la sesión abierta ── */}
                     <div className="card fade-up" style={{ padding: "14px 18px", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                         <div>
-                            <p style={{ margin: "0 0 4px", fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                            <p style={{ margin: "0 0 4px", fontSize: "0.65rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                                 Conteo abierto · {fmtFechaHora(sesion.abierto_at, tenant?.zona_horaria)}
                             </p>
                             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", fontSize: "0.8rem", fontWeight: 600 }}>
-                                <span>Contados: <b style={{ color: "var(--primary-dark)" }}>{contados}</b> de {items.length}</span>
+                                <span>Contados: <b style={{ color: "var(--text-brand)" }}>{contados}</b> de {items.length}</span>
                                 {textoAlcance(sesion.alcance) && (
-                                    <span style={{ color: "var(--primary-dark)", background: "var(--primary-bg)", border: "1px solid var(--border-primary)", borderRadius: 6, padding: "2px 8px", fontSize: "0.72rem", fontWeight: 800 }}>
+                                    <span style={{ color: "var(--text-brand)", background: "var(--primary-bg)", border: "1px solid var(--border-default)", borderRadius: 6, padding: "2px 8px", fontSize: "0.72rem", fontWeight: 800 }}>
                                         Parcial: {textoAlcance(sesion.alcance)}
                                     </span>
                                 )}
-                                <span style={{ display: "flex", alignItems: "center", gap: 4, color: guardandoCaptura ? "var(--text-muted)" : "var(--success-text)" }}>
+                                <span style={{ display: "flex", alignItems: "center", gap: 4, color: guardandoCaptura ? "var(--text-secondary)" : "var(--status-success-text)" }}>
                                     <Icon name={guardandoCaptura ? "LoaderCircle" : "CloudUpload"} size={13} />
                                     {guardandoCaptura ? "Guardando…" : "Guardado"}
                                 </span>
@@ -123,7 +123,7 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                             <button
                                 onClick={() => setConfirmarDescartar(true)}
                                 title="Abandona el conteo sin cambiar ningún stock"
-                                style={{ background: "none", border: "none", cursor: cerrando ? "default" : "pointer", fontWeight: 700, fontSize: "0.78rem", color: "var(--text-muted)", opacity: cerrando ? 0.5 : 1 }}
+                                style={{ background: "none", border: "none", cursor: cerrando ? "default" : "pointer", fontWeight: 700, fontSize: "0.78rem", color: "var(--text-secondary)", opacity: cerrando ? 0.5 : 1 }}
                             >
                                 Descartar
                             </button>
@@ -160,15 +160,15 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                         }}>
                             <Icon name="ClipboardList" size={34} color="#fff" />
                         </div>
-                        <h2 style={{ margin: "0 0 10px", fontSize: "1.2rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h2 style={{ margin: "0 0 10px", fontSize: "1.2rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             Auditoría de Stock
                         </h2>
-                        <p style={{ margin: "0 auto 6px", maxWidth: 440, fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.6 }}>
+                        <p style={{ margin: "0 auto 6px", maxWidth: 440, fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 600, lineHeight: 1.6 }}>
                             Cuenta físicamente lo que tienes y compara contra el sistema:
                             encuentra los productos que ya no están y decide si fueron
                             <b> merma</b> o <b>ventas no registradas</b>.
                         </p>
-                        <p style={{ margin: "0 auto 20px", maxWidth: 440, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                        <p style={{ margin: "0 auto 20px", maxWidth: 440, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                             Al iniciar se congela el stock actual como referencia. Puedes seguir vendiendo
                             mientras cuentas: esas ventas ya quedan descontadas y no contarán como diferencia.
                         </p>
@@ -183,9 +183,9 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                                                 onClick={() => setCatsParcial(prev => sel ? prev.filter(c => c !== cat) : [...prev, cat])}
                                                 style={{
                                                     padding: "5px 12px", borderRadius: 20, cursor: "pointer",
-                                                    border: `1px solid ${sel ? "transparent" : "var(--border-primary)"}`,
-                                                    background: sel ? "var(--gradient-1)" : "var(--bg-card2)",
-                                                    color: sel ? "#fff" : "var(--primary-dark)",
+                                                    border: `1px solid ${sel ? "transparent" : "var(--border-default)"}`,
+                                                    background: sel ? "var(--gradient-1)" : "var(--surface-sunken)",
+                                                    color: sel ? "#fff" : "var(--text-brand)",
                                                     fontWeight: 700, fontSize: "0.75rem",
                                                 }}
                                             >{cat}</button>
@@ -197,18 +197,18 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                                     <input className="input-primary" placeholder="Buscar producto para incluir…"
                                         value={buscadorParcial}
                                         onChange={e => setBuscadorParcial(e.target.value)}
-                                        style={{ width: "100%", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", outline: "none", marginBottom: 6 }} />
-                                    <div style={{ maxHeight: 180, overflowY: "auto", border: "1px solid var(--border-light)", borderRadius: 10 }}>
+                                        style={{ width: "100%", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", outline: "none", marginBottom: 6 }} />
+                                    <div style={{ maxHeight: 180, overflowY: "auto", border: "1px solid var(--border-subtle)", borderRadius: 10 }}>
                                         {inv.filter(p => !buscadorParcial.trim() || p.producto.toLowerCase().includes(buscadorParcial.toLowerCase()))
                                             .map(p => {
                                                 const sel = prodsParcial.includes(p.producto)
                                                 return (
                                                     <button key={p.producto}
                                                         onClick={() => setProdsParcial(prev => sel ? prev.filter(n => n !== p.producto) : [...prev, p.producto])}
-                                                        style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "7px 12px", background: sel ? "var(--primary-bg)" : "transparent", border: "none", borderBottom: "1px solid var(--border-light)", cursor: "pointer", textAlign: "left" }}
+                                                        style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "7px 12px", background: sel ? "var(--primary-bg)" : "transparent", border: "none", borderBottom: "1px solid var(--border-subtle)", cursor: "pointer", textAlign: "left" }}
                                                     >
-                                                        <Icon name={sel ? "SquareCheckBig" : "Square"} size={15} color={sel ? "var(--primary-dark)" : "var(--text-muted)"} />
-                                                        <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)" }}>{p.producto}</span>
+                                                        <Icon name={sel ? "SquareCheckBig" : "Square"} size={15} color={sel ? "var(--text-brand)" : "var(--text-secondary)"} />
+                                                        <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)" }}>{p.producto}</span>
                                                     </button>
                                                 )
                                             })}
@@ -218,7 +218,7 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                                     <button
                                         onClick={() => { setPanelParcial(false); setCatsParcial([]); setProdsParcial([]); setBuscadorParcial("") }}
                                         disabled={abriendo || cerrando}
-                                        style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}
+                                        style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}
                                     >Cancelar</button>
                                     <button className="btn-primary"
                                         onClick={async () => {
@@ -243,7 +243,7 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                                 <button
                                     onClick={() => setPanelParcial(true)}
                                     title="Congela el snapshot de solo una parte: por categorías o productos elegidos"
-                                    style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--primary-dark)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
+                                    style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-brand)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
                                 >
                                     <Icon name="ListFilter" size={16} /> Conteo parcial…
                                 </button>
@@ -252,8 +252,8 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                     </div>
 
                     {/* ── Historial de conteos cerrados ── */}
-                    <h3 style={{ margin: "0 0 10px", fontSize: "0.9rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                        <Icon name="History" size={16} color="var(--primary-alter)" /> Historial de conteos
+                    <h3 style={{ margin: "0 0 10px", fontSize: "0.9rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                        <Icon name="History" size={16} color="var(--text-accent-alt)" /> Historial de conteos
                     </h3>
                     <HistorialConteos historial={historial} cargando={cargandoHistorial} />
                 </>
@@ -271,22 +271,22 @@ export default function TabConteo({ conteo, inv, relacionImagen }: Props) {
                         maxWidth: 440, width: "100%", padding: 28, gap: 20,
                         display: "flex", flexDirection: "column",
                         boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                        border: "1px solid var(--border-light)"
+                        border: "1px solid var(--border-subtle)"
                     }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 44, height: 44, borderRadius: 12, background: "#ffeef0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                 <Icon name="TriangleAlert" size={24} color="#ad4955ff" />
                             </div>
-                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                 Descartar conteo
                             </h3>
                         </div>
-                        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-main)", lineHeight: 1.5, fontWeight: 500 }}>
+                        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-primary)", lineHeight: 1.5, fontWeight: 500 }}>
                             ¿Descartar el conteo abierto? <strong>Ningún stock cambia</strong>: la sesión solo se cierra como registro vacío en el historial.
                         </p>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
                             <button onClick={() => setConfirmarDescartar(false)}
-                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
+                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
                                 Cancelar
                             </button>
                             <button onClick={descartar} disabled={cerrando}

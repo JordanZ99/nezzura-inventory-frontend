@@ -259,9 +259,9 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                         onClick={() => elegir(f, res)}
                         style={{
                             padding: "5px 10px", borderRadius: 8,
-                            border: `1px solid ${actual === res ? "transparent" : "var(--border-primary)"}`,
-                            background: actual === res ? "var(--gradient-1)" : "var(--bg-card2)",
-                            color: actual === res ? "#fff" : "var(--text-main)",
+                            border: `1px solid ${actual === res ? "transparent" : "var(--border-default)"}`,
+                            background: actual === res ? "var(--gradient-1)" : "var(--surface-sunken)",
+                            color: actual === res ? "#fff" : "var(--text-primary)",
                             fontWeight: 700, fontSize: "0.7rem", cursor: "pointer", transition: "all 0.15s",
                         }}
                     >
@@ -277,31 +277,31 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
             {/* Cabecera */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
                 <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name="ClipboardCheck" size={18} color="var(--primary-alter)" /> Cerrar conteo
+                    <Icon name="ClipboardCheck" size={18} color="var(--text-accent-alt)" /> Cerrar conteo
                 </h2>
-                <button onClick={onVolver} disabled={cerrando} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                <button onClick={onVolver} disabled={cerrando} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                     <Icon name="ArrowLeft" size={15} /> Seguir contando
                 </button>
             </div>
-            <p style={{ margin: "0 0 14px", fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
+            <p style={{ margin: "0 0 14px", fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                 Las diferencias se comparan contra el stock <b>actual</b>: lo vendido durante el conteo ya quedó descontado y ahí cuadra solo.
             </p>
 
             {/* Resumen de estado */}
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 8, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 8, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                     <Icon name="Check" size={13} /> {cuadran.length} cuadran
                 </span>
                 {(sinContar.length > 0 || omitidos.length > 0 || manualesSinContar.length > 0) && <span>— {sinContar.length + omitidos.length + manualesSinContar.length} sin contar (se quedan como están)</span>}
-                {faltantes.length > 0 && <span style={{ color: "var(--error-text)" }}>− {faltantes.length} faltantes</span>}
-                {sobrantes.length > 0 && <span style={{ color: "var(--success-text)" }}>+ {sobrantes.length} sobrantes</span>}
+                {faltantes.length > 0 && <span style={{ color: "var(--status-error-text)" }}>− {faltantes.length} faltantes</span>}
+                {sobrantes.length > 0 && <span style={{ color: "var(--status-success-text)" }}>+ {sobrantes.length} sobrantes</span>}
             </div>
 
             {cuadran.length === snapshot.length && manualesActivos.length === 0 && faltantes.length === 0 && sobrantes.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "30px 16px" }}>
-                    <Icon name="CircleCheck" size={44} color="var(--success-main)" />
-                    <h3 style={{ margin: "10px 0 6px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-main)" }}>Todo cuadra</h3>
-                    <p style={{ margin: "0 0 16px", fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <Icon name="CircleCheck" size={44} color="var(--status-success-main)" />
+                    <h3 style={{ margin: "10px 0 6px", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>Todo cuadra</h3>
+                    <p style={{ margin: "0 0 16px", fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         Lo contado coincide con el stock del sistema — el cierre no cambia nada.
                     </p>
                     <button className="btn-primary" onClick={aplicar} disabled={cerrando}>
@@ -314,12 +314,12 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                     {faltantes.length > 0 && (
                         <div style={{ marginBottom: 18 }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-                                <h3 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 800, color: "var(--text-main)" }}>
+                                <h3 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                     Faltan ({faltantes.length}) — ¿qué pasó con lo que no está?
                                 </h3>
                                 <button
                                     onClick={todoMerma}
-                                    style={{ background: "none", border: "1px solid var(--border-primary)", borderRadius: 8, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: "0.7rem", color: "var(--primary-dark)" }}
+                                    style={{ background: "none", border: "1px solid var(--border-default)", borderRadius: 8, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: "0.7rem", color: "var(--text-brand)" }}
                                 >
                                     Todo merma
                                 </button>
@@ -327,13 +327,13 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                             {faltantes.map(f => {
                                 const res = resolucionDe(f)
                                 return (
-                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-light)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                                         <div style={{ minWidth: 160 }}>
-                                            <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>
+                                            <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>
                                                 {f.item.producto}{f.item.variacion ? ` · ${f.item.variacion}` : ""}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>
-                                                Sistema: {f.vivo} → Contado: {f.contado} · <b style={{ color: "var(--error-text)" }}>faltan {Math.abs(f.delta ?? 0)}</b>
+                                            <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                                                Sistema: {f.vivo} → Contado: {f.contado} · <b style={{ color: "var(--status-error-text)" }}>faltan {Math.abs(f.delta ?? 0)}</b>
                                             </p>
                                             {res === "venta" && (() => {
                                                 const uds = Math.abs(f.delta ?? 0)
@@ -342,15 +342,15 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                                                 const custom = Math.abs(real - lista) > 0.0001
                                                 return (
                                                     <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap", alignItems: "center" }}>
-                                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                                             Precio real al que vendió (vacío = lista):
                                                         </span>
                                                         <input type="number" min={0} step="0.01" inputMode="decimal"
                                                             placeholder={`Lista ${fmtMoneda(lista)}`}
                                                             value={preciosReales[claveDe(f.item)] ?? ""}
                                                             onChange={e => setPreciosReales(prev => ({ ...prev, [claveDe(f.item)]: e.target.value }))}
-                                                            style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
-                                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--primary-mid)" }}>
+                                                            style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
+                                                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-accent)" }}>
                                                             Venta retroactiva: {uds} × {fmtMoneda(real)} = {fmtMoneda(uds * real)}{custom ? ` (lista ${fmtMoneda(lista)})` : ""}
                                                         </span>
                                                     </div>
@@ -364,17 +364,17 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
 
                             {/* Fecha de las ventas declaradas (global para todas) */}
                             {resumenConfirmacion.ventas > 0 && (
-                                <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--primary-bg)", border: "1px solid var(--border-primary)", marginTop: 10, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                                    <Icon name="Calendar" size={16} color="var(--primary-mid)" />
-                                    <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--primary-dark)" }}>Fecha de las ventas declaradas</span>
+                                <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--primary-bg)", border: "1px solid var(--border-default)", marginTop: 10, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                                    <Icon name="Calendar" size={16} color="var(--text-accent)" />
+                                    <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-brand)" }}>Fecha de las ventas declaradas</span>
                                     <input
                                         type="date"
                                         value={fecha}
                                         max={hoyLocal()}
                                         onChange={e => setFecha(e.target.value || hoyLocal())}
-                                        style={{ padding: "5px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.8rem", outline: "none" }}
+                                        style={{ padding: "5px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-card)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.8rem", outline: "none" }}
                                     />
-                                    <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                    <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                         Para que caigan al día correcto (ej. lo vendido en el bazar del sábado)
                                     </span>
                                 </div>
@@ -385,7 +385,7 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                     {/* ── Sobrantes ── */}
                     {sobrantes.length > 0 && (
                         <div style={{ marginBottom: 18 }}>
-                            <h3 style={{ margin: "0 0 8px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-main)" }}>
+                            <h3 style={{ margin: "0 0 8px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                 Sobran ({sobrantes.length}) — hay más de lo que el sistema dice
                             </h3>
                             {sobrantes.map(f => {
@@ -393,27 +393,27 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                                 const res = resolucionDe(f)
                                 const ex = extras[clave] ?? { costo: "", precio: "" }
                                 return (
-                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-light)" }}>
+                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                                             <div style={{ minWidth: 160 }}>
-                                                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>
+                                                <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>
                                                     {f.item.producto}{f.item.variacion ? ` · ${f.item.variacion}` : ""}
                                                 </p>
-                                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>
-                                                    Sistema: {f.vivo} → Contado: {f.contado} · <b style={{ color: "var(--success-text)" }}>sobran {f.delta}</b>
+                                                <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                                                    Sistema: {f.vivo} → Contado: {f.contado} · <b style={{ color: "var(--status-success-text)" }}>sobran {f.delta}</b>
                                                 </p>
                                             </div>
                                             {chips(f, ["entrada_no_registrada", "error_sistema"], { ...ETIQUETA_SOBRANTE, merma: "", venta: "" })}
                                         </div>
                                         {res === "entrada_no_registrada" && (
                                             <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
-                                                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>Se dará de alta un lote — costo/precio (opcional, default: último lote):</span>
+                                                <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>Se dará de alta un lote — costo/precio (opcional, default: último lote):</span>
                                                 <input type="number" min={0} step="0.01" placeholder="Costo" value={ex.costo}
                                                     onChange={e => setExtras(prev => ({ ...prev, [clave]: { ...ex, costo: e.target.value } }))}
-                                                    style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
+                                                    style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
                                                 <input type="number" min={0} step="0.01" placeholder="Precio" value={ex.precio}
                                                     onChange={e => setExtras(prev => ({ ...prev, [clave]: { ...ex, precio: e.target.value } }))}
-                                                    style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
+                                                    style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
                                             </div>
                                         )}
                                     </div>
@@ -425,7 +425,7 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                     {/* ── No registrados (manuales, 056) ── */}
                     {manualesActivos.length > 0 && (
                         <div style={{ marginBottom: 18 }}>
-                            <h3 style={{ margin: "0 0 8px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-main)" }}>
+                            <h3 style={{ margin: "0 0 8px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-primary)" }}>
                                 No registrados ({manualesActivos.length}) — se darán de alta al cerrar
                             </h3>
                             {manualesActivos.map(f => {
@@ -434,36 +434,36 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                                 const vendidas = vendidasDe(f)
                                 const vendio = vendidas !== null && vendidas > EPSILON
                                 return (
-                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-light)" }}>
-                                        <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-main)" }}>
+                                    <div key={f.item.id} style={{ padding: "10px 12px", borderBottom: "1px solid var(--border-subtle)" }}>
+                                        <p style={{ margin: 0, fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>
                                             {f.item.producto}{" "}
-                                            <span style={{ fontSize: "0.62rem", fontWeight: 800, color: "var(--primary-dark)", background: "var(--primary-bg)", border: "1px solid var(--border-primary)", borderRadius: 6, padding: "1px 6px" }}>No registrado</span>
+                                            <span style={{ fontSize: "0.62rem", fontWeight: 800, color: "var(--text-brand)", background: "var(--primary-bg)", border: "1px solid var(--border-default)", borderRadius: 6, padding: "1px 6px" }}>No registrado</span>
                                         </p>
-                                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                             {vendidas !== null
-                                                ? <>Había {f.item.inicial} → Contado: {f.contado} · {vendio ? <b style={{ color: "var(--primary-mid)" }}>vendió {vendidas}</b> : "sin venta declarada"}</>
+                                                ? <>Había {f.item.inicial} → Contado: {f.contado} · {vendio ? <b style={{ color: "var(--text-accent)" }}>vendió {vendidas}</b> : "sin venta declarada"}</>
                                                 : <>Se dará de alta con {f.contado} uds</>}
                                         </p>
                                         <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
                                             {vendio && (
                                                 <>
-                                                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>Precio real de la venta *:</span>
+                                                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>Precio real de la venta *:</span>
                                                     <input type="number" min={0} step="0.01" inputMode="decimal" placeholder="Requerido"
                                                         value={ex.real}
                                                         onChange={e => setManualesExtras(prev => ({ ...prev, [clave]: { ...ex, real: e.target.value } }))}
-                                                        style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
+                                                        style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
                                                 </>
                                             )}
-                                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>Costo (opcional):</span>
+                                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>Costo (opcional):</span>
                                             <input type="number" min={0} step="0.01" inputMode="decimal" placeholder="Costo"
                                                 value={ex.costo}
                                                 onChange={e => setManualesExtras(prev => ({ ...prev, [clave]: { ...ex, costo: e.target.value } }))}
-                                                style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
-                                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)" }}>{vendio ? "Precio a futuro (default: real):" : "Precio (opcional):"}</span>
+                                                style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
+                                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)" }}>{vendio ? "Precio a futuro (default: real):" : "Precio (opcional):"}</span>
                                             <input type="number" min={0} step="0.01" inputMode="decimal" placeholder={vendio ? "Default: real" : "Precio"}
                                                 value={ex.precio}
                                                 onChange={e => setManualesExtras(prev => ({ ...prev, [clave]: { ...ex, precio: e.target.value } }))}
-                                                style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontSize: "0.72rem", outline: "none" }} />
+                                                style={{ width: 100, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontSize: "0.72rem", outline: "none" }} />
                                         </div>
                                     </div>
                                 )
@@ -473,7 +473,7 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
 
                     {/* ── Acciones ── */}
                     <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, flexWrap: "wrap" }}>
-                        <button onClick={onVolver} disabled={cerrando} style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
+                        <button onClick={onVolver} disabled={cerrando} style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
                             Volver
                         </button>
                         <button className="btn-primary" onClick={() => setConfirmando(true)} disabled={cerrando}>
@@ -488,14 +488,14 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                 <div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 24 }}
                     onClick={() => setConfirmando(false)}
                 >
-                    <div className="card" onClick={e => e.stopPropagation()} style={{ maxWidth: 440, width: "100%", padding: 24, gap: 16, display: "flex", flexDirection: "column", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-light)" }}>
+                    <div className="card" onClick={e => e.stopPropagation()} style={{ maxWidth: 440, width: "100%", padding: 24, gap: 16, display: "flex", flexDirection: "column", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--border-subtle)" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--gradient-1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                 <Icon name="ClipboardCheck" size={24} color="var(--primary-soft)" />
                             </div>
-                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>Confirmar cierre</h3>
+                            <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>Confirmar cierre</h3>
                         </div>
-                        <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-main)", lineHeight: 1.7, background: "var(--bg-card2)", borderRadius: 12, padding: "12px 16px" }}>
+                        <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-primary)", lineHeight: 1.7, background: "var(--surface-sunken)", borderRadius: 12, padding: "12px 16px" }}>
                             {resumenConfirmacion.mermas > 0 && (
                                 <div>• {resumenConfirmacion.mermas} mermas: {resumenConfirmacion.mermaUds} uds fuera del inventario (costo ≈ {fmtMoneda(resumenConfirmacion.mermaCosto)})</div>
                             )}
@@ -512,15 +512,15 @@ export default function FormCierreConteo({ items, inv, capturas, onAplicar, cerr
                                 <div>• {resumenConfirmacion.ajustes} correcciones de stock</div>
                             )}
                             {sinContar.length + omitidos.length + manualesSinContar.length > 0 && (
-                                <div style={{ color: "var(--text-muted)" }}>• {sinContar.length + omitidos.length + manualesSinContar.length} renglones sin contar se quedan como están</div>
+                                <div style={{ color: "var(--text-secondary)" }}>• {sinContar.length + omitidos.length + manualesSinContar.length} renglones sin contar se quedan como están</div>
                             )}
                         </div>
-                        <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                        <p style={{ margin: 0, fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                             Se aplicará contra el stock vivo al confirmar: si algo se vendió mientras decidías, cuadrará solo.
                         </p>
                         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                             <button onClick={() => setConfirmando(false)} disabled={cerrando}
-                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-primary)", background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
+                                style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border-default)", background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, fontSize: "0.82rem", cursor: "pointer" }}>
                                 Cancelar
                             </button>
                             <button onClick={aplicar} disabled={cerrando} className="btn-primary">

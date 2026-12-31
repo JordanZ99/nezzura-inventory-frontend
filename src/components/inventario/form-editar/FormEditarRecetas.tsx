@@ -53,16 +53,16 @@ export default function FormEditarRecetas({
                     margin: "0 0 2px",
                     fontSize: "1rem",
                     fontWeight: 800,
-                    color: "var(--text-main)",
+                    color: "var(--text-primary)",
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
                 }}
             >
-                <Icon name="Boxes" size={20} color="var(--primary-mid)" />
+                <Icon name="Boxes" size={20} color="var(--text-accent)" />
                 Materiales (receta)
             </h2>
-            <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0 }}>
                 Al vender 1 unidad de <strong>{prodEditar}</strong>, el gestor descuenta la cantidad indicada de cada material. Se
                 permiten fracciones (0.5, 150, 0.25...).
             </p>
@@ -73,7 +73,7 @@ export default function FormEditarRecetas({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -96,8 +96,8 @@ export default function FormEditarRecetas({
                             fontSize: "0.72rem",
                             fontWeight: 700,
                             transition: "all 0.15s",
-                            background: matVariacionSel === null ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: matVariacionSel === null ? "#fff" : "var(--text-main)",
+                            background: matVariacionSel === null ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: matVariacionSel === null ? "var(--text-on-brand)" : "var(--text-primary)",
                         }}
                     >
                         Base (todas)
@@ -122,8 +122,8 @@ export default function FormEditarRecetas({
                                     fontSize: "0.72rem",
                                     fontWeight: 700,
                                     transition: "all 0.15s",
-                                    background: activa ? "var(--primary-mid)" : "var(--bg-card2)",
-                                    color: activa ? "#fff" : "var(--text-main)",
+                                    background: activa ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                    color: activa ? "var(--text-on-brand)" : "var(--text-primary)",
                                 }}
                             >
                                 {v.nombre}
@@ -132,7 +132,7 @@ export default function FormEditarRecetas({
                     })}
                 </div>
             )}
-            <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.7rem", color: "var(--text-secondary)", margin: 0 }}>
                 {matVariacionSel === null
                     ? "La receta BASE se usa cuando la variación vendida no tiene receta propia."
                     : `La variación '${
@@ -153,7 +153,7 @@ export default function FormEditarRecetas({
                     ))}
                 </div>
             ) : (
-                <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0 }}>
                     {matVariacionSel === null
                         ? "Sin materiales en la receta base. Agrega los productos de stock que este compuesto consume."
                         : "Esta variación no tiene receta propia: usará la Base. Agrega materiales aquí si gasta cantidades distintas."}
@@ -166,7 +166,7 @@ export default function FormEditarRecetas({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}
@@ -192,8 +192,8 @@ export default function FormEditarRecetas({
                                             setMatBuscador(s.producto)
                                         }}
                                         style={{
-                                            background: activo ? "var(--primary-mid)" : "var(--bg-card2)",
-                                            color: activo ? "#fff" : "var(--text-main)",
+                                            background: activo ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                            color: activo ? "var(--text-on-brand)" : "var(--text-primary)",
                                             border: "none",
                                             borderRadius: 10,
                                             padding: "5px 10px",
@@ -212,7 +212,7 @@ export default function FormEditarRecetas({
                         <p
                             style={{
                                 fontSize: "0.68rem",
-                                color: "var(--primary-dark)",
+                                color: "var(--text-brand)",
                                 fontWeight: 700,
                                 margin: 0,
                                 display: "flex",
@@ -229,7 +229,7 @@ export default function FormEditarRecetas({
                         style={{
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             textTransform: "uppercase",
                             letterSpacing: 0.8,
                         }}

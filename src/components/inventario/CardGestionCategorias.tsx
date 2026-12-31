@@ -41,11 +41,11 @@ export default function CardGestionCategorias({
     const listaOrdenada = raices.flatMap(r => [r, ...hijasDe(r.id)])
     return (
         <div className="card fade-up md:flex-1" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
-            <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="Tags" size={20} color="var(--primary-mid)" />
+            <h2 style={{ margin: "0 0 4px", fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon name="Tags" size={20} color="var(--text-accent)" />
                 Gestionar Categorías
             </h2>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 600, flexShrink: 0 }}>
+            <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 600, flexShrink: 0 }}>
                 Crea, renombra o elimina las categorías de tu inventario.
             </p>
 
@@ -61,19 +61,19 @@ export default function CardGestionCategorias({
                         flex: 1,
                         padding: "8px 12px",
                         borderRadius: 10,
-                        border: "1px solid var(--border-primary)",
+                        border: "1px solid var(--border-default)",
                         fontSize: "0.8rem",
                         outline: "none",
-                        background: "var(--bg-card2)",
-                        color: "var(--text-main)"
+                        background: "var(--surface-sunken)",
+                        color: "var(--text-primary)"
                     }}
                 />
                 <button
                     onClick={() => guardarNuevaCategoria(padreId || null)}
                     disabled={!nuevaCatNombre.trim() || guardando}
                     style={{
-                        background: nuevaCatNombre.trim() && !guardando ? "var(--primary-mid)" : "var(--bg-card2)",
-                        color: nuevaCatNombre.trim() && !guardando ? "#fff" : "var(--text-muted)",
+                        background: nuevaCatNombre.trim() && !guardando ? "var(--accent-fill)" : "var(--surface-sunken)",
+                        color: nuevaCatNombre.trim() && !guardando ? "var(--text-on-brand)" : "var(--text-secondary)",
                         border: "none", borderRadius: 10,
                         padding: "8px 16px", fontWeight: 700, fontSize: "0.78rem",
                         cursor: nuevaCatNombre.trim() && !guardando ? "pointer" : "not-allowed",
@@ -82,7 +82,7 @@ export default function CardGestionCategorias({
                         display: "flex", alignItems: "center", gap: 6
                     }}
                 >
-                    <Icon name="Plus" size={16} color={nuevaCatNombre.trim() && !guardando ? "#fff" : "var(--text-muted)"} /> Crear
+                    <Icon name="Plus" size={16} color={nuevaCatNombre.trim() && !guardando ? "#fff" : "var(--text-secondary)"} /> Crear
                 </button>
             </div>
             <select
@@ -92,8 +92,8 @@ export default function CardGestionCategorias({
                 aria-label="Sección padre de la nueva categoría"
                 style={{
                     padding: "6px 8px", borderRadius: 10,
-                    border: "1px solid var(--border-primary)",
-                    background: "var(--bg-card2)", color: "var(--text-main)",
+                    border: "1px solid var(--border-default)",
+                    background: "var(--surface-sunken)", color: "var(--text-primary)",
                     fontSize: "0.72rem", fontWeight: 600,
                 }}
             >
@@ -104,14 +104,14 @@ export default function CardGestionCategorias({
             </select>
 
             {/* Separador */}
-            <div style={{ height: 1, background: "var(--border-light)", margin: "4px 0", flexShrink: 0 }} />
+            <div style={{ height: 1, background: "var(--border-subtle)", margin: "4px 0", flexShrink: 0 }} />
 
             {/* Lista de categorías existentes — scrollable si sobran */}
             {cargandoCats ? (
                 <CargandoBloque mensaje="Cargando categorías…" compacto style={{ padding: 20 }} />
             ) : categorias.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "24px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                    <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, fontWeight: 600 }}>
+                <div style={{ textAlign: "center", padding: "24px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                    <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", margin: 0, fontWeight: 600 }}>
                         Aún no hay categorías. ¡Crea la primera!
                     </p>
                 </div>
@@ -130,11 +130,11 @@ export default function CardGestionCategorias({
                                     padding: esHija ? "7px 10px 7px 24px" : "8px 12px",
                                     marginLeft: esHija ? 14 : 0,
                                     borderRadius: 10,
-                                    background: "var(--bg-card2)",
+                                    background: "var(--surface-sunken)",
                                     transition: "all 0.15s"
                                 }}
-                                onMouseEnter={e => { e.currentTarget.style.background = "var(--border-light)" }}
-                                onMouseLeave={e => { e.currentTarget.style.background = "var(--bg-card2)" }}
+                                onMouseEnter={e => { e.currentTarget.style.background = "var(--border-subtle)" }}
+                                onMouseLeave={e => { e.currentTarget.style.background = "var(--surface-sunken)" }}
                             >
                                 {editando ? (
                                     /* Modo edición: input inline */
@@ -152,50 +152,50 @@ export default function CardGestionCategorias({
                                                 flex: 1,
                                                 padding: "4px 8px",
                                                 borderRadius: 6,
-                                                border: "2px solid var(--primary-mid)",
+                                                border: "2px solid var(--border-accent)",
                                                 fontSize: "0.78rem",
                                                 outline: "none",
-                                                background: "var(--bg-app)",
-                                                color: "var(--text-main)"
+                                                background: "var(--surface-page)",
+                                                color: "var(--text-primary)"
                                             }}
                                         />
                                         <button
                                             onClick={() => guardarEditarCategoria(cat.nombre)}
                                             disabled={guardando || !catEditandoNombre.trim()}
                                             style={{
-                                                background: "var(--primary-mid)", color: "#fff",
+                                                background: "var(--accent-fill)", color: "var(--text-on-brand)",
                                                 border: "none", borderRadius: 8,
                                                 padding: "4px 10px", fontSize: "0.7rem", fontWeight: 700,
                                                 cursor: guardando || !catEditandoNombre.trim() ? "not-allowed" : "pointer",
                                                 display: "flex", alignItems: "center", gap: 4
                                             }}
                                         >
-                                            <Icon name="Check" size={14} color="#fff" />
+                                            <Icon name="Check" size={14} color="var(--text-on-brand)" />
                                         </button>
                                         <button
                                             onClick={cancelarEditarCategoria}
                                             style={{
-                                                background: "var(--bg-card2)", color: "var(--text-muted)",
+                                                background: "var(--surface-sunken)", color: "var(--text-secondary)",
                                                 border: "none", borderRadius: 8,
                                                 padding: "4px 10px", fontSize: "0.7rem", fontWeight: 700,
                                                 cursor: "pointer"
                                             }}
                                         >
-                                            <Icon name="X" size={14} color="var(--text-muted)" />
+                                            <Icon name="X" size={14} color="var(--text-secondary)" />
                                         </button>
                                     </>
                                 ) : (
                                     /* Modo vista: nombre + contador + acciones */
                                     <>
-                                        <Icon name="Tag" size={16} color="var(--primary-mid)" />
-                                        <span style={{ flex: 1, fontWeight: 600, fontSize: "0.8rem", color: "var(--text-main)" }}>
+                                        <Icon name="Tag" size={16} color="var(--text-accent)" />
+                                        <span style={{ flex: 1, fontWeight: 600, fontSize: "0.8rem", color: "var(--text-primary)" }}>
                                             {esHija ? "↳ " : ""}{cat.nombre}
                                         </span>
                                         <span style={{
                                             fontSize: "0.62rem",
                                             fontWeight: 700,
-                                            color: "var(--primary-dark)",
-                                            background: "var(--bg-app)",
+                                            color: "var(--text-brand)",
+                                            background: "var(--surface-page)",
                                             borderRadius: 8,
                                             padding: "2px 8px",
                                             whiteSpace: "nowrap"
@@ -215,7 +215,7 @@ export default function CardGestionCategorias({
                                             onMouseEnter={e => { e.currentTarget.style.opacity = "1" }}
                                             onMouseLeave={e => { e.currentTarget.style.opacity = "0.5" }}
                                         >
-                                            <Icon name="Pencil" size={14} color="var(--primary-mid)" />
+                                            <Icon name="Pencil" size={14} color="var(--text-accent)" />
                                         </button>
                                         <button
                                             onClick={() => setConfirmEliminarCat(cat.nombre)}

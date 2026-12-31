@@ -677,7 +677,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                     onChange={setVariacionSel}
                                     ariaLabel={t("modal.variaciones")}
                                     activeBackground={tema.primary}
-                                    activeColor="var(--on-primary)"
+                                    activeColor="var(--text-on-accent)"
                                     inactiveColor={tema.text}
                                     radius={999}
                                     padding="7px 14px"
@@ -837,7 +837,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                         padding: "9px 16px", borderRadius: 999,
                                         border: "none", flexShrink: 0,
                                         background: requiereEleccion ? tema.border : tema.primary,
-                                        color: requiereEleccion ? tema.textMuted : "var(--on-primary)",
+                                        color: requiereEleccion ? tema.textMuted : "var(--text-on-accent)",
                                         fontWeight: 800, fontSize: "0.8rem",
                                         cursor: requiereEleccion ? "not-allowed" : "pointer",
                                         transition: "filter 0.15s",
@@ -1177,7 +1177,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                                 width: "100%", padding: "12px 16px", borderRadius: 12,
                                 border: "none",
                                 background: requiereEleccion ? tema.border : tema.primary,
-                                color: requiereEleccion ? tema.textMuted : "var(--on-primary)",
+                                color: requiereEleccion ? tema.textMuted : "var(--text-on-accent)",
                                 fontWeight: 800, fontSize: "0.88rem",
                                 cursor: requiereEleccion ? "not-allowed" : "pointer",
                                 transition: "filter 0.15s",
@@ -1248,7 +1248,7 @@ export default function CatalogoModalProducto({ producto, config, tema, giro, on
                             onChange={setVariacionSel}
                             ariaLabel={t("modal.variaciones")}
                             activeBackground={tema.primary}
-                            activeColor="var(--on-primary)"
+                            activeColor="var(--text-on-accent)"
                             inactiveColor={tema.text}
                             radius={20}
                             padding="7px 14px"

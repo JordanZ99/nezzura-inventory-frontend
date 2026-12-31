@@ -23,12 +23,12 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <button
                     onClick={onVolver}
-                    style={{ background: "var(--bg-card2)", border: "none", borderRadius: 10, padding: "6px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-main)" }}
+                    style={{ background: "var(--surface-sunken)", border: "none", borderRadius: 10, padding: "6px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)" }}
                 >
-                    <Icon name="ArrowLeft" size={18} color="var(--text-main)" /> Volver
+                    <Icon name="ArrowLeft" size={18} color="var(--text-primary)" /> Volver
                 </button>
-                <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-muted)" }}>
-                    Añadir stock a: <strong style={{ color: "var(--text-main)" }}>{producto.producto}</strong>
+                <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+                    Añadir stock a: <strong style={{ color: "var(--text-primary)" }}>{producto.producto}</strong>
                 </span>
             </div>
 
@@ -36,25 +36,25 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
             <div style={{
                 padding: "12px 16px",
                 borderRadius: 12,
-                background: "var(--bg-card2)",
+                background: "var(--surface-sunken)",
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
                 gap: 8
             }}>
                 <div>
-                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock actual</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)" }}>{producto.stock_total}</p>
+                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Stock actual</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)" }}>{producto.stock_total}</p>
                 </div>
                 <div>
-                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--primary-dark)" }}>{fmtMoneda(producto.precio_venta)}</p>
+                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-brand)" }}>{fmtMoneda(producto.precio_venta)}</p>
                 </div>
                 <div>
-                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
-                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)" }}>{fmtMoneda(producto.costo_promedio ?? 0)}</p>
+                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)" }}>{fmtMoneda(producto.costo_promedio ?? 0)}</p>
                 </div>
                 <div>
-                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
+                    <p style={{ margin: "0 0 2px", fontSize: "0.6rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
                     <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: producto.precio_venta > (producto.costo_promedio ?? 0) ? "#2e7d32" : "#b71c1c" }}>
                         {producto.precio_venta > 0
                             ? `${(((producto.precio_venta - (producto.costo_promedio ?? 0)) / producto.precio_venta) * 100).toFixed(1)}%`
@@ -63,12 +63,12 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
                 </div>
             </div>
 
-            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
                 Costo y precio prellenados según el producto. Ajústalos si este nuevo lote tiene valores diferentes.
             </p>
             {(producto.variaciones?.length ?? 0) > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <label style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>
+                    <label style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8 }}>
                         ¿A qué variación llegó el stock? *
                     </label>
                     <select
@@ -109,15 +109,15 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
                     .map(v => v.nombre)
                 return (
                     <>
-                        <h2 style={{ margin: "0 0 2px", fontSize: "1rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Package" size={20} color="var(--primary-mid)" />
+                        <h2 style={{ margin: "0 0 2px", fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                            <Icon name="Package" size={20} color="var(--text-accent)" />
                             Lotes de {producto.producto}
-                            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)", marginLeft: "auto" }}>
+                            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)", marginLeft: "auto" }}>
                                 {lotesProducto.length} lote(s)
                             </span>
                         </h2>
                         {lotesProducto.length === 0 ? (
-                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0 }}>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
                                 No hay lotes registrados para este producto todavía.
                             </p>
                         ) : (
@@ -129,24 +129,24 @@ export default function FormRestock({ producto, restock, setRestock, guardarRest
                                         <div key={lote.id_lote} style={{
                                             display: "flex", alignItems: "center", gap: 10,
                                             padding: "10px 12px", borderRadius: 12,
-                                            background: "var(--bg-card2)",
+                                            background: "var(--surface-sunken)",
                                             opacity: inactivo ? 0.55 : 1,
                                         }}>
                                             <div style={{ flex: 1, minWidth: 0 }}>
                                                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                                                    <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--text-main)" }}>
+                                                    <span style={{ fontWeight: 800, fontSize: "0.8rem", color: "var(--text-primary)" }}>
                                                         {lote.variacion || "Base"}
                                                     </span>
                                                     {inactivo && (
-                                                        <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-muted)", background: "var(--bg-card)", borderRadius: 6, padding: "2px 6px" }}>
+                                                        <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-secondary)", background: "var(--surface-card)", borderRadius: 6, padding: "2px 6px" }}>
                                                             Inactivo
                                                         </span>
                                                     )}
                                                     {lote.etiqueta && (
-                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, color: "var(--text-muted)" }}>{lote.etiqueta}</span>
+                                                        <span style={{ fontSize: "0.66rem", fontWeight: 600, color: "var(--text-secondary)" }}>{lote.etiqueta}</span>
                                                     )}
                                                 </div>
-                                                <div style={{ fontSize: "0.66rem", color: "var(--text-muted)", marginTop: 2 }}>
+                                                <div style={{ fontSize: "0.66rem", color: "var(--text-secondary)", marginTop: 2 }}>
                                                     #{lote.id_lote} · {fmtMoneda(lote.precio_venta)}
                                                 </div>
                                             </div>

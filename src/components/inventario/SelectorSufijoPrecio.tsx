@@ -81,8 +81,8 @@ export default function SelectorSufijoPrecio({ value, onChange, fraccionable, on
     }
 
     const chipStyle = (activo: boolean): CSSProperties => ({
-        background: activo ? "var(--primary-mid)" : "var(--bg-card2)",
-        color: activo ? "#fff" : "var(--text-main)",
+        background: activo ? "var(--accent-fill)" : "var(--surface-sunken)",
+        color: activo ? "var(--text-on-brand)" : "var(--text-primary)",
         border: "none", borderRadius: 12,
         padding: "8px 14px", fontSize: "0.78rem", fontWeight: 700,
         cursor: "pointer", transition: "all 0.15s",
@@ -116,19 +116,19 @@ export default function SelectorSufijoPrecio({ value, onChange, fraccionable, on
                         onChange={e => onChange(e.target.value)}
                         className="input-primary"
                     />
-                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.78rem", color: "var(--text-main)", cursor: "pointer" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.78rem", color: "var(--text-primary)", cursor: "pointer" }}>
                         <input
                             type="checkbox"
                             checked={fraccionable}
                             onChange={e => onFraccionableChange(e.target.checked)}
-                            style={{ width: 16, height: 16, accentColor: "var(--primary-mid)" }}
+                            style={{ width: 16, height: 16, accentColor: "var(--control-accent)" }}
                         />
                         ¿Se vende por fracciones? (0.5, 1.25…)
                     </label>
                 </>
             )}
             {!modoOtroVisible && (
-                <p style={{ fontSize: "0.66rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.66rem", color: "var(--text-secondary)", margin: 0 }}>
                     Se mostrará en el catálogo como: "$35.00 {value ? `Por ${value}` : "…"}".
                 </p>
             )}

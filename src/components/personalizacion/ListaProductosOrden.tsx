@@ -59,8 +59,8 @@ function FilaProducto({ p, indice, guardando }: { p: Producto; indice: number; g
                 gap: 8,
                 padding: "8px 10px",
                 borderRadius: 10,
-                border: `1px solid ${p.orden_catalogo != null ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                background: p.orden_catalogo != null ? "var(--primary-soft)" : "var(--bg-card2)",
+                border: `1px solid ${p.orden_catalogo != null ? "var(--border-accent)" : "var(--border-default)"}`,
+                background: p.orden_catalogo != null ? "var(--primary-soft)" : "var(--surface-sunken)",
                 transform: CSS.Transform.toString(transform),
                 transition,
                 zIndex: isDragging ? 10 : 1,
@@ -76,7 +76,7 @@ function FilaProducto({ p, indice, guardando }: { p: Producto; indice: number; g
                     touchAction: "none",
                     cursor: guardando ? "wait" : "grab",
                     display: "flex",
-                    color: "var(--text-muted)",
+                    color: "var(--text-secondary)",
                     flexShrink: 0,
                 }}
             >
@@ -88,7 +88,7 @@ function FilaProducto({ p, indice, guardando }: { p: Producto; indice: number; g
                 textAlign: "right",
                 fontSize: "0.68rem",
                 fontWeight: 800,
-                color: "var(--text-muted)",
+                color: "var(--text-secondary)",
                 fontVariantNumeric: "tabular-nums",
             }}>
                 {indice + 1}
@@ -98,7 +98,7 @@ function FilaProducto({ p, indice, guardando }: { p: Producto; indice: number; g
                 minWidth: 0,
                 fontSize: "0.78rem",
                 fontWeight: 600,
-                color: "var(--text-main)",
+                color: "var(--text-primary)",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -113,7 +113,7 @@ function FilaProducto({ p, indice, guardando }: { p: Producto; indice: number; g
                         fontWeight: 800,
                         letterSpacing: "0.06em",
                         textTransform: "uppercase",
-                        color: "var(--primary-mid)",
+                        color: "var(--text-accent)",
                         flexShrink: 0,
                     }}
                 >
@@ -166,16 +166,16 @@ export function ListaProductosOrden({ productos, categorias, guardando, onReorde
     return (
         <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "0 0 6px" }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                     Orden de platillos
                 </span>
                 {guardando && (
-                    <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--primary-mid)" }}>
+                    <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-accent)" }}>
                         Guardando…
                     </span>
                 )}
             </div>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "0 0 10px", fontWeight: 500 }}>
+            <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: "0 0 10px", fontWeight: 500 }}>
                 Por defecto se ordenan alfabéticamente. Elige una categoría y arrastra para fijar un orden manual en el menú público.
             </p>
 
@@ -190,9 +190,9 @@ export function ListaProductosOrden({ productos, categorias, guardando, onReorde
                         minWidth: 150,
                         padding: "8px 10px",
                         borderRadius: 10,
-                        border: "1.5px solid var(--border-primary)",
-                        background: "var(--bg-card2)",
-                        color: "var(--text-main)",
+                        border: "1.5px solid var(--border-default)",
+                        background: "var(--surface-sunken)",
+                        color: "var(--text-primary)",
                         fontSize: "0.78rem",
                         fontWeight: 600,
                         cursor: "pointer",
@@ -210,9 +210,9 @@ export function ListaProductosOrden({ productos, categorias, guardando, onReorde
                     style={{
                         padding: "8px 12px",
                         borderRadius: 10,
-                        border: "1.5px solid var(--border-primary)",
-                        background: "var(--bg-card2)",
-                        color: hayOrdenManual ? "var(--text-main)" : "var(--text-muted)",
+                        border: "1.5px solid var(--border-default)",
+                        background: "var(--surface-sunken)",
+                        color: hayOrdenManual ? "var(--text-primary)" : "var(--text-secondary)",
                         fontSize: "0.72rem",
                         fontWeight: 700,
                         cursor: guardando || !hayOrdenManual ? "not-allowed" : "pointer",
@@ -225,7 +225,7 @@ export function ListaProductosOrden({ productos, categorias, guardando, onReorde
             </div>
 
             {items.length === 0 ? (
-                <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", margin: 0 }}>
+                <p style={{ fontSize: "0.74rem", color: "var(--text-secondary)", margin: 0 }}>
                     No hay platillos visibles en esta categoría.
                 </p>
             ) : (

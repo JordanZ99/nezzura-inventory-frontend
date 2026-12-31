@@ -22,11 +22,11 @@ interface Props extends AccionesFilaGasto {
 function estadoBadge(estado?: string) {
     switch ((estado || "").toLowerCase()) {
         case "pendiente":
-            return { label: "Pendiente", bg: "var(--warning-bg)", color: "var(--warning-text)" }
+            return { label: "Pendiente", bg: "var(--status-warning-bg)", color: "var(--status-warning-text)" }
         case "descartado":
-            return { label: "Descartado", bg: "var(--bg-card2)", color: "var(--text-muted)" }
+            return { label: "Descartado", bg: "var(--surface-sunken)", color: "var(--text-secondary)" }
         default:
-            return { label: "Pagado", bg: "var(--success-bg)", color: "var(--success-text)" }
+            return { label: "Pagado", bg: "var(--status-success-bg)", color: "var(--status-success-text)" }
     }
 }
 

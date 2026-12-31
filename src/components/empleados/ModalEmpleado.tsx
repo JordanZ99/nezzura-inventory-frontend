@@ -84,7 +84,7 @@ export default function ModalEmpleado({
             padding: 20,
         }}>
             <div className="fade-up" style={{
-                background: "var(--bg-card)",
+                background: "var(--surface-card)",
                 borderRadius: 20,
                 padding: "28px 24px 24px",
                 maxWidth: 500,
@@ -92,12 +92,12 @@ export default function ModalEmpleado({
                 maxHeight: "calc(100vh - 40px)",
                 overflowY: "auto",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-primary)",
+                border: "1px solid var(--border-default)",
             }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                     {esEdicion ? "Editar empleado" : "Nuevo empleado"}
                 </h3>
-                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.45 }}>
                     {esEdicion
                         ? "Actualiza el nombre, rol o si puede entrar. Los permisos de su rol aplican al instante en su siguiente petición."
                         : "Después de crearlo, genera un QR desde su tarjeta para vincular su teléfono con Face ID o huella."}
@@ -105,7 +105,7 @@ export default function ModalEmpleado({
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Nombre *
                         </label>
                         <input
@@ -122,7 +122,7 @@ export default function ModalEmpleado({
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 6 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 6 }}>
                             Rol del empleado *
                         </label>
                         {cargandoRoles ? (
@@ -143,16 +143,16 @@ export default function ModalEmpleado({
                                                 onClick={() => setRolId(r.id)}
                                                 style={{
                                                     padding: "10px 8px", borderRadius: 12, cursor: "pointer",
-                                                    border: activa ? "2px solid var(--primary-mid)" : "1px solid var(--border-primary)",
-                                                    background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
-                                                    color: "var(--text-main)",
+                                                    border: activa ? "2px solid var(--border-accent)" : "1px solid var(--border-default)",
+                                                    background: activa ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                                    color: "var(--text-primary)",
                                                     display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                                                 }}
                                             >
                                                 <Icon
                                                     name={r.es_propietario ? "ShieldCheck" : "UserRound"}
                                                     size={19}
-                                                    color={activa ? "var(--primary-dark)" : "var(--text-muted)"}
+                                                    color={activa ? "var(--text-brand)" : "var(--text-secondary)"}
                                                 />
                                                 <span style={{ fontWeight: 800, fontSize: "0.78rem", lineHeight: 1.2 }}>
                                                     {r.nombre}
@@ -166,7 +166,7 @@ export default function ModalEmpleado({
                                         )
                                     })}
                                 </div>
-                                <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+                                <p style={{ margin: "8px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", lineHeight: 1.45 }}>
                                     {rolElegido?.descripcion || "Describe los permisos de este rol en Empleados → Roles."}
                                 </p>
                             </>
@@ -174,10 +174,10 @@ export default function ModalEmpleado({
                     </div>
 
                     {esEdicion && (
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", borderRadius: 12, background: "var(--bg-card2)", border: "1px solid var(--border-light)" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", borderRadius: 12, background: "var(--surface-sunken)", border: "1px solid var(--border-subtle)" }}>
                             <div>
-                                <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "var(--text-main)" }}>Activo</p>
-                                <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                                <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)" }}>Activo</p>
+                                <p style={{ margin: 0, fontSize: "0.7rem", color: "var(--text-secondary)" }}>
                                     {activo ? "Puede iniciar sesión con su passkey en los teléfonos vinculados." : "No podrá iniciar sesión; sus sesiones abiertas se revocan."}
                                 </p>
                             </div>

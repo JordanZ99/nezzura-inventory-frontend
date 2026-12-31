@@ -29,10 +29,10 @@ export default function AltaMateriales({ inv, lista, disabled = false, onAgregar
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8 }}>
+            <label style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8 }}>
                 Añadir ingredientes (receta)
             </label>
-            <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0 }}>
+            <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0 }}>
                 Al vender 1 unidad de este compuesto se descuenta la cantidad indicada de cada material (se permiten fracciones: 0.5, 150, 0.25...).
             </p>
             <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -52,8 +52,8 @@ export default function AltaMateriales({ inv, lista, disabled = false, onAgregar
                                     type="button"
                                     onClick={() => { setSeleccionado(s.producto); setBuscador(s.producto) }}
                                     style={{
-                                        background: s.producto === seleccionado ? "var(--primary-mid)" : "var(--bg-card2)",
-                                        color: s.producto === seleccionado ? "#fff" : "var(--text-main)",
+                                        background: s.producto === seleccionado ? "var(--accent-fill)" : "var(--surface-sunken)",
+                                        color: s.producto === seleccionado ? "var(--text-on-brand)" : "var(--text-primary)",
                                         border: "none", borderRadius: 10, padding: "5px 10px",
                                         fontSize: "0.7rem", fontWeight: 700, cursor: "pointer",
                                         display: "flex", alignItems: "center", gap: 4,
@@ -78,8 +78,8 @@ export default function AltaMateriales({ inv, lista, disabled = false, onAgregar
                     onClick={agregar}
                     disabled={disabled || !puede}
                     style={{
-                        background: !disabled && puede ? "var(--primary-mid)" : "var(--bg-card2)",
-                        color: !disabled && puede ? "#fff" : "var(--text-muted)",
+                        background: !disabled && puede ? "var(--accent-fill)" : "var(--surface-sunken)",
+                        color: !disabled && puede ? "var(--text-on-brand)" : "var(--text-secondary)",
                         border: "none", borderRadius: 10, padding: "8px 14px",
                         fontWeight: 700, fontSize: "0.75rem", cursor: !disabled && puede ? "pointer" : "not-allowed",
                         display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
@@ -91,9 +91,9 @@ export default function AltaMateriales({ inv, lista, disabled = false, onAgregar
             {lista.length > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {lista.map((m, i) => (
-                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg-card2)", borderRadius: 10, padding: "6px 10px" }}>
-                            <span style={{ flex: 1, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>{m.material}</span>
-                            <span style={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--text-muted)" }}>×{m.cantidad}</span>
+                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--surface-sunken)", borderRadius: 10, padding: "6px 10px" }}>
+                            <span style={{ flex: 1, fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>{m.material}</span>
+                            <span style={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--text-secondary)" }}>×{m.cantidad}</span>
                             <button onClick={() => onQuitar(i)} title="Quitar" style={{ background: "none", border: "none", cursor: "pointer", color: "#e53935", padding: 4 }}>
                                 <Icon name="Trash" size={15} />
                             </button>

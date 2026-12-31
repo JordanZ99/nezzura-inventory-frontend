@@ -107,7 +107,7 @@ function TurnoPosContenido() {
                 <Modal open onClose={() => setDetalleAbierto(false)} labelledBy="pos-turno-titulo" maxWidth={640} sheet>
                     <div className="ui-modal-head">
                         <h2 id="pos-turno-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="HandCoins" size={18} color="var(--primary-mid)" /> Turno de caja
+                            <Icon name="HandCoins" size={18} color="var(--text-accent)" /> Turno de caja
                         </h2>
                         <button type="button" className="ui-modal-close" onClick={() => setDetalleAbierto(false)} aria-label="Cerrar">
                             <Icon name="X" size={18} />
@@ -120,7 +120,7 @@ function TurnoPosContenido() {
                             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                                     <span className="turno-estado is-abierto"><span className="pos-turno-dot" aria-hidden /> Turno abierto</span>
-                                    <span style={{ fontSize: "0.74rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                    <span style={{ fontSize: "0.74rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                         desde {fmtFechaHora(turnoAbierto.abierta_en, zona)}
                                     </span>
                                 </div>
@@ -153,7 +153,7 @@ function TurnoPosContenido() {
                                                     title="Editar fondo de caja" aria-label="Editar fondo de caja"
                                                     style={{ background: "none", border: "none", cursor: "pointer", padding: 2, display: "inline-flex" }}
                                                 >
-                                                    <Icon name="Pencil" size={12} color="var(--text-muted)" />
+                                                    <Icon name="Pencil" size={12} color="var(--text-secondary)" />
                                                 </button>
                                             </strong>
                                         )}
@@ -173,7 +173,7 @@ function TurnoPosContenido() {
                                 </div>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 4 }}>
-                                    <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
+                                    <p style={{ margin: 0, fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>
                                         Cerrar turno con arqueo
                                     </p>
                                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
@@ -195,7 +195,7 @@ function TurnoPosContenido() {
                         ) : (
                             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                                 <span className="turno-estado is-sin-turno"><span className="pos-turno-dot" aria-hidden /> Sin turno abierto</span>
-                                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     Abre un turno antes de empezar a vender para que el corte de caja registre el fondo y el efectivo esperado.
                                 </p>
                                 <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -218,13 +218,13 @@ function TurnoPosContenido() {
                         {/* Historial de cortes cerrados */}
                         {historial.length > 0 && (
                             <div>
-                                <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-muted)" }}>
+                                <p style={{ margin: "0 0 8px", fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-secondary)" }}>
                                     Cortes recientes
                                 </p>
-                                <div style={{ overflowX: "auto", border: "1px solid var(--border-light)", borderRadius: 12 }}>
+                                <div style={{ overflowX: "auto", border: "1px solid var(--border-subtle)", borderRadius: 12 }}>
                                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.76rem", minWidth: 560 }}>
                                         <thead>
-                                            <tr style={{ color: "var(--text-muted)", background: "var(--bg-card2)" }}>
+                                            <tr style={{ color: "var(--text-secondary)", background: "var(--surface-sunken)" }}>
                                                 {["Abierto", "Cerrado", "Fondo", "Esperado", "Contado", "Diferencia", "Notas", ""].map((h, i) => (
                                                     <th key={h || i} style={{ padding: "8px 10px", textAlign: "left", fontWeight: 700, fontSize: "0.62rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                                                 ))}
@@ -232,7 +232,7 @@ function TurnoPosContenido() {
                                         </thead>
                                         <tbody>
                                             {historial.slice(0, 8).map(t => (
-                                                <tr key={t.id} style={{ borderTop: "1px solid var(--border-light)" }}>
+                                                <tr key={t.id} style={{ borderTop: "1px solid var(--border-subtle)" }}>
                                                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{fmtFechaHora(t.abierta_en, zona)}</td>
                                                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{t.cerrada_en ? fmtFechaHora(t.cerrada_en, zona) : "—"}</td>
                                                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{fmtMoneda(Number(t.monto_apertura))}</td>
@@ -250,7 +250,7 @@ function TurnoPosContenido() {
                                                     ) : (
                                                         <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{fmtMoneda(Number(t.efectivo_contado ?? 0))}</td>
                                                     )}
-                                                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap", fontWeight: 800, color: (t.diferencia ?? 0) === 0 ? "var(--text-muted)" : (t.diferencia ?? 0) > 0 ? "var(--success-text)" : "var(--error-text)" }}>
+                                                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap", fontWeight: 800, color: (t.diferencia ?? 0) === 0 ? "var(--text-secondary)" : (t.diferencia ?? 0) > 0 ? "var(--status-success-text)" : "var(--status-error-text)" }}>
                                                         {(t.diferencia ?? 0) >= 0 ? "+" : ""}{fmtMoneda(t.diferencia ?? 0)}
                                                     </td>
                                                     {editandoTurnoId === t.id ? (
@@ -263,7 +263,7 @@ function TurnoPosContenido() {
                                                             />
                                                         </td>
                                                     ) : (
-                                                        <td style={{ padding: "7px 10px", color: "var(--text-muted)" }}>{t.notas || "—"}</td>
+                                                        <td style={{ padding: "7px 10px", color: "var(--text-secondary)" }}>{t.notas || "—"}</td>
                                                     )}
                                                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
                                                         {editandoTurnoId === t.id ? (

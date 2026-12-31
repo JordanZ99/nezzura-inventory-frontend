@@ -29,9 +29,9 @@ const inputStyle = {
     fontSize: "0.82rem",
     padding: "9px 11px",
     borderRadius: 10,
-    border: "1.5px solid var(--border-light)",
-    background: "var(--bg-card)",
-    color: "var(--text-main)",
+    border: "1.5px solid var(--border-subtle)",
+    background: "var(--surface-card)",
+    color: "var(--text-primary)",
     outline: "none",
     fontWeight: 600,
 } as const
@@ -230,7 +230,7 @@ export function TerminalesConfig() {
                             onClick={() => setMostrarAlta(true)}
                             style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
                         >
-                            <Icon name="Plus" size={16} color="var(--on-primary)" /> Agregar terminal
+                            <Icon name="Plus" size={16} color="var(--text-on-brand)" /> Agregar terminal
                         </button>
                     )}
                 </div>
@@ -242,7 +242,7 @@ export function TerminalesConfig() {
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         {terminales.map(t => (
-                            <div key={t.id} style={{ padding: "12px 14px", borderRadius: 12, border: "1px solid var(--border-light)", background: "var(--bg-card2)" }}>
+                            <div key={t.id} style={{ padding: "12px 14px", borderRadius: 12, border: "1px solid var(--border-subtle)", background: "var(--surface-sunken)" }}>
                                 {editandoId === t.id ? (
                                     <>
                                         <div className="ajustes-grid ajustes-grid--2" style={{ gap: 8 }}>
@@ -254,7 +254,7 @@ export function TerminalesConfig() {
                                         </div>
                                         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                                             <button type="button" onClick={() => void guardarEdicion(t.id)} disabled={ocupado} className="btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", padding: "7px 12px" }}>
-                                                <Icon name="Save" size={14} color="var(--on-primary)" /> Guardar
+                                                <Icon name="Save" size={14} color="var(--text-on-brand)" /> Guardar
                                             </button>
                                             <button type="button" onClick={() => setEditandoId(null)} className="btn-ghost" style={{ fontSize: "0.78rem", padding: "7px 12px" }}>
                                                 Cancelar
@@ -264,16 +264,16 @@ export function TerminalesConfig() {
                                 ) : (
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                                         <div style={{ minWidth: 0 }}>
-                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.88rem", color: t.activo ? "var(--text-main)" : "var(--text-muted)" }}>
+                                            <p style={{ margin: 0, fontWeight: 800, fontSize: "0.88rem", color: t.activo ? "var(--text-primary)" : "var(--text-secondary)" }}>
                                                 {t.nombre}{!t.activo && " (inactiva)"}
-                                                {t.banco && <span style={{ fontWeight: 600, color: "var(--text-muted)" }}> · {t.banco}</span>}
+                                                {t.banco && <span style={{ fontWeight: 600, color: "var(--text-secondary)" }}> · {t.banco}</span>}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                                            <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                                                 Débito {t.comision_debito_pct}% · Crédito {t.comision_credito_pct}%
                                                 {t.comision_fija > 0 && ` · +${fmtMoneda(t.comision_fija)} fija`}
                                             </p>
                                             {t.proveedor === "mercadopago" && t.proveedor_terminal_id ? (
-                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 700, color: "var(--primary-dark)", display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 700, color: "var(--text-brand)", display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
                                                     <Icon name="Link" size={13} />
                                                     Mercado Pago Point conectada
                                                     {t.predeterminada && (
@@ -283,7 +283,7 @@ export function TerminalesConfig() {
                                                     )}
                                                 </p>
                                             ) : (
-                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                                                <p style={{ margin: "5px 0 0", fontSize: "0.74rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                                     Solo para calcular comisión. Conéctala si quieres mandar el monto a la terminal.
                                                 </p>
                                             )}
@@ -297,7 +297,7 @@ export function TerminalesConfig() {
                                                         title={t.predeterminada ? "Dejar de usar por defecto" : "Usar por defecto al cobrar con tarjeta"}
                                                         aria-pressed={Boolean(t.predeterminada)}
                                                         aria-label={t.predeterminada ? `Quitar ${t.nombre} como terminal por defecto` : `Usar ${t.nombre} por defecto`}
-                                                        style={{ background: "none", border: "none", cursor: "pointer", padding: 8, borderRadius: 8, color: t.predeterminada ? "var(--primary-dark)" : "var(--text-muted)" }}
+                                                        style={{ background: "none", border: "none", cursor: "pointer", padding: 8, borderRadius: 8, color: t.predeterminada ? "var(--text-brand)" : "var(--text-secondary)" }}
                                                     >
                                                         <Icon name="Star" size={16} />
                                                     </button>
@@ -325,7 +325,7 @@ export function TerminalesConfig() {
                                                     onClick={() => setConectarTarget(t)}
                                                     style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem", padding: "7px 10px" }}
                                                 >
-                                                    <Icon name="Link" size={13} color="var(--on-primary)" />
+                                                    <Icon name="Link" size={13} color="var(--text-on-brand)" />
                                                     Conectar Mercado Pago
                                                 </button>
                                             )}
@@ -336,7 +336,7 @@ export function TerminalesConfig() {
                                                 aria-label={`Editar terminal ${t.nombre}`}
                                                 style={{ background: "none", border: "none", cursor: "pointer", padding: 8, borderRadius: 8 }}
                                             >
-                                                <Icon name="Pencil" size={16} color="var(--primary-dark)" />
+                                                <Icon name="Pencil" size={16} color="var(--text-brand)" />
                                             </button>
                                             <button
                                                 type="button"
@@ -345,7 +345,7 @@ export function TerminalesConfig() {
                                                 aria-label={`Eliminar terminal ${t.nombre}`}
                                                 style={{ background: "none", border: "none", cursor: "pointer", padding: 8, borderRadius: 8 }}
                                             >
-                                                <Icon name="Trash2" size={16} color="var(--error-text)" />
+                                                <Icon name="Trash2" size={16} color="var(--status-error-text)" />
                                             </button>
                                         </div>
                                     </div>
@@ -387,7 +387,7 @@ export function TerminalesConfig() {
                                         className="btn-primary"
                                         style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "8px 12px", fontSize: "0.78rem" }}
                                     >
-                                        <Icon name="Plus" size={14} color="var(--on-primary)" /> Agregar
+                                        <Icon name="Plus" size={14} color="var(--text-on-brand)" /> Agregar
                                     </button>
                                 </div>
                             ))}
@@ -397,7 +397,7 @@ export function TerminalesConfig() {
                         </p>
                     </div>
 
-                    <div style={{ borderTop: "1px solid var(--border-light)", paddingTop: 16 }}>
+                    <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 16 }}>
                         <p className="ajustes-etiqueta" style={{ marginBottom: 8 }}>O agregar manualmente (con IVA incluido)</p>
                         <div className="ajustes-grid ajustes-grid--2" style={{ gap: 10 }}>
                             <label className="ajustes-campo">
@@ -428,7 +428,7 @@ export function TerminalesConfig() {
                             className="btn-primary"
                             style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 12 }}
                         >
-                            <Icon name="Plus" size={15} color="var(--on-primary)" /> Agregar terminal
+                            <Icon name="Plus" size={15} color="var(--text-on-brand)" /> Agregar terminal
                         </button>
                     </div>
                 </div>
@@ -437,12 +437,12 @@ export function TerminalesConfig() {
             {eliminarTarget && (
                 <ModalConfirmacion
                     icon="Trash2"
-                    iconBg="var(--error-bg)"
-                    iconColor="var(--error-text)"
+                    iconBg="var(--status-error-bg)"
+                    iconColor="var(--status-error-text)"
                     titulo={`¿Eliminar la terminal "${eliminarTarget.nombre}"?`}
                     mensaje="Los tickets ya cobrados conservan su historial, pero dejarás de poder elegir esta terminal en el POS."
                     btnConfirmar="Eliminar terminal"
-                    btnColor="var(--error-main)"
+                    btnColor="var(--status-error-main)"
                     onCancelar={() => setEliminarTarget(null)}
                     onConfirmar={() => void confirmarEliminar()}
                 />

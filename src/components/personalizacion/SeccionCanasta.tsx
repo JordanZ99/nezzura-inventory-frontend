@@ -26,11 +26,11 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
             {/* Activar canasta */}
             <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
             }}>
                 <div>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Activar canasta</span>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Activar canasta</span>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                         Tus clientes guardan productos en una canasta (se guarda en SU navegador, por {nombreMin}) y te los piden por chat.
                     </p>
                     {renderGuardado("canasta_activada")}
@@ -47,12 +47,12 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
 
             {/* Destino del checkout */}
             <div style={{
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
                 opacity: catalogoConfig?.canasta_activada ? 1 : 0.5,
                 pointerEvents: catalogoConfig?.canasta_activada ? "auto" : "none",
             }}>
-                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>¿A dónde quieren pedirte?</span>
-                <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>¿A dónde quieren pedirte?</span>
+                <p style={{ margin: "2px 0 10px", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     WhatsApp abre el chat con el pedido ya escrito. Instagram abre tu mensaje directo y copia el pedido al portapapeles (Instagram no permite pre-llenar el mensaje).
                 </p>
                 {renderGuardado("canasta_destino")}
@@ -72,9 +72,9 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
                                     style={{
                                         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                                         width: "100%", padding: "10px 14px",
-                                        background: activo ? "var(--primary-mid)" : "var(--bg-card)",
-                                        color: activo ? "#fff" : "var(--text-main)",
-                                        border: "1px solid var(--border-primary)",
+                                        background: activo ? "var(--accent-fill)" : "var(--surface-card)",
+                                        color: activo ? "var(--text-on-brand)" : "var(--text-primary)",
+                                        border: "1px solid var(--border-default)",
                                         borderRadius: 12,
                                         fontSize: "0.8rem", fontWeight: 700,
                                         cursor: "pointer", transition: "all 0.15s",
@@ -97,15 +97,15 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
             {/* Mensaje de apertura del pedido (mig 084): texto libre que abre el
                 mensaje que el cliente envía. Con debounce (es texto). */}
             <div style={{
-                padding: "14px 16px", background: "var(--bg-card2)", borderRadius: 12,
+                padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
                 opacity: catalogoConfig?.canasta_activada ? 1 : 0.5,
                 pointerEvents: catalogoConfig?.canasta_activada ? "auto" : "none",
             }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-main)" }}>Mensaje del pedido</span>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Mensaje del pedido</span>
                     {renderGuardado("canasta_mensaje")}
                 </div>
-                <p style={{ margin: "2px 0 8px", fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <p style={{ margin: "2px 0 8px", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     Así empieza el mensaje con el que tus clientes te piden. Los productos, el total y su nota se agregan solos después.
                 </p>
                 <textarea
@@ -121,12 +121,12 @@ export function SeccionCanasta({ catalogoConfig, setCatalogoConfig, autoguardar,
                     style={{
                         width: "100%", boxSizing: "border-box",
                         padding: "10px 12px",
-                        border: "1px solid var(--border-primary)", borderRadius: 10,
-                        background: "var(--bg-card)", color: "var(--text-main)",
+                        border: "1px solid var(--border-default)", borderRadius: 10,
+                        background: "var(--surface-card)", color: "var(--text-primary)",
                         fontFamily: "inherit", fontSize: "0.8rem", resize: "none", outline: "none",
                     }}
                 />
-                <p style={{ margin: "6px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                <p style={{ margin: "6px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
                     Vacío = saludo por defecto: <b>¡Hola {catalogoConfig?.titulo || "…"}! Quiero hacer un pedido:</b>
                 </p>
             </div>

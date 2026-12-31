@@ -11,7 +11,7 @@ import { GestionEmpleados } from "@/components/empleados/GestionEmpleados"
 
 export default function EmpleadosPage() {
     return (
-        <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
+        <div style={{ minHeight: "100vh", background: "var(--surface-page)" }}>
             <PageHeader
                 gradiente="var(--gradient-1)"
                 agColor="var(--ag-color-1)"

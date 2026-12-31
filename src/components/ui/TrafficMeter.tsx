@@ -27,7 +27,7 @@ function fmtEntero(n: number): string {
 function colorPorPorcentaje(pct: number, excedido: boolean): string {
     if (excedido || pct >= 95) return "#e53935"
     if (pct >= 80) return "#fb8c00"
-    return "var(--primary-mid)"
+    return "var(--text-accent)"
 }
 
 function etiquetaEstado(pct: number, excedido: boolean): string {

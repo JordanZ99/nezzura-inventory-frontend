@@ -85,8 +85,8 @@ export default function RestablecerPage() {
             <CargandoPantalla
                 mensaje="Verificando tu enlace…"
                 detalle="Esto toma solo un momento."
-                fondo="var(--gradient-bg-login, var(--bg-app))"
-                colorTexto="var(--text-main)"
+                fondo="var(--gradient-bg-login, var(--surface-page))"
+                colorTexto="var(--text-primary)"
             />
         )
     }
@@ -160,8 +160,8 @@ export default function RestablecerPage() {
                                 onChange={e => setNueva(e.target.value)}
                                 placeholder="Mínimo 6 caracteres"
                                 style={EST_INPUT}
-                                onFocus={e => (e.target.style.borderColor = "var(--primary-mid)")}
-                                onBlur={e => (e.target.style.borderColor = "var(--border-primary)")}
+                                onFocus={e => (e.target.style.borderColor = "var(--focus-ring)")}
+                                onBlur={e => (e.target.style.borderColor = "var(--border-default)")}
                             />
                             <button
                                 type="button"
@@ -172,7 +172,7 @@ export default function RestablecerPage() {
                                     background: "none", border: "none", cursor: "pointer", padding: 0,
                                 }}
                             >
-                                <Icon name={mostrar ? "EyeOff" : "Eye"} size={16} color="var(--text-muted)" />
+                                <Icon name={mostrar ? "EyeOff" : "Eye"} size={16} color="var(--text-secondary)" />
                             </button>
                         </div>
                     </div>
@@ -188,8 +188,8 @@ export default function RestablecerPage() {
                             onChange={e => setConfirmar(e.target.value)}
                             placeholder="Repite la contraseña"
                             style={EST_INPUT}
-                            onFocus={e => (e.target.style.borderColor = "var(--primary-mid)")}
-                            onBlur={e => (e.target.style.borderColor = "var(--border-primary)")}
+                            onFocus={e => (e.target.style.borderColor = "var(--focus-ring)")}
+                            onBlur={e => (e.target.style.borderColor = "var(--border-default)")}
                         />
                     </div>
 
@@ -213,8 +213,8 @@ export default function RestablecerPage() {
                         type="submit"
                         disabled={guardando}
                         style={{
-                            background: guardando ? "var(--border-primary)" : "var(--primary-mid)",
-                            color: "#fff",
+                            background: guardando ? "var(--border-default)" : "var(--accent-fill)",
+                            color: "var(--text-on-brand)",
                             border: "none",
                             borderRadius: 12,
                             padding: "13px 20px",
@@ -231,8 +231,8 @@ export default function RestablecerPage() {
                     </button>
                 </form>
 
-                <p style={{ textAlign: "center", marginTop: 18, fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                    <Link href="/login" style={{ color: "var(--primary-mid)", fontWeight: 700 }}>
+                <p style={{ textAlign: "center", marginTop: 18, fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 500 }}>
+                    <Link href="/login" style={{ color: "var(--text-accent)", fontWeight: 700 }}>
                         Volver al login
                     </Link>
                 </p>
@@ -244,7 +244,7 @@ export default function RestablecerPage() {
 // ── Estilos compartidos (misma orgía visual del login, en claro) ──
 const EST_PANTALLA: React.CSSProperties = {
     minHeight: "100vh",
-    background: "var(--gradient-bg-login, var(--bg-app))",
+    background: "var(--gradient-bg-login, var(--surface-page))",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -253,8 +253,8 @@ const EST_PANTALLA: React.CSSProperties = {
 const EST_CARD: React.CSSProperties = {
     width: "100%",
     maxWidth: 420,
-    background: "var(--bg-card)",
-    border: "1px solid var(--border-primary)",
+    background: "var(--surface-card)",
+    border: "1px solid var(--border-default)",
     borderRadius: 20,
     padding: "36px 32px",
     boxShadow: "0 20px 50px rgba(0,0,0,0.12)",
@@ -264,35 +264,35 @@ const EST_CIRCULO: React.CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    background: "var(--gradient-1, var(--primary-mid))",
+    background: "var(--gradient-1, var(--accent-fill))",
     borderRadius: "50%",
     width: 56, height: 56,
     marginBottom: 14,
 }
 const EST_TITULO: React.CSSProperties = {
-    margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)", letterSpacing: -0.3,
+    margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: -0.3,
 }
 const EST_SUBTITULO: React.CSSProperties = {
-    margin: "8px 0 0", fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 500, lineHeight: 1.55,
+    margin: "8px 0 0", fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 500, lineHeight: 1.55,
 }
 const EST_CAMPO: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 6 }
 const EST_ETIQUETA: React.CSSProperties = {
-    fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.8,
+    fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.8,
 }
 const EST_INPUT: React.CSSProperties = {
     width: "100%",
-    background: "var(--bg-card2)",
-    border: "1.5px solid var(--border-primary)",
+    background: "var(--surface-sunken)",
+    border: "1.5px solid var(--border-default)",
     borderRadius: 12,
     padding: "11px 14px",
     fontSize: "0.9rem",
-    color: "var(--text-main)",
+    color: "var(--text-primary)",
     outline: "none",
     transition: "border-color 0.2s, box-shadow 0.2s",
 }
 const EST_BOTON_LINK: React.CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: 8,
     padding: "11px 22px", borderRadius: 12,
-    background: "var(--primary-mid)", color: "#fff",
+    background: "var(--accent-fill)", color: "var(--text-on-brand)",
     fontWeight: 800, fontSize: "0.9rem", textDecoration: "none",
 }

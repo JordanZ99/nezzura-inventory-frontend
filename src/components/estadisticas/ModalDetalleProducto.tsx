@@ -47,14 +47,14 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                 className="fade-up"
                 onClick={e => e.stopPropagation()}
                 style={{
-                    background: "var(--bg-card)",
+                    background: "var(--surface-card)",
                     borderRadius: 20,
                     maxWidth: 500,
                     width: "100%",
                     maxHeight: "90vh",
                     overflowY: "auto",
                     boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                    border: "1px solid var(--border-primary)",
+                    border: "1px solid var(--border-default)",
                 }}
             >
                 {/* Header con foto */}
@@ -128,7 +128,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                             )}
                         </>
                     ) : (
-                        <Icon name="Package" size={64} color="var(--text-muted)" />
+                        <Icon name="Package" size={64} color="var(--text-secondary)" />
                     )}
                     <button
                         type="button"
@@ -186,7 +186,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                 <div style={{ padding: "20px 24px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
                     {/* Nombre y categorías */}
                     <div>
-                        <h2 style={{ margin: "0 0 4px", fontSize: "1.2rem", fontWeight: 800, color: "var(--text-main)" }}>
+                        <h2 style={{ margin: "0 0 4px", fontSize: "1.2rem", fontWeight: 800, color: "var(--text-primary)" }}>
                             {prod.producto}
                         </h2>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
@@ -202,30 +202,30 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                     </div>
 
                     {prod.descripcion && (
-                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--primary-dark)", lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-brand)", lineHeight: 1.5 }}>
                             {prod.descripcion}
                         </p>
                     )}
 
                     {/* Métricas principales */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(costoProm)}</p>
+                        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Costo promedio</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-primary)" }}>{fmtMoneda(costoProm)}</p>
                         </div>
-                        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-main)" }}>{fmtMoneda(precioVenta)}</p>
+                        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Precio venta</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: "var(--text-primary)" }}>{fmtMoneda(precioVenta)}</p>
                         </div>
                         {controlarInventario && (
-                            <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                                <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
-                                <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "var(--error-text)" : "var(--text-main)" }}>{prod.stock_total}</p>
+                            <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                                <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Stock Actual</p>
+                                <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: prod.stock_total <= 0 ? "var(--status-error-text)" : "var(--text-primary)" }}>{prod.stock_total}</p>
                             </div>
                         )}
-                        <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: margen > 0 ? "var(--success-text)" : "var(--error-text)" }}>{margen.toFixed(1)}%</p>
+                        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                            <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Margen</p>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1.2rem", color: margen > 0 ? "var(--status-success-text)" : "var(--status-error-text)" }}>{margen.toFixed(1)}%</p>
                         </div>
                     </div>
 
@@ -234,55 +234,55 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
                             {prod.codigo_interno && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código interno</p>
-                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.codigo_interno}</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Código interno</p>
+                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>{prod.codigo_interno}</p>
                                 </div>
                             )}
                             {prod.codigo_barras && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Código barras</p>
-                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.codigo_barras}</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Código barras</p>
+                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>{prod.codigo_barras}</p>
                                 </div>
                             )}
                             {prod.ubicacion && (
                                 <div>
-                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ubicación</p>
-                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-main)" }}>{prod.ubicacion}</p>
+                                    <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Ubicación</p>
+                                    <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>{prod.ubicacion}</p>
                                 </div>
                             )}
                         </div>
                     )}
 
                     {/* Separador */}
-                    <div style={{ height: 1, background: "var(--border-light)", margin: "4px 0" }} />
+                    <div style={{ height: 1, background: "var(--border-subtle)", margin: "4px 0" }} />
 
                     {/* Estadísticas de ventas */}
                     <div>
-                        <h3 style={{ margin: "0 0 12px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 6 }}>
-                            <Icon name="TrendingUp" size={18} color="var(--primary-mid)" />
+                        <h3 style={{ margin: "0 0 12px", fontSize: "0.85rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6 }}>
+                            <Icon name="TrendingUp" size={18} color="var(--text-accent)" />
                             Rendimiento de Ventas
                         </h3>
                         {stats.totalVentas > 0 ? (
                             <>
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
-                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, border: "1px solid var(--border-light)" }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Unidades vendidas</p>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>{stats.totalUnidades}</p>
+                                    <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, border: "1px solid var(--border-subtle)" }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Unidades vendidas</p>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-primary)" }}>{stats.totalUnidades}</p>
                                     </div>
-                                    <div style={{ padding: "12px 16px", background: "var(--bg-card2)", borderRadius: 12, border: "1px solid var(--border-light)" }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Total vendido</p>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-main)" }}>{fmtMoneda(stats.totalVendido)}</p>
+                                    <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, border: "1px solid var(--border-subtle)" }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Total vendido</p>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "var(--text-primary)" }}>{fmtMoneda(stats.totalVendido)}</p>
                                     </div>
-                                    <div style={{ padding: "12px 16px", background: stats.totalGanancia >= 0 ? "var(--success-bg)" : "var(--error-bg)", borderRadius: 12, border: `1px solid ${stats.totalGanancia >= 0 ? "var(--success-main)" : "var(--error-main)"}` }}>
-                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Ganancia total</p>
-                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: stats.totalGanancia >= 0 ? "var(--success-text)" : "var(--error-text)" }}>{fmtMoneda(stats.totalGanancia)}</p>
+                                    <div style={{ padding: "12px 16px", background: stats.totalGanancia >= 0 ? "var(--status-success-bg)" : "var(--status-error-bg)", borderRadius: 12, border: `1px solid ${stats.totalGanancia >= 0 ? "var(--status-success-main)" : "var(--status-error-main)"}` }}>
+                                        <p style={{ margin: "0 0 2px", fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 700, textTransform: "uppercase" }}>Ganancia total</p>
+                                        <p style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: stats.totalGanancia >= 0 ? "var(--status-success-text)" : "var(--status-error-text)" }}>{fmtMoneda(stats.totalGanancia)}</p>
                                     </div>
                                 </div>
                                 {/* Tabla de ventas del producto */}
                                 <div style={{ overflowX: "auto" }}>
                                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
                                         <thead>
-                                            <tr style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border-primary)" }}>
+                                            <tr style={{ color: "var(--text-secondary)", borderBottom: "1px solid var(--border-default)" }}>
                                                 {["Ticket", "Fecha", "Cant.", "Costo", "Total", "Ganancia"].map(h => (
                                                     <th key={h} style={{ padding: "8px 10px", textAlign: "left", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                                                 ))}
@@ -293,14 +293,14 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                                 .filter(v => v.producto === prod.producto && v.estado !== "Inactivo")
                                                 .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
                                                 .map(v => (
-                                                    <tr key={v.n_ticket} style={{ borderBottom: "1px solid var(--border-light)" }}
-                                                        onMouseEnter={e => e.currentTarget.style.background = "var(--bg-card2)"}
+                                                    <tr key={v.n_ticket} style={{ borderBottom: "1px solid var(--border-subtle)" }}
+                                                        onMouseEnter={e => e.currentTarget.style.background = "var(--surface-sunken)"}
                                                         onMouseLeave={e => e.currentTarget.style.background = ""}>
                                                         <td style={{ padding: "6px 10px", fontWeight: 600 }}>#{v.n_ticket || v.id}</td>
-                                                        <td style={{ padding: "6px 10px", color: "var(--text-muted)" }}>{fmtFecha(v.fecha, zona)}</td>
+                                                        <td style={{ padding: "6px 10px", color: "var(--text-secondary)" }}>{fmtFecha(v.fecha, zona)}</td>
                                                         <td style={{ padding: "6px 10px" }}>{v.cantidad}</td>
                                                         <td style={{ padding: "6px 10px", fontWeight: 600 }}>{fmtMoneda(v.costo_unitario || 0)}</td>
-                                                        <td style={{ padding: "6px 10px", fontWeight: 700, color: "var(--primary-dark)" }}>{fmtMoneda(v.total_venta || 0)}</td>
+                                                        <td style={{ padding: "6px 10px", fontWeight: 700, color: "var(--text-brand)" }}>{fmtMoneda(v.total_venta || 0)}</td>
                                                         <td style={{ padding: "6px 10px" }}><Pill color={v.ganancia_bruta >= 0 ? "green" : "red"}>{fmtMoneda(v.ganancia_bruta || 0)}</Pill></td>
                                                     </tr>
                                                 ))}
@@ -309,9 +309,9 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                                 </div>
                             </>
                         ) : (
-                            <div style={{ textAlign: "center", padding: "24px 16px", background: "var(--bg-card2)", borderRadius: 12 }}>
-                                <Icon name="ShoppingBag" size={32} color="var(--text-muted)" />
-                                <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <div style={{ textAlign: "center", padding: "24px 16px", background: "var(--surface-sunken)", borderRadius: 12 }}>
+                                <Icon name="ShoppingBag" size={32} color="var(--text-secondary)" />
+                                <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     Este producto no tiene ventas registradas en el período seleccionado.
                                 </p>
                             </div>

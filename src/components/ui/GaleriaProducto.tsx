@@ -76,9 +76,9 @@ function SortablePhoto({ id, foto, index, disabled, onDelete, aspectRatio = 1 }:
         position: "relative",
         borderRadius: 12,
         overflow: "hidden",
-        background: "var(--bg-card2)",
+        background: "var(--surface-sunken)",
         aspectRatio: aspectRatio,
-        border: index === 0 ? "2px solid #f59e0b" : "2px solid var(--border-light)",
+        border: index === 0 ? "2px solid #f59e0b" : "2px solid var(--border-subtle)",
         cursor: disabled ? "not-allowed" : "grab",
         // ⚠️ CRÍTICO: touch-action: none es OBLIGATORIO para que PointerSensor
         // funcione en dispositivos táctiles. Sin esto, el navegador intercepta
@@ -121,8 +121,8 @@ function SortablePhoto({ id, foto, index, disabled, onDelete, aspectRatio = 1 }:
                 position: "absolute",
                 top: 6,
                 left: 6,
-                background: index === 0 ? "#f59e0b" : "var(--primary-mid)",
-                color: "#fff",
+                background: index === 0 ? "#f59e0b" : "var(--accent-fill)",
+                color: "var(--text-on-brand)",
                 fontSize: "0.6rem",
                 fontWeight: 800,
                 padding: "2px 7px",
@@ -483,7 +483,7 @@ export default function GaleriaProducto({
                 borderRadius: 14,
                 transition: "box-shadow 0.2s",
                 // Aro de luz sobre la galería mientras una imagen vuela encima
-                boxShadow: arrastrando ? "0 0 0 3px var(--primary-mid)" : undefined,
+                boxShadow: arrastrando ? "0 0 0 3px var(--focus-ring)" : undefined,
             }}
         >
             {/* ── Iluminación de la pantalla cuando se arrastra una imagen ──
@@ -491,18 +491,18 @@ export default function GaleriaProducto({
                 aquí pega la foto, sin alargar la interfaz con instrucciones. */}
             {arrastrando && (
                 <>
-                    <div style={{ position: "fixed", inset: 0, background: "var(--primary-mid)", opacity: 0.08, zIndex: 9998, pointerEvents: "none" }} />
+                    <div style={{ position: "fixed", inset: 0, background: "var(--accent-fill)", opacity: 0.08, zIndex: 9998, pointerEvents: "none" }} />
                     <div style={{
                         position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
                         zIndex: 9999, pointerEvents: "none",
                         display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                         padding: "22px 34px", borderRadius: 16,
-                        background: "color-mix(in srgb, var(--bg-card2) 88%, transparent)",
-                        border: "2px dashed var(--primary-mid)",
+                        background: "color-mix(in srgb, var(--surface-sunken) 88%, transparent)",
+                        border: "2px dashed var(--border-accent)",
                         backdropFilter: "blur(6px)", boxShadow: "0 10px 40px rgba(0,0,0,0.35)",
                     }}>
-                        <Icon name="ImagePlus" size={34} color="var(--primary-mid)" />
-                        <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "var(--primary-mid)" }}>
+                        <Icon name="ImagePlus" size={34} color="var(--text-accent)" />
+                        <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "var(--text-accent)" }}>
                             Suelta la imagen aquí
                         </span>
                     </div>
@@ -510,7 +510,7 @@ export default function GaleriaProducto({
             )}
             {/* Label */}
             <label style={{
-                fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)",
+                fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)",
                 textTransform: "uppercase", letterSpacing: 0.8
             }}>
                 {label}
@@ -545,7 +545,7 @@ export default function GaleriaProducto({
 
             {/* ── Contador + Botón Reordenar ── */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: 0, fontWeight: 600 }}>
+                <p style={{ fontSize: "0.68rem", color: "var(--text-secondary)", margin: 0, fontWeight: 600 }}>
                     Fotos {fotos.length}/{maxFotos}
                     {fotos.length === 0 && " — La primera que subas será la foto principal"}
                 </p>
@@ -557,17 +557,17 @@ export default function GaleriaProducto({
                         style={{
                             display: "flex", alignItems: "center", gap: 4,
                             padding: "3px 10px", borderRadius: 8,
-                            border: "1px solid var(--border-primary)",
-                            background: "var(--bg-card2)",
-                            color: "var(--primary-mid)",
+                            border: "1px solid var(--border-default)",
+                            background: "var(--surface-sunken)",
+                            color: "var(--text-accent)",
                             fontWeight: 700, fontSize: "0.65rem",
                             cursor: disabled ? "not-allowed" : "pointer",
                             transition: "all 0.15s",
                         }}
-                        onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = "var(--border-light)"; e.currentTarget.style.borderColor = "var(--primary-mid)" } }}
-                        onMouseLeave={e => { e.currentTarget.style.background = "var(--bg-card2)"; e.currentTarget.style.borderColor = "var(--border-primary)" }}
+                        onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = "var(--border-subtle)"; e.currentTarget.style.borderColor = "var(--border-accent)" } }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "var(--surface-sunken)"; e.currentTarget.style.borderColor = "var(--border-default)" }}
                     >
-                        <Icon name="ArrowUpDown" size={14} color="var(--primary-mid)" />
+                        <Icon name="ArrowUpDown" size={14} color="var(--text-accent)" />
                         Reordenar
                     </button>
                 )}
@@ -578,14 +578,14 @@ export default function GaleriaProducto({
                             display: "flex", alignItems: "center", gap: 4,
                             padding: "3px 10px", borderRadius: 8,
                             border: "none",
-                            background: "var(--primary-mid)",
-                            color: "#fff",
+                            background: "var(--accent-fill)",
+                            color: "var(--text-on-brand)",
                             fontWeight: 700, fontSize: "0.65rem",
                             cursor: "pointer",
                             transition: "all 0.15s",
                         }}
                     >
-                        <Icon name="Check" size={14} color="#fff" />
+                        <Icon name="Check" size={14} color="var(--text-on-brand)" />
                         Hecho
                     </button>
                 )}
@@ -594,7 +594,7 @@ export default function GaleriaProducto({
             {/* ── MODO REORDENAR: Grid DnD ── */}
             {modoReordenar && fotos.length >= 2 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    <p style={{ fontSize: "0.65rem", color: "var(--text-muted)", margin: 0, fontWeight: 600 }}>
+                    <p style={{ fontSize: "0.65rem", color: "var(--text-secondary)", margin: 0, fontWeight: 600 }}>
                         Arrastra las fotos para reordenarlas. La primera será la principal.
                     </p>
                     <DndContext
@@ -641,8 +641,8 @@ export default function GaleriaProducto({
                         title="Foto anterior"
                         style={{
                             flexShrink: 0, width: 32, height: 32, borderRadius: 10,
-                            border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                            color: carouselIndex === 0 ? "var(--text-muted)" : "var(--primary-mid)",
+                            border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                            color: carouselIndex === 0 ? "var(--text-secondary)" : "var(--text-accent)",
                             cursor: carouselIndex === 0 ? "not-allowed" : "pointer",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             transition: "all 0.15s", opacity: disabled ? 0.5 : 1,
@@ -658,21 +658,21 @@ export default function GaleriaProducto({
                             title="Haz clic para añadir una foto"
                             style={{
                                 flex: 1, position: "relative", borderRadius: 12,
-                                background: "var(--bg-card2)", aspectRatio: aspectRatio,
-                                border: "2px dashed var(--primary-mid)",
+                                background: "var(--surface-sunken)", aspectRatio: aspectRatio,
+                                border: "2px dashed var(--border-accent)",
                                 cursor: disabled ? "not-allowed" : "pointer",
                                 display: "flex", flexDirection: "column",
                                 alignItems: "center", justifyContent: "center", gap: 10,
                                 transition: "border-color 0.2s, background 0.2s",
                             }}
-                            onMouseEnter={e => { if (!disabled) { e.currentTarget.style.borderColor = "var(--primary-dark)"; e.currentTarget.style.background = "var(--border-light)" } }}
-                            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--primary-mid)"; e.currentTarget.style.background = "var(--bg-card2)" }}
+                            onMouseEnter={e => { if (!disabled) { e.currentTarget.style.borderColor = "var(--border-accent)"; e.currentTarget.style.background = "var(--border-subtle)" } }}
+                            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-accent)"; e.currentTarget.style.background = "var(--surface-sunken)" }}
                         >
-                            <Icon name="ImagePlus" size={36} color="var(--primary-mid)" />
-                            <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--primary-mid)" }}>
+                            <Icon name="ImagePlus" size={36} color="var(--text-accent)" />
+                            <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-accent)" }}>
                                 Añade una foto
                             </span>
-                            <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                            <span style={{ fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                 Foto {carouselIndex + 1} de {maxFotos}
                             </span>
                         </div>
@@ -682,13 +682,13 @@ export default function GaleriaProducto({
                             title="Haz clic para cambiar esta foto"
                         style={{
                             flex: 1, position: "relative", borderRadius: 12, overflow: "hidden",
-                            background: "var(--bg-card2)", aspectRatio: aspectRatio,
-                            border: "2px solid var(--border-light)",
+                            background: "var(--surface-sunken)", aspectRatio: aspectRatio,
+                            border: "2px solid var(--border-subtle)",
                             cursor: disabled ? "not-allowed" : "pointer",
                             transition: "border-color 0.2s",
                         }}
-                        onMouseEnter={e => { if (!disabled) e.currentTarget.style.borderColor = "var(--primary-mid)" }}
-                        onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-light)" }}
+                        onMouseEnter={e => { if (!disabled) e.currentTarget.style.borderColor = "var(--border-accent)" }}
+                        onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-subtle)" }}
                     >
                         <img
                             src={fotoActual?.url}
@@ -738,13 +738,13 @@ export default function GaleriaProducto({
                         {/* Badge de orden (principal = estrella, resto = número) */}
                         <span style={{
                             position: "absolute", top: 8, left: 8,
-                            background: carouselIndex === 0 ? "#f59e0b" : "var(--primary-mid)",
-                            color: "#fff", fontSize: "0.65rem", fontWeight: 800,
+                            background: carouselIndex === 0 ? "#f59e0b" : "var(--accent-fill)",
+                            color: "var(--text-on-brand)", fontSize: "0.65rem", fontWeight: 800,
                             padding: "2px 8px", borderRadius: 10,
                             display: "flex", alignItems: "center", gap: 3,
                         }}>
                             {carouselIndex === 0
-                                ? <><Icon name="Star" size={10} color="#fff" /> Principal</>
+                                ? <><Icon name="Star" size={10} color="var(--text-on-brand)" /> Principal</>
                                 : <>#{carouselIndex + 1}</>
                             }
                         </span>
@@ -758,8 +758,8 @@ export default function GaleriaProducto({
                         title="Foto siguiente"
                         style={{
                             flexShrink: 0, width: 32, height: 32, borderRadius: 10,
-                            border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                            color: carouselIndex >= indiceMaximo ? "var(--text-muted)" : "var(--primary-mid)",
+                            border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                            color: carouselIndex >= indiceMaximo ? "var(--text-secondary)" : "var(--text-accent)",
                             cursor: carouselIndex >= indiceMaximo ? "not-allowed" : "pointer",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             transition: "all 0.15s", opacity: disabled ? 0.5 : 1,
@@ -780,7 +780,7 @@ export default function GaleriaProducto({
                             style={{
                                 width: carouselIndex === i ? 18 : 7, height: 7, borderRadius: 4,
                                 border: "none", cursor: "pointer",
-                                background: carouselIndex === i ? "var(--primary-mid)" : "var(--border-light)",
+                                background: carouselIndex === i ? "var(--accent-fill)" : "var(--border-subtle)",
                                 transition: "all 0.2s",
                             }}
                         />
@@ -792,7 +792,7 @@ export default function GaleriaProducto({
                             style={{
                                 width: carouselIndex === fotos.length ? 18 : 7, height: 7, borderRadius: 4,
                                 border: "none", cursor: "pointer",
-                                background: carouselIndex === fotos.length ? "var(--primary-mid)" : "var(--border-light)",
+                                background: carouselIndex === fotos.length ? "var(--accent-fill)" : "var(--border-subtle)",
                                 transition: "all 0.2s",
                             }}
                         />
@@ -807,28 +807,28 @@ export default function GaleriaProducto({
                         style={{
                             flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
                             gap: 8, padding: "10px 16px", borderRadius: 12,
-                            border: "1.5px dashed var(--primary-mid)",
-                            background: "transparent", color: "var(--primary-mid)",
+                            border: "1.5px dashed var(--border-accent)",
+                            background: "transparent", color: "var(--text-accent)",
                             fontWeight: 700, fontSize: "0.8rem",
                             cursor: disabled ? "not-allowed" : "pointer",
                             transition: "all 0.15s", opacity: disabled ? 0.5 : 1,
                         }}
                     >
-                        <Icon name="FolderOpen" size={18} color="var(--primary-mid)" />
+                        <Icon name="FolderOpen" size={18} color="var(--text-accent)" />
                         Subir foto
                     </button>
                     <button type="button" onClick={handleCameraClick} disabled={disabled}
                         style={{
                             flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
                             gap: 8, padding: "10px 16px", borderRadius: 12,
-                            border: "1.5px dashed var(--primary-mid)",
-                            background: "transparent", color: "var(--primary-mid)",
+                            border: "1.5px dashed var(--border-accent)",
+                            background: "transparent", color: "var(--text-accent)",
                             fontWeight: 700, fontSize: "0.8rem",
                             cursor: disabled ? "not-allowed" : "pointer",
                             transition: "all 0.15s", opacity: disabled ? 0.5 : 1,
                         }}
                     >
-                        <Icon name="Camera" size={18} color="var(--primary-mid)" />
+                        <Icon name="Camera" size={18} color="var(--text-accent)" />
                         Tomar foto
                     </button>
                 </div>

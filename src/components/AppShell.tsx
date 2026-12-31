@@ -339,7 +339,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 /* Inactivo: layout-text pasa AA sobre el sidebar
                                    oscuro; el durazno de --primary-icons queda
                                    ~3.9:1 y solo estaba pensado para fondos claros */
-                                color: isActive(item.href) ? "var(--primary-dark)" : "var(--layout-text, var(--primary-icons))",
+                                color: isActive(item.href) ? "var(--text-brand)" : "var(--layout-text, var(--primary-icons))",
                                 background: isActive(item.href)
                                     ? "var(--primary-layout)"
                                     : "transparent",
@@ -410,7 +410,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 width: "100%",
                                 padding: "10px 16px",
                                 background: "none",
-                                border: "1.5px solid var(--layout-border, var(--border-primary))",
+                                border: "1.5px solid var(--layout-border, var(--border-default))",
                                 borderRadius: 12,
                                 color: "var(--layout-text, var(--primary-icons))",
                                 fontSize: "0.8rem",
@@ -443,7 +443,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 flex: 1,
                 minWidth: 0,
                 minHeight: "100vh",
-                background: "var(--bg-app)",
+                background: "var(--surface-page)",
             }}>
                 {children}
             </main>

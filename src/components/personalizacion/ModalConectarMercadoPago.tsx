@@ -127,7 +127,7 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                         <Icon name="CreditCard" size={18} />
                         Conectar con Mercado Pago
                     </h2>
-                    <p style={{ margin: "4px 0 0", fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                    <p style={{ margin: "4px 0 0", fontSize: "0.76rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {terminal.nombre}
                     </p>
                 </div>
@@ -140,8 +140,8 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                 {conectada && (
                     <div style={{
                         padding: "10px 12px", borderRadius: 10,
-                        background: "var(--primary-soft)", border: "1px solid var(--border-light)",
-                        fontSize: "0.78rem", fontWeight: 700, color: "var(--primary-dark)",
+                        background: "var(--primary-soft)", border: "1px solid var(--border-subtle)",
+                        fontSize: "0.78rem", fontWeight: 700, color: "var(--text-brand)",
                         display: "flex", alignItems: "center", gap: 8,
                     }}>
                         <Icon name="Check" size={15} />
@@ -150,12 +150,12 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                 )}
 
                 {cargando ? (
-                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                         Cargando terminales de tu cuenta…
                     </p>
                 ) : !cuentaConectada ? (
                     <>
-                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
                             Pega el <strong>Access Token</strong> de tu cuenta de Mercado Pago.
                             Lo encuentras en Mercado Pago → Developers → Tus integraciones → credenciales de producción.
                             Lo guardamos cifrado en el servidor y nunca lo mostramos de nuevo.
@@ -192,13 +192,13 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                             disabled={guardando}
                             style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                         >
-                            <Icon name="Link" size={15} color="var(--on-primary)" />
+                            <Icon name="Link" size={15} color="var(--text-on-brand)" />
                             {guardando ? "Conectando…" : "Buscar mis terminales"}
                         </button>
                     </>
                 ) : descubiertas.length === 0 ? (
                     <>
-                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
                             Tu cuenta de Mercado Pago está conectada, pero no tiene terminales Point activas.
                             Agrega o activa una terminal en Mercado Pago (debe estar en modo integrado PDV) y vuelve a intentarlo.
                         </p>
@@ -231,8 +231,8 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                                             aria-pressed={activa}
                                             style={{
                                                 textAlign: "left", padding: "11px 12px", borderRadius: 12,
-                                                border: activa ? "2px solid var(--primary-mid)" : "1px solid var(--border-light)",
-                                                background: activa ? "var(--primary-soft)" : "var(--bg-card2)",
+                                                border: activa ? "2px solid var(--border-accent)" : "1px solid var(--border-subtle)",
+                                                background: activa ? "var(--primary-soft)" : "var(--surface-sunken)",
                                                 cursor: noPdv ? "not-allowed" : "pointer",
                                                 opacity: noPdv ? 0.65 : 1,
                                                 display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -240,23 +240,23 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                                             }}
                                         >
                                             <span style={{ minWidth: 0 }}>
-                                                <span style={{ display: "block", fontWeight: 800, fontSize: "0.82rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                                <span style={{ display: "block", fontWeight: 800, fontSize: "0.82rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis" }}>
                                                     {t.id}
                                                 </span>
-                                                <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)", marginTop: 2 }}>
+                                                <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 600, color: "var(--text-secondary)", marginTop: 2 }}>
                                                     {noPdv
                                                         ? `Modo ${modo} — ponla en modo integrado (PDV) en Mercado Pago para poder usarla`
                                                         : "Lista para recibir cobros del gestor"}
                                                 </span>
                                             </span>
-                                            {activa && !noPdv && <Icon name="Check" size={17} color="var(--primary-dark)" />}
+                                            {activa && !noPdv && <Icon name="Check" size={17} color="var(--text-brand)" />}
                                         </button>
                                     )
                                 })}
                             </div>
                         </div>
 
-                        <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", cursor: "pointer" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)", cursor: "pointer" }}>
                             <input
                                 type="checkbox"
                                 checked={predeterminada}
@@ -266,7 +266,7 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                         </label>
 
                         {webhookUrl && (
-                            <details style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
+                            <details style={{ fontSize: "0.76rem", color: "var(--text-secondary)" }}>
                                 <summary style={{ cursor: "pointer", fontWeight: 700 }}>
                                     Registrar avisos automáticos de pago (recomendado)
                                 </summary>
@@ -297,7 +297,7 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                             disabled={guardando || !seleccionada}
                             style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                         >
-                            <Icon name="Check" size={15} color="var(--on-primary)" />
+                            <Icon name="Check" size={15} color="var(--text-on-brand)" />
                             {guardando ? "Conectando…" : "Conectar esta terminal"}
                         </button>
 
@@ -313,7 +313,7 @@ export function ModalConectarMercadoPago({ terminal, onCerrar, onConectada }: Pr
                 )}
 
                 {error && (
-                    <p role="alert" style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--error-text)" }}>
+                    <p role="alert" style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "var(--status-error-text)" }}>
                         {error}
                     </p>
                 )}

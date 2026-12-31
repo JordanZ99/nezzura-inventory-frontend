@@ -60,13 +60,13 @@ export default function GestionCategorias({
                     margin: 0,
                     fontSize: "1rem",
                     fontWeight: 800,
-                    color: "var(--text-main)",
+                    color: "var(--text-primary)",
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
                     flex: 1
                 }}>
-                    <Icon name="Tags" size={20} color="var(--primary-mid)" />
+                    <Icon name="Tags" size={20} color="var(--text-accent)" />
                     Gestionar Categorías
                 </h2>
                 {esMobile && (
@@ -75,7 +75,7 @@ export default function GestionCategorias({
                         transform: catColapsado ? "rotate(0deg)" : "rotate(180deg)",
                         display: "flex",
                         alignItems: "center",
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                         opacity: 0.6
                     }}>
                         <Icon name="ChevronDown" size={20} />
@@ -89,7 +89,7 @@ export default function GestionCategorias({
                 flexDirection: "column",
                 gap: 14
             }}>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, fontWeight: 600, flexShrink: 0 }}>
+                <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 600, flexShrink: 0 }}>
                     Crea, renombra o elimina las categorías de gasto.
                 </p>
 
@@ -105,19 +105,19 @@ export default function GestionCategorias({
                             flex: 1,
                             padding: "8px 12px",
                             borderRadius: 10,
-                            border: "1px solid var(--border-primary)",
+                            border: "1px solid var(--border-default)",
                             fontSize: "0.8rem",
                             outline: "none",
-                            background: "var(--bg-card2)",
-                            color: "var(--text-main)"
+                            background: "var(--surface-sunken)",
+                            color: "var(--text-primary)"
                         }}
                     />
                     <button
                         onClick={onGuardarNueva}
                         disabled={!nuevaCatNombre.trim() || guardandoCat}
                         style={{
-                            background: nuevaCatNombre.trim() && !guardandoCat ? "var(--primary-mid)" : "var(--bg-card2)",
-                            color: nuevaCatNombre.trim() && !guardandoCat ? "#fff" : "var(--text-muted)",
+                            background: nuevaCatNombre.trim() && !guardandoCat ? "var(--accent-fill)" : "var(--surface-sunken)",
+                            color: nuevaCatNombre.trim() && !guardandoCat ? "var(--text-on-brand)" : "var(--text-secondary)",
                             border: "none", borderRadius: 10,
                             padding: "8px 16px", fontWeight: 700, fontSize: "0.78rem",
                             cursor: nuevaCatNombre.trim() && !guardandoCat ? "pointer" : "not-allowed",
@@ -126,12 +126,12 @@ export default function GestionCategorias({
                             display: "flex", alignItems: "center", gap: 6
                         }}
                     >
-                        <Icon name="Plus" size={16} color={nuevaCatNombre.trim() && !guardandoCat ? "#fff" : "var(--text-muted)"} /> Crear
+                        <Icon name="Plus" size={16} color={nuevaCatNombre.trim() && !guardandoCat ? "#fff" : "var(--text-secondary)"} /> Crear
                     </button>
                 </div>
 
                 {/* Separador */}
-                <div style={{ height: 1, background: "var(--border-light)", margin: "4px 0", flexShrink: 0 }} />
+                <div style={{ height: 1, background: "var(--border-subtle)", margin: "4px 0", flexShrink: 0 }} />
 
                 {/* Lista de categorías */}
                 {cargandoCats ? (
@@ -149,11 +149,11 @@ export default function GestionCategorias({
                                         gap: 8,
                                         padding: "8px 12px",
                                         borderRadius: 10,
-                                        background: "var(--bg-card2)",
+                                        background: "var(--surface-sunken)",
                                         transition: "all 0.15s"
                                     }}
-                                    onMouseEnter={e => { if (!editando) e.currentTarget.style.background = "var(--border-light)" }}
-                                    onMouseLeave={e => { if (!editando) e.currentTarget.style.background = "var(--bg-card2)" }}
+                                    onMouseEnter={e => { if (!editando) e.currentTarget.style.background = "var(--border-subtle)" }}
+                                    onMouseLeave={e => { if (!editando) e.currentTarget.style.background = "var(--surface-sunken)" }}
                                 >
                                     {editando ? (
                                         <>
@@ -170,42 +170,42 @@ export default function GestionCategorias({
                                                     flex: 1,
                                                     padding: "4px 8px",
                                                     borderRadius: 6,
-                                                    border: "2px solid var(--primary-mid)",
+                                                    border: "2px solid var(--border-accent)",
                                                     fontSize: "0.78rem",
                                                     outline: "none",
-                                                    background: "var(--bg-app)",
-                                                    color: "var(--text-main)"
+                                                    background: "var(--surface-page)",
+                                                    color: "var(--text-primary)"
                                                 }}
                                             />
                                             <button
                                                 onClick={() => onGuardarEditar(cat)}
                                                 disabled={guardandoCat || !catEditandoVal.trim()}
                                                 style={{
-                                                    background: "var(--primary-mid)", color: "#fff",
+                                                    background: "var(--accent-fill)", color: "var(--text-on-brand)",
                                                     border: "none", borderRadius: 8,
                                                     padding: "4px 10px", fontSize: "0.7rem", fontWeight: 700,
                                                     cursor: guardandoCat || !catEditandoVal.trim() ? "not-allowed" : "pointer",
                                                     display: "flex", alignItems: "center", gap: 4
                                                 }}
                                             >
-                                                <Icon name="Check" size={14} color="#fff" />
+                                                <Icon name="Check" size={14} color="var(--text-on-brand)" />
                                             </button>
                                             <button
                                                 onClick={onCancelarEditar}
                                                 style={{
-                                                    background: "var(--bg-card2)", color: "var(--text-muted)",
+                                                    background: "var(--surface-sunken)", color: "var(--text-secondary)",
                                                     border: "none", borderRadius: 8,
                                                     padding: "4px 10px", fontSize: "0.7rem", fontWeight: 700,
                                                     cursor: "pointer"
                                                 }}
                                             >
-                                                <Icon name="X" size={14} color="var(--text-muted)" />
+                                                <Icon name="X" size={14} color="var(--text-secondary)" />
                                             </button>
                                         </>
                                     ) : (
                                         <>
-                                            <Icon name="Tag" size={16} color="var(--primary-mid)" />
-                                            <span style={{ flex: 1, fontWeight: 600, fontSize: "0.8rem", color: "var(--text-main)" }}>
+                                            <Icon name="Tag" size={16} color="var(--text-accent)" />
+                                            <span style={{ flex: 1, fontWeight: 600, fontSize: "0.8rem", color: "var(--text-primary)" }}>
                                                 {cat}
                                             </span>
                                             {cat !== "Otros" && (
@@ -223,7 +223,7 @@ export default function GestionCategorias({
                                                         onMouseEnter={e => { e.currentTarget.style.opacity = "1" }}
                                                         onMouseLeave={e => { e.currentTarget.style.opacity = "0.5" }}
                                                     >
-                                                        <Icon name="Pencil" size={14} color="var(--primary-mid)" />
+                                                        <Icon name="Pencil" size={14} color="var(--text-accent)" />
                                                     </button>
                                                     <button onClick={() => onSolicitarEliminar(cat)}
                                                         title={`Eliminar "${cat}"`}

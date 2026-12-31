@@ -20,7 +20,7 @@ export default function EstadoError({
 }: Props) {
     return (
         <div className="est-error" role="alert">
-            <Icon name="TriangleAlert" size={22} color="var(--error-main)" />
+            <Icon name="TriangleAlert" size={22} color="var(--status-error-main)" />
             <p>{mensaje}</p>
             {onReintentar && (
                 <button

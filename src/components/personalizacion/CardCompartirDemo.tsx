@@ -146,7 +146,7 @@ export function CardCompartirDemo() {
                         className="btn-primary"
                         style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", fontSize: "0.8rem", whiteSpace: "nowrap", flexShrink: 0 }}
                     >
-                        <Icon name={aviso === "copiado" ? "Check" : "Copy"} size={14} color="var(--on-primary)" />
+                        <Icon name={aviso === "copiado" ? "Check" : "Copy"} size={14} color="var(--text-on-brand)" />
                         {aviso === "copiado" ? "Copiado" : "Copiar"}
                     </button>
                 </div>
@@ -157,7 +157,7 @@ export function CardCompartirDemo() {
                         minHeight: "1.1em",
                         fontSize: "0.74rem",
                         fontWeight: 700,
-                        color: aviso === "error" ? "var(--error-text)" : "var(--success-text)",
+                        color: aviso === "error" ? "var(--status-error-text)" : "var(--status-success-text)",
                     }}
                 >
                     {aviso === "copiado" ? "Enlace copiado" : aviso === "error" ? "No se pudo copiar el enlace" : ""}
@@ -185,7 +185,7 @@ export function CardCompartirDemo() {
                         className="btn-primary"
                         style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 14px", fontSize: "0.8rem" }}
                     >
-                        <Icon name={qrDescargado ? "Check" : "Download"} size={15} color="var(--on-primary)" />
+                        <Icon name={qrDescargado ? "Check" : "Download"} size={15} color="var(--text-on-brand)" />
                         {qrDescargado ? "Descargado" : "Descargar QR"}
                     </button>
                     <button
@@ -209,7 +209,7 @@ export function CardCompartirDemo() {
                         width: "100%", padding: "11px 14px", fontSize: "0.84rem", textDecoration: "none",
                     }}
                 >
-                    <Icon name="ExternalLink" size={16} color="var(--on-primary)" /> Abrir catálogo demo
+                    <Icon name="ExternalLink" size={16} color="var(--text-on-brand)" /> Abrir catálogo demo
                 </a>
             </div>
         </div>

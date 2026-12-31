@@ -73,8 +73,8 @@ export default function CatalogoAjustesPagina({ titulo, descripcion, render }: P
         return (
             <AjustesPagina titulo={titulo} descripcion={descripcion}>
                 <div className="ajustes-seccion" style={{ alignItems: "center", textAlign: "center", marginBottom: 0 }}>
-                    <Icon name="Lock" size={30} color="var(--text-muted)" />
-                    <p style={{ margin: 0, fontWeight: 800, color: "var(--text-main)" }}>
+                    <Icon name="Lock" size={30} color="var(--text-secondary)" />
+                    <p style={{ margin: 0, fontWeight: 800, color: "var(--text-primary)" }}>
                         No se pudo cargar la configuración del {nombreMin}
                     </p>
                     <p className="ajustes-ayuda">{config.errorCatalogo}</p>
@@ -84,7 +84,7 @@ export default function CatalogoAjustesPagina({ titulo, descripcion, render }: P
                         onClick={config.reintentarCatalogo}
                         style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.82rem", padding: "9px 16px" }}
                     >
-                        <Icon name="RefreshCw" size={15} color="var(--on-primary)" /> Reintentar
+                        <Icon name="RefreshCw" size={15} color="var(--text-on-brand)" /> Reintentar
                     </button>
                 </div>
             </AjustesPagina>

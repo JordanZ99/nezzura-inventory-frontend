@@ -90,10 +90,10 @@ export default function SyncSeedDemo() {
                 gap: 6,
                 padding: "7px 11px",
                 borderRadius: 999,
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-primary)",
+                background: "var(--surface-card)",
+                border: "1px solid var(--border-default)",
                 boxShadow: "var(--card-shadow)",
-                color: estado === "error" ? "var(--error-text)" : "var(--text-main)",
+                color: estado === "error" ? "var(--status-error-text)" : "var(--text-primary)",
                 fontSize: "0.72rem",
                 fontWeight: 700,
                 pointerEvents: "none",
@@ -101,7 +101,7 @@ export default function SyncSeedDemo() {
         >
             <span style={{
                 width: 7, height: 7, borderRadius: "50%",
-                background: estado === "guardando" ? "var(--warning-main)" : estado === "error" ? "var(--error-main)" : "var(--success-main)",
+                background: estado === "guardando" ? "var(--status-warning-main)" : estado === "error" ? "var(--status-error-main)" : "var(--status-success-main)",
             }} />
             {estado === "guardando" ? "Guardando en seed…" : estado === "error" ? "No se pudo guardar la seed" : "Seed demo guardada"}
         </div>

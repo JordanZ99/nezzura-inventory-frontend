@@ -190,7 +190,7 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
                 </label>
             </div>
             {rangoInvertido && (
-                <p role="alert" style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--error-text)" }}>
+                <p role="alert" style={{ margin: 0, fontSize: "0.78rem", fontWeight: 600, color: "var(--status-error-text)" }}>
                     La fecha «Desde» no puede ser posterior a «Hasta».
                 </p>
             )}
@@ -208,7 +208,7 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
                         <span className="est-refrescando" role="status">Actualizando…</span>
                     )}
                     <span className="est-periodo-label">
-                        <Icon name="Calendar" size={14} color="var(--text-muted)" />
+                        <Icon name="Calendar" size={14} color="var(--text-secondary)" />
                         {etiquetaRango(preset, dates)}
                     </span>
                 </div>
@@ -249,7 +249,7 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
                 aria-expanded={hojaAbierta}
             >
                 <span className="est-periodo-trigger-icono">
-                    <Icon name="Calendar" size={18} color="var(--primary-mid)" />
+                    <Icon name="Calendar" size={18} color="var(--text-accent)" />
                 </span>
                 <span className="est-periodo-trigger-texto">
                     <span className="est-periodo-trigger-label">Período</span>
@@ -261,7 +261,7 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
                         <span className="sr-only">Actualizando…</span>
                     </>
                 )}
-                <Icon name="ChevronDown" size={18} color="var(--text-muted)" />
+                <Icon name="ChevronDown" size={18} color="var(--text-secondary)" />
             </button>
 
             {hojaAbierta && (
@@ -274,7 +274,7 @@ export default function PeriodoBar({ preset, setPreset, dates, setDates, cargand
                 >
                     <div className="ui-modal-head">
                         <h2 id="est-periodo-hoja-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Calendar" size={18} color="var(--primary-mid)" /> Elegir período
+                            <Icon name="Calendar" size={18} color="var(--text-accent)" /> Elegir período
                         </h2>
                         <button type="button" className="ui-modal-close" onClick={cerrarHoja} aria-label="Cerrar">
                             <Icon name="X" size={18} />

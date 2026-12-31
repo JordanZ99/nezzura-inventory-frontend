@@ -10,7 +10,8 @@
     "android:open": "npx cap open android",
     "start": "next start",
     "lint": "next lint",
-    "test:config": "node --test scripts/test-config.mjs"
+    "test:config": "node --test scripts/test-config.mjs",
+    "check:contraste": "node scripts/check-contraste.mjs"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.1",

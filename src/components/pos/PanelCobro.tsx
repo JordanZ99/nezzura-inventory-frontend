@@ -95,7 +95,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                     ))}
                 </select>
                 {esIntegrada && (
-                    <p className="pos-hint" style={{ fontWeight: 700, color: "var(--primary-dark)" }}>
+                    <p className="pos-hint" style={{ fontWeight: 700, color: "var(--text-brand)" }}>
                         Al confirmar, el monto se enviará a la terminal física de Mercado Pago y la venta se registrará cuando apruebe el pago.
                     </p>
                 )}
@@ -129,7 +129,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                     {clientePos ? (
                         <div className="pos-cliente-box">
                             <span className="pos-cliente-name">
-                                <Icon name="UserRound" size={16} color="var(--primary-alter)" />
+                                <Icon name="UserRound" size={16} color="var(--text-accent-alt)" />
                                 {clientePos.nombre}
                             </span>
                             <button
@@ -176,7 +176,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                                         style={{
                                             fontWeight: 800,
                                             whiteSpace: "nowrap",
-                                            color: valorCanje > 0 ? "var(--primary-dark)" : "var(--text-muted)",
+                                            color: valorCanje > 0 ? "var(--text-brand)" : "var(--text-secondary)",
                                         }}
                                     >
                                         −{fmtMoneda(valorCanje)}
@@ -234,7 +234,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                     )}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-secondary)" }}>$</span>
                     <MontoInput
                         className="pos-input"
                         aria-label="Subtotal de productos"
@@ -264,7 +264,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                     })}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                    <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-secondary)" }}>$</span>
                     <MontoInput
                         className="pos-input"
                         aria-label="Propina"
@@ -297,7 +297,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                     <div className="pos-field" style={{ marginTop: 4 }}>
                         <span className="pos-field-label">¿Con cuánto pagó?</span>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-secondary)" }}>$</span>
                             <MontoInput
                                 className="pos-input"
                                 aria-label="Monto recibido"
@@ -353,7 +353,7 @@ export function PanelCobro({ pago, terminales }: Props) {
                                             </button>
                                         </div>
                                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-muted)" }}>$</span>
+                                            <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--text-secondary)" }}>$</span>
                                             <MontoInput
                                                 className="pos-input"
                                                 aria-label={`Monto del pago ${idx + 1}`}
@@ -377,10 +377,10 @@ export function PanelCobro({ pago, terminales }: Props) {
                                 style={{
                                     fontWeight: 700,
                                     color: Math.abs(faltanteMixto) <= 0.01
-                                        ? "var(--text-muted)"
+                                        ? "var(--text-secondary)"
                                         : faltanteMixto > 0
-                                            ? "var(--error-text)"
-                                            : "var(--success-text)",
+                                            ? "var(--status-error-text)"
+                                            : "var(--status-success-text)",
                                 }}
                             >
                                 {Math.abs(faltanteMixto) <= 0.01

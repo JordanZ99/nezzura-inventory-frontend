@@ -26,11 +26,11 @@ export default function ModalWhatsApp({ telefono, texto, onClose }: Props) {
             position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
             background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", padding: 20,
         }}>
-            <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-light)" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-main)" }}>
+            <div className="card" style={{ maxWidth: 420, width: "100%", padding: 24, display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-subtle)" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                     Mensaje por WhatsApp
                 </h3>
-                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: 0, fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                     Revísalo y edítalo como quieras; se abre con el texto listo.
                 </p>
                 <textarea value={txt}
@@ -38,15 +38,15 @@ export default function ModalWhatsApp({ telefono, texto, onClose }: Props) {
                     rows={6}
                     style={{
                         width: "100%", padding: "10px 12px", borderRadius: 10,
-                        border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                        color: "var(--text-main)", fontSize: "0.85rem", fontWeight: 600,
+                        border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                        color: "var(--text-primary)", fontSize: "0.85rem", fontWeight: 600,
                         boxSizing: "border-box", resize: "vertical", lineHeight: 1.5,
                     }} />
                 <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                     <button onClick={onClose}
                         style={{
-                            padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-primary)",
-                            background: "var(--bg-card2)", color: "var(--text-main)", fontWeight: 700, cursor: "pointer",
+                            padding: "10px 18px", borderRadius: 10, border: "1px solid var(--border-default)",
+                            background: "var(--surface-sunken)", color: "var(--text-primary)", fontWeight: 700, cursor: "pointer",
                         }}>
                         Cancelar
                     </button>

@@ -44,7 +44,7 @@ const COLOR_ESTADO: Record<EstadoOrden, { bg: string; color: string }> = {
 }
 
 const ORDEN_COLS: Record<EstadoOrden, string> = {
-    recibido: "var(--primary-mid)",
+    recibido: "var(--text-accent)",
     en_proceso: "#b45309",
     esperando: "#7c3aed",
     listo: "#2e7d32",
@@ -64,7 +64,7 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
         return (
             <div style={{
                 padding: "40px 20px", textAlign: "center", borderRadius: 16,
-                background: "var(--bg-card)", color: "var(--text-muted)", fontWeight: 600,
+                background: "var(--surface-card)", color: "var(--text-secondary)", fontWeight: 600,
             }}>
                 <Icon name="Wrench" size={34} color="var(--primary-light)" />
                 <p style={{ margin: "10px 0 0", fontSize: "0.9rem" }}>
@@ -94,22 +94,22 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
                 const expandida = expandido === o.id
                 return (
                     <div key={o.id} style={{
-                        borderRadius: 14, background: "var(--bg-card)",
+                        borderRadius: 14, background: "var(--surface-card)",
                         boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
-                        border: `1px solid ${abierta ? "var(--border-light)" : "var(--border-light)"}`,
+                        border: `1px solid ${abierta ? "var(--border-subtle)" : "var(--border-subtle)"}`,
                         borderLeft: `3px solid ${ORDEN_COLS[o.estado]}`,
                         padding: "14px 16px", opacity: abierta ? 1 : 0.7,
                     }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                             <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-                                <p style={{ margin: 0, fontWeight: 800, fontSize: "0.92rem", color: "var(--text-main)" }}>
+                                <p style={{ margin: 0, fontWeight: 800, fontSize: "0.92rem", color: "var(--text-primary)" }}>
                                     {o.titulo}
                                 </p>
-                                <p style={{ margin: "3px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                                <p style={{ margin: "3px 0 0", fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                                     {o.cliente_nombre || "Sin cliente"}
                                     <span style={{
                                         marginLeft: 8, padding: "1px 8px", borderRadius: 20,
-                                        background: "var(--bg-card2)", fontSize: "0.65rem", letterSpacing: 0.5,
+                                        background: "var(--surface-sunken)", fontSize: "0.65rem", letterSpacing: 0.5,
                                     }}>
                                         {TIPOS_ORDEN[o.tipo]}
                                     </span>
@@ -117,7 +117,7 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
                                     {o.estado === "entregado" && o.fecha_entregado ? ` · entregada ${fechaCorta(o.fecha_entregado)}` : ""}
                                 </p>
                                 {o.equipo && (
-                                    <p style={{ margin: "3px 0 0", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                                    <p style={{ margin: "3px 0 0", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                                         {o.equipo}
                                     </p>
                                 )}
@@ -140,7 +140,7 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
                             </select>
 
                             {o.precio != null && Number(o.precio) > 0 && (
-                                <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                                <p style={{ margin: 0, fontWeight: 800, fontSize: "0.85rem", color: "var(--text-primary)" }}>
                                     {fmt(Number(o.precio))}
                                 </p>
                             )}
@@ -181,7 +181,7 @@ export default function ListaOrdenes({ ordenes, cargando, onEditar, onCobrar, on
 
                         {/* Detalle desplegado */}
                         {expandida && (
-                            <div style={{ marginTop: 12, borderTop: "1px dashed var(--border-primary)", paddingTop: 10 }}>
+                            <div style={{ marginTop: 12, borderTop: "1px dashed var(--border-default)", paddingTop: 10 }}>
                                 <DetalleTexto titulo="Lo que reportó el cliente" texto={o.detalle_reportado} />
                                 <DetalleTexto titulo="Lo que se hizo / encontró" texto={o.solucion} />
                                 <DetalleTexto titulo="Notas" texto={o.notas} />
@@ -201,7 +201,7 @@ function DetalleTexto({ titulo, texto }: { titulo: string; texto: string | null 
             <p style={{ margin: 0, fontSize: "0.65rem", fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: "var(--text-label)" }}>
                 {titulo}
             </p>
-            <p style={{ margin: "2px 0 0", fontSize: "0.8rem", color: "var(--text-main)", whiteSpace: "pre-wrap" }}>
+            <p style={{ margin: "2px 0 0", fontSize: "0.8rem", color: "var(--text-primary)", whiteSpace: "pre-wrap" }}>
                 {texto}
             </p>
         </div>
@@ -210,11 +210,11 @@ function DetalleTexto({ titulo, texto }: { titulo: string; texto: string | null 
 
 const estiloBtnIcono: React.CSSProperties = {
     border: "none", borderRadius: 10, padding: "8px 10px", cursor: "pointer",
-    background: "var(--bg-card2)", color: "var(--text-main)",
+    background: "var(--surface-sunken)", color: "var(--text-primary)",
 }
 
 const estiloBtnAbonar: React.CSSProperties = {
     border: "none", borderRadius: 10, padding: "8px 14px",
-    background: "var(--primary-mid)", color: "#fff",
+    background: "var(--accent-fill)", color: "var(--text-on-brand)",
     fontSize: "0.75rem", fontWeight: 800,
 }

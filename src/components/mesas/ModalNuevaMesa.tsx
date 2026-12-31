@@ -50,18 +50,18 @@ export function ModalNuevaMesa({ mesa, onGuardar, onEliminar, onCancelar }: Prop
             WebkitBackdropFilter: "blur(4px)",
         }}>
             <div className="fade-up" style={{
-                background: "var(--bg-card)",
+                background: "var(--surface-card)",
                 borderRadius: 20,
                 padding: "28px 24px 24px",
                 maxWidth: 400,
                 width: "90%",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                border: "1px solid var(--border-primary)",
+                border: "1px solid var(--border-default)",
             }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-main)" }}>
+                <h3 style={{ margin: "0 0 4px", fontSize: "1.1rem", fontWeight: 800, color: "var(--text-primary)" }}>
                     {esEdicion ? "Editar mesa" : "Nueva mesa"}
                 </h3>
-                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 16px", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
                     {esEdicion
                         ? (mesa?.estado === "Libre" ? "Actualiza el nombre o la capacidad." : "Esta mesa tiene una orden abierta: solo el nombre/capacidad.")
                         : "Agrégala al final de la parrilla; puedes arrastrarla después."}
@@ -69,7 +69,7 @@ export function ModalNuevaMesa({ mesa, onGuardar, onEliminar, onCancelar }: Prop
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Nombre *
                         </label>
                         <input
@@ -85,7 +85,7 @@ export function ModalNuevaMesa({ mesa, onGuardar, onEliminar, onCancelar }: Prop
                         />
                     </div>
                     <div>
-                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
+                        <label style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.6, display: "block", marginBottom: 4 }}>
                             Capacidad (personas)
                         </label>
                         <input

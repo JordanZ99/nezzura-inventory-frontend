@@ -85,7 +85,7 @@ const RUBROS_COBRO: { key: RubroCobro; label: string }[] = [
 ]
 
 const EJE_X = {
-    tick: { fill: "var(--text-muted)", fontSize: 11 },
+    tick: { fill: "var(--text-secondary)", fontSize: 11 },
     tickLine: false,
     axisLine: false,
     tickMargin: 6,
@@ -93,15 +93,15 @@ const EJE_X = {
 } as const
 
 const EJE_Y = {
-    tick: { fill: "var(--text-muted)", fontSize: 11 },
+    tick: { fill: "var(--text-secondary)", fontSize: 11 },
     tickLine: false,
     axisLine: false,
     width: 52,
 } as const
 
 const CARD = {
-    background: "var(--bg-card)",
-    border: "1px solid var(--border-light)",
+    background: "var(--surface-card)",
+    border: "1px solid var(--border-subtle)",
     borderRadius: 14,
     padding: 16,
     minWidth: 0,
@@ -239,8 +239,8 @@ function TarjetaTopProductos({
     return (
         <div style={CARD}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                <h3 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name="Trophy" size={17} color="var(--primary-mid)" />
+                <h3 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                    <Icon name="Trophy" size={17} color="var(--text-accent)" />
                     Top productos
                 </h3>
                 <SlidingPills
@@ -251,8 +251,8 @@ function TarjetaTopProductos({
                     value={ranking}
                     onChange={v => onRanking(v as "ventas" | "ganancia")}
                     ariaLabel="Métrica del ranking de productos"
-                    activeBackground="var(--primary-mid)"
-                    activeColor="var(--on-primary)"
+                    activeBackground="var(--accent-fill)"
+                    activeColor="var(--text-on-brand)"
                     radius={9}
                     padding="5px 10px"
                     gap={4}
@@ -260,7 +260,7 @@ function TarjetaTopProductos({
                 />
             </div>
             {productos.length === 0 ? (
-                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                <p style={{ textAlign: "center", color: "var(--text-secondary)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
                     Sin ventas de productos en el período.
                 </p>
             ) : (
@@ -269,24 +269,24 @@ function TarjetaTopProductos({
                         <div key={p.producto} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr) auto", gap: 9, alignItems: "center" }}>
                             <span style={{
                                 width: 22, height: 22, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                fontSize: "0.75rem", fontWeight: 800, background: "var(--bg-card2)", color: "var(--text-muted)",
+                                fontSize: "0.75rem", fontWeight: 800, background: "var(--surface-sunken)", color: "var(--text-secondary)",
                             }}>
                                 {i + 1}
                             </span>
                             <div style={{ minWidth: 0 }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                         {p.producto}
                                     </span>
-                                    <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600, whiteSpace: "nowrap" }}>
                                         {p.unidades} u. · {ranking === "ganancia" ? "ganancia" : `${p.num_ventas} venta(s)`}
                                     </span>
                                 </div>
-                                <div style={{ height: 7, borderRadius: 99, background: "var(--bg-card2)", overflow: "hidden" }}>
+                                <div style={{ height: 7, borderRadius: 99, background: "var(--surface-sunken)", overflow: "hidden" }}>
                                     <div style={{ height: "100%", width: `${Math.max(4, (valorRanking(p) / maxTop) * 100)}%`, borderRadius: 99, background: ranking === "ganancia" ? colorGanancia : colorVenta }} />
                                 </div>
                             </div>
-                            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums" }}>
+                            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                                 {fmtMoneda(valorRanking(p))}
                             </span>
                         </div>
@@ -302,7 +302,7 @@ function TablaTerminales({ porTerminal }: { porTerminal: ResumenStats["por_termi
     return (
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem", minWidth: 260 }}>
             <thead>
-                <tr style={{ color: "var(--text-muted)" }}>
+                <tr style={{ color: "var(--text-secondary)" }}>
                     {["Terminal", "Cobrado", "Comisión", "Depósito"].map((h, i) => (
                         <th key={h} style={{ textAlign: i === 0 ? "left" : "right", padding: "4px 6px", fontSize: "0.75rem", fontWeight: 700 }}>{h}</th>
                     ))}
@@ -310,10 +310,10 @@ function TablaTerminales({ porTerminal }: { porTerminal: ResumenStats["por_termi
             </thead>
             <tbody>
                 {porTerminal.map(t => (
-                    <tr key={t.nombre} style={{ borderTop: "1px solid var(--border-light)" }}>
-                        <td style={{ padding: "5px 6px", fontWeight: 700, color: "var(--text-main)" }}>{t.nombre}</td>
+                    <tr key={t.nombre} style={{ borderTop: "1px solid var(--border-subtle)" }}>
+                        <td style={{ padding: "5px 6px", fontWeight: 700, color: "var(--text-primary)" }}>{t.nombre}</td>
                         <td style={{ padding: "5px 6px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado)}</td>
-                        <td style={{ padding: "5px 6px", textAlign: "right", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.comision)}</td>
+                        <td style={{ padding: "5px 6px", textAlign: "right", color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.comision)}</td>
                         <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(t.cobrado - t.comision)}</td>
                     </tr>
                 ))}
@@ -348,18 +348,18 @@ function TarjetaCobros({
     const totalCobrado = rubrosActivos.reduce((s, r) => s + cobros[r.key], 0)
     const colorRubro = (key: RubroCobro) => {
         const i = RUBROS_COBRO.findIndex(r => r.key === key)
-        return colores[Math.max(i, 0) % colores.length] ?? "var(--primary-mid)"
+        return colores[Math.max(i, 0) % colores.length] ?? "var(--accent-fill)"
     }
     const pctDe = (key: RubroCobro) => (totalCobrado > 0 ? (cobros[key] / totalCobrado) * 100 : 0)
 
     return (
         <div style={CARD}>
-            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon name="Landmark" size={17} color="var(--primary-mid)" />
+            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon name="Landmark" size={17} color="var(--text-accent)" />
                 Cobros del período
             </h3>
             {rubrosActivos.length === 0 && propinas <= 0 && porTerminal.length === 0 ? (
-                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                <p style={{ textAlign: "center", color: "var(--text-secondary)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
                     Sin cobros registrados en el período.
                 </p>
             ) : (
@@ -382,12 +382,12 @@ function TarjetaCobros({
                             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                                 {rubrosActivos.map(r => (
                                     <div key={r.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", gap: 10, alignItems: "center" }}>
-                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", minWidth: 0 }}>
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)", minWidth: 0 }}>
                                             <span style={{ width: 8, height: 8, borderRadius: 99, background: colorRubro(r.key), flexShrink: 0 }} />
                                             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</span>
                                         </span>
-                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{pctDe(r.key).toFixed(0)}%</span>
-                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
+                                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{pctDe(r.key).toFixed(0)}%</span>
+                                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
                                             {fmtMoneda(cobros[r.key])}
                                         </span>
                                     </div>
@@ -396,23 +396,23 @@ function TarjetaCobros({
                         </div>
                     )}
                     {propinas > 0 && (
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--text-muted)" }}>
-                                <Icon name="HandCoins" size={14} color="var(--primary-alter)" /> Propinas
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", paddingTop: 8, borderTop: "1px solid var(--border-subtle)" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--text-secondary)" }}>
+                                <Icon name="HandCoins" size={14} color="var(--text-accent-alt)" /> Propinas
                             </span>
-                            <strong style={{ color: "var(--text-main)" }}>{fmtMoneda(propinas)}</strong>
+                            <strong style={{ color: "var(--text-primary)" }}>{fmtMoneda(propinas)}</strong>
                         </div>
                     )}
                     {porTerminal.length > 0 && (compacta ? (
-                        <details className="est-cobros-terminales" style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
+                        <details className="est-cobros-terminales" style={{ paddingTop: 8, borderTop: "1px solid var(--border-subtle)" }}>
                             <summary>Por terminal ({porTerminal.length})</summary>
                             <div style={{ overflowX: "auto" }}>
                                 <TablaTerminales porTerminal={porTerminal} />
                             </div>
                         </details>
                     ) : (
-                        <div style={{ paddingTop: 8, borderTop: "1px solid var(--border-light)" }}>
-                            <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-muted)" }}>
+                        <div style={{ paddingTop: 8, borderTop: "1px solid var(--border-subtle)" }}>
+                            <p style={{ margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: "var(--text-secondary)" }}>
                                 Por terminal
                             </p>
                             <div style={{ overflowX: "auto" }}>
@@ -434,25 +434,25 @@ function TooltipDona({ active, payload, total }: { active?: boolean; payload?: a
     const pct = total > 0 ? (d.total / total) * 100 : 0
     return (
         <div style={{
-            background: "var(--bg-card2)",
-            border: "1px solid var(--border-primary)",
+            background: "var(--surface-sunken)",
+            border: "1px solid var(--border-default)",
             borderRadius: 10,
             padding: "8px 10px",
             boxShadow: "var(--card-shadow)",
             fontSize: "0.75rem",
-            color: "var(--text-main)",
+            color: "var(--text-primary)",
             maxWidth: 240,
         }}>
             <p style={{ margin: "0 0 4px", fontWeight: 800, wordBreak: "break-word" }}>{d.categoria}</p>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 99, background: d.fill, flexShrink: 0 }} />
                 <strong style={{ fontVariantNumeric: "tabular-nums" }}>{fmtMoneda(d.total)}</strong>
-                <span style={{ color: "var(--text-muted)", fontWeight: 700 }}>{pct.toFixed(1)}%</span>
+                <span style={{ color: "var(--text-secondary)", fontWeight: 700 }}>{pct.toFixed(1)}%</span>
             </div>
             {/* "Otras" agrupa varias categorías: sumar sus tickets duplicaría
                 ventas, así que solo se muestra el detalle de las categorías reales. */}
             {!d.esOtras && (
-                <p style={{ margin: "3px 0 0", color: "var(--text-muted)", fontWeight: 600 }}>
+                <p style={{ margin: "3px 0 0", color: "var(--text-secondary)", fontWeight: 600 }}>
                     {d.unidades} u. · {d.num_ventas} venta(s)
                 </p>
             )}
@@ -486,7 +486,7 @@ function TarjetaCategorias({
             unidades: c.unidades,
             num_ventas: c.num_ventas,
             esOtras: false,
-            fill: colores[i % colores.length] ?? "var(--primary-mid)",
+            fill: colores[i % colores.length] ?? "var(--accent-fill)",
         }))
         const resto = categorias.slice(5)
         if (resto.length > 0) {
@@ -498,7 +498,7 @@ function TarjetaCategorias({
                 esOtras: true,
                 // El último color de la paleta es el neutro del tema: "Otras"
                 // no debe competir visualmente con las categorías líderes.
-                fill: colores[5] ?? "var(--text-muted)",
+                fill: colores[5] ?? "var(--text-secondary)",
             })
         }
         return filas
@@ -509,8 +509,8 @@ function TarjetaCategorias({
 
     return (
         <div style={CARD}>
-            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <Icon name="Tags" size={17} color="var(--primary-mid)" />
+            <h3 style={{ margin: "0 0 12px", fontSize: "0.92rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <Icon name="Tags" size={17} color="var(--text-accent)" />
                 Ventas por categoría
                 <InfoTip
                     etiqueta="Ventas por categoría"
@@ -518,7 +518,7 @@ function TarjetaCategorias({
                 />
             </h3>
             {datos.length === 0 ? (
-                <p style={{ textAlign: "center", color: "var(--text-muted)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
+                <p style={{ textAlign: "center", color: "var(--text-secondary)", margin: "28px 0 12px", fontSize: "0.82rem" }}>
                     Sin ventas por categoría en el período.
                 </p>
             ) : (
@@ -535,7 +535,7 @@ function TarjetaCategorias({
                                 outerRadius={82}
                                 paddingAngle={datos.length > 1 ? 2 : 0}
                                 cornerRadius={3}
-                                stroke="var(--bg-card)"
+                                stroke="var(--surface-card)"
                                 strokeWidth={1}
                                 isAnimationActive={animar}
                                 animationBegin={0}
@@ -550,10 +550,10 @@ function TarjetaCategorias({
                             líder. El dato también está en la leyenda, así que se
                             oculta a lectores de pantalla para no duplicarlo. */}
                         <div aria-hidden style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", textAlign: "center" }}>
-                            <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>
+                            <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>
                                 {total > 0 ? `${((lider.total / total) * 100).toFixed(0)}%` : "—"}
                             </span>
-                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", maxWidth: 96, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-secondary)", maxWidth: 96, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {lider.categoria}
                             </span>
                         </div>
@@ -565,12 +565,12 @@ function TarjetaCategorias({
                             const pct = total > 0 ? (d.total / total) * 100 : 0
                             return (
                                 <div key={d.categoria} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", gap: 10, alignItems: "center" }}>
-                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-main)", minWidth: 0 }}>
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)", minWidth: 0 }}>
                                         <span style={{ width: 8, height: 8, borderRadius: 99, background: d.fill, flexShrink: 0 }} />
                                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.categoria}</span>
                                     </span>
-                                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{pct.toFixed(0)}%</span>
-                                    <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-main)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
+                                    <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>{pct.toFixed(0)}%</span>
+                                    <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", textAlign: "right" }}>
                                         {fmtMoneda(d.total)}
                                     </span>
                                 </div>
@@ -733,8 +733,8 @@ export default function ResumenReporte({
             {/* ── Evolución: gráfica protagonista ── */}
             <div className="est-resumen-evolucion" style={CARD}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-main)", display: "flex", alignItems: "center", gap: 8 }}>
-                        <Icon name="ChartLine" size={17} color="var(--primary-mid)" />
+                    <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                        <Icon name="ChartLine" size={17} color="var(--text-accent)" />
                         Evolución del período
                         <InfoTip
                             etiqueta="Evolución del período"
@@ -746,7 +746,7 @@ export default function ResumenReporte({
                             { nombre: "Ventas", color: colorVenta },
                             { nombre: "Ganancia neta", color: colorGanancia },
                         ].map(item => (
-                            <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                            <span key={item.nombre} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                                 <span style={{ width: 8, height: 8, borderRadius: 99, background: item.color }} />
                                 {item.nombre}
                             </span>
@@ -754,7 +754,7 @@ export default function ResumenReporte({
                     </div>
                 </div>
                 {datosSerie.length === 0 ? (
-                    <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "48px 0", fontSize: "0.85rem", margin: 0 }}>
+                    <p style={{ textAlign: "center", color: "var(--text-secondary)", padding: "48px 0", fontSize: "0.85rem", margin: 0 }}>
                         {cargando ? "Cargando reporte…" : "Sin movimientos en el período."}
                     </p>
                 ) : (
@@ -766,7 +766,7 @@ export default function ResumenReporte({
                                     <stop offset="100%" stopColor={colorVenta} stopOpacity={0.02} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid stroke="var(--border-primary)" strokeDasharray="3 3" vertical={false} />
+                            <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" vertical={false} />
                             <XAxis dataKey="etiqueta" {...EJE_X} />
                             <YAxis {...EJE_Y} tickFormatter={formatoEjeMoneda} />
                             <Tooltip
@@ -846,7 +846,7 @@ export default function ResumenReporte({
                 >
                     <div className="ui-modal-head">
                         <h2 id="desglose-ganancia-titulo" style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
-                            <Icon name="Wallet" size={18} color="var(--primary-mid)" /> Ganancia neta
+                            <Icon name="Wallet" size={18} color="var(--text-accent)" /> Ganancia neta
                         </h2>
                         <button type="button" className="ui-modal-close" onClick={() => setDesgloseAbierto(false)} aria-label="Cerrar desglose de ganancia neta">
                             <Icon name="X" size={18} />

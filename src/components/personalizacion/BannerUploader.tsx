@@ -41,11 +41,11 @@ export function BannerUploader({
     recomendacion,
 }: Props) {
     return (
-        <div style={{ border: "1.5px solid var(--border-light)", borderRadius: 12, padding: 12, background: "var(--bg-card2)" }}>
+        <div style={{ border: "1.5px solid var(--border-subtle)", borderRadius: 12, padding: 12, background: "var(--surface-sunken)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Icon name={icono as any} size={16} color="var(--primary-mid)" />
-                    <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-main)" }}>{etiqueta}</span>
+                    <Icon name={icono as any} size={16} color="var(--text-accent)" />
+                    <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--text-primary)" }}>{etiqueta}</span>
                 </div>
                 {renderGuardado(campo)}
             </div>
@@ -53,8 +53,8 @@ export function BannerUploader({
                 <div style={{
                     width: 110, height: alturaPreview,
                     borderRadius: 8, overflow: "hidden", flexShrink: 0,
-                    background: "var(--bg-app)",
-                    border: "2px dashed var(--border-primary)",
+                    background: "var(--surface-page)",
+                    border: "2px dashed var(--border-default)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
                     {url ? (
@@ -65,7 +65,7 @@ export function BannerUploader({
                             onError={e => { e.currentTarget.style.display = "none" }}
                         />
                     ) : (
-                        <Icon name="ImagePlus" size={20} color="var(--text-muted)" />
+                        <Icon name="ImagePlus" size={20} color="var(--text-secondary)" />
                     )}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
@@ -89,15 +89,15 @@ export function BannerUploader({
                             onClick={() => onQuitar(target)}
                             style={{
                                 fontSize: "0.7rem", fontWeight: 700, padding: "5px 10px",
-                                borderRadius: 8, border: "1px solid var(--border-primary)",
-                                background: "var(--bg-card2)", color: "var(--text-muted)",
+                                borderRadius: 8, border: "1px solid var(--border-default)",
+                                background: "var(--surface-sunken)", color: "var(--text-secondary)",
                                 cursor: "pointer", width: "fit-content",
                             }}
                         >
                             Quitar
                         </button>
                     )}
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>
+                    <span style={{ fontSize: "0.68rem", color: "var(--text-secondary)" }}>
                         Recomendado: <b>{recomendacion}</b>
                     </span>
                 </div>

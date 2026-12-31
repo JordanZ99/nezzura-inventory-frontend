@@ -39,7 +39,7 @@ export default function ConfiguracionPage() {
     const rol = empleado.rol_nombre || empleado.rol_clave || (empleado.es_propietario ? "Dueño" : "Empleado")
 
     return (
-        <div style={{ minHeight: "100vh", background: "var(--bg-app)" }}>
+        <div style={{ minHeight: "100vh", background: "var(--surface-page)" }}>
             <PosTopbar titulo="Mi sesión" />
 
             <div style={{ padding: "16px 16px 24px", maxWidth: 560, margin: "0 auto" }}>
@@ -51,13 +51,13 @@ export default function ConfiguracionPage() {
                             background: "var(--primary-soft)",
                             display: "grid", placeItems: "center",
                         }}>
-                            <Icon name="UserRound" size={22} color="var(--primary-dark)" />
+                            <Icon name="UserRound" size={22} color="var(--text-brand)" />
                         </div>
                         <div style={{ minWidth: 0 }}>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {empleado.nombre}
                             </p>
-                            <p style={{ margin: "2px 0 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)" }}>
+                            <p style={{ margin: "2px 0 0", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                                 {rol}{tenant?.empresa ? ` · ${tenant.empresa}` : ""}
                             </p>
                         </div>
@@ -70,17 +70,17 @@ export default function ConfiguracionPage() {
                         style={{
                             width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                             padding: "13px 16px", borderRadius: 12, border: "none",
-                            background: "var(--primary-mid)", color: "var(--on-primary)",
+                            background: "var(--accent-fill)", color: "var(--text-on-brand)",
                             fontWeight: 800, fontSize: "0.9rem", cursor: "pointer",
                             transition: "background 0.15s",
                         }}
-                        onMouseEnter={e => (e.currentTarget.style.background = "var(--primary-dark)")}
-                        onMouseLeave={e => (e.currentTarget.style.background = "var(--primary-mid)")}
+                        onMouseEnter={e => (e.currentTarget.style.background = "var(--action-primary-bg-hover)")}
+                        onMouseLeave={e => (e.currentTarget.style.background = "var(--accent-fill)")}
                     >
-                        <Icon name="LogOut" size={16} color="var(--on-primary)" />
+                        <Icon name="LogOut" size={16} color="var(--text-on-brand)" />
                         Cerrar sesión
                     </button>
-                    <p style={{ margin: "10px 0 0", fontSize: "0.74rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.45 }}>
+                    <p style={{ margin: "10px 0 0", fontSize: "0.74rem", color: "var(--text-secondary)", textAlign: "center", lineHeight: 1.45 }}>
                         Al cerrar sesión, el siguiente empleado entra con su passkey en este teléfono.
                     </p>
                 </div>

@@ -89,8 +89,8 @@ function FilaCategoria({
             ref={setNodeRef}
             style={{
                 borderRadius: 10,
-                border: `1.5px solid ${visible ? "var(--primary-mid)" : "var(--border-primary)"}`,
-                background: visible ? "var(--primary-soft)" : "var(--bg-card2)",
+                border: `1.5px solid ${visible ? "var(--border-accent)" : "var(--border-default)"}`,
+                background: visible ? "var(--primary-soft)" : "var(--surface-sunken)",
                 transition,
                 transform: CSS.Transform.toString(transform),
                 zIndex: isDragging ? 10 : 1,
@@ -111,7 +111,7 @@ function FilaCategoria({
                         padding: "4px 6px 4px 2px",
                         marginRight: 6,
                         flexShrink: 0,
-                        color: "var(--text-muted)",
+                        color: "var(--text-secondary)",
                     }}
                 >
                     <Icon name="GripVertical" size={16} />
@@ -138,13 +138,13 @@ function FilaCategoria({
                         <span style={{
                             fontWeight: esHija ? 600 : 700,
                             fontSize: esHija ? "0.78rem" : "0.82rem",
-                            color: visible ? "var(--text-main)" : "var(--text-muted)",
+                            color: visible ? "var(--text-primary)" : "var(--text-secondary)",
                         }}>
                             {esHija ? "↳ " : ""}{cat.nombre}
                         </span>
                         <span style={{
                             fontSize: "0.7rem",
-                            color: "var(--text-muted)",
+                            color: "var(--text-secondary)",
                             marginLeft: 8,
                             fontWeight: 500,
                         }}>
@@ -154,7 +154,7 @@ function FilaCategoria({
                             <p style={{
                                 margin: "3px 0 0",
                                 fontSize: "0.68rem",
-                                color: "var(--text-muted)",
+                                color: "var(--text-secondary)",
                                 fontWeight: 500,
                                 lineHeight: 1.35,
                                 overflow: "hidden",
@@ -169,7 +169,7 @@ function FilaCategoria({
                     <Icon
                         name={visible ? "Eye" : "EyeOff"}
                         size={18}
-                        color={visible ? "var(--primary-mid)" : "var(--text-muted)"}
+                        color={visible ? "var(--text-accent)" : "var(--text-secondary)"}
                     />
                 </button>
 
@@ -182,8 +182,8 @@ function FilaCategoria({
                     style={{
                         display: "flex", alignItems: "center", justifyContent: "center",
                         width: 30, height: 30, marginLeft: 8, borderRadius: 8,
-                        border: "1px solid var(--border-primary)", background: "var(--bg-card2)",
-                        color: "var(--text-muted)", cursor: "pointer", flexShrink: 0,
+                        border: "1px solid var(--border-default)", background: "var(--surface-sunken)",
+                        color: "var(--text-secondary)", cursor: "pointer", flexShrink: 0,
                     }}
                 >
                     <Icon name={abierto ? "ChevronUp" : "Pencil"} size={15} />
@@ -196,7 +196,7 @@ function FilaCategoria({
                     padding: `0 14px 12px ${esHija ? 34 : 42}px`,
                 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                        <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                        <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                             Título en el menú
                         </span>
                         <input
@@ -209,7 +209,7 @@ function FilaCategoria({
                         />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                        <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                        <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>
                             Nota de la sección
                         </span>
                         <textarea
@@ -229,7 +229,7 @@ function FilaCategoria({
                             disabled={guardando}
                             style={{
                                 padding: "7px 14px", borderRadius: 8, border: "none",
-                                background: "var(--primary-mid)", color: "var(--on-primary)",
+                                background: "var(--accent-fill)", color: "var(--text-on-brand)",
                                 fontWeight: 700, fontSize: "0.75rem",
                                 cursor: guardando ? "wait" : "pointer", opacity: guardando ? 0.7 : 1,
                             }}
@@ -246,8 +246,8 @@ function FilaCategoria({
                             disabled={guardando}
                             style={{
                                 padding: "7px 12px", borderRadius: 8,
-                                border: "1px solid var(--border-primary)",
-                                background: "transparent", color: "var(--text-muted)",
+                                border: "1px solid var(--border-default)",
+                                background: "transparent", color: "var(--text-secondary)",
                                 fontWeight: 700, fontSize: "0.75rem", cursor: "pointer",
                             }}
                         >
@@ -289,8 +289,8 @@ function NuevaSubseccion({
                 onClick={() => setAbierto(true)}
                 style={{
                     marginLeft: 26, padding: "6px 10px", borderRadius: 8,
-                    border: "1px dashed var(--border-primary)", background: "transparent",
-                    color: "var(--text-muted)", fontSize: "0.7rem", fontWeight: 700,
+                    border: "1px dashed var(--border-default)", background: "transparent",
+                    color: "var(--text-secondary)", fontSize: "0.7rem", fontWeight: 700,
                     cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5,
                 }}
             >
@@ -320,8 +320,8 @@ function NuevaSubseccion({
                 disabled={guardando || !nombre.trim()}
                 style={{
                     padding: "6px 10px", borderRadius: 8, border: "none",
-                    background: nombre.trim() && !guardando ? "var(--primary-mid)" : "var(--bg-card2)",
-                    color: nombre.trim() && !guardando ? "var(--on-primary)" : "var(--text-muted)",
+                    background: nombre.trim() && !guardando ? "var(--accent-fill)" : "var(--surface-sunken)",
+                    color: nombre.trim() && !guardando ? "var(--text-on-brand)" : "var(--text-secondary)",
                     fontSize: "0.7rem", fontWeight: 700,
                     cursor: guardando || !nombre.trim() ? "not-allowed" : "pointer",
                 }}
@@ -332,8 +332,8 @@ function NuevaSubseccion({
                 type="button"
                 onClick={() => { setAbierto(false); setNombre("") }}
                 style={{
-                    padding: "6px 8px", borderRadius: 8, border: "1px solid var(--border-primary)",
-                    background: "transparent", color: "var(--text-muted)", cursor: "pointer",
+                    padding: "6px 8px", borderRadius: 8, border: "1px solid var(--border-default)",
+                    background: "transparent", color: "var(--text-secondary)", cursor: "pointer",
                 }}
                 aria-label="Cancelar"
             >

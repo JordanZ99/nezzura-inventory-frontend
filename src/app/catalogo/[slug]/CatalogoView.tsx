@@ -68,13 +68,13 @@ import type {
 // Así el catálogo y el gestor comparten la MISMA fuente de verdad (globals.css).
 
 const TEMA_VARIABLES: PaletaTema = {
-    bg: "var(--bg-app)",
-    bgCard: "var(--bg-card)",
-    text: "var(--text-main)",
-    textMuted: "var(--text-muted)",
-    primary: "var(--primary-mid)",
-    primaryDark: "var(--primary-dark)",
-    border: "var(--border-primary)",
+    bg: "var(--surface-page)",
+    bgCard: "var(--surface-card)",
+    text: "var(--text-primary)",
+    textMuted: "var(--text-secondary)",
+    primary: "var(--text-accent)",
+    primaryDark: "var(--text-brand)",
+    border: "var(--border-default)",
     gradient: "var(--gradient-1)",
 }
 
@@ -208,8 +208,8 @@ function IconoRedSocial({ red, size = 19, color }: { red: "instagram" | "faceboo
  *   banner (modo imagen) — zona secundaria, no compite con el título central.
  * - modo 'flujo': fila centrada bajo el contenido del header (modo gradiente).
  * ESTILO idéntico a la barra de anuncios: disco sólido en el COLOR DEL TEMA
- * (accent = var(--primary-mid), el mismo fondo del anuncio) y glifo en el
- * color de su texto (var(--on-primary)) para contrasear en CUALQUIER tema
+ * (accent = var(--accent-fill), el mismo fondo del anuncio) y glifo en el
+ * color de su texto (var(--text-on-brand)) para contrasear en CUALQUIER tema
  * (dark/light). Solo dibuja redes con URL real (heroRedesVisibles ya filtra
  * las vacías); hover scale como el hero.
  */
@@ -252,7 +252,7 @@ function RedesBanner({
                     onMouseEnter={e => { e.currentTarget.style.background = hoverFondo; e.currentTarget.style.transform = "scale(1.1)" }}
                     onMouseLeave={e => { e.currentTarget.style.background = baseFondo; e.currentTarget.style.transform = "none" }}
                 >
-                    <IconoRedSocial red={r.red} size={esMovil ? 13 : 16} color="var(--on-primary)" />
+                    <IconoRedSocial red={r.red} size={esMovil ? 13 : 16} color="var(--text-on-accent)" />
                 </a>
             ))}
         </div>
@@ -330,8 +330,8 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
                        tema; la declaración se invalidaba y el botón quedaba con
                        el gris del navegador → icono blanco sobre blanco sobre
                        fondo crema = invisible */
-                    background: "var(--primary-mid)",
-                    color: "var(--on-primary)",
+                    background: "var(--accent-fill)",
+                    color: "var(--text-on-brand)",
                     boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                 }}
@@ -344,7 +344,7 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
                         background: "#ef4444", color: "#fff",
                         fontSize: "0.66rem", fontWeight: 800,
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        padding: "0 5px", border: "2px solid var(--bg-card)",
+                        padding: "0 5px", border: "2px solid var(--surface-card)",
                     }}>
                         {totalItems > 99 ? "99+" : totalItems}
                     </span>
@@ -719,11 +719,11 @@ export default function CatalogoView({
     if (!datos) {
         if (error) {
             return (
-                <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-app)" }}>
+                <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-page)" }}>
                     <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
-                        <Icon name="Store" size={48} color="var(--primary-dark)" />
-                        <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-main)", margin: "0 0 8px" }}>{t("view.no_disponible", { nombre })}</h1>
-                        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
+                        <Icon name="Store" size={48} color="var(--text-brand)" />
+                        <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--text-primary)", margin: "0 0 8px" }}>{t("view.no_disponible", { nombre })}</h1>
+                        <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6 }}>
                             {t(error === "menu" ? "view.menu_no_disponible" : "view.catalogo_no_disponible")}
                         </p>
                     </div>
@@ -1415,7 +1415,7 @@ export default function CatalogoView({
                 /* Modo gradiente: solo header con degradado (el banner es exclusivo del modo imagen).
                    gradient-catalogo/on-gradient: wash pastel claro + tinta (definidos solo en
                    cottonCandy); los demás temas caen a su gradiente de marca con blanco. */
-                <header className="cat-hero-gradiente" style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--on-primary))" }}>
+                <header className="cat-hero-gradiente" style={{ background: "var(--gradient-catalogo, var(--gradient-1))", padding: config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos" ? "32px 24px 28px" : "48px 24px 40px", textAlign: "center", color: "var(--on-gradient, var(--text-on-brand))" }}>
                         {config.logo && (
                             /* Logo circular con borde blanco, igual que en el preview del link (WhatsApp) */
                             <img
@@ -1464,7 +1464,7 @@ export default function CatalogoView({
                     top: 0,
                     zIndex: 50,
                     background: tema.primary,
-                    color: "var(--on-primary)",
+                    color: "var(--text-on-accent)",
                     textAlign: "center",
                     padding: "10px 20px",
                     fontSize: "0.82rem",
@@ -1489,7 +1489,7 @@ export default function CatalogoView({
                         width: "100%", padding: "14px 20px", fontSize: "0.95rem",
                         border: `1px solid ${tema.border}`, borderRadius: 14,
                         background: tema.bgCard, color: tema.text,
-                        outline: "none", boxSizing: "border-box",
+                        boxSizing: "border-box",
                         transition: "border-color 0.2s",
                     }}
                     onFocus={e => e.currentTarget.style.borderColor = tema.primary}
@@ -1504,7 +1504,7 @@ export default function CatalogoView({
                         onChange={setCatFiltro}
                         ariaLabel={t("view.categorias_del", { nombre: nombreMin })}
                         activeBackground={tema.primary}
-                        activeColor="var(--on-primary)"
+                        activeColor="var(--text-on-accent)"
                         inactiveColor={tema.textMuted}
                         radius={20}
                         padding="8px 16px"
