@@ -145,12 +145,20 @@ export default function AjustesPage() {
                         <AjustesFila href="/personalizacion/catalogo/secciones" icono="ListTree" titulo="Secciones y productos" subtitulo="Categorías y orden visibles" />
                         <AjustesFila href="/personalizacion/catalogo/comportamiento" icono="ShoppingBasket" titulo="Comportamiento y canasta" subtitulo="Página y pedidos por chat" />
                     </>
+                ) : esDemo ? (
+                    <>
+                        <AjustesFila href="/personalizacion/catalogo/compartir" icono="Share2" titulo="Catálogo público" subtitulo="Enlace, QR y vista del catálogo demo" />
+                        <AjustesFila href="/personalizacion/catalogo/diseno" icono="LayoutTemplate" titulo="Diseño" subtitulo="Plantilla, portada y paleta" />
+                        <AjustesFila href="/personalizacion/catalogo/contenido" icono="FileText" titulo="Contenido" subtitulo="Títulos, anuncios y cierre" />
+                        <AjustesFila href="/personalizacion/catalogo/secciones" icono="ListTree" titulo="Secciones y productos" subtitulo="Categorías y orden visibles" />
+                        <AjustesFila href="/personalizacion/catalogo/comportamiento" icono="ShoppingBasket" titulo="Comportamiento y canasta" subtitulo="Página y pedidos por chat" />
+                    </>
                 ) : (
                     <AjustesFila
                         href="/personalizacion/catalogo/compartir"
                         icono="Globe"
-                        titulo={esDemo ? "Catálogo público" : "Publicar en línea"}
-                        subtitulo={esDemo ? "Enlace, QR y vista del catálogo demo" : "Subir cambios del catálogo"}
+                        titulo="Publicar en línea"
+                        subtitulo="Subir cambios del catálogo"
                     />
                 )}
             </AjustesGrupo>

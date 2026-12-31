@@ -15,9 +15,30 @@ import { useToast } from "@/components/ui/Toast"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTenant } from "@/contexts/TenantContext"
 import { obtenerModo } from "@/lib/local/modo"
+import {
+    getConfigCatalogo as getConfigCatalogoLocal,
+    getCategorias as getCategoriasLocal,
+    getInventario as getInventarioLocal,
+    actualizarConfigCatalogo as actualizarConfigCatalogoLocal,
+    toggleVisibilidadCategoria as toggleVisibilidadCategoriaLocal,
+    reordenarCategorias as reordenarCategoriasLocal,
+    crearCategoria as crearCategoriaLocal,
+    actualizarCategoriaCatalogo as actualizarCategoriaCatalogoLocal,
+    actualizarOrdenProductosCatalogo as actualizarOrdenProductosLocal,
+} from "@/lib/local/repos/inventario"
 import { inventarioQueryKeys } from "@/lib/inventarioQueries"
 import { nombreCatalogo, nombreCatalogoMin, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { urlSitio } from "@/lib/config"
+
+/**
+ * Guarda la config del catálogo según el modo: API en nube, espejo local en
+ * `perfil.catalogo_config` en offline/demo. Centraliza el branch que usan el
+ * autoguardado, el flush al desmontar y el propio hook.
+ */
+async function guardarConfigCatalogo(data: Record<string, unknown>) {
+    if (obtenerModo() === "nube") return api.actualizarConfigCatalogo(data)
+    return actualizarConfigCatalogoLocal(data)
+}
 
 /**
  * Hook de configuración del catálogo. Recibe la tab activa para cargar la
@@ -60,8 +81,8 @@ export function useConfigCatalogo(tab: string) {
     async function ejecutarGuardado(campo: string, data: Record<string, any>): Promise<boolean> {
         setCampoGuardando(campo)
         try {
-            await api.actualizarConfigCatalogo(data)
-            if (tenant?.tenant_id) {
+            await guardarConfigCatalogo(data)
+            if (obtenerModo() === "nube" && tenant?.tenant_id) {
                 await queryClient.invalidateQueries({
                     queryKey: inventarioQueryKeys.configCatalogo(tenant.tenant_id),
                     refetchType: "active",
@@ -100,7 +121,7 @@ export function useConfigCatalogo(tab: string) {
         return () => {
             Object.values(debounceRef.current).forEach(({ timer, data }) => {
                 clearTimeout(timer)
-                try { void api.actualizarConfigCatalogo(data()) } catch { /* el unmount ya no puede mostrar errores */ }
+                try { void guardarConfigCatalogo(data()) } catch { /* el unmount ya no puede mostrar errores */ }
             })
         }
     }, [])
@@ -128,11 +149,24 @@ export function useConfigCatalogo(tab: string) {
             setCargandoCatalogo(true)
             setErrorCatalogo(null)
             try {
-                const [config, cats, prods] = await Promise.all([
-                    api.getConfigCatalogo(),
-                    api.getCategorias(),
-                    api.getInventario(),
-                ])
+                // Demo/offline: lee el espejo local (IndexedDB). Nube: API.
+                const esLocal = obtenerModo() !== "nube"
+                let config: CatalogoConfig
+                let cats: Categoria[]
+                let prods: Producto[]
+                if (esLocal) {
+                    ;[config, cats, prods] = await Promise.all([
+                        getConfigCatalogoLocal(),
+                        getCategoriasLocal(),
+                        getInventarioLocal(),
+                    ])
+                } else {
+                    ;[config, cats, prods] = await Promise.all([
+                        api.getConfigCatalogo(),
+                        api.getCategorias(),
+                        api.getInventario(),
+                    ])
+                }
                 setCatalogoConfig(config)
                 setCategoriasCatalogo(cats)
                 setProductosCatalogo(prods)
@@ -146,11 +180,6 @@ export function useConfigCatalogo(tab: string) {
             }
         }
         if (tab === "catalogo" && !configCargadaRef.current) {
-            if (obtenerModo() !== "nube") {
-                // Local/demo: la configuración del catálogo en la nube no aplica;
-                // la demo comparte el catálogo público fijo de /catalogo/demo.
-                return
-            }
             configCargadaRef.current = true
             loadCatalogo()
         }
@@ -166,7 +195,10 @@ export function useConfigCatalogo(tab: string) {
     async function toggleCategoria(categoria: string) {
         setCategoriaToggling(categoria)
         try {
-            const res = await api.toggleVisibilidadCategoria(categoria)
+            const esLocal = obtenerModo() !== "nube"
+            const res = esLocal
+                ? await toggleVisibilidadCategoriaLocal(categoria)
+                : await api.toggleVisibilidadCategoria(categoria)
             // Actualizar la lista local
             setCategoriasCatalogo(prev =>
                 prev.map(c =>
@@ -175,13 +207,13 @@ export function useConfigCatalogo(tab: string) {
                         : c
                 )
             )
-            if (tenant?.tenant_id) {
+            if (!esLocal && tenant?.tenant_id) {
                 await queryClient.invalidateQueries({
                     queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
                     refetchType: "active",
                 })
             }
-            mostrarMsg(true, res.mensaje)
+            mostrarMsg(true, res.mensaje || "Visibilidad actualizada")
         } catch (err: any) {
             mostrarMsg(false, `${err.message || "Error al cambiar visibilidad"}`)
         } finally {
@@ -200,10 +232,13 @@ export function useConfigCatalogo(tab: string) {
         setCategoriasCatalogo(prev => prev.map(c => porId.get(c.id) ?? c))
         setReordenandoCats(true)
         try {
+            const esLocal = obtenerModo() !== "nube"
             const ordenes = nuevaLista.map((c, i) => ({ id: c.id, orden: i + 1 }))
-            const res = await api.reordenarCategorias(ordenes)
+            const res = esLocal
+                ? await reordenarCategoriasLocal(ordenes)
+                : await api.reordenarCategorias(ordenes)
             if (res && res.ok === false) throw new Error(res.mensaje || "Error al reordenar")
-            if (tenant?.tenant_id) {
+            if (!esLocal && tenant?.tenant_id) {
                 await queryClient.invalidateQueries({
                     queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
                     refetchType: "active",
@@ -222,11 +257,14 @@ export function useConfigCatalogo(tab: string) {
         const limpio = nombre.trim()
         if (!limpio) return false
         try {
-            const res = await api.crearCategoria(limpio, padre.id)
+            const esLocal = obtenerModo() !== "nube"
+            const res = esLocal
+                ? await crearCategoriaLocal(limpio, padre.id)
+                : await api.crearCategoria(limpio, padre.id)
             if (res && res.ok === false) throw new Error(res.mensaje || "Error al crear la subsección")
-            const cats = await api.getCategorias()
+            const cats = esLocal ? await getCategoriasLocal() : await api.getCategorias()
             setCategoriasCatalogo(cats)
-            if (tenant?.tenant_id) {
+            if (!esLocal && tenant?.tenant_id) {
                 await queryClient.invalidateQueries({
                     queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
                     refetchType: "active",
@@ -252,9 +290,12 @@ export function useConfigCatalogo(tab: string) {
             prev.map(c => (c.nombre === categoria ? { ...c, ...meta } : c))
         )
         try {
-            const res = await api.actualizarCategoriaCatalogo(categoria, meta)
+            const esLocal = obtenerModo() !== "nube"
+            const res = esLocal
+                ? await actualizarCategoriaCatalogoLocal(categoria, meta)
+                : await api.actualizarCategoriaCatalogo(categoria, meta)
             if (res && res.ok === false) throw new Error(res.mensaje || "Error al guardar la categoría")
-            if (tenant?.tenant_id) {
+            if (!esLocal && tenant?.tenant_id) {
                 await queryClient.invalidateQueries({
                     queryKey: inventarioQueryKeys.categorias(tenant.tenant_id),
                     refetchType: "active",
@@ -274,6 +315,32 @@ export function useConfigCatalogo(tab: string) {
     // rechaza el guardado. La lista que llega ya está en el orden final 1..N.
     async function reordenarProductos(categoria: string, nuevaLista: Producto[]): Promise<boolean> {
         const anterior = productosCatalogo
+        const esLocal = obtenerModo() !== "nube"
+        if (esLocal) {
+            setProductosCatalogo(prev => prev.map(p => {
+                if (!(p.categoria || []).includes(categoria)) return p
+                const idx = nuevaLista.findIndex(x => x.producto === p.producto)
+                return { ...p, orden_catalogo: idx >= 0 ? idx + 1 : null }
+            }))
+            setReordenandoProductos(true)
+            try {
+                const nombres = new Set(nuevaLista.map(p => p.producto))
+                const restantes = anterior.filter(p =>
+                    (p.categoria || []).includes(categoria) && !nombres.has(p.producto))
+                await actualizarOrdenProductosLocal([
+                    ...nuevaLista.map((p, i) => ({ producto: p.producto, orden: i + 1 })),
+                    ...restantes.map(p => ({ producto: p.producto, orden: null })),
+                ])
+                mostrarMsg(true, "Orden de platillos actualizado")
+                return true
+            } catch (err: any) {
+                setProductosCatalogo(anterior)
+                mostrarMsg(false, `${err.message || "Error al guardar el orden de platillos"}`)
+                return false
+            } finally {
+                setReordenandoProductos(false)
+            }
+        }
         setProductosCatalogo(prev => prev.map(p => {
             if (!(p.categoria || []).includes(categoria)) return p
             const idx = nuevaLista.findIndex(x => x.id === p.id)
@@ -300,13 +367,19 @@ export function useConfigCatalogo(tab: string) {
     /** Limpia el orden manual de una categoría: vuelve al alfabético por defecto. */
     async function restablecerOrdenProductos(categoria: string): Promise<boolean> {
         const anterior = productosCatalogo
+        const esLocal = obtenerModo() !== "nube"
         setProductosCatalogo(prev => prev.map(p =>
             (p.categoria || []).includes(categoria) ? { ...p, orden_catalogo: null } : p
         ))
         setReordenandoProductos(true)
         try {
-            const res = await api.reordenarProductos(categoria, [])
-            if (res && res.ok === false) throw new Error(res.mensaje || "Error al restablecer el orden")
+            if (esLocal) {
+                const afectados = anterior.filter(p => (p.categoria || []).includes(categoria))
+                await actualizarOrdenProductosLocal(afectados.map(p => ({ producto: p.producto, orden: null })))
+            } else {
+                const res = await api.reordenarProductos(categoria, [])
+                if (res && res.ok === false) throw new Error(res.mensaje || "Error al restablecer el orden")
+            }
             mostrarMsg(true, "Orden alfabético restablecido")
             return true
         } catch (err: any) {
@@ -328,6 +401,9 @@ export function useConfigCatalogo(tab: string) {
      * actualiza el estado local para que link y QR se redibujen al instante.
      */
     async function cambiarSlug(slug: string): Promise<{ ok: boolean; slug?: string; mensaje?: string }> {
+        if (obtenerModo() !== "nube") {
+            return { ok: false, mensaje: "El enlace de la demo es fijo (/catalogo/demo)." }
+        }
         try {
             const res = await api.actualizarConfigCatalogo({ slug })
             if (res.ok) {

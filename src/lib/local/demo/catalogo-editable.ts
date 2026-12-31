@@ -1,0 +1,76 @@
+// ==============================================================================
+// src/lib/local/demo/catalogo-editable.ts
+// Config del catálogo de la demo en el formato editable que consumen las
+// pantallas de Ajustes → Catálogo (Diseño, Contenido, Secciones...).
+//
+// Toma los defaults reales del catálogo demo (coffe-brown, grilla clásica,
+// Fraunces, textos de Tostadora Cumbre) y encima los cambios guardados por el
+// usuario en `perfil.catalogo_config`. Así el editor muestra lo que de verdad
+// se pinta en /catalogo/demo.
+// ==============================================================================
+
+import type { CatalogoConfig } from "@/types"
+import type { PerfilLocal } from "../db"
+import {
+    SUBTITULO_CATALOGO_DEMO,
+    TEMA_CATALOGO_DEMO,
+    TITULO_CATALOGO_DEMO,
+} from "./constantes"
+
+export function configCatalogoDemoEditable(
+    perfil: Pick<PerfilLocal, "empresa" | "logo" | "telefono" | "correo" | "instagram" | "facebook" | "tiktok" | "maps" | "controlar_inventario">,
+    guardado: Record<string, unknown>,
+): CatalogoConfig {
+    const base = {
+        id: 1,
+        slug: "demo",
+        activo: false,
+        tema: TEMA_CATALOGO_DEMO,
+        template: "grid-clasico",
+        titulo: TITULO_CATALOGO_DEMO,
+        subtitulo: SUBTITULO_CATALOGO_DEMO,
+        fuente: "fraunces",
+        mostrar_precios: true,
+        mostrar_stock: true,
+        mostrar_categorias: true,
+        agrupar_por_categoria: null,
+        columnas_movil: 2,
+        permitir_descarga: false,
+        ocultar_agotados: true,
+        controlar_inventario: perfil.controlar_inventario !== false,
+        relacion_imagen: "1:1",
+        hero_estilo: "gradiente",
+        banner_url: "",
+        banner_url_movil: "",
+        banner_texto_color: "#ffffff",
+        banner_mostrar_texto: true,
+        banner_mostrar_logo: true,
+        banner_mostrar_redes: true,
+        anuncio_texto: "",
+        fondo_url: "",
+        fondo_modo: "cover",
+        fondo_opacidad: 100,
+        fondo_color: "",
+        hero_url: "",
+        hero_url_movil: "",
+        hero_color: "",
+        hero_opacidad: 40,
+        hero_layout: {},
+        canasta_activada: false,
+        canasta_destino: "whatsapp",
+        canasta_mensaje: "",
+        seccion_destacada: "",
+        mensaje_cierre: "",
+        portada_logo_url: "",
+        logo: perfil.logo || "",
+        empresa: perfil.empresa || "",
+        telefono: perfil.telefono || "",
+        correo: perfil.correo || "",
+        instagram: perfil.instagram || "",
+        facebook: perfil.facebook || "",
+        tiktok: perfil.tiktok || "",
+        maps: perfil.maps || "",
+        ...guardado,
+    }
+    return base as unknown as CatalogoConfig
+}

@@ -31,6 +31,8 @@ import type { ProductoLocal, LoteLocal, PerfilLocal, CategoriaLocal } from "../d
 import { redondear } from "./utilidades"
 import { DBSQLite } from "../sqlite/tablas"
 import { obtenerEmpresaHibrida } from "../hibrido"
+import { obtenerModo } from "../modo"
+import { configCatalogoDemoEditable } from "../demo/catalogo-editable"
 
 // ============================================================================
 // Utilidades
@@ -701,6 +703,20 @@ export async function reordenarProductos(
     return { ok: true, mensaje: "Orden guardado." }
 }
 
+/** Orden manual del catálogo en la demo (por nombre de producto). */
+export async function actualizarOrdenProductosCatalogo(
+    ordenes: { producto: string; orden: number | null }[]
+): Promise<{ ok: boolean; mensaje?: string }> {
+    const d = abrirDB()
+    for (const o of ordenes) {
+        const fila = await d.productos.get(o.producto)
+        if (fila) {
+            await d.productos.update(o.producto, { orden_catalogo: o.orden } as Partial<ProductoLocal>)
+        }
+    }
+    return { ok: true, mensaje: "Orden guardado." }
+}
+
 // ============================================================================
 // Variaciones
 // ============================================================================
@@ -1163,6 +1179,12 @@ export async function getConfigCatalogo(): Promise<CatalogoConfig> {
     const d = abrirDB()
     const p = await asegurarPerfil()
     const guardado = (p.catalogo_config || {}) as Partial<CatalogoConfig>
+    // En la demo el editor debe partir de los defaults reales del catálogo
+    // demo (coffe-brown, Fraunces, textos de Tostadora Cumbre); en offline
+    // genérico se conservan los defaults neutros.
+    if (obtenerModo() === "demo") {
+        return configCatalogoDemoEditable(p, guardado as Record<string, unknown>)
+    }
     return {
         id: 1,
         slug: "demo",          // espejo local: el catálogo público de ejemplo vive en /catalogo/demo

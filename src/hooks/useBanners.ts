@@ -13,7 +13,18 @@
 import { useRef, useState } from "react"
 import { api, type CatalogoConfig } from "@/lib/api"
 import { comprimirBanner } from "@/lib/image-utils"
+import { obtenerModo } from "@/lib/local/modo"
 import { useToast } from "@/components/ui/Toast"
+
+/** Lee un Blob/File como data URL (guardado local de banners en demo/offline). */
+function blobADataUrl(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader()
+        fr.onload = () => resolve(String(fr.result || ""))
+        fr.onerror = () => reject(fr.error || new Error("No se pudo leer la imagen"))
+        fr.readAsDataURL(blob)
+    })
+}
 
 export type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo"
 
@@ -90,7 +101,10 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             let imgAEnviar: Blob | File = archivo
             try { imgAEnviar = await comprimirBanner(archivo) }
             catch { /* enviar el recorte si falla la compresión */ }
-            const { ruta } = await api.subirFoto(nombreClave, imgAEnviar as File)
+            const esLocal = obtenerModo() !== "nube"
+            const ruta = esLocal
+                ? await blobADataUrl(imgAEnviar)
+                : (await api.subirFoto(nombreClave, imgAEnviar as File)).ruta
             // URL anterior del banner: se borra de Cloudinary solo tras guardar el nuevo
             const viejaUrl = esHero
                 ? (target === "hero" ? (catalogoConfig?.hero_url || "") : (catalogoConfig?.hero_url_movil || ""))
@@ -106,7 +120,7 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
                 // Guardado falló: revertir el estado local y limpiar la imagen
                 // recién subida (huérfana). El backend no tocó la URL anterior.
                 setCatalogoConfig(prev => prev ? { ...prev, [campoUrl]: viejaUrl } : prev)
-                api.borrarImagen(ruta).catch(() => {})
+                if (!esLocal) api.borrarImagen(ruta).catch(() => {})
                 return
             }
             // En éxito, el backend (actualizar_config) limpia la imagen
@@ -135,7 +149,10 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             let imgAEnviar: Blob | File = file
             try { imgAEnviar = await comprimirBanner(file, 1600, 1600) }
             catch { /* enviar el original si falla la compresión */ }
-            const { ruta } = await api.subirFoto(nombreClave, imgAEnviar as File)
+            const esLocal = obtenerModo() !== "nube"
+            const ruta = esLocal
+                ? await blobADataUrl(imgAEnviar)
+                : (await api.subirFoto(nombreClave, imgAEnviar as File)).ruta
             // La imagen anterior se borra de Cloudinary solo tras guardar la nueva
             const viejaUrl = catalogoConfig?.fondo_url || ""
             setCatalogoConfig(prev => prev ? { ...prev, fondo_url: ruta } : prev)
@@ -143,7 +160,7 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             if (!ok) {
                 // Guardado falló: revertir y limpiar la imagen recién subida
                 // (huérfana). La limpieza de la anterior la hace el backend.
-                api.borrarImagen(ruta).catch(() => {})
+                if (!esLocal) api.borrarImagen(ruta).catch(() => {})
                 setCatalogoConfig(prev => prev ? { ...prev, fondo_url: viejaUrl } : prev)
                 return
             }
@@ -163,13 +180,14 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         try {
             setSubiendoPortadaLogo(true)
             const nombreClave = `_portada_logo_${tenant.tenant_id.slice(0, 8)}`
-            const { ruta } = await api.subirFoto(nombreClave, file)
+            const esLocal = obtenerModo() !== "nube"
+            const ruta = esLocal ? await blobADataUrl(file) : (await api.subirFoto(nombreClave, file)).ruta
             const viejaUrl = catalogoConfig?.portada_logo_url || ""
             setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: ruta } : prev)
             const ok = await ejecutarGuardado("portada_logo_url", { portada_logo_url: ruta })
             if (!ok) {
                 // Guardado falló: revertir y limpiar la imagen recién subida.
-                api.borrarImagen(ruta).catch(() => {})
+                if (!esLocal) api.borrarImagen(ruta).catch(() => {})
                 setCatalogoConfig(prev => prev ? { ...prev, portada_logo_url: viejaUrl } : prev)
                 return
             }

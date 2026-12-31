@@ -104,6 +104,8 @@ export interface DefProducto {
     visible?: boolean
     /** Imagen propia del producto (si difiere de la generada por nombre). */
     imagen?: string
+    /** Orden manual del catálogo (null/undefined = alfabético). */
+    orden_catalogo?: number | null
 }
 
 export const CATEGORIAS_DEF: string[] = [
@@ -578,6 +580,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
             ubicacion: def.ubicacion,
             visible_en_catalogo: def.visible !== false,
             tipo_producto: tipo,
+            orden_catalogo: def.orden_catalogo ?? null,
             ...(tipo === "stock" ? {} : {
                 costo_servicio: def.costo_servicio ?? 0,
                 precio_servicio: def.precio_servicio ?? 0,

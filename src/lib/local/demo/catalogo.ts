@@ -29,6 +29,11 @@ import {
 } from "./seed"
 import type { PerfilLocal } from "../db"
 import { imagenProductoDemo, imagenVariacionDemo } from "./imagenes"
+import {
+    SUBTITULO_CATALOGO_DEMO,
+    TEMA_CATALOGO_DEMO,
+    TITULO_CATALOGO_DEMO,
+} from "./constantes"
 import type {
     CatalogoConfigPublico,
     ContactoNegocio,
@@ -36,18 +41,12 @@ import type {
     RespuestaCatalogo,
 } from "@/types"
 
-/** Tema visual por defecto del catálogo de demostración. */
-export const TEMA_CATALOGO_DEMO = "coffe-brown"
-
-/** Título visible del catálogo de demostración (y del <title> de la página). */
-export const TITULO_CATALOGO_DEMO = "Tostadora Cumbre (Catálogo Demo)"
-
-/** Subtítulo que acompaña al título en el catálogo. */
-export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorios para preparar en casa"
+export { TEMA_CATALOGO_DEMO, TITULO_CATALOGO_DEMO, SUBTITULO_CATALOGO_DEMO }
+export { configCatalogoDemoEditable } from "./catalogo-editable"
 
 /** Config pública de la demo: defaults del backend + identidad ficticia. */
 function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
-    return {
+    const base: CatalogoConfigPublico = {
         tema: TEMA_CATALOGO_DEMO,
         template: "grid-clasico",
         titulo: TITULO_CATALOGO_DEMO,
@@ -90,6 +89,13 @@ function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
         mensaje_cierre: "",
         portada_logo_url: "",
     }
+    // Overlay con lo guardado desde Ajustes → Catálogo en la demo (tema,
+    // plantilla, tipografía, textos, hero, banners, fondo, canasta...).
+    const guardado = (perfil.catalogo_config || {}) as Record<string, unknown>
+    for (const [k, v] of Object.entries(guardado)) {
+        if (v !== undefined && k in base) (base as Record<string, unknown>)[k] = v
+    }
+    return base
 }
 
 function contactoDemo(perfil: PerfilLocal): ContactoNegocio {
@@ -153,7 +159,14 @@ export function construirCatalogoDemo(): RespuestaCatalogo {
     let sigVariacionId = 1
 
     const productos: ProductoPublico[] = []
-    const definiciones = [...obtenerDefProductosDemo()].sort((a, b) => a.producto.localeCompare(b.producto, "es"))
+    const definiciones = [...obtenerDefProductosDemo()].sort((a, b) => {
+        const oa = a.orden_catalogo ?? null
+        const ob = b.orden_catalogo ?? null
+        if (oa !== null && ob !== null && oa !== ob) return oa - ob
+        if (oa !== null && ob === null) return -1
+        if (oa === null && ob !== null) return 1
+        return a.producto.localeCompare(b.producto, "es")
+    })
 
     for (const def of definiciones) {
         // Solo productos marcados visibles y con al menos una categoría visible.
