@@ -51,7 +51,9 @@ function configDemo(): CatalogoConfigPublico {
         template: "grid-clasico",
         titulo: TITULO_CATALOGO_DEMO,
         subtitulo: SUBTITULO_CATALOGO_DEMO,
-        fuente: "serif",
+        // Oswald: display condensada para nombres, precios y títulos del
+        // catálogo demo (el cuerpo sigue en la sans neutra del catálogo).
+        fuente: "oswald",
         mostrar_precios: true,
         mostrar_stock: true,
         mostrar_categorias: true,

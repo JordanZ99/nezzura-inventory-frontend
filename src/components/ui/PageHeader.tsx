@@ -149,7 +149,7 @@ export default function PageHeader({
                 {subtitulo && (
                     <p className={subtituloClase} style={subtituloStyle}>{subtitulo}</p>
                 )}
-                <h1 className={tituloClase || undefined} style={tituloStyle}>
+                <h1 className={tituloClase || undefined} style={{ fontFamily: "var(--font-gestor-display)", ...tituloStyle }}>
                     {icono && (iconoEncerrado ? (
                         <div style={{ marginLeft: -5 }}>
                             <Icon name={icono as any} size={32} color={iconoColor} />

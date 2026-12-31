@@ -279,10 +279,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         />
                     </div>
                     <span style={{
-                        color: "var(--primary-icons)",
-                        fontWeight: 800,
-                        fontSize: "1.05rem",
-                        letterSpacing: 0.3,
+                        /* Sobre sidebar oscuro (Coffe brown, Botanical) el nombre
+                           va en el token de layout claro; en sidebar claro cae a
+                           --primary-icons como antes. */
+                        color: "var(--layout-text, var(--primary-icons))",
+                        fontFamily: "var(--font-gestor-display)",
+                        fontWeight: 700,
+                        fontSize: "1.15rem",
+                        letterSpacing: 0.4,
                         textAlign: "center",
                     }}>
                         {empresa}
@@ -316,7 +320,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
 
                 {/* Links de navegación */}
-                <nav style={{
+                <nav aria-label="Menú principal" style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: 2,
@@ -324,6 +328,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 }}>
                     {nav.map(item => (
                         <Link key={item.href} href={item.href}
+                            aria-current={isActive(item.href) ? "page" : undefined}
                             style={{
                                 display: "flex",
                                 alignItems: "center",

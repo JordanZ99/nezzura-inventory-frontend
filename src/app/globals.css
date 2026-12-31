@@ -112,6 +112,11 @@
   --chart-color-5: cyan;
   --chart-color-6: zinc;
 
+  /* Tipografía display del GESTOR (Oswald, cargada por next/font en
+     layout.tsx): solo títulos y piezas destacadas. El catálogo público usa su
+     propia --font-display, elegida por el negocio en Diseño → Tipografía. */
+  --font-gestor-display: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
+
 }
 
 [data-theme="midnightSlate"] {
@@ -972,9 +977,23 @@
   /* --- LAYOUT --- */
   --sidebar-w: 240px;
   --overlay-bg: hsl(20 25% 10% / 45%);
-  --gradient-layout: linear-gradient(180deg, #f2dece 0%, #f8eae0 60%, #fcf3ed 100%);
-  --primary-layout: linear-gradient(135deg, #f8eae0, #edd1bd);
+  /* Sidebar café oscuro (los bloques marrón de deltacafes.com): antes era un
+     degradado crema casi idéntico a --bg-app y la navegación se fundía con
+     el contenido. Mismo patrón de tokens --layout-* que botanical usa para
+     su sidebar oscuro. */
+  --gradient-layout: linear-gradient(180deg, #2b1b14 0%, #35221a 55%, #3d281e 100%);
+  /* Píldora activa y aro del logo en papel crema; el texto activo sigue
+     siendo --primary-dark (espresso): contraste 12.8:1 sobre la píldora. */
+  --primary-layout: linear-gradient(135deg, #fcf3ed, #edd1bd);
   --primary-icons: #56372a;
+  /* Textos, bordes y hover del sidebar oscuro (AppShell y StorageMeter los
+     leen con fallback; los temas de sidebar claro no los definen). */
+  --layout-text: #fcf3ed;
+  /* 13.75:1 sobre espresso */
+  --layout-muted: #e3c1ad;
+  /* 8.96:1 sobre espresso */
+  --layout-border: hsla(30, 45%, 85%, 0.30);
+  --layout-hover: hsla(30, 45%, 85%, 0.12);
 
   /* --- COLORES PARA KPI's (RGB) --- */
   --chart-1: 120 77 59;
@@ -1148,6 +1167,20 @@ body {
 
 .nav-link:hover {
   background: var(--border-primary) !important;
+  color: var(--primary-dark) !important;
+}
+
+/* Coffe brown: el sidebar es café oscuro. Un enlace inactivo se ilumina con
+   el token de layout (crema translúcido) en vez del borde claro del resto de
+   temas; el enlace activo conserva su píldora de papel también al pasar el
+   cursor. */
+[data-theme="coffe-brown"] .nav-link:hover:not([aria-current="page"]) {
+  background: var(--layout-hover) !important;
+  color: var(--layout-text) !important;
+}
+
+[data-theme="coffe-brown"] .nav-link[aria-current="page"]:hover {
+  background: var(--primary-layout) !important;
   color: var(--primary-dark) !important;
 }
 
@@ -1463,8 +1496,9 @@ input[type=number] {
 
 .pos-topbar-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-gestor-display);
+  font-size: 1.05rem;
+  font-weight: 700;
   line-height: 1.2;
   color: var(--text-main);
 }
@@ -3102,8 +3136,9 @@ select.pos-input {
 .est-kpi-valor {
   display: block;
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-family: var(--font-gestor-display);
+  font-size: 1.5rem;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
@@ -5135,10 +5170,11 @@ select.pos-input {
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: clamp(1.2rem, 2.5vw, 1.45rem);
-  font-weight: 800;
+  font-family: var(--font-gestor-display);
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  font-weight: 700;
   color: var(--text-main);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
 
 .ajustes-descripcion {
@@ -5205,9 +5241,10 @@ select.pos-input {
 .ajustes-grupo-titulo {
   margin: 0 0 8px;
   padding: 0 6px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--font-gestor-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -5319,8 +5356,9 @@ select.pos-input {
 
 .ajustes-seccion-titulo {
   margin: 0;
-  font-size: 0.98rem;
-  font-weight: 800;
+  font-family: var(--font-gestor-display);
+  font-size: 1.06rem;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -5799,8 +5837,9 @@ select.pos-input {
 
 .legal-titulo {
   margin: 0 0 12px;
+  font-family: var(--font-gestor-display);
   font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   color: var(--text-main);
 }

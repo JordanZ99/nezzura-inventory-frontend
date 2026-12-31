@@ -180,10 +180,11 @@ export default function LoginPage() {
                         </div>
                         <h1 style={{
                             margin: 0,
-                            fontSize: "1.5rem",
-                            fontWeight: 800,
+                            fontFamily: "var(--font-gestor-display)",
+                            fontSize: "1.9rem",
+                            fontWeight: 700,
                             color: "#fff",
-                            letterSpacing: -0.3,
+                            letterSpacing: 0.3,
                         }}>
                             Nezzura Digital
                         </h1>
@@ -541,10 +542,11 @@ export default function LoginPage() {
                             </div>
                             <h2 style={{
                                 margin: 0,
-                                fontSize: "1.15rem",
-                                fontWeight: 800,
+                                fontFamily: "var(--font-gestor-display)",
+                                fontSize: "1.35rem",
+                                fontWeight: 700,
                                 color: "#fff",
-                                letterSpacing: -0.2,
+                                letterSpacing: 0.2,
                             }}>
                                 Cambiar contraseña
                             </h2>

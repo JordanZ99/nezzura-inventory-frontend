@@ -93,7 +93,7 @@ export const FUENTES_CATALOGO: Record<string, FuenteCatalogo> = {
         label: "Oswald",
         stack: "'Oswald', system-ui, sans-serif",
         googleCss: "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap",
-        desc: "Rústico condensado (parrilla, taquería)",
+        desc: "Condensada editorial (cafeterías, parrilla)",
         escala: 1.1,
     },
     baloo2: {
