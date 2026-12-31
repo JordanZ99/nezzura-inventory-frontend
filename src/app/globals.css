@@ -6869,9 +6869,13 @@ select.pos-input {
   color: var(--ed-cream);
 }
 
-/* Tarjeta destacada: foto + panel oscuro */
+/* Tarjeta destacada: foto + panel oscuro.
+   align-self: start evita que la tarjeta se estire al alto de la tarjeta
+   vecina cuando la foto mantiene su relación (4:5): así no queda una franja
+   vacía bajo la foto ni espacio muerto sobre el precio. */
 .cat-editorial .ed-card--destacada {
   grid-column: span 2;
+  align-self: start;
   flex-direction: row;
   background: var(--ed-ink);
   border-color: var(--ed-ink);
@@ -6890,6 +6894,13 @@ select.pos-input {
   flex: 1;
   padding: 28px 28px 26px;
   justify-content: center;
+}
+/* El pie sigue al título/descripción en lugar de empujarse al fondo del panel
+   (el margin-top: auto de la tarjeta normal es para igualar alturas de la
+   rejilla, no para el bloque destacado). */
+.cat-editorial .ed-card--destacada .ed-card-foot {
+  margin-top: 0;
+  padding-top: 10px;
 }
 .cat-editorial .ed-card--destacada .ed-card-cat {
   color: var(--ed-cream-soft);
