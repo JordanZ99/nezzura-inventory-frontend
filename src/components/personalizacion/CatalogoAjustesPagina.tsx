@@ -41,7 +41,7 @@ interface Props {
 }
 
 export default function CatalogoAjustesPagina({ titulo, descripcion, render }: Props) {
-    const { cargando: cargandoModo, modoLocal } = useModoApp()
+    const { cargando: cargandoModo, modoLocal, esDemo } = useModoApp()
     const { tenant } = useTenant()
     const config = useCatalogoAjustes()
     const nombreMin = nombreCatalogoMin(tenant?.giro)
@@ -61,8 +61,9 @@ export default function CatalogoAjustesPagina({ titulo, descripcion, render }: P
             <AjustesPagina titulo={titulo} descripcion={descripcion}>
                 <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
                     <p className="ajustes-ayuda">
-                        Esta opción de diseño del {nombreMin} público solo está disponible en modo nube.
-                        En modo offline puedes publicar tu {nombreMin} o imprimirlo desde la sección {nombreMin}.
+                        {esDemo
+                            ? `En la demo el ${nombreMin} público usa el diseño de ejemplo; puedes verlo y compartirlo desde Ajustes → ${nombreMin} → Catálogo público.`
+                            : `Esta opción de diseño del ${nombreMin} público solo está disponible en modo nube. En modo offline puedes publicar tu ${nombreMin} desde Publicar en línea.`}
                     </p>
                 </div>
             </AjustesPagina>

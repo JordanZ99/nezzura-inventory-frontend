@@ -10,8 +10,9 @@
 //   2. src/app/catalogo/[slug]/   — Server Component con generateMetadata
 //       (fetch no-store) + opengraph-image; el catálogo público sigue
 //       servido por Vercel, y en el móvil "ver catálogo" abre la URL web.
-//       (catalogo/impresion SÍ es estática y se queda.)
-//   3. src/app/demo/              — Cuenta demo web-only: no se expone en la
+//   3. src/app/catalogo/demo/     — Catálogo público de la demo (mismo seed
+//       ficticio que /demo): también web-only.
+//   4. src/app/demo/              — Cuenta demo web-only: no se expone en la
 //       app nativa (su seed masivo y aislado no pertenece al dispositivo de
 //       un negocio real). El botón demo de /login se oculta en Capacitor.
 //
@@ -34,6 +35,7 @@ const stash = path.join(raiz, ".native-stash")
 const A_APARTAR = [
     ["src/middleware.ts", "middleware.ts"],
     ["src/app/catalogo/[slug]", "catalogo-slug"],
+    ["src/app/catalogo/demo", "catalogo-demo"],
     ["src/app/demo", "app-demo"],
 ]
 

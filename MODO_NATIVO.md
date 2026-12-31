@@ -54,8 +54,8 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   dispositivo (sin red) y `getAuthHeaders()`/`request()` rechazan llamadas al
   backend mientras el modo sea `demo`; las rutas solo-nube (Cobros, Órdenes,
   Almacenamiento y consentimiento MCP) muestran un aviso en lugar de montar
-  sus hooks. La demo es solo web: `scripts/build-mobile.mjs` aparta `/demo` y
-  el login nativo oculta el botón.
+  sus hooks. La demo es solo web: `scripts/build-mobile.mjs` aparta `/demo`,
+  su catálogo público `/catalogo/demo` y el login nativo oculta el botón.
 - **Datos**: `demo/seed.ts` genera la tostadora ficticia «Tostadora Cumbre ·
   Demo» (33 productos: café de origen, mezclas y molidos; cafés y frappes
   preparados como compuestos con receta; repostería y accesorios; e insumos
@@ -84,7 +84,9 @@ repos locales sobre `nezzura_local_demo` en el IndexedDB de cada visitante.
   demo no hay login de empleados con passkey (se valida en el servidor); en la
   nube está disponible desde la migración 107. Se ocultan en modo demo el modo
   offline híbrido (sync),
-  Conector IA/MCP, medidor de tráfico, almacenamiento y publicar catálogo.
+  Conector IA/MCP, medidor de tráfico y almacenamiento. En lugar de publicar el
+  catálogo del negocio, la demo comparte su catálogo público de ejemplo en
+  `/catalogo/demo` (seed fijo, sin IndexedDB ni backend; `demo/catalogo.ts`).
 - **Imágenes**: SVG `data:` locales generados en `demo/imagenes/`
   (`bolsas.ts`, `molidos.ts`, `bebidas.ts`, `insumos.ts`, `accesorios.ts`,
   `reposteria.ts` e `index.ts`). Cada uno de los 33 productos tiene su escena

@@ -18,7 +18,7 @@ import { useModoApp } from "@/hooks/useModoApp"
 import { useAlmacenamiento } from "@/hooks/useAlmacenamiento"
 import { useCerrarSesion } from "@/hooks/useCuentaSesion"
 import { fmtPeso } from "@/lib/api/almacenamiento"
-import { nombreCatalogo, nombreCatalogoMin } from "@/lib/nombre-catalogo"
+import { nombreCatalogo } from "@/lib/nombre-catalogo"
 import { obtenerTemaGestor, nombreTemaGestor } from "@/lib/temas"
 import { AjustesFila, AjustesFilaBoton, AjustesGrupo } from "@/components/ajustes/AjustesLista"
 import { CargandoBloque } from "@/components/ui/Loader"
@@ -38,7 +38,6 @@ export default function AjustesPage() {
     const puedeAjustes = puede("ajustes")
     const puedeEmpleados = puede("empleados")
     const Nombre = nombreCatalogo(tenant?.giro)
-    const nombreMin = nombreCatalogoMin(tenant?.giro)
 
     // Un rol que solo puede gestionar empleados no necesita ver un índice con
     // grupos vacíos: aterriza directo en su única pantalla.
@@ -147,12 +146,12 @@ export default function AjustesPage() {
                         <AjustesFila href="/personalizacion/catalogo/comportamiento" icono="ShoppingBasket" titulo="Comportamiento y canasta" subtitulo="Página y pedidos por chat" />
                     </>
                 ) : (
-                    <>
-                        {!esDemo && (
-                            <AjustesFila href="/personalizacion/catalogo/compartir" icono="Globe" titulo="Publicar en línea" subtitulo="Subir cambios del catálogo" />
-                        )}
-                        <AjustesFila href="/catalogo/impresion" icono="Printer" titulo={`Imprimir ${nombreMin} (PDF)`} subtitulo="Catálogo imprimible sin internet" externo />
-                    </>
+                    <AjustesFila
+                        href="/personalizacion/catalogo/compartir"
+                        icono="Globe"
+                        titulo={esDemo ? "Catálogo público" : "Publicar en línea"}
+                        subtitulo={esDemo ? "Enlace, QR y vista del catálogo demo" : "Subir cambios del catálogo"}
+                    />
                 )}
             </AjustesGrupo>
 

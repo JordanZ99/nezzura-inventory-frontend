@@ -1,8 +1,9 @@
 // ==============================================================================
 // src/lib/local/repos/catalogo.ts
-// Carga de datos para el CATÁLOGO IMPRIMIBLE en Modo Local: nada de red,
-// todo lee IndexedDB (perfil de identidad + categorías visibles + productos
-// visibles con su precio consolidado, igual que getInventario).
+// Carga de datos del catálogo en Modo Local (y origen del delta que se publica
+// a la nube): nada de red, todo lee IndexedDB (perfil de identidad +
+// categorías visibles + productos visibles con su precio consolidado, igual
+// que getInventario).
 // ==============================================================================
 
 import { abrirDB, ahoraISO } from "../db"
@@ -58,7 +59,7 @@ export async function getCargaCatalogo(): Promise<CargaCatalogo> {
     const nombresVisibles = new Set(visibles.map(c => c.nombre))
 
     // Productos del catálogo (mismo criterio del catálogo público: quien
-    // NO marcó visible_en_catalogo sale del listado impreso)
+    // NO marcó visible_en_catalogo queda fuera del listado)
     const productos = inventario
         .filter(p =>
             p.visible_en_catalogo !== false &&
@@ -314,7 +315,7 @@ export async function calcularDelta(): Promise<DeltaPendiente> {
     const d = abrirDB()
     const [perfil, inventario] = await Promise.all([d.perfil.get(1), getInventario()])
 
-    // Mismo criterio que el catálogo impreso (visibles con categoría visible).
+    // Mismo criterio que el catálogo público (visibles con categoría visible).
     const catFilas = await d.categorias.toArray()
     const nombresVisibles = new Set(
         catFilas.filter(c => c.visible_en_catalogo !== false).map(c => c.nombre),

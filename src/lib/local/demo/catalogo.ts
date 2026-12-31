@@ -1,0 +1,198 @@
+// ==============================================================================
+// src/lib/local/demo/catalogo.ts
+// Catálogo público de la DEMO (`/catalogo/demo`), armado con una función PURA
+// a partir del seed canónico de la Tostadora Cumbre.
+//
+// Por qué existe:
+//   - La demo es 100 % local (IndexedDB) y el catálogo público real vive en el
+//     backend. Este módulo produce el mismo contrato `RespuestaCatalogo` sin
+//     red, sin IndexedDB y sin depender de que el visitante haya entrado a
+//     `/demo`: cualquiera que abra el enlace ve el mismo catálogo de ejemplo.
+//   - Solo lee definiciones (productos visibles, precios, stock, categorías e
+//     ilustraciones SVG). NO ejecuta `sembrarDemo` (que genera ~1,500 ventas).
+//   - El resultado es determinista y seguro de ejecutar en servidor (sin APIs
+//     de navegador), así que la página puede renderizarlo en el SSR y pasarlo
+//     como `datosIniciales` a `CatalogoView`.
+//
+// Las formas y valores por defecto replican lo que devuelve el backend en
+// `GET /public/catalogo/{slug}` (database/catalogo.py: obtener_catalogo_publico
+// y _config_publica) para que el catálogo de la demo se comporte igual que uno
+// real: precios, variaciones, agotados, orden de categorías y contacto.
+// ==============================================================================
+
+import {
+    CATEGORIAS_DEF,
+    DEF_PRODUCTOS,
+    PERFIL_DEMO,
+    type DefLote,
+    type DefProducto,
+} from "./seed"
+import { imagenProductoDemo, imagenVariacionDemo } from "./imagenes"
+import type {
+    CatalogoConfigPublico,
+    ContactoNegocio,
+    ProductoPublico,
+    RespuestaCatalogo,
+} from "@/types"
+
+/** Título visible del catálogo de demostración (y del <title> de la página). */
+export const TITULO_CATALOGO_DEMO = "Tostadora Cumbre (Catálogo Demo)"
+
+/** Subtítulo que acompaña al título en el catálogo. */
+export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorios para preparar en casa"
+
+/** Config pública de la demo: defaults del backend + identidad ficticia. */
+function configDemo(): CatalogoConfigPublico {
+    return {
+        tema: "default",
+        template: "grid-clasico",
+        titulo: TITULO_CATALOGO_DEMO,
+        subtitulo: SUBTITULO_CATALOGO_DEMO,
+        fuente: "serif",
+        mostrar_precios: true,
+        mostrar_stock: true,
+        mostrar_categorias: true,
+        agrupar_por_categoria: null,
+        columnas_movil: 2,
+        permitir_descarga: false,
+        ocultar_agotados: true,
+        controlar_inventario: true,
+        banner_url: "",
+        banner_url_movil: "",
+        hero_estilo: "gradiente",
+        banner_texto_color: "#ffffff",
+        banner_mostrar_texto: true,
+        banner_mostrar_logo: true,
+        banner_mostrar_redes: true,
+        anuncio_texto: "",
+        relacion_imagen: "1:1",
+        logo: PERFIL_DEMO.logo,
+        empresa: PERFIL_DEMO.empresa,
+        fondo_url: "",
+        fondo_modo: "cover",
+        fondo_opacidad: 100,
+        fondo_color: "",
+        hero_url: "",
+        hero_url_movil: "",
+        hero_color: "",
+        hero_opacidad: 40,
+        hero_layout: {},
+        canasta_activada: false,
+        canasta_destino: "whatsapp",
+        canasta_mensaje: "",
+        seccion_destacada: "",
+        mensaje_cierre: "",
+        portada_logo_url: "",
+    }
+}
+
+function contactoDemo(): ContactoNegocio {
+    const limpiar = (v?: string) => (v || "").trim()
+    return {
+        telefono: limpiar(PERFIL_DEMO.telefono),
+        correo: limpiar(PERFIL_DEMO.correo),
+        instagram: limpiar(PERFIL_DEMO.instagram),
+        facebook: limpiar(PERFIL_DEMO.facebook),
+        tiktok: limpiar(PERFIL_DEMO.tiktok),
+        sitio_web: limpiar(PERFIL_DEMO.sitio_web),
+        maps: limpiar(PERFIL_DEMO.maps),
+    }
+}
+
+/**
+ * Precio de venta, rango y stock con la misma regla del backend:
+ *   - precio_venta / precio_max = MAX de lotes con stock; si no hay, MAX de
+ *     todos los lotes; si no hay lotes, precio de servicio.
+ *   - precio_min = MIN de lotes con stock; si no hay, el mismo fallback.
+ *   - stock_total = suma de stock de todos los lotes (0 en servicio/compuesto).
+ */
+function preciosYStock(def: DefProducto) {
+    const tipo = def.tipo ?? "stock"
+    if (tipo !== "stock") {
+        const precio = def.precio_servicio ?? 0
+        return { precioVenta: precio, precioMin: precio, precioMax: precio, stockTotal: 0, lotes: [] }
+    }
+    const lotes = def.variaciones?.length
+        ? def.variaciones.flatMap(v => v.lotes)
+        : (def.lotes ?? [])
+    const conStock = lotes.filter(l => l.stock > 0)
+    const maxTodos = lotes.length ? Math.max(...lotes.map(l => l.precio)) : 0
+    const precioMax = conStock.length ? Math.max(...conStock.map(l => l.precio)) : maxTodos
+    const precioMin = conStock.length ? Math.min(...conStock.map(l => l.precio)) : maxTodos
+    const stockTotal = lotes.reduce((s, l) => s + l.stock, 0)
+    return { precioVenta: precioMax, precioMin, precioMax, stockTotal, lotes }
+}
+
+/** Desglose por lote [{precio, stock}] — solo productos SIN variaciones. */
+function desglosePorPrecio(lotes: DefLote[]): { precio: number; stock: number }[] {
+    const porPrecio = new Map<number, number>()
+    for (const l of lotes) {
+        if (l.stock <= 0) continue
+        porPrecio.set(l.precio, (porPrecio.get(l.precio) ?? 0) + l.stock)
+    }
+    return [...porPrecio.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([precio, stock]) => ({ precio, stock }))
+}
+
+export function construirCatalogoDemo(): RespuestaCatalogo {
+    const cfg = configDemo()
+    const categoriasVisibles = new Set(CATEGORIAS_DEF)
+    let sigVariacionId = 1
+
+    const productos: ProductoPublico[] = []
+    const definiciones = [...DEF_PRODUCTOS].sort((a, b) => a.producto.localeCompare(b.producto, "es"))
+
+    for (const def of definiciones) {
+        // Solo productos marcados visibles y con al menos una categoría visible.
+        if (def.visible === false) continue
+        if (def.categorias.length && !def.categorias.some(c => categoriasVisibles.has(c))) continue
+
+        const tipo = def.tipo ?? "stock"
+        const { precioVenta, precioMin, precioMax, stockTotal, lotes } = preciosYStock(def)
+        if (cfg.ocultar_agotados && cfg.controlar_inventario !== false &&
+            tipo === "stock" && stockTotal <= 0) {
+            continue
+        }
+
+        const imagen = imagenProductoDemo(def.producto)
+        const variaciones = (def.variaciones ?? []).map(v => {
+            const stockVariacion = v.lotes.reduce((s, l) => s + l.stock, 0)
+            return {
+                id: sigVariacionId++,
+                nombre: v.nombre,
+                precio: v.precio,
+                foto: imagenVariacionDemo(def.producto, v.nombre),
+                tamano_cm: null,
+                ...(tipo === "stock" ? { stock: stockVariacion } : {}),
+            }
+        })
+
+        productos.push({
+            producto: def.producto,
+            descripcion: def.descripcion,
+            imagen,
+            imagenes: [imagen],
+            sufijo_precio: "",
+            tipo_producto: tipo,
+            precio_venta: precioVenta,
+            precio_min: precioMin,
+            precio_max: precioMax,
+            stock_total: stockTotal,
+            categoria: [...def.categorias],
+            variaciones,
+            precios: variaciones.length ? [] : desglosePorPrecio(lotes),
+        })
+    }
+
+    return {
+        config: cfg,
+        productos,
+        orden_categorias: Object.fromEntries(CATEGORIAS_DEF.map((nombre, i) => [nombre, i])),
+        categorias_meta: {},
+        categorias_padre: {},
+        contacto: contactoDemo(),
+        giro: PERFIL_DEMO.giro || "tienda",
+        idiomas: [],
+    }
+}

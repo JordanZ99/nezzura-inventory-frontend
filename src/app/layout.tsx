@@ -40,11 +40,8 @@ const SCRIPT_TEMA = `
                             var path = window.location.pathname || '';
                             /* Catálogo público: su tema es el del tenant y lo aplica
                                la página del catálogo antes de pintar. No aplicar el
-                               tema guardado del gestor evita el destello de su color.
-                               /catalogo/impresion es la vista de impresión local y
-                               conserva el tema del gestor como antes. */
-                            var esCatalogoPublico = (path === '/catalogo' || path.indexOf('/catalogo/') === 0)
-                                && path !== '/catalogo/impresion';
+                               tema guardado del gestor evita el destello de su color. */
+                            var esCatalogoPublico = path === '/catalogo' || path.indexOf('/catalogo/') === 0;
                             if (esCatalogoPublico) {
                                 return;
                             }

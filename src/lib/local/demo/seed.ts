@@ -58,28 +58,28 @@ function crearRng(semilla: number): () => number {
 // ============================================================================
 type TipoProducto = "stock" | "servicio" | "compuesto"
 
-interface DefLote {
+export interface DefLote {
     costo: number
     precio: number
     stock: number
     diasAtras: number
 }
 
-interface DefVariacion {
+export interface DefVariacion {
     nombre: string
     precio: number
     costo: number
     lotes: DefLote[]
 }
 
-interface DefReceta {
+export interface DefReceta {
     material: string
     /** Si el material se consume de una variación concreta. */
     variacion?: string
     cantidad: number
 }
 
-interface DefProducto {
+export interface DefProducto {
     producto: string
     descripcion: string
     categorias: string[]
@@ -99,7 +99,7 @@ interface DefProducto {
     visible?: boolean
 }
 
-const CATEGORIAS_DEF: string[] = [
+export const CATEGORIAS_DEF: string[] = [
     "Café de origen",
     "Mezclas de la casa",
     "Café molido",
@@ -113,7 +113,7 @@ const CATEGORIAS_DEF: string[] = [
 const L = (costo: number, precio: number, stock: number, diasAtras: number): DefLote =>
     ({ costo, precio, stock, diasAtras })
 
-const DEF_PRODUCTOS: DefProducto[] = [
+export const DEF_PRODUCTOS: DefProducto[] = [
     // ── Café de origen (grano) ──
     {
         producto: "Café Chiapas en grano", descripcion: "Grano de altura de Chiapas, tueste medio. Notas de cacao y nuez.",
@@ -411,6 +411,38 @@ interface Sellable {
     peso: number
 }
 
+/**
+ * Perfil ficticio de la demo. Se exporta para que el catálogo público
+ * (`demo/catalogo.ts`) use la misma identidad y contacto sin tocar IndexedDB.
+ */
+export const PERFIL_DEMO: PerfilLocal = {
+    id: 1,
+    empresa: "Tostadora Cumbre · Demo",
+    logo: LOGO_DEMO,
+    zona_horaria: "America/Mexico_City",
+    metodo_pago_default: "efectivo",
+    gasto_comision_automatico: false,
+    controlar_inventario: true,
+    dias_cerrados: [],
+    clientes_activos: true,
+    puntos_activos: true,
+    puntos_valor_punto: 1,
+    puntos_modo: "por_gasto",
+    puntos_gasto_monto: 10,
+    puntos_gasto_pts: 1,
+    puntos_fijos: null,
+    modo_precio_sugerido: "antiguo",
+    giro: "tienda",
+    modulos: null,
+    telefono: "999 000 0000",
+    correo: "hola@tostadoracumbre.demo",
+    instagram: "tostadora.cumbre.demo",
+    facebook: "",
+    tiktok: "",
+    sitio_web: "",
+    maps: "",
+}
+
 export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     const rng = crearRng(0x5eed2026)
 
@@ -427,33 +459,7 @@ export async function sembrarDemo(db: DBLocal, hoy: string): Promise<void> {
     }
 
     // ── Perfil ──
-    const perfil: PerfilLocal = {
-        id: 1,
-        empresa: "Tostadora Cumbre · Demo",
-        logo: LOGO_DEMO,
-        zona_horaria: "America/Mexico_City",
-        metodo_pago_default: "efectivo",
-        gasto_comision_automatico: false,
-        controlar_inventario: true,
-        dias_cerrados: [],
-        clientes_activos: true,
-        puntos_activos: true,
-        puntos_valor_punto: 1,
-        puntos_modo: "por_gasto",
-        puntos_gasto_monto: 10,
-        puntos_gasto_pts: 1,
-        puntos_fijos: null,
-        modo_precio_sugerido: "antiguo",
-        giro: "tienda",
-        modulos: null,
-        telefono: "999 000 0000",
-        correo: "hola@tostadoracumbre.demo",
-        instagram: "tostadora.cumbre.demo",
-        facebook: "",
-        tiktok: "",
-        sitio_web: "",
-        maps: "",
-    }
+    const perfil: PerfilLocal = PERFIL_DEMO
 
     // ── Categorías ──
     const categorias: CategoriaLocal[] = CATEGORIAS_DEF.map((nombre, i) => ({

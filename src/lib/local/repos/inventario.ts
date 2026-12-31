@@ -1165,7 +1165,7 @@ export async function getConfigCatalogo(): Promise<CatalogoConfig> {
     const guardado = (p.catalogo_config || {}) as Partial<CatalogoConfig>
     return {
         id: 1,
-        slug: "impresion",     // en local solo existe /catalogo/impresion
+        slug: "demo",          // espejo local: el catálogo público de ejemplo vive en /catalogo/demo
         activo: false,         // catálogo público online: solo nube
         tema: "default",
         template: "grid-clasico",

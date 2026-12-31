@@ -3,28 +3,27 @@
 // src/app/personalizacion/catalogo/compartir/page.tsx
 // Ajustes → Catálogo → Publicar y compartir:
 //   - Nube: switch activo/inactivo + enlace, QR, compartir y abrir.
-//   - Local: publicar el delta del catálogo a la nube (si no es demo) o
-//     imprimirlo en PDF (si es demo).
+//   - Demo: enlace fijo al catálogo público de ejemplo (/catalogo/demo) con QR.
+//   - Local (offline): publicar el delta del catálogo local a la nube.
 // ==============================================================================
 
-import Link from "next/link"
 import AjustesPagina from "@/components/ajustes/AjustesPagina"
 import { CargandoBloque } from "@/components/ui/Loader"
 import Icon from "@/components/ui/Icon"
 import { CardCompartir } from "@/components/personalizacion/CardCompartir"
+import { CardCompartirDemo } from "@/components/personalizacion/CardCompartirDemo"
 import { CardPublicarCatalogo } from "@/components/personalizacion/CardPublicarCatalogo"
 import { SeccionEstado } from "@/components/personalizacion/SeccionEstado"
 import { propsSeccion } from "@/components/personalizacion/CatalogoAjustesPagina"
 import { useCatalogoAjustes } from "@/components/personalizacion/CatalogoAjustesContext"
 import { useModoApp } from "@/hooks/useModoApp"
 import { useTenant } from "@/contexts/TenantContext"
-import { nombreCatalogo, nombreCatalogoMin } from "@/lib/nombre-catalogo"
+import { nombreCatalogoMin } from "@/lib/nombre-catalogo"
 
 export default function CompartirCatalogoAjustesPage() {
     const { cargando: cargandoModo, modoLocal, esDemo } = useModoApp()
     const { tenant } = useTenant()
     const config = useCatalogoAjustes()
-    const Nombre = nombreCatalogo(tenant?.giro)
     const nombreMin = nombreCatalogoMin(tenant?.giro)
     const titulo = "Publicar y compartir"
 
@@ -39,27 +38,22 @@ export default function CompartirCatalogoAjustesPage() {
     }
 
     if (modoLocal) {
+        if (esDemo) {
+            return (
+                <AjustesPagina
+                    titulo={titulo}
+                    descripcion={`Comparte el ${nombreMin} público de ejemplo con un enlace y su código QR.`}
+                >
+                    <CardCompartirDemo />
+                </AjustesPagina>
+            )
+        }
         return (
             <AjustesPagina
                 titulo={titulo}
-                descripcion={esDemo
-                    ? `En la demo el ${nombreMin} no se publica en línea; puedes usar el ${nombreMin} imprimible.`
-                    : `Publica los cambios de tu ${nombreMin} local en la nube para compartirlo con un enlace.`}
+                descripcion={`Publica los cambios de tu ${nombreMin} local en la nube para compartirlo con un enlace.`}
             >
-                {!esDemo && <CardPublicarCatalogo />}
-                <div className="ajustes-seccion" style={{ marginBottom: 0 }}>
-                    <h2 className="ajustes-seccion-titulo">¿Prefieres papel?</h2>
-                    <p className="ajustes-ayuda">
-                        Genera tu {nombreMin} imprimible con fotos, precios y categorías visibles, sin necesitar internet.
-                    </p>
-                    <Link
-                        href="/catalogo/impresion"
-                        className="btn-primary"
-                        style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none" }}
-                    >
-                        <Icon name="Printer" size={16} color="var(--on-primary)" /> Abrir {nombreMin} imprimible
-                    </Link>
-                </div>
+                <CardPublicarCatalogo />
             </AjustesPagina>
         )
     }
