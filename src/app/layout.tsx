@@ -4,7 +4,7 @@
 // ==============================================================================
 
 import type { Metadata } from "next"
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google"
+import { Fraunces, Oswald, Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import AppShell from "@/components/AppShell"
 import Providers from "@/components/Providers"
@@ -18,8 +18,16 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 // Tipografía display del GESTOR: solo títulos y piezas destacadas (ver
-// --font-gestor-display en globals.css). El cuerpo, tablas y formularios
-// siguen en Plus Jakarta Sans.
+// --font-gestor-display en globals.css). Oswald es la base de todos los temas
+// y Fraunces se activa únicamente en Coffe brown. El cuerpo, tablas y
+// formularios siguen en Plus Jakarta Sans.
+const oswald = Oswald({
+    subsets: ["latin"],
+    weight: ["500", "600", "700"],
+    variable: "--font-oswald",
+    display: "swap",
+})
+
 const fraunces = Fraunces({
     subsets: ["latin"],
     weight: ["500", "600", "700", "800"],
@@ -85,7 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // cookies(), pero eso obligaba a render dinámico y rompía `output:
     // "export"` del build nativo — la cookie la sigue escribiendo el script.)
     return (
-        <html lang="es" data-theme="default" suppressHydrationWarning className={fraunces.variable}>
+        <html lang="es" data-theme="default" suppressHydrationWarning className={`${oswald.variable} ${fraunces.variable}`}>
             <head>
                 <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
                 <script dangerouslySetInnerHTML={{ __html: SCRIPT_SW }} />

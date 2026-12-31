@@ -112,10 +112,11 @@
   --chart-color-5: cyan;
   --chart-color-6: zinc;
 
-  /* Tipografía display del GESTOR (Fraunces, cargada por next/font en
-     layout.tsx): solo títulos y piezas destacadas. El catálogo público usa su
-     propia --font-display, elegida por el negocio en Diseño → Tipografía. */
-  --font-gestor-display: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
+  /* Tipografía display del GESTOR (Oswald, cargada por next/font en
+     layout.tsx): solo títulos y piezas destacadas. Coffe brown la sobrescribe
+     con Fraunces; el catálogo público usa su propia --font-display, elegida
+     por el negocio en Diseño → Tipografía. */
+  --font-gestor-display: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
 
 }
 
@@ -910,6 +911,9 @@
    para el gestor; el catálogo Editorial toma los
    valores exactos del mockup vía tokens --ed-*.
    ============================================ */
+
+  /* Tipografía display del gestor: Fraunces solo en este tema. */
+  --font-gestor-display: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
 
   /* --- BRAND COLORS (rampa: dark → mid → light → pale) --- */
   --primary-dark: #170e0a;
