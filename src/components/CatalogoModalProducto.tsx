@@ -16,7 +16,7 @@ import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { fmtMoneda } from "@/lib/formato"
-import { API_URL } from "@/lib/config"
+import { resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { FUENTE_DISPLAY as SERIF, FUENTE_MONO as MONO } from "@/lib/catalogo-fuentes"
 import type { CatalogoConfigPublico, PaletaTema, ProductoPublico } from "@/types"
 
@@ -33,8 +33,7 @@ interface Props {
 }
 
 function resolverImagen(url: string): string {
-    if (!url) return ""
-    return /^(https?:|data:|blob:)/.test(url) ? url : `${API_URL}/${url}`
+    return resolverUrlImagenCatalogo(url)
 }
 
 /** "3" para enteros, "2.5" para fracciones (sin ceros de más). */

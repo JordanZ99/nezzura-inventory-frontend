@@ -15,7 +15,7 @@ import Icon from "@/components/ui/Icon"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { normalizarTelefono } from "@/lib/whatsapp"
 import { fmtMoneda } from "@/lib/formato"
-import { API_URL } from "@/lib/config"
+import { resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { useCanasta, claveItem, type ItemCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { esGiroRestaurante } from "@/lib/nombre-catalogo"
@@ -43,11 +43,11 @@ interface Props {
     onClose: () => void
 }
 
-/** Las imágenes guardadas pueden ser rutas relativas del backend: se resuelven
- *  igual que en el modal de producto (y se pide la miniatura w_100). */
+/** Las imágenes guardadas pueden ser rutas relativas del backend o del
+ *  frontend: se resuelven igual que en el modal de producto (y se pide la
+ *  miniatura w_100). */
 function resolverImagen(url: string): string {
-    if (!url) return ""
-    return /^(https?:|data:|blob:)/.test(url) ? url : `${API_URL}/${url}`
+    return resolverUrlImagenCatalogo(url)
 }
 
 const fmt = (n: number) => fmtMoneda(n)

@@ -12,7 +12,7 @@ import { useTenant } from "@/contexts/TenantContext"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
-import { API_URL } from "@/lib/config"
+import { resolverUrlImagen } from "@/lib/imagen-url"
 
 interface Props {
     prod: Producto
@@ -39,12 +39,8 @@ export function TarjetaProductoPOS({ prod, relacionImagen, onClick }: Props) {
         : fmtMoneda(prod.precio_venta ?? 0)
 
     const tieneFoto = !!prod.imagen && prod.imagen !== "No hay foto"
-    const esUrlDirecta = tieneFoto && /^(https?:|data:|blob:)/.test(prod.imagen)
     const imagenSrc = tieneFoto
-        ? optimizarImagenCloudinary(
-            esUrlDirecta ? prod.imagen : `${API_URL}/${prod.imagen}`,
-            400
-        )
+        ? optimizarImagenCloudinary(resolverUrlImagen(prod.imagen), 400)
         : null
 
     const iconoMedia = esCompuesto ? "Hamburger" : esServicio ? "Scissors" : "Package"

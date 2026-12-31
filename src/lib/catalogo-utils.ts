@@ -4,6 +4,10 @@
 // agrupación de productos por categoría, orden de secciones y emojis.
 // ==============================================================================
 
+// Los templates del catálogo usan el mismo resolvedor que el gestor; se
+// reexporta con el nombre histórico para no tocar todos los imports.
+export { resolverUrlImagen as resolverUrlImagenCatalogo } from "@/lib/imagen-url"
+
 /**
  * Agrupa productos por categoría con fallback para productos sin categoría.
  * Si un producto tiene categoria = null, [] o string vacío, se agrupa

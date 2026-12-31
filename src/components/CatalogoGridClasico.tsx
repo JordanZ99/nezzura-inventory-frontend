@@ -15,10 +15,9 @@ import Icon from "@/components/ui/Icon"
 import BotonCanasta from "@/components/catalogo/BotonCanasta"
 import PillsVariacion from "@/components/catalogo/PillsVariacion"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible, resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { fmtMoneda } from "@/lib/formato"
-import { API_URL } from "@/lib/config"
 import type { CatalogoPlantillaProps, ProductoPublico } from "@/types"
 
 type Props = Omit<CatalogoPlantillaProps, "busqueda">
@@ -108,7 +107,7 @@ export default function CatalogoGridClasico({ productos, config, tema, agrupado 
                 }}>
                     {p.imagen && p.imagen !== "No hay foto" ? (
                         <img
-                            src={optimizarImagenCloudinary(/^(https?:|data:|blob:)/.test(p.imagen) ? p.imagen : `${API_URL}/${p.imagen}`, 600)}
+                            src={optimizarImagenCloudinary(resolverUrlImagenCatalogo(p.imagen), 600)}
                             alt={p.producto}
                             style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             loading="lazy"

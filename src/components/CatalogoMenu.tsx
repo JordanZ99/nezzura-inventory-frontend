@@ -23,7 +23,7 @@ import NavCategorias from "@/components/catalogo/NavCategorias"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useNavCategorias } from "@/hooks/useNavCategorias"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
-import { construirSeccionesCatalogo, minPrecioDisponible } from "@/lib/catalogo-utils"
+import { construirSeccionesCatalogo, minPrecioDisponible, resolverUrlImagenCatalogo } from "@/lib/catalogo-utils"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
 import { FUENTE_DISPLAY as SERIF } from "@/lib/catalogo-fuentes"
@@ -74,10 +74,10 @@ function normalizarCategoria(texto: string): string {
  */
 function fotoPrincipalMenu(p: ProductoPublico): string {
     const principal = (p.imagen || "").trim()
-    if (principal && principal !== "No hay foto") return principal
-    return (p.variaciones || [])
+    if (principal && principal !== "No hay foto") return resolverUrlImagenCatalogo(principal)
+    return resolverUrlImagenCatalogo((p.variaciones || [])
         .map(v => (v.foto || "").trim())
-        .find(f => f && f !== "No hay foto") || ""
+        .find(f => f && f !== "No hay foto") || "")
 }
 
 /**

@@ -11,7 +11,7 @@ import type { Producto, Venta } from "@/lib/api"
 import Icon from "@/components/ui/Icon"
 import Pill from "@/components/ui/Pill"
 import { fmtMoneda, fmtFecha } from "@/lib/formato"
-import { API_URL } from "@/lib/config"
+import { resolverUrlImagen } from "@/lib/imagen-url"
 import { useTenant } from "@/contexts/TenantContext"
 
 interface Props {
@@ -69,7 +69,7 @@ export default function ModalDetalleProducto({ prod, fotosModal, indiceFoto, set
                     {fotosModal.length > 0 ? (
                         <>
                             <img
-                                src={/^(https?:|data:|blob:)/.test(fotosModal[indiceFoto].url) ? fotosModal[indiceFoto].url : `${API_URL}/${fotosModal[indiceFoto].url}`}
+                                src={resolverUrlImagen(fotosModal[indiceFoto].url)}
                                 alt={prod.producto}
                                 style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", padding: 16 }}
                             />

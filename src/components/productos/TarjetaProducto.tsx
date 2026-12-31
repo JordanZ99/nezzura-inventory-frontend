@@ -16,7 +16,7 @@ import { useTenant } from "@/contexts/TenantContext"
 import type { Producto } from "@/lib/api"
 import { fmtMoneda } from "@/lib/formato"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
-import { API_URL } from "@/lib/config"
+import { resolverUrlImagen } from "@/lib/imagen-url"
 
 interface Props {
     prod: Producto
@@ -79,10 +79,7 @@ export function TarjetaProducto({
                         /* Entrega optimizada (w_600, f_auto, q_auto) en vez del original
                          * de Cloudinary (~100-300 KB): el grid solo muestra la foto a
                          * ~200 px. Rutas relativas y data URLs pasan intactas. */
-                        src={optimizarImagenCloudinary(
-                            /^(https?:|data:|blob:)/.test(prod.imagen) ? prod.imagen : `${API_URL}/${prod.imagen}`,
-                            600
-                        )}
+                        src={optimizarImagenCloudinary(resolverUrlImagen(prod.imagen), 600)}
                         alt={prod.producto}
                         /*
                          * objectFit "contain": las imágenes verticales no se
