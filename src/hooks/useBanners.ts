@@ -26,12 +26,12 @@ function blobADataUrl(blob: Blob): Promise<string> {
     })
 }
 
-export type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo"
+export type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo" | "editorial_sobre"
 
 // Relación y etiqueta del crop por target (compartido con el modal de recorte
 // en personalizacion/page.tsx): los valores 'hero' son de la migración 047.
-// 'fondo' y 'portada_logo' no se recortan (subida directa).
-export const RELACION_CROP: Record<Exclude<TargetBanner, "fondo" | "portada_logo">, { ratio: number; etiqueta: string }> = {
+// 'fondo', 'portada_logo' y 'editorial_sobre' no se recortan (subida directa).
+export const RELACION_CROP: Record<Exclude<TargetBanner, "fondo" | "portada_logo" | "editorial_sobre">, { ratio: number; etiqueta: string }> = {
     escritorio: { ratio: 1920 / 373, etiqueta: "1920 × 373" },
     movil: { ratio: 750 / 420, etiqueta: "750 × 420" },
     hero: { ratio: 1920 / 1080, etiqueta: "1920 × 1080" },
@@ -54,14 +54,16 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
     const heroInputRef = useRef<HTMLInputElement>(null)
     const heroMovilInputRef = useRef<HTMLInputElement>(null)
     const portadaLogoInputRef = useRef<HTMLInputElement>(null)
+    const sobreInputRef = useRef<HTMLInputElement>(null)
     const [subiendoBanner, setSubiendoBanner] = useState(false)
     const [subiendoBannerMovil, setSubiendoBannerMovil] = useState(false)
     const [subiendoFondo, setSubiendoFondo] = useState(false)
     const [subiendoHero, setSubiendoHero] = useState(false)
     const [subiendoHeroMovil, setSubiendoHeroMovil] = useState(false)
     const [subiendoPortadaLogo, setSubiendoPortadaLogo] = useState(false)
+    const [subiendoSobre, setSubiendoSobre] = useState(false)
     // Crop del banner: imagen seleccionada esperando recorte (escritorio, móvil o hero)
-    const [bannerCrop, setBannerCrop] = useState<{ url: string; target: Exclude<TargetBanner, "fondo" | "portada_logo"> } | null>(null)
+    const [bannerCrop, setBannerCrop] = useState<{ url: string; target: Exclude<TargetBanner, "fondo" | "portada_logo" | "editorial_sobre"> } | null>(null)
 
     // ── Subir banner/hero del catálogo (escritorio o móvil) ──
     // 1) Se elige el archivo → se abre el modal de recorte con la relación correcta.
@@ -73,6 +75,8 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
             void subirFondo(file)
         } else if (target === "portada_logo") {
             void subirPortadaLogo(file)
+        } else if (target === "editorial_sobre") {
+            void subirSobre(file)
         } else {
             setBannerCrop({ url: URL.createObjectURL(file), target })
         }
@@ -199,8 +203,57 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         }
     }
 
+    // ── Subir la imagen de la sección "Sobre el negocio" (migración 117) ──
+    // Vive dentro del JSONB editorial_sobre: se conserva el resto del objeto
+    // (mostrar, titulo, texto) y solo se reemplaza `imagen`. Mismo ciclo de
+    // vida que el fondo: comprimir → subir → guardar → limpiar la anterior.
+    async function subirSobre(file: File) {
+        if (!tenant?.tenant_id) return
+        try {
+            setSubiendoSobre(true)
+            const nombreClave = `_sobre_${tenant.tenant_id.slice(0, 8)}`
+            let imgAEnviar: Blob | File = file
+            try { imgAEnviar = await comprimirBanner(file, 1600, 1600) }
+            catch { /* enviar el original si falla la compresión */ }
+            const esLocal = obtenerModo() !== "nube"
+            const ruta = esLocal
+                ? await blobADataUrl(imgAEnviar)
+                : (await api.subirFoto(nombreClave, imgAEnviar as File)).ruta
+            const viejo = catalogoConfig?.editorial_sobre || {}
+            const siguiente = { ...viejo, imagen: ruta }
+            setCatalogoConfig(prev => prev ? { ...prev, editorial_sobre: siguiente } : prev)
+            const ok = await ejecutarGuardado("editorial_sobre", { editorial_sobre: siguiente })
+            if (!ok) {
+                // Guardado falló: revertir y limpiar la imagen recién subida
+                // (huérfana). La limpieza de la anterior la hace el backend.
+                if (!esLocal) api.borrarImagen(ruta).catch(() => {})
+                setCatalogoConfig(prev => prev ? { ...prev, editorial_sobre: viejo } : prev)
+                return
+            }
+            mostrarMsg(true, "Imagen de la sección subida")
+        } catch (err: any) {
+            mostrarMsg(false, `${err.message || "Error al subir la imagen"}`)
+        } finally {
+            setSubiendoSobre(false)
+        }
+    }
+
     // ── Quitar banner (escritorio, móvil, hero) o imágenes de fondo/portada ──
     async function quitarBanner(target: TargetBanner) {
+        if (target === "editorial_sobre") {
+            const viejo = catalogoConfig?.editorial_sobre || {}
+            const viejaUrl = viejo.imagen || ""
+            if (!viejaUrl) return
+            const siguiente = { ...viejo, imagen: "" }
+            setCatalogoConfig(prev => prev ? { ...prev, editorial_sobre: siguiente } : prev)
+            const ok = await ejecutarGuardado("editorial_sobre", { editorial_sobre: siguiente })
+            if (!ok) {
+                setCatalogoConfig(prev => prev ? { ...prev, editorial_sobre: viejo } : prev)
+                return
+            }
+            mostrarMsg(true, "Imagen quitada de la sección")
+            return
+        }
         const campo = target === "fondo" ? "fondo_url"
             : target === "portada_logo" ? "portada_logo_url"
             : target === "hero" ? "hero_url"
@@ -240,12 +293,14 @@ export function useBanners({ tenant, catalogoConfig, setCatalogoConfig, ejecutar
         heroInputRef,
         heroMovilInputRef,
         portadaLogoInputRef,
+        sobreInputRef,
         subiendoBanner,
         subiendoBannerMovil,
         subiendoFondo,
         subiendoHero,
         subiendoHeroMovil,
         subiendoPortadaLogo,
+        subiendoSobre,
         bannerCrop,
         handleBannerFile,
         handleBannerCropComplete,

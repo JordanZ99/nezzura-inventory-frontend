@@ -15,8 +15,18 @@ import {
     EDITORIAL_GUIA_OPCIONES_DEFAULT,
     EDITORIAL_GUIA_RESULTADOS_DEFAULT,
 } from "@/lib/editorial-defaults"
-import type { EditorialGuia, EditorialGuiaOpcion } from "@/types"
+import { BannerUploader } from "./BannerUploader"
+import type { TargetBanner } from "@/hooks/useBanners"
+import type { EditorialGuia, EditorialGuiaOpcion, EditorialSobre } from "@/types"
 import type { PropsSeccionConfig } from "./tipos"
+
+/** Props de subida de imagen que aporta useBanners (diseno/page.tsx). */
+interface PropsSeccionEditorial extends PropsSeccionConfig {
+    sobreInputRef?: React.RefObject<HTMLInputElement>
+    subiendoSobre?: boolean
+    handleBannerFile?: (e: React.ChangeEvent<HTMLInputElement>, target: TargetBanner) => void
+    quitarBanner?: (target: TargetBanner) => void
+}
 
 interface GuiaEditable {
     mostrar: boolean
@@ -40,6 +50,16 @@ function guiaEditable(catalogoConfig: PropsSeccionConfig["catalogoConfig"]): Gui
         opciones: Array.isArray(guardada?.opciones)
             ? guardada.opciones.map(op => ({ ...op }))
             : EDITORIAL_GUIA_OPCIONES_DEFAULT.map(op => ({ ...op })),
+    }
+}
+
+function sobreEditable(catalogoConfig: PropsSeccionConfig["catalogoConfig"]): EditorialSobre {
+    const guardada = catalogoConfig?.editorial_sobre
+    return {
+        mostrar: guardada?.mostrar !== false,
+        titulo: guardada?.titulo ?? "",
+        texto: guardada?.texto ?? "",
+        imagen: guardada?.imagen ?? "",
     }
 }
 
@@ -82,11 +102,27 @@ export function SeccionEditorial({
     autoguardar,
     autoguardarDebounce,
     renderGuardado,
-}: PropsSeccionConfig) {
+    sobreInputRef,
+    subiendoSobre,
+    handleBannerFile,
+    quitarBanner,
+}: PropsSeccionEditorial) {
     const idBase = useId()
     if (catalogoConfig?.template !== "editorial") return null
 
     const guia = guiaEditable(catalogoConfig)
+    const sobre = sobreEditable(catalogoConfig)
+
+    const guardarSobre = (siguiente: EditorialSobre, debounce = false) => {
+        setCatalogoConfig(prev => prev ? { ...prev, editorial_sobre: siguiente } : prev)
+        // Igual que la guía: mientras se escribe se manda con debounce; los
+        // toggles y acciones puntuales guardan al instante.
+        if (debounce) {
+            autoguardarDebounce("editorial_sobre", () => ({ editorial_sobre: siguiente }))
+        } else {
+            autoguardar("editorial_sobre", { editorial_sobre: siguiente })
+        }
+    }
 
     const guardarGuia = (siguiente: EditorialGuia, debounce = false) => {
         setCatalogoConfig(prev => prev ? { ...prev, editorial_guia: siguiente } : prev)
@@ -399,6 +435,83 @@ export function SeccionEditorial({
                                 <Icon name="Plus" size={15} /> Agregar opción
                             </button>
                         </div>
+                    </>
+                )}
+            </fieldset>
+
+            {/* ── "Sobre el negocio" (migración 117): banda editorial con imagen ── */}
+            <fieldset style={{ border: "none", padding: 0, margin: "10px 0 0", display: "flex", flexDirection: "column", gap: 14 }}>
+                <legend style={{ padding: 0, margin: 0, width: "100%" }}>
+                    <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)" }}>Sobre el negocio</span>
+                        {renderGuardado("editorial_sobre")}
+                    </span>
+                </legend>
+
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                    <div style={{ minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                            Mostrar sección
+                        </span>
+                        <p style={ayudaCampo}>
+                            Apagado: la banda y su enlace en la navegación no aparecen. Con título o texto vacío tampoco se muestra.
+                        </p>
+                    </div>
+                    <Switch
+                        checked={sobre.mostrar !== false}
+                        onChange={() => guardarSobre({ ...sobre, mostrar: sobre.mostrar === false })}
+                        ariaLabel="Mostrar sección Sobre el negocio"
+                    />
+                </div>
+
+                {sobre.mostrar !== false && (
+                    <>
+                        <div>
+                            <label htmlFor={`${idBase}-sobre-titulo`} style={etiquetaCampo}>Título de la sección</label>
+                            <input
+                                id={`${idBase}-sobre-titulo`}
+                                name="editorial_sobre_titulo"
+                                className="input-primary"
+                                placeholder="Ej: Tostamos en lotes pequeños"
+                                value={sobre.titulo || ""}
+                                onChange={e => guardarSobre({ ...sobre, titulo: e.target.value }, true)}
+                                maxLength={80}
+                                style={{ fontSize: "0.85rem" }}
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor={`${idBase}-sobre-texto`} style={etiquetaCampo}>Texto</label>
+                            <textarea
+                                id={`${idBase}-sobre-texto`}
+                                name="editorial_sobre_texto"
+                                className="input-primary"
+                                placeholder="Cuenta quién eres, cómo trabajas o qué hace especial tu negocio…"
+                                value={sobre.texto || ""}
+                                onChange={e => guardarSobre({ ...sobre, texto: e.target.value }, true)}
+                                maxLength={1200}
+                                rows={4}
+                                style={{ fontSize: "0.85rem", resize: "vertical", minHeight: 96 }}
+                            />
+                            <p style={ayudaCampo}>Hasta 1200 caracteres. El título y el texto se muestran juntos o por separado.</p>
+                        </div>
+
+                        {sobreInputRef && handleBannerFile && quitarBanner && (
+                            <BannerUploader
+                                target="editorial_sobre"
+                                inputRef={sobreInputRef}
+                                url={sobre.imagen || ""}
+                                subiendo={subiendoSobre === true}
+                                onFile={handleBannerFile}
+                                onQuitar={quitarBanner}
+                                renderGuardado={renderGuardado}
+                                campo="editorial_sobre"
+                                icono="Image"
+                                etiqueta="Imagen de la sección"
+                                alturaPreview={72}
+                                recomendacion="Horizontal, ej. 1200 × 800 px"
+                            />
+                        )}
                     </>
                 )}
             </fieldset>

@@ -35,7 +35,13 @@ function DisenoContenido({ config }: { config: ConfigCatalogoHook }) {
 
             {config.catalogoConfig?.template === "editorial" && (
                 <div className="ajustes-seccion">
-                    <SeccionEditorial {...seccion} />
+                    <SeccionEditorial
+                        {...seccion}
+                        sobreInputRef={banners.sobreInputRef}
+                        subiendoSobre={banners.subiendoSobre}
+                        handleBannerFile={banners.handleBannerFile}
+                        quitarBanner={banners.quitarBanner}
+                    />
                 </div>
             )}
 

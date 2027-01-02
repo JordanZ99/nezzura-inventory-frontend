@@ -14,6 +14,7 @@ import { BannerUploader } from "./BannerUploader"
 import { EditorHero } from "./EditorHero"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
 import { FUENTES_CATALOGO, FUENTES_ORDEN, CSS_GESTOR_FUENTES } from "@/lib/catalogo-fuentes"
+import type { TargetBanner } from "@/hooks/useBanners"
 import type { PropsSeccionConfig } from "./tipos"
 
 interface Props extends PropsSeccionConfig {
@@ -29,8 +30,8 @@ interface Props extends PropsSeccionConfig {
     subiendoHero: boolean
     subiendoHeroMovil: boolean
     subiendoPortadaLogo: boolean
-    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
-    quitarBanner: (target: "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo") => void
+    handleBannerFile: (e: React.ChangeEvent<HTMLInputElement>, target: TargetBanner) => void
+    quitarBanner: (target: TargetBanner) => void
 }
 
 export function SeccionApariencia({

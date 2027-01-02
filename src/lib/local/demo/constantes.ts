@@ -15,3 +15,11 @@ export const SUBTITULO_CATALOGO_DEMO = "Café de origen, repostería y accesorio
 
 /** Titular del catálogo de la demo con la plantilla Editorial (mockup). */
 export const TITULO_EDITORIAL_DEMO = "Café con altura."
+
+/** Sección "Sobre el negocio" de la demo Editorial (mig 117). */
+export const EDITORIAL_SOBRE_DEMO = {
+    mostrar: true,
+    titulo: "Tostamos en lotes pequeños",
+    texto: "Elegimos granos de origen mexicano y los tostamos cada semana en lotes de 15 kilos. Así cada taza llega con el dulzor y la acidez en su punto, recién molida para tu casa o tu barra.",
+    imagen: "",
+} as const

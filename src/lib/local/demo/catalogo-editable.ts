@@ -12,6 +12,7 @@
 import type { CatalogoConfig } from "@/types"
 import type { PerfilLocal } from "../db"
 import {
+    EDITORIAL_SOBRE_DEMO,
     SUBTITULO_CATALOGO_DEMO,
     TEMA_CATALOGO_DEMO,
     TITULO_EDITORIAL_DEMO,
@@ -32,6 +33,7 @@ export function configCatalogoDemoEditable(
         frase_hero: TITULO_EDITORIAL_DEMO,
         editorial_titulo_catalogo: "La cosecha",
         editorial_guia: {},
+        editorial_sobre: { ...EDITORIAL_SOBRE_DEMO },
         fuente: "fraunces",
         mostrar_precios: true,
         mostrar_stock: true,

@@ -67,6 +67,15 @@ export interface EditorialGuia {
     opciones?: EditorialGuiaOpcion[];
 }
 
+/** Sección "Sobre el negocio" de la plantilla Editorial (mig 117).
+ *  `imagen` es una URL de Cloudinary (o dataURL en la demo local). */
+export interface EditorialSobre {
+    mostrar?: boolean;
+    titulo?: string;
+    texto?: string;
+    imagen?: string;
+}
+
 export interface CatalogoConfig {
     id: number;
     slug: string;
@@ -136,6 +145,8 @@ export interface CatalogoConfig {
     editorial_titulo_catalogo?: string;
     /** Test de recomendación configurable de la plantilla Editorial (mig 115) */
     editorial_guia?: EditorialGuia;
+    /** Banda "Sobre el negocio" configurable de la plantilla Editorial (mig 117) */
+    editorial_sobre?: EditorialSobre;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;

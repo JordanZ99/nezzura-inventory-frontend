@@ -8,8 +8,7 @@
 
 import Icon from "@/components/ui/Icon"
 import type { ReactNode } from "react"
-
-type TargetBanner = "escritorio" | "movil" | "fondo" | "hero" | "hero_movil" | "portada_logo"
+import type { TargetBanner } from "@/hooks/useBanners"
 
 interface Props {
     target: TargetBanner

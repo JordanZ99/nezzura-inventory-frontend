@@ -6,7 +6,7 @@
 // del mockup (test de molienda) y pueda reemplazarla o apagarla.
 // ==============================================================================
 
-import type { EditorialGuia, EditorialGuiaOpcion } from "@/types"
+import type { EditorialGuia, EditorialGuiaOpcion, EditorialSobre } from "@/types"
 
 export const EDITORIAL_GUIA_RESULTADOS_DEFAULT = ["MEDIA", "FINA", "GRUESA"]
 
@@ -92,5 +92,35 @@ export function normalizarEditorialGuia(guia?: EditorialGuia | null): EditorialG
         opciones: opcionesLimpias === null
             ? EDITORIAL_GUIA_OPCIONES_DEFAULT.map(op => ({ ...op }))
             : opcionesLimpias,
+    }
+}
+
+// ── "Sobre el negocio" (migración 117) ──────────────────────────────────────
+// A diferencia de la guía, esta sección no trae contenido de ejemplo: nace
+// vacía y solo se pinta cuando el negocio escribió título o texto. Así un
+// tenant existente no ve una banda inventada por nosotros.
+
+export const EDITORIAL_SOBRE_DEFAULTS = {
+    mostrar: true,
+    titulo: "",
+    texto: "",
+    imagen: "",
+} as const
+
+export interface EditorialSobreResuelta {
+    mostrar: boolean
+    titulo: string
+    texto: string
+    imagen: string
+}
+
+/** Normaliza la sección con topes de longitud y default mostrar=true. */
+export function normalizarEditorialSobre(sobre?: EditorialSobre | null): EditorialSobreResuelta {
+    const base = sobre && typeof sobre === "object" ? sobre : null
+    return {
+        mostrar: base?.mostrar !== false,
+        titulo: limpiarTexto(base?.titulo, 80, ""),
+        texto: limpiarTexto(base?.texto, 1200, ""),
+        imagen: typeof base?.imagen === "string" ? base.imagen.trim() : "",
     }
 }

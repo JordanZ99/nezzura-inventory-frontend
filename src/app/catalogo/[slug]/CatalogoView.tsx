@@ -967,6 +967,7 @@ export default function CatalogoView({
                         categoriasMeta={datos.categorias_meta}
                         contacto={datos.contacto}
                         onAbrirProducto={setProductoActivo}
+                        entrada={!loaderVisible}
                     />
                     {productoActivo && (
                         <CatalogoModalProducto

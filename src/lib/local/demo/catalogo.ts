@@ -30,6 +30,7 @@ import {
 import type { PerfilLocal } from "../db"
 import { imagenProductoDemo, imagenVariacionDemo } from "./imagenes"
 import {
+    EDITORIAL_SOBRE_DEMO,
     SUBTITULO_CATALOGO_DEMO,
     TEMA_CATALOGO_DEMO,
     TITULO_CATALOGO_DEMO,
@@ -55,6 +56,7 @@ function configDemo(perfil: PerfilLocal): CatalogoConfigPublico {
         frase_hero: TITULO_EDITORIAL_DEMO,
         editorial_titulo_catalogo: "La cosecha",
         editorial_guia: {},
+        editorial_sobre: { ...EDITORIAL_SOBRE_DEMO },
         // Fraunces: serif editorial cálida para nombres, precios y títulos del
         // catálogo demo (el cuerpo sigue en la sans neutra del catálogo).
         fuente: "fraunces",

@@ -59,6 +59,8 @@ export const catalogoApi = {
         frase_hero?: string
         editorial_titulo_catalogo?: string
         editorial_guia?: import("@/types").EditorialGuia
+        /** Sección "Sobre el negocio" de la plantilla Editorial (mig 117) */
+        editorial_sobre?: import("@/types").EditorialSobre
         /** Portada Hero (migración 047) */
         hero_url?: string
         hero_url_movil?: string
