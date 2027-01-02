@@ -2,7 +2,7 @@
 // ==============================================================================
 // src/hooks/useRevealCatalogo.ts
 // Reveals de scroll compartidos por las plantillas full-page (Vitrina, Carta,
-// Bazar): en navegadores con scroll-driven animations el CSS hace todo
+// Comic): en navegadores con scroll-driven animations el CSS hace todo
 // (animation-timeline: view() bajo @supports); sin soporte, este hook añade
 // `.cat-motion-io` al root y `.is-dentro` a cada [data-reveal]. Nunca oculta
 // contenido si no hay IntersectionObserver o el usuario pidió reducir motion.

@@ -30,7 +30,7 @@ import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoEditorial from "@/components/CatalogoEditorial"
 import CatalogoVitrina from "@/components/CatalogoVitrina"
 import CatalogoCarta from "@/components/CatalogoCarta"
-import CatalogoBazar from "@/components/CatalogoBazar"
+import CatalogoComic from "@/components/CatalogoComic"
 import { obtenerPersonalizado } from "@/components/catalogo/personalizados"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
@@ -144,7 +144,9 @@ const PLANTILLAS_FULL_PAGE: Record<string, React.FC<React.ComponentProps<typeof 
     editorial: CatalogoEditorial,
     vitrina: CatalogoVitrina,
     carta: CatalogoCarta,
-    bazar: CatalogoBazar,
+    comic: CatalogoComic,
+    // Alias de snapshots locales previos al renombre (mig 119)
+    bazar: CatalogoComic,
 }
 
 /**
@@ -852,8 +854,11 @@ export default function CatalogoView({
     const fondoOpacidad = Math.max(0, Math.min(100, config.fondo_opacidad ?? 100)) / 100
     const fondoColor = config.fondo_color || ""
 
+    // Plantillas renombradas: los snapshots locales viejos pueden traer 'bazar'.
+    const templateEfectivo = config.template === "bazar" ? "comic" : config.template
+
     // Tipografía activa → variables CSS heredadas por plantilla y modal.
-    const tipografia = resolverTipografia(config)
+    const tipografia = resolverTipografia({ template: templateEfectivo, fuente: config.fuente })
     const estiloTipografia = {
         "--font-display": tipografia.display.stack,
         "--font-body": tipografia.body.stack,
@@ -1000,16 +1005,16 @@ export default function CatalogoView({
         </Fragment>
     )
 
-    // Plantillas full-page (Editorial, Vitrina, Carta, Bazar): pintan su propio
+    // Plantillas full-page (Editorial, Vitrina, Carta, Comic): pintan su propio
     // nav, hero, catálogo y footer; conservan loader, idioma, modal y canasta.
-    const PlantillaFullPage = PLANTILLAS_FULL_PAGE[config.template]
+    const PlantillaFullPage = PLANTILLAS_FULL_PAGE[templateEfectivo]
     if (PlantillaFullPage) {
         return (
             <ProveedorIdiomaCatalogo value={valorIdioma}>
             <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
                 <div
                     ref={contenedorRef}
-                    className={`cat-raiz cat-${config.template}`}
+                    className={`cat-raiz cat-${templateEfectivo}`}
                     aria-hidden={loaderVisible || undefined}
                     style={{ ...estiloTipografia, minHeight: "100vh", backgroundColor: fondoColor || undefined, position: "relative", isolation: "isolate" }}
                 >

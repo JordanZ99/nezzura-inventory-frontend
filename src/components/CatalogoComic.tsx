@@ -1,7 +1,7 @@
 "use client"
 // ==============================================================================
-// src/components/CatalogoBazar.tsx
-// Plantilla "Bazar": catálogo full-page neobrutalista y juguetón. Cinta de
+// src/components/CatalogoComic.tsx
+// Plantilla "Comic": catálogo full-page neobrutalista y juguetón. Cinta de
 // anuncios en movimiento, bloques de color con bordes gruesos y sombra dura,
 // stickers rotados y tipografía condensada pesada. Para regalos,
 // coleccionables, snacks y marcas jóvenes.
@@ -44,9 +44,9 @@ function slugCategoria(nombre: string): string {
 }
 
 interface GrupoSeccion { nombre?: string; productos: ProductoPublico[] }
-interface SeccionBazar { id: string; nombre: string; grupos: GrupoSeccion[]; total: number }
+interface SeccionComic { id: string; nombre: string; grupos: GrupoSeccion[]; total: number }
 
-export default function CatalogoBazar({
+export default function CatalogoComic({
     config, giro, productos, ordenCategorias, categoriasPadre, categoriasMeta, contacto, onAbrirProducto, entrada = true,
 }: Props) {
     const { t } = useCatalogoI18n()
@@ -85,11 +85,11 @@ export default function CatalogoBazar({
         return ordenarDisponiblesPrimero(planos.length ? planos : productos, config.controlar_inventario !== false)
     }, [productos, categoriasPadre, ordenCategorias, config.controlar_inventario])
 
-    const secciones = useMemo<SeccionBazar[]>(() => {
+    const secciones = useMemo<SeccionComic[]>(() => {
         if (!mostrarCategorias) return []
         const arbol = construirSeccionesCatalogo(ordenados, categoriasPadre, ordenCategorias)
         const usados = new Set<string>()
-        const res: SeccionBazar[] = []
+        const res: SeccionComic[] = []
         for (const sec of arbol) {
             const vistos = new Set<string>()
             const grupos: GrupoSeccion[] = []
@@ -101,7 +101,7 @@ export default function CatalogoBazar({
             for (const sub of sec.subsecciones) push(sub.nombre, sub.productos)
             const total = grupos.reduce((n, g) => n + g.productos.length, 0)
             if (!total) continue
-            const base = `bz-${slugCategoria(sec.nombre) || "seccion"}`
+            const base = `cm-${slugCategoria(sec.nombre) || "seccion"}`
             let id = base, n = 2
             while (usados.has(id)) id = `${base}-${n++}`
             usados.add(id)
@@ -157,8 +157,8 @@ export default function CatalogoBazar({
         const esSinStock = p.tipo_producto !== undefined && p.tipo_producto !== "stock"
         const agotado = !esSinStock && p.stock_total <= 0
         const ultimas = !esSinStock && p.stock_total > 0 && p.stock_total <= 5 && config.mostrar_stock !== false
-        if (agotado) return <span className="bz-sticker bz-sticker--agotado">{t("comun.agotado")}</span>
-        if (ultimas) return <span className="bz-sticker">{t("comun.ultimas", { n: p.stock_total })}</span>
+        if (agotado) return <span className="cm-sticker cm-sticker--agotado">{t("comun.agotado")}</span>
+        if (ultimas) return <span className="cm-sticker">{t("comun.ultimas", { n: p.stock_total })}</span>
         return null
     }
 
@@ -166,7 +166,7 @@ export default function CatalogoBazar({
         if (!mostrarPrecios) return <span />
         const min = minPrecioDisponible(p)
         return (
-            <span className="bz-precio">
+            <span className="cm-precio">
                 {min.desde && <small>{t("comun.desde")} </small>}
                 {fmtMoneda(min.precio)}
             </span>
@@ -179,28 +179,28 @@ export default function CatalogoBazar({
         return (
             <article
                 key={p.producto}
-                className={`bz-card${top ? " bz-card--top" : ""}`}
+                className={`cm-card${top ? " cm-card--top" : ""}`}
                 data-reveal
                 style={{ "--i": Math.min(idx, 5), "--rot": `${idx % 2 === 0 ? -1.2 : 1.1}deg` } as React.CSSProperties}
                 onClick={() => onAbrirProducto?.(p)}
             >
-                <div className="bz-card-foto" style={{ aspectRatio: relacionCss }}>
+                <div className="cm-card-foto" style={{ aspectRatio: relacionCss }}>
                     {tieneFoto(p) ? (
                         <img src={urlFoto(p.imagen, 700)} alt={p.producto} loading="lazy" decoding="async" />
                     ) : (
-                        <div className="bz-foto-vacia"><Icon name="Package" size={38} /></div>
+                        <div className="cm-foto-vacia"><Icon name="Package" size={38} /></div>
                     )}
                     {renderBadge(p)}
-                    {top && <span className="bz-sticker bz-sticker--top">★ TOP</span>}
+                    {top && <span className="cm-sticker cm-sticker--top">★ TOP</span>}
                 </div>
-                <div className="bz-card-body">
-                    {cat && <span className="bz-card-cat">{tituloCategoria(cat)}</span>}
-                    <h3 className="bz-card-nombre">{p.producto}</h3>
-                    <div className="bz-card-foot">
+                <div className="cm-card-body">
+                    {cat && <span className="cm-card-cat">{tituloCategoria(cat)}</span>}
+                    <h3 className="cm-card-nombre">{p.producto}</h3>
+                    <div className="cm-card-foot">
                         {renderPrecio(p)}
                         <button
                             type="button"
-                            className={`bz-add${listo ? " is-listo" : ""}`}
+                            className={`cm-add${listo ? " is-listo" : ""}`}
                             aria-label={listo ? t("comun.agregado") : t("comun.agregar_producto_canasta", { producto: p.producto })}
                             onClick={e => { e.stopPropagation(); agregarProducto(p) }}
                         >
@@ -213,23 +213,23 @@ export default function CatalogoBazar({
         )
     }
 
-    const renderSeccion = (sec: SeccionBazar, i: number) => {
+    const renderSeccion = (sec: SeccionComic, i: number) => {
         const nota = (categoriasMeta?.[sec.nombre]?.nota || "").trim()
         let contador = 0
         return (
-            <section key={sec.id} id={sec.id} className="bz-sec" aria-labelledby={`${sec.id}-t`}>
-                <header className="bz-sec-head" data-reveal>
-                    <span className="bz-sec-num">{String(i + 1).padStart(2, "0")}</span>
-                    <div className="bz-sec-tit-wrap">
-                        <h2 id={`${sec.id}-t`} className="bz-sec-titulo">{tituloCategoria(sec.nombre)}</h2>
-                        {nota && <p className="bz-sec-nota">{nota}</p>}
+            <section key={sec.id} id={sec.id} className="cm-sec" aria-labelledby={`${sec.id}-t`}>
+                <header className="cm-sec-head" data-reveal>
+                    <span className="cm-sec-num">{String(i + 1).padStart(2, "0")}</span>
+                    <div className="cm-sec-tit-wrap">
+                        <h2 id={`${sec.id}-t`} className="cm-sec-titulo">{tituloCategoria(sec.nombre)}</h2>
+                        {nota && <p className="cm-sec-nota">{nota}</p>}
                     </div>
-                    <span className="bz-sec-cuenta">{t("comun.productos", { n: sec.total })}</span>
+                    <span className="cm-sec-cuenta">{t("comun.productos", { n: sec.total })}</span>
                 </header>
                 {sec.grupos.map((g, gi) => (
-                    <div key={g.nombre ?? `g-${gi}`} className="bz-grupo">
-                        {g.nombre && <h3 className="bz-subtitulo" data-reveal><span>{tituloCategoria(g.nombre)}</span></h3>}
-                        <div className="bz-grid">
+                    <div key={g.nombre ?? `g-${gi}`} className="cm-grupo">
+                        {g.nombre && <h3 className="cm-subtitulo" data-reveal><span>{tituloCategoria(g.nombre)}</span></h3>}
+                        <div className="cm-grid">
                             {g.productos.map(p => {
                                 const idx = contador++
                                 return renderCard(p, idx, idx === 0 && g.productos.length >= 2)
@@ -259,40 +259,40 @@ export default function CatalogoBazar({
     const heroMin = heroProducto ? minPrecioDisponible(heroProducto) : null
 
     return (
-        <div ref={rootRef} className={`cat-bazar${entrada ? " is-listo" : ""}`}>
+        <div ref={rootRef} className={`cat-comic${entrada ? " is-listo" : ""}`}>
             {/* ── Cabecera fija: cinta + nav ── */}
-            <header className="bz-header">
-                <div className="bz-cinta" aria-hidden="true">
-                    <div className="bz-cinta-track" style={{ animationDuration: `${Math.min(60, Math.max(18, cintaItems.length * 2.2))}s` }}>
+            <header className="cm-header">
+                <div className="cm-cinta" aria-hidden="true">
+                    <div className="cm-cinta-track" style={{ animationDuration: `${Math.min(60, Math.max(18, cintaItems.length * 2.2))}s` }}>
                         {cintaItems.map((txt, i) => (
-                            <span key={`${i}-${txt}`} className="bz-cinta-item">{txt} <b>✦</b></span>
+                            <span key={`${i}-${txt}`} className="cm-cinta-item">{txt} <b>✦</b></span>
                         ))}
                     </div>
                 </div>
-                <div className="bz-nav">
-                    <a className="bz-brand" href="#top" onClick={scrollA("top")}>
-                        {logoUrl ? <img src={logoUrl} alt="" /> : <span className="bz-brand-caja">{marca.slice(0, 1)}</span>}
+                <div className="cm-nav">
+                    <a className="cm-brand" href="#top" onClick={scrollA("top")}>
+                        {logoUrl ? <img src={logoUrl} alt="" /> : <span className="cm-brand-caja">{marca.slice(0, 1)}</span>}
                         <span>{marca}</span>
                     </a>
-                    <nav className="bz-links" aria-label={t("editorial.indice")}>
+                    <nav className="cm-links" aria-label={t("editorial.indice")}>
                         <a href="#catalogo" onClick={scrollA("catalogo")}>{esRestaurante ? "Menú" : "Catálogo"}</a>
                         {usarSecciones && secciones.slice(0, 3).map(s => (
                             <a key={s.id} href={`#${s.id}`} onClick={scrollA(s.id)}>{tituloCategoria(s.nombre)}</a>
                         ))}
                     </nav>
-                    <div className="bz-nav-acciones">
-                        <button type="button" className="bz-icono" onClick={() => { setBuscadorAbierto(v => !v); window.setTimeout(() => buscadorRef.current?.focus(), 60) }} aria-label={t("nav.buscar")}>
+                    <div className="cm-nav-acciones">
+                        <button type="button" className="cm-icono" onClick={() => { setBuscadorAbierto(v => !v); window.setTimeout(() => buscadorRef.current?.focus(), 60) }} aria-label={t("nav.buscar")}>
                             <Icon name="Search" size={17} />
                         </button>
                         {habilitada && (
-                            <button type="button" className={`bz-bolsa${totalItems > 0 ? " is-con-items" : ""}`} onClick={() => setAbierta(true)}>
+                            <button type="button" className={`cm-bolsa${totalItems > 0 ? " is-con-items" : ""}`} onClick={() => setAbierta(true)}>
                                 <Icon name="ShoppingBasket" size={16} /> {totalItems}
                             </button>
                         )}
                     </div>
                 </div>
                 {buscadorAbierto && (
-                    <div className="bz-busca">
+                    <div className="cm-busca">
                         <input
                             ref={buscadorRef}
                             type="search"
@@ -307,98 +307,98 @@ export default function CatalogoBazar({
             </header>
 
             {/* ── Hero ── */}
-            <section className="bz-hero" id="top" aria-labelledby="bz-hero-titulo">
-                <div className="bz-hero-grid">
-                    <div className="bz-hero-copy">
-                        <span className="bz-etiqueta">{t("comun.productos", { n: ordenados.length })} {usarSecciones ? `· ${t("comun.categorias", { n: secciones.length })}` : ""}</span>
-                        <h1 id="bz-hero-titulo" className="bz-hero-titulo">
+            <section className="cm-hero" id="top" aria-labelledby="cm-hero-titulo">
+                <div className="cm-hero-grid">
+                    <div className="cm-hero-copy">
+                        <span className="cm-etiqueta">{t("comun.productos", { n: ordenados.length })} {usarSecciones ? `· ${t("comun.categorias", { n: secciones.length })}` : ""}</span>
+                        <h1 id="cm-hero-titulo" className="cm-hero-titulo">
                             {palabrasHero.map((palabra, i) => (
-                                <span key={`${palabra}-${i}`} className={i === palabrasHero.length - 1 && palabrasHero.length > 1 ? "bz-resalta" : undefined}>{palabra} </span>
+                                <span key={`${palabra}-${i}`} className={i === palabrasHero.length - 1 && palabrasHero.length > 1 ? "cm-resalta" : undefined}>{palabra} </span>
                             ))}
                         </h1>
-                        {config.subtitulo && <p className="bz-hero-sub">{config.subtitulo}</p>}
-                        <div className="bz-hero-acciones">
-                            <a className="bz-btn bz-btn--grande" href="#catalogo" onClick={scrollA("catalogo")}>
+                        {config.subtitulo && <p className="cm-hero-sub">{config.subtitulo}</p>}
+                        <div className="cm-hero-acciones">
+                            <a className="cm-btn cm-btn--grande" href="#catalogo" onClick={scrollA("catalogo")}>
                                 {t("editorial.explorar", { nombre })} <Icon name="ArrowDown" size={18} />
                             </a>
                             {habilitada && totalItems > 0 && (
-                                <button type="button" className="bz-btn bz-btn--linea" onClick={() => setAbierta(true)}>
+                                <button type="button" className="cm-btn cm-btn--linea" onClick={() => setAbierta(true)}>
                                     {t("editorial.enviar_pedido", { n: totalItems })}
                                 </button>
                             )}
                         </div>
                     </div>
                     {heroProducto && (
-                        <figure className="bz-hero-fig">
-                            <button type="button" className="bz-hero-pieza" onClick={() => onAbrirProducto?.(heroProducto)}>
-                                <span className="bz-hero-foto" style={{ aspectRatio: relacionCss }}>
+                        <figure className="cm-hero-fig">
+                            <button type="button" className="cm-hero-pieza" onClick={() => onAbrirProducto?.(heroProducto)}>
+                                <span className="cm-hero-foto" style={{ aspectRatio: relacionCss }}>
                                     {tieneFoto(heroProducto) ? (
                                         <img src={urlFoto(heroProducto.imagen, 1000)} alt={heroProducto.producto} loading="eager" fetchPriority="high" />
                                     ) : (
-                                        <span className="bz-foto-vacia"><Icon name="Package" size={44} /></span>
+                                        <span className="cm-foto-vacia"><Icon name="Package" size={44} /></span>
                                     )}
                                 </span>
-                                <span className="bz-hero-nombre">{heroProducto.producto}</span>
+                                <span className="cm-hero-nombre">{heroProducto.producto}</span>
                             </button>
                             {mostrarPrecios && heroMin && (
-                                <span className="bz-sello-precio">
+                                <span className="cm-sello-precio">
                                     {heroMin.desde && <small>{t("comun.desde")} </small>}{fmtMoneda(heroMin.precio)}
                                 </span>
                             )}
-                            <span className="bz-sticker bz-sticker--hero">{t("editorial.destacado")}</span>
+                            <span className="cm-sticker cm-sticker--hero">{t("editorial.destacado")}</span>
                         </figure>
                     )}
                 </div>
-                <div className="bz-hero-pie">
-                    <a className="bz-scroll" href="#catalogo" onClick={scrollA("catalogo")}>{t("editorial.desliza")} ↓</a>
-                    <span className="bz-hero-datos">{marca} · {tituloVisible}</span>
+                <div className="cm-hero-pie">
+                    <a className="cm-scroll" href="#catalogo" onClick={scrollA("catalogo")}>{t("editorial.desliza")} ↓</a>
+                    <span className="cm-hero-datos">{marca} · {tituloVisible}</span>
                 </div>
             </section>
 
             {/* ── Catálogo ── */}
-            <main className="bz-main" id="catalogo">
+            <main className="cm-main" id="catalogo">
                 {buscando ? (
-                    <section className="bz-resultados">
-                        <header className="bz-sec-head" data-reveal>
-                            <div className="bz-sec-tit-wrap">
-                                <h2 className="bz-sec-titulo">{t("editorial.resultados")}</h2>
-                                <p className="bz-sec-nota">{t("comun.productos", { n: filtrados.length })}</p>
+                    <section className="cm-resultados">
+                        <header className="cm-sec-head" data-reveal>
+                            <div className="cm-sec-tit-wrap">
+                                <h2 className="cm-sec-titulo">{t("editorial.resultados")}</h2>
+                                <p className="cm-sec-nota">{t("comun.productos", { n: filtrados.length })}</p>
                             </div>
                         </header>
                         {filtrados.length === 0
-                            ? <p className="bz-vacio">{t("editorial.sin_resultados")}</p>
-                            : <div className="bz-grid">{filtrados.map((p, i) => renderCard(p, i))}</div>}
+                            ? <p className="cm-vacio">{t("editorial.sin_resultados")}</p>
+                            : <div className="cm-grid">{filtrados.map((p, i) => renderCard(p, i))}</div>}
                     </section>
                 ) : ordenados.length === 0 ? (
-                    <p className="bz-vacio">{t("comun.sin_resultados")}</p>
+                    <p className="cm-vacio">{t("comun.sin_resultados")}</p>
                 ) : usarSecciones ? (
                     secciones.map(renderSeccion)
                 ) : (
-                    <div className="bz-grid">{ordenados.map((p, i) => renderCard(p, i))}</div>
+                    <div className="cm-grid">{ordenados.map((p, i) => renderCard(p, i))}</div>
                 )}
             </main>
 
             {/* ── Footer ── */}
-            <footer className="bz-footer" id="contacto">
-                <div className="bz-footer-marca" aria-hidden="true">{marca}</div>
-                <div className="bz-footer-grid">
-                    <div className="bz-footer-caja">
-                        <p className="bz-footer-frase">{habilitada ? t("editorial.pedido_texto") : t("editorial.pedido_texto_sin")}</p>
+            <footer className="cm-footer" id="contacto">
+                <div className="cm-footer-marca" aria-hidden="true">{marca}</div>
+                <div className="cm-footer-grid">
+                    <div className="cm-footer-caja">
+                        <p className="cm-footer-frase">{habilitada ? t("editorial.pedido_texto") : t("editorial.pedido_texto_sin")}</p>
                         {habilitada && (
-                            <button type="button" className="bz-btn bz-btn--grande" onClick={() => setAbierta(true)}>
+                            <button type="button" className="cm-btn cm-btn--grande" onClick={() => setAbierta(true)}>
                                 {t("editorial.enviar_pedido", { n: totalItems })}
                             </button>
                         )}
                     </div>
                     {contactoItems.length > 0 && (
-                        <ul className="bz-footer-contacto">
+                        <ul className="cm-footer-contacto">
                             {contactoItems.map(it => (
                                 <li key={it.k}><a href={it.href} target={it.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{it.label}</a></li>
                             ))}
                         </ul>
                     )}
                 </div>
-                <div className="bz-footer-bottom">
+                <div className="cm-footer-bottom">
                     <span>{marca}</span>
                     <span>{nombre} · {t("comun.productos", { n: ordenados.length })}</span>
                 </div>

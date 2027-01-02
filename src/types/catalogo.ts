@@ -81,7 +81,7 @@ export interface CatalogoConfig {
     slug: string;
     activo: boolean;
     tema: string;
-    template: string;  // 'grid-clasico' | 'grid-card' | 'menu' | 'menu-fotos' | 'editorial' | 'carta' | 'vitrina' | 'bazar' | 'personalizado'
+    template: string;  // 'grid-clasico' | 'grid-card' | 'menu' | 'menu-fotos' | 'editorial' | 'carta' | 'vitrina' | 'comic' | 'personalizado'
     /** Diseño a medida cuando template='personalizado' (mig 118): 'santa-fe' | 'menu-pdf' | ... */
     personalizado_id?: string;
     /** Miniaturas en plantillas tipo carta (Carta y personalizados de carta impresa, mig 118) */

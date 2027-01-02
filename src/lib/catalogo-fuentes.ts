@@ -165,11 +165,14 @@ export function normalizarFuente(fuente: string | null | undefined): FuenteCatal
 
 // ==============================================================================
 // Tipografías por dirección (2026): pares display + cuerpo (+ mono) que aplican
-// a las plantillas full-page (Editorial, Vitrina, Carta, Bazar).
+// a las plantillas full-page (Editorial, Vitrina, Carta, Comic).
 //
-// - `"plantilla"`: usa la pareja curada de la plantilla activa (default).
-// - `par-*`: preset de par tipográfico elegido por el negocio; sobreescribe
-//   display, cuerpo y etiquetas vía --font-display / --font-body / --font-mono.
+// - Cada plantilla tiene su tipografía con su mismo nombre (editorial, vitrina,
+//   carta, comic) y puede usarse en CUALQUIER plantilla full-page.
+// - `"plantilla"`: usa la tipografía propia de la plantilla activa (así, al
+//   cambiar de plantilla, la tipografía sigue a la nueva por defecto).
+// - Presets extra con prefijo `par-*` (no chocan con claves legadas como
+//   `playfair`).
 // Las claves legadas (serif, jost, fraunces…) siguen funcionando en plantillas
 // legadas y diseños personalizados; se ignoran en las full-page.
 // ==============================================================================
@@ -210,25 +213,34 @@ export interface TipografiaPreset {
     escala: number
 }
 
-/** `"plantilla"`: pareja por defecto de la plantilla activa. */
+/** `"plantilla"`: la tipografía propia de la plantilla activa. */
 export const FUENTE_PLANTILLA = "plantilla"
 
+/**
+ * Las cuatro primeras (editorial, vitrina, carta, comic) son las tipografías
+ * propias de cada plantilla full-page y se pueden aplicar en cualquier otra.
+ * Las `par-*` son pares extra.
+ */
 export const TIPOGRAFIAS_PRESET: Record<string, TipografiaPreset> = {
-    "par-editorial": {
-        key: "par-editorial", label: "Editorial", desc: "Serif de revista con acentos en itálica + sans limpia",
+    editorial: {
+        key: "editorial", label: "Editorial", desc: "Titulares condensados + sans neutra (la de la plantilla Editorial)",
+        display: PARES.bigShoulders, body: PARES.instrumentSans, mono: PARES.dmMono, escala: 1,
+    },
+    vitrina: {
+        key: "vitrina", label: "Vitrina", desc: "Serif de revista con acentos en itálica + sans limpia (la de Vitrina)",
         display: PARES.instrumentSerif, body: PARES.dmSans, mono: PARES.dmMono, escala: 1,
     },
-    "par-clasica": {
-        key: "par-clasica", label: "Clásica", desc: "Menú impreso: serif de contraste + geométrica",
+    carta: {
+        key: "carta", label: "Carta", desc: "Menú impreso: serif de contraste + geométrica (la de Carta)",
         display: PARES.cormorant, body: PARES.jost, mono: PARES.dmMono, escala: 1,
+    },
+    comic: {
+        key: "comic", label: "Comic", desc: "Pesada de cartel + grotesca (la de Comic)",
+        display: PARES.archivoBlack, body: PARES.spaceGrotesk, mono: PARES.spaceMono, escala: 0.95,
     },
     "par-moderna": {
         key: "par-moderna", label: "Moderna", desc: "Geométrica + sans neutra, versátil y limpia",
         display: PARES.jost, body: PARES.dmSans, mono: PARES.dmMono, escala: 1,
-    },
-    "par-impacto": {
-        key: "par-impacto", label: "Impacto", desc: "Pesada de cartel + grotesca",
-        display: PARES.archivoBlack, body: PARES.spaceGrotesk, mono: PARES.spaceMono, escala: 0.95,
     },
     "par-calida": {
         key: "par-calida", label: "Cálida", desc: "Serif editorial cercana + sans",
@@ -252,31 +264,50 @@ export const TIPOGRAFIAS_PRESET: Record<string, TipografiaPreset> = {
     },
 }
 
-export const TIPOGRAFIAS_ORDEN = Object.keys(TIPOGRAFIAS_PRESET)
+export const TIPOGRAFIAS_ORDEN = [
+    "editorial", "vitrina", "carta", "comic",
+    "par-moderna", "par-calida", "par-romana", "par-condensada", "par-dulce", "par-playfair",
+]
 
-/** Pareja tipográfica curada que trae cada plantilla full-page por defecto. */
-export interface TipografiaPlantilla {
-    label: string
-    display: FuentePar
-    body: FuentePar
-    mono: FuentePar
-    escala: number
+/** Claves de la migración 118 que cambiaron de nombre en la 119. */
+const PRESET_ALIAS: Record<string, string> = {
+    "par-editorial": "vitrina",
+    "par-clasica": "carta",
+    "par-impacto": "comic",
 }
 
-export const TIPOGRAFIA_POR_PLANTILLA: Record<string, TipografiaPlantilla> = {
-    editorial: { label: "Editorial", display: PARES.bigShoulders, body: PARES.instrumentSans, mono: PARES.dmMono, escala: 1 },
-    vitrina: { label: "Vitrina", display: PARES.instrumentSerif, body: PARES.dmSans, mono: PARES.dmMono, escala: 1 },
-    carta: { label: "Carta", display: PARES.cormorant, body: PARES.jost, mono: PARES.dmMono, escala: 1 },
-    bazar: { label: "Bazar", display: PARES.archivoBlack, body: PARES.spaceGrotesk, mono: PARES.spaceMono, escala: 0.95 },
+/** Plantilla → clave de su tipografía propia (mismo nombre que la plantilla). */
+export const TIPOGRAFIA_POR_PLANTILLA: Record<string, string> = {
+    editorial: "editorial",
+    vitrina: "vitrina",
+    carta: "carta",
+    comic: "comic",
 }
 
-export function esPlantillaConTipografia(template: string | null | undefined): boolean {
-    return Boolean(template && template in TIPOGRAFIA_POR_PLANTILLA)
+/** Normaliza el alias legado 'bazar' → 'comic'. */
+export function normalizarTemplateComic(template?: string | null): string {
+    return template === "bazar" ? "comic" : (template || "")
 }
 
-/** Devuelve el preset si `fuente` es una clave `par-*` válida; si no, null. */
+export function esPlantillaConTipografia(template?: string | null): boolean {
+    return normalizarTemplateComic(template) in TIPOGRAFIA_POR_PLANTILLA
+}
+
+export function presetKeyDePlantilla(template?: string | null): string {
+    return TIPOGRAFIA_POR_PLANTILLA[normalizarTemplateComic(template)] || ""
+}
+
+/** Devuelve la clave canónica del preset (resolviendo alias) o null. */
+export function normalizarPresetKey(fuente: string | null | undefined): string | null {
+    if (!fuente) return null
+    const k = PRESET_ALIAS[fuente] || fuente
+    return k in TIPOGRAFIAS_PRESET ? k : null
+}
+
+/** Devuelve el preset si `fuente` es una clave de tipografía (o alias); si no, null. */
 export function presetDeFuente(fuente: string | null | undefined): TipografiaPreset | null {
-    return fuente && TIPOGRAFIAS_PRESET[fuente] ? TIPOGRAFIAS_PRESET[fuente] : null
+    const k = normalizarPresetKey(fuente)
+    return k ? TIPOGRAFIAS_PRESET[k] : null
 }
 
 /** URL combinada de Google Fonts para un conjunto de familias (deduplicada). */
@@ -307,34 +338,26 @@ const BODY_SISTEMA = { label: "Sistema", stack: "system-ui, -apple-system, sans-
 
 /**
  * Resuelve la tipografía activa del catálogo:
- * - Full-page (editorial/vitrina/carta/bazar): preset `par-*` o pareja de la
- *   plantilla. Las claves legadas se ignoran aquí para que la plantilla muestre
- *   su dirección propia al cambiar de plantilla.
+ * - Full-page (editorial/vitrina/carta/comic): preset elegido (incluye
+ *   tipografías con nombre de otra plantilla) o la propia de la plantilla.
+ *   Las claves legadas se ignoran aquí para que la plantilla muestre su
+ *   dirección propia al cambiar de plantilla.
  * - Resto (shell genérico, legadas, personalizados): comportamiento histórico
  *   de `fuente` (`--font-display` + `--fd-scale`).
  */
 export function resolverTipografia(config: { template?: string | null; fuente?: string | null }): TipografiaResuelta {
-    const plantilla = config.template || ""
+    const plantilla = normalizarTemplateComic(config.template)
     if (esPlantillaConTipografia(plantilla)) {
-        const preset = presetDeFuente(config.fuente)
-        if (preset) {
-            return {
-                modo: "preset",
-                display: { label: preset.display.label, stack: preset.display.stack },
-                body: { label: preset.body.label, stack: preset.body.stack },
-                mono: { label: preset.mono.label, stack: preset.mono.stack },
-                escala: preset.escala,
-                googleCss: urlGoogleFuentes([preset.display, preset.body, preset.mono]),
-            }
-        }
-        const def = TIPOGRAFIA_POR_PLANTILLA[plantilla]
+        const propia = TIPOGRAFIA_POR_PLANTILLA[plantilla]
+        const clave = normalizarPresetKey(config.fuente)
+        const preset = TIPOGRAFIAS_PRESET[clave || propia]
         return {
-            modo: "plantilla",
-            display: { label: def.display.label, stack: def.display.stack },
-            body: { label: def.body.label, stack: def.body.stack },
-            mono: { label: def.mono.label, stack: def.mono.stack },
-            escala: def.escala,
-            googleCss: urlGoogleFuentes([def.display, def.body, def.mono]),
+            modo: clave && clave !== propia ? "preset" : "plantilla",
+            display: { label: preset.display.label, stack: preset.display.stack },
+            body: { label: preset.body.label, stack: preset.body.stack },
+            mono: { label: preset.mono.label, stack: preset.mono.stack },
+            escala: preset.escala,
+            googleCss: urlGoogleFuentes([preset.display, preset.body, preset.mono]),
         }
     }
     const legado = normalizarFuente(config.fuente)

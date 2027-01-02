@@ -31,8 +31,8 @@ const TEMPLATES_OPTS = [
         desc: "Menú impreso a pantalla completa, con o sin fotos en los platillos. Para restaurantes.",
     },
     {
-        value: "bazar",
-        label: "Bazar",
+        value: "comic",
+        label: "Comic",
         icon: "Palette",
         desc: "Colorida, divertida y con stickers. Para regalos, coleccionables y marcas jóvenes.",
     },
@@ -108,7 +108,7 @@ function MiniPreview({ tipo }: { tipo: string }) {
                     ))}
                 </>
             )}
-            {tipo === "bazar" && (
+            {tipo === "comic" && (
                 <>
                     <rect width="76" height="56" fill="#ffe58a" />
                     <rect x="5" y="16" width="30" height="33" rx="4" fill="#ff7a4d" stroke="#1d1710" strokeWidth="2" />
@@ -154,7 +154,10 @@ const tarjetaBase: React.CSSProperties = {
 }
 
 export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguardar, autoguardarDebounce, campoGuardando, renderGuardado, categoriasCatalogo = [] }: Props) {
-    const templateActual = catalogoConfig?.template || "grid-clasico"
+    // 'bazar' es el nombre previo de Comic (mig 119): se muestra como Comic.
+    const templateActual = catalogoConfig?.template === "bazar"
+        ? "comic"
+        : (catalogoConfig?.template || "grid-clasico")
     const esPersonalizado = templateActual === "personalizado"
     const personalizadoId = catalogoConfig?.personalizado_id || "menu-pdf"
     const nombrePersonalizado = PERSONALIZADOS_NOMBRES[personalizadoId] || personalizadoId
