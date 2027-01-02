@@ -9,6 +9,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import PortadaFondo from "@/components/catalogo/PortadaFondo"
+import FilaProductos from "@/components/catalogo/FilaProductos"
+import { resolverPortadaEstilo } from "@/lib/catalogo-portada"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { useRevealCatalogo } from "@/hooks/useRevealCatalogo"
@@ -124,6 +127,8 @@ export default function CatalogoVitrina({
         return res
     }, [ordenados, categoriasPadre, ordenCategorias, mostrarCategorias])
     const usarSecciones = secciones.length > 1
+    // Fondo de portada compartido (mig 120): 'auto' conserva el hero de firma.
+    const portadaEstilo = resolverPortadaEstilo(config, "vitrina")
 
     // Pieza del hero: primera disponible con foto (orden de ventas/actual).
     const heroProducto = useMemo(() => {
@@ -233,6 +238,9 @@ export default function CatalogoVitrina({
     const renderSeccion = (sec: SeccionVitrina, i: number) => {
         const nota = (categoriasMeta?.[sec.nombre]?.nota || "").trim()
         let contador = 0
+        // Modo "Filas" (mig 121): cada grupo es un carril horizontal y
+        // "Ver todos" lo expande a la rejilla original (con pieza grande).
+        const enFilas = Boolean(config.secciones_filas) && !buscando
         return (
             <section key={sec.id} id={sec.id} className="vt-sec" aria-labelledby={`${sec.id}-t`}>
                 <header className="vt-sec-head" data-reveal>
@@ -248,12 +256,22 @@ export default function CatalogoVitrina({
                     return (
                         <div key={g.nombre ?? `g-${gi}`} className="vt-grupo">
                             {g.nombre && <h3 className="vt-subtitulo" data-reveal>{tituloCategoria(g.nombre)}</h3>}
-                            <div className="vt-grid">
-                                {g.productos.map(p => {
-                                    const idx = contador++
-                                    return renderCard(p, grande && idx === 0, idx)
-                                })}
-                            </div>
+                            {enFilas ? (
+                                <FilaProductos
+                                    etiqueta={g.nombre ? tituloCategoria(g.nombre) : tituloCategoria(sec.nombre)}
+                                    items={g.productos}
+                                    gridClassName="vt-grid"
+                                    renderFila={(p, idx) => renderCard(p, false, idx)}
+                                    renderGrid={(p, idx) => renderCard(p, grande && idx === 0, idx)}
+                                />
+                            ) : (
+                                <div className="vt-grid">
+                                    {g.productos.map(p => {
+                                        const idx = contador++
+                                        return renderCard(p, grande && idx === 0, idx)
+                                    })}
+                                </div>
+                            )}
                         </div>
                     )
                 })}
@@ -282,6 +300,7 @@ export default function CatalogoVitrina({
         <div
             ref={rootRef}
             className={`cat-vitrina${entrada ? " is-listo" : ""}`}
+            data-portada={portadaEstilo}
             style={{ "--vt-relacion": relacionCss } as React.CSSProperties}
         >
             {/* ── Nav fija ── */}
@@ -328,6 +347,7 @@ export default function CatalogoVitrina({
 
             {/* ── Hero: editorial partido ── */}
             <section className="vt-hero" id="top" ref={heroRef} aria-labelledby="vt-hero-titulo">
+                <PortadaFondo estilo={portadaEstilo} config={config} />
                 <div className="vt-hero-grid">
                     <div className="vt-hero-copy">
                         <p className="vt-kicker" data-hero>{anuncio || t("comun.productos", { n: ordenados.length })}</p>

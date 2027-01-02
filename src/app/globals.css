@@ -10064,3 +10064,295 @@ select.pos-input {
   .cat-comic:not(.is-listo) .cm-hero-copy,
   .cat-comic:not(.is-listo) .cm-hero-fig { opacity: 1; translate: none; }
 }
+
+/* ============================================
+   PORTADA COMPARTIDA DE PLANTILLAS FULL-PAGE (mig 120)
+   El fondo elegido en `portada_estilo` se pinta DEBAJO del contenido propio
+   de cada plantilla (titular, pieza, monograma...). Sirve para todos los
+   temas: gradiente e imagen añaden velo para que el texto claro se lea.
+   ============================================ */
+.portada-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.portada-fondo--gradiente {
+  background: var(--gradient-catalogo, var(--gradient-1));
+}
+.portada-fondo--gradiente::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2));
+}
+.portada-fondo--imagen picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.portada-fondo--imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portada-fondo .portada-velo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* Topografía fuera de Editorial: el SVG hereda el color del texto. :where()
+   mantiene baja la especificidad para no pisar los tokens --ed-* de Editorial. */
+.portada-fondo--topografia :where(.ed-hero-topo) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portada-fondo--topografia :where(.ed-hero-topo-lineas) { opacity: 0.14; }
+.portada-fondo--topografia :where(.ed-hero-topo-indices) { opacity: 0.22; }
+.portada-fondo--topografia :where(.ed-hero-topo-acento) {
+  color: var(--primary-mid, currentColor);
+  opacity: 0.32;
+}
+/* La portada siempre es el marco de recorte del fondo */
+.cat-editorial .ed-hero,
+.cat-vitrina .vt-hero,
+.cat-carta .ct-portada,
+.cat-comic .cm-hero {
+  position: relative;
+  overflow: hidden;
+}
+/* El contenido de la portada va por encima del fondo */
+.cat-editorial .ed-hero-grid,
+.cat-vitrina .vt-hero-grid,
+.cat-vitrina .vt-hero-pie-barra,
+.cat-carta .ct-portada > *:not(.portada-fondo),
+.cat-comic .cm-hero-grid,
+.cat-comic .cm-hero-pie {
+  position: relative;
+  z-index: 1;
+}
+/* El fondo no entra en la animación de entrada de la portada de Carta */
+.cat-carta .ct-portada > .portada-fondo { opacity: 1; translate: none; }
+/* Comic: hero a sangre completa para que el fondo cubra todo el ancho; el
+   contenido conserva su columna de 1320px. */
+.cat-comic .cm-hero {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  padding-top: clamp(36px, 5vw, 64px);
+  padding-bottom: clamp(26px, 4vw, 44px);
+}
+.cat-comic .cm-hero-grid,
+.cat-comic .cm-hero-pie {
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* ── Modo oscuro (gradiente/imagen) en portadas claras: texto claro ── */
+/* Vitrina */
+.cat-vitrina[data-portada="gradiente"] .vt-hero,
+.cat-vitrina[data-portada="imagen"] .vt-hero { color: #fff; }
+.cat-vitrina[data-portada="gradiente"] .vt-kicker,
+.cat-vitrina[data-portada="imagen"] .vt-kicker,
+.cat-vitrina[data-portada="gradiente"] .vt-hero-sub,
+.cat-vitrina[data-portada="imagen"] .vt-hero-sub,
+.cat-vitrina[data-portada="gradiente"] .vt-hero-datos,
+.cat-vitrina[data-portada="imagen"] .vt-hero-datos,
+.cat-vitrina[data-portada="gradiente"] .vt-scroll,
+.cat-vitrina[data-portada="imagen"] .vt-scroll { color: rgba(255, 255, 255, 0.86); }
+.cat-vitrina[data-portada="gradiente"] .vt-hero-titulo,
+.cat-vitrina[data-portada="imagen"] .vt-hero-titulo,
+.cat-vitrina[data-portada="gradiente"] .vt-italica,
+.cat-vitrina[data-portada="imagen"] .vt-italica,
+.cat-vitrina[data-portada="gradiente"] .vt-hero-nombre,
+.cat-vitrina[data-portada="imagen"] .vt-hero-nombre,
+.cat-vitrina[data-portada="gradiente"] .vt-hero-pie .vt-precio,
+.cat-vitrina[data-portada="imagen"] .vt-hero-pie .vt-precio {
+  color: #fff;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.35);
+}
+.cat-vitrina[data-portada="gradiente"] .vt-hero-pie,
+.cat-vitrina[data-portada="imagen"] .vt-hero-pie,
+.cat-vitrina[data-portada="gradiente"] .vt-hero-pie-barra,
+.cat-vitrina[data-portada="imagen"] .vt-hero-pie-barra { border-top-color: rgba(255, 255, 255, 0.28); }
+.cat-vitrina[data-portada="gradiente"] .vt-hero .vt-cta,
+.cat-vitrina[data-portada="imagen"] .vt-hero .vt-cta { background: #fff; color: #1c1915; border-color: #fff; }
+.cat-vitrina[data-portada="gradiente"] .vt-hero .vt-cta--linea,
+.cat-vitrina[data-portada="imagen"] .vt-hero .vt-cta--linea { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.65); }
+.cat-vitrina[data-portada="gradiente"] .vt-hero .vt-cta--linea:hover,
+.cat-vitrina[data-portada="imagen"] .vt-hero .vt-cta--linea:hover { background: #fff; color: #1c1915; }
+.cat-vitrina[data-portada="gradiente"] .vt-scroll-linea,
+.cat-vitrina[data-portada="imagen"] .vt-scroll-linea { background: rgba(255, 255, 255, 0.3); }
+.cat-vitrina[data-portada="gradiente"] .vt-scroll-linea::after,
+.cat-vitrina[data-portada="imagen"] .vt-scroll-linea::after { background: #fff; }
+/* Nav transparente sobre portada oscura (mientras no se ha hecho fija) */
+.cat-vitrina[data-portada="gradiente"] .vt-nav:not(.is-fija) .vt-brand,
+.cat-vitrina[data-portada="imagen"] .vt-nav:not(.is-fija) .vt-brand,
+.cat-vitrina[data-portada="gradiente"] .vt-nav:not(.is-fija) .vt-nav-links a,
+.cat-vitrina[data-portada="imagen"] .vt-nav:not(.is-fija) .vt-nav-links a { color: #fff; }
+.cat-vitrina[data-portada="gradiente"] .vt-nav:not(.is-fija) .vt-icon-btn,
+.cat-vitrina[data-portada="imagen"] .vt-nav:not(.is-fija) .vt-icon-btn,
+.cat-vitrina[data-portada="gradiente"] .vt-nav:not(.is-fija) .vt-bolsa,
+.cat-vitrina[data-portada="imagen"] .vt-nav:not(.is-fija) .vt-bolsa {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Carta */
+.cat-carta[data-portada="gradiente"] .ct-portada-titulo,
+.cat-carta[data-portada="imagen"] .ct-portada-titulo,
+.cat-carta[data-portada="gradiente"] .ct-portada-monograma,
+.cat-carta[data-portada="imagen"] .ct-portada-monograma { color: #fff; }
+.cat-carta[data-portada="gradiente"] .ct-portada-monograma,
+.cat-carta[data-portada="imagen"] .ct-portada-monograma { border-color: rgba(255, 255, 255, 0.55); }
+.cat-carta[data-portada="gradiente"] .ct-portada-empresa,
+.cat-carta[data-portada="imagen"] .ct-portada-empresa,
+.cat-carta[data-portada="gradiente"] .ct-portada-sub,
+.cat-carta[data-portada="imagen"] .ct-portada-sub,
+.cat-carta[data-portada="gradiente"] .ct-portada-meta,
+.cat-carta[data-portada="imagen"] .ct-portada-meta,
+.cat-carta[data-portada="gradiente"] .ct-portada .ct-scroll,
+.cat-carta[data-portada="imagen"] .ct-portada .ct-scroll { color: rgba(255, 255, 255, 0.86); }
+.cat-carta[data-portada="gradiente"] .ct-portada-ornamento::before,
+.cat-carta[data-portada="imagen"] .ct-portada-ornamento::before,
+.cat-carta[data-portada="gradiente"] .ct-portada-ornamento::after,
+.cat-carta[data-portada="imagen"] .ct-portada-ornamento::after { background: rgba(255, 255, 255, 0.4); }
+.cat-carta[data-portada="gradiente"] .ct-portada .ct-scroll:hover,
+.cat-carta[data-portada="imagen"] .ct-portada .ct-scroll:hover { color: #fff; border-bottom-color: #fff; }
+
+/* Comic */
+.cat-comic[data-portada="gradiente"] .cm-hero-titulo,
+.cat-comic[data-portada="imagen"] .cm-hero-titulo {
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+.cat-comic[data-portada="gradiente"] .cm-hero-sub,
+.cat-comic[data-portada="imagen"] .cm-hero-sub { color: rgba(255, 255, 255, 0.88); }
+.cat-comic[data-portada="gradiente"] .cm-hero-pie,
+.cat-comic[data-portada="imagen"] .cm-hero-pie { color: rgba(255, 255, 255, 0.86); }
+.cat-comic[data-portada="gradiente"] .cm-scroll:hover,
+.cat-comic[data-portada="imagen"] .cm-scroll:hover { color: #fff; }
+
+/* ── Portada compacta: sin portada a pantalla completa ── */
+.cat-editorial[data-portada="compacta"] .ed-hero,
+.cat-vitrina[data-portada="compacta"] .vt-hero,
+.cat-carta[data-portada="compacta"] .ct-portada,
+.cat-comic[data-portada="compacta"] .cm-hero { display: none; }
+.cat-vitrina[data-portada="compacta"] .vt-main { padding-top: 112px; }
+
+/* ============================================
+   MODO FILAS (CARRUSEL HORIZONTAL POR SECCIÓN, mig 121)
+   Carril con scroll nativo + scroll-snap; flechas solo en escritorio cuando
+   la fila desborda; en móvil se desliza con el dedo. "Ver todos (N)" expande
+   la sección a la rejilla original de la plantilla.
+   ============================================ */
+.fila-region { position: relative; min-width: 0; }
+.fila-wrap { position: relative; }
+.fila-pista {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.fila-pista::-webkit-scrollbar { display: none; }
+.fila-pista:focus-visible {
+  outline: 2px solid var(--primary-mid, #3a7dbf);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.fila-slide { flex: 0 0 auto; min-width: 0; scroll-snap-align: start; }
+.fila-region[data-desborda="false"] .fila-flecha { display: none; }
+.fila-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  background: var(--surface-card, #fff);
+  color: var(--text-primary, #1c1915);
+  border: 1px solid var(--border-default, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.fila-flecha--prev { left: 8px; }
+.fila-flecha--next { right: 8px; }
+.fila-flecha:not(:disabled):hover { transform: translateY(-50%) scale(1.06); }
+.fila-flecha:disabled { opacity: 0; pointer-events: none; }
+.fila-flecha:focus-visible {
+  outline: 2px solid var(--primary-mid, #3a7dbf);
+  outline-offset: 2px;
+}
+.fila-pie { display: flex; justify-content: center; margin-top: 8px; }
+.fila-ver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.fila-ver:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.fila-ver:focus-visible {
+  outline: 2px solid var(--primary-mid, #3a7dbf);
+  outline-offset: 2px;
+}
+.fila-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Ancho de cada tarjeta según el ritmo de rejilla de cada plantilla */
+.cat-editorial .fila-pista { gap: 20px; }
+.cat-editorial .fila-slide { width: clamp(210px, 23vw, 300px); }
+.cat-vitrina .fila-pista { gap: 22px; }
+.cat-vitrina .fila-slide { width: clamp(200px, 21.5vw, 290px); }
+.cat-comic .fila-pista { gap: 16px 22px; }
+.cat-comic .fila-slide { width: clamp(220px, 25vw, 310px); }
+@media (max-width: 899px) {
+  .fila-flecha { display: none; }
+  .cat-editorial .fila-slide,
+  .cat-vitrina .fila-slide,
+  .cat-comic .fila-slide { width: min(72vw, 280px); }
+  .cat-comic .fila-pista { gap: 16px; }
+}
+@media (max-width: 640px) {
+  /* El hero de Comic ya no lleva padding lateral: lo ponen sus hijos */
+  .cat-comic .cm-hero-grid,
+  .cat-comic .cm-hero-pie { padding-left: 16px; padding-right: 16px; }
+}

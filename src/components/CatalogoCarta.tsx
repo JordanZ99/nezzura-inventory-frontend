@@ -9,6 +9,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import PortadaFondo from "@/components/catalogo/PortadaFondo"
+import { resolverPortadaEstilo } from "@/lib/catalogo-portada"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { useRevealCatalogo } from "@/hooks/useRevealCatalogo"
@@ -222,6 +224,9 @@ export default function CatalogoCarta({
         )
     }
 
+    // Fondo de portada compartido (mig 120): 'auto' conserva la tapa de firma.
+    const portadaEstilo = resolverPortadaEstilo(config, "carta")
+
     const contactoItems = useMemo(() => {
         const c = contacto
         if (!c) return [] as { k: string; label: string; href: string }[]
@@ -238,7 +243,7 @@ export default function CatalogoCarta({
     }, [contacto, t])
 
     return (
-        <div ref={rootRef} className={`cat-carta${entrada ? " is-listo" : ""}`}>
+        <div ref={rootRef} className={`cat-carta${entrada ? " is-listo" : ""}`} data-portada={portadaEstilo}>
             {/* ── Barra fija: monograma, índice y acciones ── */}
             <header className="ct-barra">
                 <div className="ct-barra-inner">
@@ -285,6 +290,7 @@ export default function CatalogoCarta({
 
             {/* ── Portada ── */}
             <section className="ct-portada" id="top" aria-labelledby="ct-titulo">
+                <PortadaFondo estilo={portadaEstilo} config={config} />
                 <div className="ct-portada-ornamento" aria-hidden="true"><span /></div>
                 <div className="ct-portada-marca">
                     {logoUrl ? <img src={logoUrl} alt="" className="ct-portada-logo" /> : <span className="ct-portada-monograma">{iniciales}</span>}

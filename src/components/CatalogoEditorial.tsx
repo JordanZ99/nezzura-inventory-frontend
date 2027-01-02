@@ -19,7 +19,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
-import HeroTopografia from "@/components/catalogo/HeroTopografia"
+import PortadaFondo from "@/components/catalogo/PortadaFondo"
+import FilaProductos from "@/components/catalogo/FilaProductos"
+import { resolverPortadaEstilo } from "@/lib/catalogo-portada"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { construirSeccionesCatalogo, minPrecioDisponible, ordenarDisponiblesPrimero } from "@/lib/catalogo-utils"
@@ -292,6 +294,9 @@ export default function CatalogoEditorial({
     }, [ordenados, categoriasPadre, ordenCategorias, mostrarCategorias])
 
     const usarSecciones = secciones.length > 1
+    // Portada compartida (mig 120): en Editorial 'auto' sigue siendo la
+    // topografía de firma; el resto de estilos cambia solo el fondo.
+    const portadaEstilo = resolverPortadaEstilo(config, "editorial")
     const chipCategorias = useMemo(
         () => (usarSecciones ? secciones.map(s => s.nombre) : categorias),
         [usarSecciones, secciones, categorias],
@@ -631,6 +636,9 @@ export default function CatalogoEditorial({
         const nota = (meta?.nota || "").trim()
         let destacadaPendiente = true
         let contador = 0
+        // Modo "Filas" (mig 121): cada grupo de la sección es un carril
+        // horizontal; "Ver todos" lo expande a la rejilla original.
+        const enFilas = Boolean(config.secciones_filas) && !buscando
         return (
             <section
                 key={sec.id}
@@ -655,16 +663,30 @@ export default function CatalogoEditorial({
                         {grupo.nombre && (
                             <h4 className="ed-subtitulo" data-ed-revela>{tituloCategoria(grupo.nombre)}</h4>
                         )}
-                        <div className="ed-grid">
-                            {grupo.productos.map((p) => {
-                                const i = contador++
-                                if (destacadaPendiente) {
-                                    destacadaPendiente = false
-                                    return renderDestacada(p, i, grupo.productos.length === 1)
-                                }
-                                return renderCard(p, i)
-                            })}
-                        </div>
+                        {enFilas ? (
+                            <FilaProductos
+                                etiqueta={grupo.nombre ? tituloCategoria(grupo.nombre) : titulo}
+                                items={grupo.productos}
+                                gridClassName="ed-grid"
+                                renderFila={(p, i) => renderCard(p, i)}
+                                renderGrid={(p, i) => (
+                                    gi === 0 && i === 0
+                                        ? renderDestacada(p, 0, grupo.productos.length === 1)
+                                        : renderCard(p, i)
+                                )}
+                            />
+                        ) : (
+                            <div className="ed-grid">
+                                {grupo.productos.map((p) => {
+                                    const i = contador++
+                                    if (destacadaPendiente) {
+                                        destacadaPendiente = false
+                                        return renderDestacada(p, i, grupo.productos.length === 1)
+                                    }
+                                    return renderCard(p, i)
+                                })}
+                            </div>
+                        )}
                     </div>
                 ))}
             </section>
@@ -771,6 +793,7 @@ export default function CatalogoEditorial({
         <div
             ref={rootRef}
             className={`ed-root${entrada ? " is-listo" : ""}${habilitada ? " ed-root--canasta" : ""}`}
+            data-portada={portadaEstilo}
             style={{
                 "--ed-relacion": relacionCatalogo,
                 "--ed-relacion-num": String(relacionCatalogoNum),
@@ -866,7 +889,7 @@ export default function CatalogoEditorial({
 
             {/* ── Hero: portada a pantalla completa ── */}
             <section className="ed-hero" id="top" ref={heroRef} aria-labelledby="ed-hero-titulo">
-                <HeroTopografia />
+                <PortadaFondo estilo={portadaEstilo} config={config} />
                 <div className="ed-hero-grid">
                     <div className="ed-hero-top">
                         <a className="ed-hero-marca" href="#top" onClick={scrollA("top")}>

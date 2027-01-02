@@ -9,6 +9,9 @@
 
 import { useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
+import PortadaFondo from "@/components/catalogo/PortadaFondo"
+import FilaProductos from "@/components/catalogo/FilaProductos"
+import { resolverPortadaEstilo } from "@/lib/catalogo-portada"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
 import { useRevealCatalogo } from "@/hooks/useRevealCatalogo"
@@ -110,6 +113,8 @@ export default function CatalogoComic({
         return res
     }, [ordenados, categoriasPadre, ordenCategorias, mostrarCategorias])
     const usarSecciones = secciones.length > 1
+    // Fondo de portada compartido (mig 120): 'auto' conserva el hero de firma.
+    const portadaEstilo = resolverPortadaEstilo(config, "comic")
 
     const heroProducto = useMemo(() => {
         const disp = ordenados.filter(p => (p.tipo_producto !== undefined && p.tipo_producto !== "stock") || p.stock_total > 0)
@@ -216,6 +221,9 @@ export default function CatalogoComic({
     const renderSeccion = (sec: SeccionComic, i: number) => {
         const nota = (categoriasMeta?.[sec.nombre]?.nota || "").trim()
         let contador = 0
+        // Modo "Filas" (mig 121): cada grupo es un carril horizontal; "Ver
+        // todos" lo expande a la rejilla original con su tarjeta TOP.
+        const enFilas = Boolean(config.secciones_filas) && !buscando
         return (
             <section key={sec.id} id={sec.id} className="cm-sec" aria-labelledby={`${sec.id}-t`}>
                 <header className="cm-sec-head" data-reveal>
@@ -229,12 +237,22 @@ export default function CatalogoComic({
                 {sec.grupos.map((g, gi) => (
                     <div key={g.nombre ?? `g-${gi}`} className="cm-grupo">
                         {g.nombre && <h3 className="cm-subtitulo" data-reveal><span>{tituloCategoria(g.nombre)}</span></h3>}
-                        <div className="cm-grid">
-                            {g.productos.map(p => {
-                                const idx = contador++
-                                return renderCard(p, idx, idx === 0 && g.productos.length >= 2)
-                            })}
-                        </div>
+                        {enFilas ? (
+                            <FilaProductos
+                                etiqueta={g.nombre ? tituloCategoria(g.nombre) : tituloCategoria(sec.nombre)}
+                                items={g.productos}
+                                gridClassName="cm-grid"
+                                renderFila={(p, idx) => renderCard(p, idx)}
+                                renderGrid={(p, idx) => renderCard(p, idx, idx === 0 && g.productos.length >= 2)}
+                            />
+                        ) : (
+                            <div className="cm-grid">
+                                {g.productos.map(p => {
+                                    const idx = contador++
+                                    return renderCard(p, idx, idx === 0 && g.productos.length >= 2)
+                                })}
+                            </div>
+                        )}
                     </div>
                 ))}
             </section>
@@ -259,7 +277,7 @@ export default function CatalogoComic({
     const heroMin = heroProducto ? minPrecioDisponible(heroProducto) : null
 
     return (
-        <div ref={rootRef} className={`cat-comic${entrada ? " is-listo" : ""}`}>
+        <div ref={rootRef} className={`cat-comic${entrada ? " is-listo" : ""}`} data-portada={portadaEstilo}>
             {/* ── Cabecera fija: cinta + nav ── */}
             <header className="cm-header">
                 <div className="cm-cinta" aria-hidden="true">
@@ -308,6 +326,7 @@ export default function CatalogoComic({
 
             {/* ── Hero ── */}
             <section className="cm-hero" id="top" aria-labelledby="cm-hero-titulo">
+                <PortadaFondo estilo={portadaEstilo} config={config} />
                 <div className="cm-hero-grid">
                     <div className="cm-hero-copy">
                         <span className="cm-etiqueta">{t("comun.productos", { n: ordenados.length })} {usarSecciones ? `· ${t("comun.categorias", { n: secciones.length })}` : ""}</span>

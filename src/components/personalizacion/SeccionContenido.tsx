@@ -10,6 +10,10 @@ import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguardarDebounce, renderGuardado }: PropsSeccionConfig) {
     const { Nombre, nombreMin } = useNombreCatalogo()
+    // La frase de portada la leen Editorial, Vitrina y Comic (estas dos últimas
+    // ya la usaban en su hero; antes solo se podía editar en Editorial).
+    const templateActual = catalogoConfig?.template === "bazar" ? "comic" : (catalogoConfig?.template || "")
+    const usaFrasePortada = ["editorial", "vitrina", "comic"].includes(templateActual)
     return (
         <>
             <SeccionHeader icono="FileText" titulo="Contenido" />
@@ -45,8 +49,8 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                 />
             </div>
 
-            {/* Frase de portada: solo aplica a la plantilla Editorial (mig 115) */}
-            {catalogoConfig?.template === "editorial" && (
+            {/* Frase de portada (mig 115): Editorial, Vitrina y Comic */}
+            {usaFrasePortada && (
                 <div>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
                         <label
@@ -72,7 +76,7 @@ export function SeccionContenido({ catalogoConfig, setCatalogoConfig, autoguarda
                         style={{ fontSize: "0.85rem" }}
                     />
                     <p id="catalogo-frase-hero-ayuda" style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 500 }}>
-                        Titular de la plantilla Editorial; la última palabra se ilumina. Vacío = usa el título del {nombreMin}.
+                        Titular de la portada; la última palabra recibe el acento de la plantilla. Vacío = usa el título del {nombreMin}.
                     </p>
                 </div>
             )}

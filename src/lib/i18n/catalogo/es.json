@@ -118,5 +118,7 @@
 
   "idioma.aria": "Cambiar idioma",
   "idioma.es": "Español",
-  "idioma.en": "English"
+  "idioma.en": "English",
+
+  "fila.slide": "Producto {n} de {m}"
 }

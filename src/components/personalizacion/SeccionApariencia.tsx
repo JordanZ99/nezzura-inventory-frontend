@@ -12,8 +12,18 @@ import Switch from "@/components/ui/Switch"
 import { BannerUploader } from "./BannerUploader"
 import { EditorHero } from "./EditorHero"
 import { useNombreCatalogo } from "@/hooks/useNombreCatalogo"
+import { normalizarPortadaEstilo, type PortadaEstilo } from "@/lib/catalogo-portada"
 import type { TargetBanner } from "@/hooks/useBanners"
 import type { PropsSeccionConfig } from "./tipos"
+
+/** Opciones de portada de las plantillas full-page (migración 120). */
+const OPCIONES_PORTADA: { key: PortadaEstilo; label: string; desc: string; icono: string }[] = [
+    { key: "auto", label: "Diseño de la plantilla", desc: "La portada de siempre de esta plantilla, sin cambios", icono: "LayoutTemplate" },
+    { key: "topografia", label: "Topografía", desc: "Fondo de curvas de nivel con el color de la paleta", icono: "Mountain" },
+    { key: "gradiente", label: "Gradiente del tema", desc: "Degradado de la paleta activa con velo para texto claro", icono: "Blend" },
+    { key: "imagen", label: "Imagen con velo", desc: "Tu foto de portada debajo del contenido, con velo configurable", icono: "Image" },
+    { key: "compacta", label: "Compacta (sin portada)", desc: "Va directo al catálogo con la cabecera mínima", icono: "Rows3" },
+]
 
 interface Props extends PropsSeccionConfig {
     bannerInputRef: React.RefObject<HTMLInputElement>
@@ -55,11 +65,173 @@ export function SeccionApariencia({
     quitarBanner,
 }: Props) {
     const { nombreMin } = useNombreCatalogo()
+    // Las plantillas full-page (Editorial, Vitrina, Carta, Comic) no consumen
+    // el sistema legado hero_estilo/banner: usan `portada_estilo` (mig 120).
+    // Así el editor deja de mostrar controles que en ellas no tenían efecto.
+    const templateActual = catalogoConfig?.template === "bazar" ? "comic" : (catalogoConfig?.template || "grid-clasico")
+    const esFullPage = ["editorial", "vitrina", "carta", "comic"].includes(templateActual)
+    const portadaActual = normalizarPortadaEstilo(catalogoConfig?.portada_estilo)
+
+    // Imagen + velo compartidos por el modo Hero legado y la portada 'imagen'
+    // de las plantillas full-page (mismas columnas: hero_url, hero_color...).
+    const bloqueImagenHero = (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Imagen de la portada</span>
+                {renderGuardado("hero_url")}
+            </div>
+            <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 500 }}>
+                Se dibuja debajo del contenido de la portada. Sube el recorte de cada tamaño abajo.
+            </p>
+
+            <BannerUploader
+                target="hero"
+                inputRef={heroInputRef}
+                url={catalogoConfig?.hero_url || ""}
+                subiendo={subiendoHero}
+                onFile={handleBannerFile}
+                onQuitar={quitarBanner}
+                renderGuardado={renderGuardado}
+                campo="hero_url"
+                icono="Monitor"
+                etiqueta="Hero escritorio"
+                alturaPreview={44}
+                recomendacion="1920 × 1080 px (pantalla completa)"
+            />
+
+            <BannerUploader
+                target="hero_movil"
+                inputRef={heroMovilInputRef}
+                url={catalogoConfig?.hero_url_movil || ""}
+                subiendo={subiendoHeroMovil}
+                onFile={handleBannerFile}
+                onQuitar={quitarBanner}
+                renderGuardado={renderGuardado}
+                campo="hero_url_movil"
+                icono="Smartphone"
+                etiqueta="Hero móvil"
+                alturaPreview={48}
+                recomendacion="750 × 1334 px (retrato)"
+            />
+
+            {/* Velo: color o gradiente + opacidad */}
+            <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Velo sobre la imagen</span>
+                    {renderGuardado("hero_color")}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                        onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: "" } : prev); autoguardar("hero_color", { hero_color: "" }) }}
+                        style={{
+                            display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
+                            border: `2px solid ${!(catalogoConfig?.hero_color) ? "var(--border-accent)" : "var(--border-default)"}`,
+                            background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
+                            transition: "all 0.15s",
+                        }}
+                    >
+                        <div style={{
+                            width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
+                            background: "linear-gradient(135deg, var(--surface-page) 0%, var(--accent-fill) 100%)",
+                            border: "1.5px solid var(--border-default)",
+                        }} />
+                        Gradiente oscuro
+                    </button>
+                    <label style={{
+                        display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 10, cursor: "pointer",
+                        border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
+                    }}>
+                        <input
+                            type="color"
+                            value={catalogoConfig?.hero_color || "#1e1e1e"}
+                            onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: e.target.value } : prev); autoguardar("hero_color", { hero_color: e.target.value }) }}
+                            style={{ width: 22, height: 22, border: "none", background: "none", padding: 0, cursor: "pointer" }}
+                        />
+                        <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>Otro color</span>
+                    </label>
+                </div>
+
+                {/* Opacidad del velo (0-100) */}
+                <div style={{ marginTop: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Opacidad del velo</span>
+                        <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--text-accent)", minWidth: 42, textAlign: "right" }}>
+                            {catalogoConfig?.hero_opacidad ?? 40}%
+                        </span>
+                        {renderGuardado("hero_opacidad")}
+                    </div>
+                    <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={catalogoConfig?.hero_opacidad ?? 40}
+                        onChange={e => {
+                            const v = Number(e.target.value)
+                            setCatalogoConfig(prev => prev ? { ...prev, hero_opacidad: v } : null)
+                            autoguardarDebounce("hero_opacidad", () => ({ hero_opacidad: v }))
+                        }}
+                        style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
+                    />
+                </div>
+            </div>
+        </div>
+    )
 
     return (
         <>
             <SeccionHeader icono="Palette" titulo="Apariencia" />
 
+            {/* ── Portada de las plantillas full-page (mig 120) ──
+                Un solo selector de fondo/tratamiento; cada plantilla conserva
+                su contenido y personalidad encima. */}
+            {esFullPage && (
+                <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
+                        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Portada</span>
+                        {renderGuardado("portada_estilo")}
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        {OPCIONES_PORTADA.map(op => {
+                            const activa = portadaActual === op.key
+                            return (
+                                <button
+                                    key={op.key}
+                                    type="button"
+                                    onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, portada_estilo: op.key } : null); autoguardar("portada_estilo", { portada_estilo: op.key }) }}
+                                    aria-pressed={activa}
+                                    style={{
+                                        display: "flex", alignItems: "center", gap: 14,
+                                        padding: "12px 14px", borderRadius: 12,
+                                        border: `2px solid ${activa ? "var(--border-accent)" : "var(--border-default)"}`,
+                                        background: activa ? "var(--primary-soft)" : "var(--surface-sunken)",
+                                        cursor: "pointer", textAlign: "left", transition: "all 0.2s",
+                                        width: "100%",
+                                    }}
+                                >
+                                    <Icon name={op.icono as any} size={20} color={activa ? "var(--text-accent)" : "var(--text-secondary)"} />
+                                    <div>
+                                        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>
+                                            {op.key === "auto" && templateActual === "editorial" ? "Topografía (de la plantilla)" : op.label}
+                                        </span>
+                                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>{op.desc}</p>
+                                    </div>
+                                    {activa && (
+                                        <div style={{ marginLeft: "auto" }}>
+                                            <Icon name="CircleCheck" size={18} color="var(--text-accent)" />
+                                        </div>
+                                    )}
+                                </button>
+                            )
+                        })}
+                    </div>
+                    {portadaActual === "imagen" && bloqueImagenHero}
+                </div>
+            )}
+
+            {/* ── Sistema legado de portada (plantillas no full-page) ── */}
+            {!esFullPage && (
+            <>
             {/* ── Estilo del hero ── */}
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
@@ -128,106 +300,11 @@ export function SeccionApariencia({
                     gradiente con opacidad. Se muestra a pantalla completa
                     en cualquier plantilla. ── */}
                 {catalogoConfig?.hero_estilo === "hero" && (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Imagen del Hero</span>
-                            {renderGuardado("hero_url")}
-                        </div>
-                        <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: 0, fontWeight: 500 }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                        <p style={{ fontSize: "0.72rem", color: "var(--text-secondary)", margin: "22px 0 0", fontWeight: 500 }}>
                             Ocupa todo el viewport al abrir el {nombreMin}. Sube el recorte de cada tamaño abajo.
                         </p>
-
-                        <BannerUploader
-                            target="hero"
-                            inputRef={heroInputRef}
-                            url={catalogoConfig?.hero_url || ""}
-                            subiendo={subiendoHero}
-                            onFile={handleBannerFile}
-                            onQuitar={quitarBanner}
-                            renderGuardado={renderGuardado}
-                            campo="hero_url"
-                            icono="Monitor"
-                            etiqueta="Hero escritorio"
-                            alturaPreview={44}
-                            recomendacion="1920 × 1080 px (pantalla completa)"
-                        />
-
-                        <BannerUploader
-                            target="hero_movil"
-                            inputRef={heroMovilInputRef}
-                            url={catalogoConfig?.hero_url_movil || ""}
-                            subiendo={subiendoHeroMovil}
-                            onFile={handleBannerFile}
-                            onQuitar={quitarBanner}
-                            renderGuardado={renderGuardado}
-                            campo="hero_url_movil"
-                            icono="Smartphone"
-                            etiqueta="Hero móvil"
-                            alturaPreview={48}
-                            recomendacion="750 × 1334 px (retrato)"
-                        />
-
-                        {/* Velo: color o gradiente + opacidad */}
-                        <div style={{ padding: "12px 16px", background: "var(--surface-sunken)", borderRadius: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Velo sobre la imagen</span>
-                                {renderGuardado("hero_color")}
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                                <button
-                                    onClick={() => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: "" } : prev); autoguardar("hero_color", { hero_color: "" }) }}
-                                    style={{
-                                        display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 10, cursor: "pointer",
-                                        border: `2px solid ${!(catalogoConfig?.hero_color) ? "var(--border-accent)" : "var(--border-default)"}`,
-                                        background: "var(--surface-sunken)", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)",
-                                        transition: "all 0.15s",
-                                    }}
-                                >
-                                    <div style={{
-                                        width: 18, height: 18, borderRadius: "50%", flexShrink: 0,
-                                        background: "linear-gradient(135deg, var(--surface-page) 0%, var(--accent-fill) 100%)",
-                                        border: "1.5px solid var(--border-default)",
-                                    }} />
-                                    Gradiente del tema
-                                </button>
-                                <label style={{
-                                    display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 10, cursor: "pointer",
-                                    border: "1.5px solid var(--border-default)", background: "var(--surface-sunken)",
-                                }}>
-                                    <input
-                                        type="color"
-                                        value={catalogoConfig?.hero_color || "#1e1e1e"}
-                                        onChange={e => { setCatalogoConfig(prev => prev ? { ...prev, hero_color: e.target.value } : prev); autoguardar("hero_color", { hero_color: e.target.value }) }}
-                                        style={{ width: 22, height: 22, border: "none", background: "none", padding: 0, cursor: "pointer" }}
-                                    />
-                                    <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>Otro color</span>
-                                </label>
-                            </div>
-
-                            {/* Opacidad del velo (0-100) */}
-                            <div style={{ marginTop: 4 }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--text-primary)" }}>Opacidad del velo</span>
-                                    <span style={{ fontWeight: 800, fontSize: "0.78rem", color: "var(--text-accent)", minWidth: 42, textAlign: "right" }}>
-                                        {catalogoConfig?.hero_opacidad ?? 40}%
-                                    </span>
-                                    {renderGuardado("hero_opacidad")}
-                                </div>
-                                <input
-                                    type="range"
-                                    min={0}
-                                    max={100}
-                                    step={5}
-                                    value={catalogoConfig?.hero_opacidad ?? 40}
-                                    onChange={e => {
-                                        const v = Number(e.target.value)
-                                        setCatalogoConfig(prev => prev ? { ...prev, hero_opacidad: v } : null)
-                                        autoguardarDebounce("hero_opacidad", () => ({ hero_opacidad: v }))
-                                    }}
-                                    style={{ width: "100%", accentColor: "var(--control-accent)", cursor: "pointer" }}
-                                />
-                            </div>
-                        </div>
+                        {bloqueImagenHero}
 
                         {/* ── Composición del Hero (migración 049) ──
                             Mini Canva Fase 2: elementos arrastrables con el
@@ -344,9 +421,10 @@ export function SeccionApariencia({
                 )}
 
                 {/* ── Fondo del catálogo con imagen/textura (migración 045) ──
-                    Siempre visible (independiente del estilo de portada): la
-                    imagen se dibuja ENCIMA del color de fondo con opacidad
-                    variable, para mezclarse con el color elegido. */}
+                    Solo plantillas con capa shell: las full-page no dibujan
+                    `fondo_url` (su fondo es la Portada / portada_estilo), así
+                    que se oculta para no mostrar controles sin efecto. */}
+                {!esFullPage && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 22 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                         <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase" }}>Fondo del {nombreMin}</span>
@@ -470,9 +548,10 @@ export function SeccionApariencia({
                         </>
                     )}
                 </div>
+                )}
 
                 {/* ── Solo modo imagen: color del texto y visibilidad del texto ── */}
-                {catalogoConfig?.hero_estilo === "imagen" && (
+                {!esFullPage && catalogoConfig?.hero_estilo === "imagen" && (
                     <>
                         {/* ── Banner / Hero ── */}
                         <div>
@@ -632,6 +711,8 @@ export function SeccionApariencia({
                     </>
                 )}
             </div>
+            </>
+            )}
         </>
     )
 }

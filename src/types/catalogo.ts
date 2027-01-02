@@ -151,6 +151,13 @@ export interface CatalogoConfig {
     editorial_guia?: EditorialGuia;
     /** Banda "Sobre el negocio" configurable de la plantilla Editorial (mig 117) */
     editorial_sobre?: EditorialSobre;
+    /** Fondo/tratamiento de la portada en las plantillas full-page (mig 120).
+     *  'auto' = portada de firma de la plantilla; 'topografia' | 'gradiente' |
+     *  'imagen' | 'compacta'. La 'imagen' reutiliza hero_url/banner_url y velo. */
+    portada_estilo?: string;
+    /** Modo "Filas" (mig 121): cada sección como carril horizontal con flechas
+     *  en escritorio y swipe en móvil (Editorial, Vitrina y Comic). */
+    secciones_filas?: boolean;
     logo?: string;
     /** Contacto del tenant (GET /catalogo_gestion): para el mini canva del hero */
     telefono?: string;

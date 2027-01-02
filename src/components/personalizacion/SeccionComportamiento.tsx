@@ -13,6 +13,10 @@ import type { PropsSeccionConfig } from "./tipos"
 
 export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autoguardar, campoGuardando, renderGuardado }: PropsSeccionConfig) {
     const { nombreMin } = useNombreCatalogo()
+    // Modo "Filas" (mig 121): solo las plantillas full-page que lo soportan.
+    // Carta queda fuera a propósito: su identidad es la lista impresa.
+    const templateActual = catalogoConfig?.template === "bazar" ? "comic" : (catalogoConfig?.template || "")
+    const soportaFilas = ["editorial", "vitrina", "comic"].includes(templateActual)
     return (
         <>
             <SeccionHeader icono="SlidersHorizontal" titulo="Comportamiento" />
@@ -38,6 +42,31 @@ export function SeccionComportamiento({ catalogoConfig, setCatalogoConfig, autog
                     disabled={campoGuardando === "agrupar_por_categoria"}
                 />
             </div>
+
+            {/* Secciones en filas / carrusel horizontal (mig 121) */}
+            {soportaFilas && (
+                <div style={{
+                    display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
+                    padding: "14px 16px", background: "var(--surface-sunken)", borderRadius: 12,
+                }}>
+                    <div>
+                        <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>Secciones en filas (carrusel)</span>
+                        <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--text-secondary)", fontWeight: 500 }}>
+                            Cada categoría se muestra como una fila horizontal con flechas en escritorio y swipe en móvil; "Ver todos" la abre en rejilla. Requiere mostrar categorías con más de una sección.
+                        </p>
+                        {renderGuardado("secciones_filas")}
+                    </div>
+                    <Switch
+                        checked={!!catalogoConfig?.secciones_filas}
+                        onChange={() => {
+                            const nuevo = !catalogoConfig?.secciones_filas
+                            setCatalogoConfig(prev => prev ? { ...prev, secciones_filas: nuevo } : prev)
+                            autoguardar("secciones_filas", { secciones_filas: nuevo })
+                        }}
+                        disabled={campoGuardando === "secciones_filas"}
+                    />
+                </div>
+            )}
 
             {/* Relación de las imágenes (global) */}
             <div style={{
