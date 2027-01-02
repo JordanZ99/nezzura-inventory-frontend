@@ -6,9 +6,13 @@
 
 const TEMAS_LEGADO: Record<string, string> = {
     midnightBlack: "midnightSlate",
+    // 'dorado-ladrillo' se renombró a 'golden-grill' y 'blackGrill' se retiró:
+    // se normalizan al leer para no romper temas guardados en BD/localStorage/cookie.
+    "dorado-ladrillo": "golden-grill",
+    blackGrill: "golden-grill",
 };
 
-export const TEMAS_GESTOR = ["default", "midnightSlate", "strawberry", "cozyYellow", "botanical", "cottonCandy", "blackGrill", "dorado-ladrillo", "coffe-brown"];
+export const TEMAS_GESTOR = ["default", "midnightSlate", "strawberry", "cozyYellow", "botanical", "cottonCandy", "golden-grill", "coffe-brown"];
 
 /** Metadatos de cada tema del GESTOR (no del catálogo público) para el selector
  *  de Ajustes → Apariencia y el resumen de la raíz. El gradiente coincide con
@@ -26,8 +30,7 @@ export const TEMAS_INFO: TemaGestorInfo[] = [
     { clave: "cozyYellow", nombre: "Cozy Yellow", gradiente: "linear-gradient(135deg, #FEED90 0%, #D5553F 100%)" },
     { clave: "botanical", nombre: "Botanic Green", gradiente: "linear-gradient(135deg, #24a85b 0%, #5ec967 100%)" },
     { clave: "cottonCandy", nombre: "Cotton Candy", gradiente: "linear-gradient(135deg, #f472b6 0%, #7dd3fc 100%)" },
-    { clave: "blackGrill", nombre: "Black Grill", gradiente: "linear-gradient(135deg, #1b1b1b 0%, #3b3b3b 100%)" },
-    { clave: "dorado-ladrillo", nombre: "Dorado sobre Ladrillo", gradiente: "linear-gradient(135deg, #0a0908 0%, #c9973f 100%)" },
+    { clave: "golden-grill", nombre: "Golden Grill", gradiente: "linear-gradient(135deg, #0a0908 0%, #c9973f 100%)" },
     { clave: "coffe-brown", nombre: "Coffe brown", gradiente: "linear-gradient(135deg, #170e0a 0%, #ff7a4d 100%)" },
 ];
 

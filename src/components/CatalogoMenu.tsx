@@ -10,8 +10,11 @@
 // - Sin badges de stock (salvo "Agotado" si mostrar_stock).
 // - Renglón estilo carta: nombre + línea punteada + precio.
 // - Nav sticky de categorías por anclas (igual que Grid Card).
-// - Tema "Dorado sobre Ladrillo" (globals.css): títulos dorados, ladrillo de
-//   fondo y UNA categoría configurable (seccion_destacada) sobre mármol.
+// - Este componente es la base de los diseños personalizados (mig 118):
+//   `menu-pdf` (carta impresa reutilizable) y `santa-fe` (capa dorada con
+//   ladrillo, títulos en oro y UNA categoría configurable en seccion_destacada
+//   sobre mármol, bajo la clase `.cp-santafe` de globals.css). Los estilos
+//   `.cat-menu-*` base quedan para todos los temas.
 // - Categorías consecutivas con el mismo título público (migración 101) se
 //   agrupan en un solo panel marmoleado (Bebidas + Coctelería del PDF).
 // - El color/tipografía se resuelve por CSS con el data-theme del documento.
@@ -97,9 +100,10 @@ export default function CatalogoMenu({
     // espacio (PillsVariacion ya no dibuja nada si está apagada)
     const { habilitada: canastaActiva } = useCanasta()
     const { t } = useCatalogoI18n()
-    // Menú con fotos (migración 103): la misma carta índice agrega miniatura
-    // 1:1 (relación global) a la derecha solo a los platillos que tienen foto.
-    const conFotos = config.template === "menu-fotos"
+    // Miniaturas de platillos: `carta_fotos` (mig 118) es la bandera nueva y
+    // sirve igual a la plantilla Carta y a los personalizados tipo carta
+    // impresa (Santa Fe). El template legado 'menu-fotos' la sigue activando.
+    const conFotos = config.carta_fotos === true || config.template === "menu-fotos"
 
     // ── Agrupación por sección/subsección + textos públicos (migs 101/110) ──
     const seccionesBase = construirSeccionesCatalogo(productos, categoriasPadre, ordenCategorias)

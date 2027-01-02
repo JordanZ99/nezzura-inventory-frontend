@@ -28,6 +28,10 @@ import CatalogoGridClasico from "@/components/CatalogoGridClasico"
 import CatalogoGridCard from "@/components/CatalogoGridCard"
 import CatalogoMenu from "@/components/CatalogoMenu"
 import CatalogoEditorial from "@/components/CatalogoEditorial"
+import CatalogoVitrina from "@/components/CatalogoVitrina"
+import CatalogoCarta from "@/components/CatalogoCarta"
+import CatalogoBazar from "@/components/CatalogoBazar"
+import { obtenerPersonalizado } from "@/components/catalogo/personalizados"
 import CatalogoModalProducto from "@/components/CatalogoModalProducto"
 import CatalogoCanasta from "@/components/CatalogoCanasta"
 import BotonIdiomas from "@/components/catalogo/BotonIdiomas"
@@ -128,11 +132,19 @@ function CapaFondoCatalogo({ url, textura, opacidad }: { url: string; textura: b
 // Asocia cada nombre de template con su componente React.
 // Si el backend devuelve un template no registrado, usa grid-clasico como fallback.
 const TEMPLATES: Record<string, React.FC<CatalogoPlantillaProps>> = {
+    // Legados (siguen renderizando para los tenants que ya los tenían)
     "grid-clasico": CatalogoGridClasico,
     "grid-card": CatalogoGridCard,
     "menu": CatalogoMenu,
-    // Menú índice con miniaturas 3:4 blur-fill en platillos con foto.
     "menu-fotos": CatalogoMenu,
+}
+
+/** Plantillas full-page: pintan su propio nav, hero, catálogo y footer. */
+const PLANTILLAS_FULL_PAGE: Record<string, React.FC<React.ComponentProps<typeof CatalogoEditorial>>> = {
+    editorial: CatalogoEditorial,
+    vitrina: CatalogoVitrina,
+    carta: CatalogoCarta,
+    bazar: CatalogoBazar,
 }
 
 /**
@@ -362,6 +374,35 @@ function FlotadorCanasta({ titulo, contacto, destino, mensaje, productos, giro }
                 />
             )}
         </>
+    )
+}
+
+// Drawer de canasta para las plantillas full-page (que dibujan su propio botón
+// de pedido dentro del nav en vez del FAB). Vive dentro del provider.
+function CajonCanasta({ titulo, contacto, destino, mensaje, productos, giro }: {
+    titulo: string
+    contacto: { telefono: string; instagram: string }
+    destino: string
+    mensaje: string
+    productos: ProductoPublico[]
+    giro?: string
+}) {
+    const { abierta, setAbierta } = useCanasta()
+    const cerrarCanasta = useCallback(() => setAbierta(false), [setAbierta])
+    useCierreConAtras(abierta, cerrarCanasta)
+    if (!abierta) return null
+    const variacionesPorProducto: Record<string, { id: number; nombre: string; precio: number; stock?: number }[]> = {}
+    productos.forEach(p => { if ((p.variaciones || []).length > 0) variacionesPorProducto[p.producto] = p.variaciones! })
+    return (
+        <CatalogoCanasta
+            titulo={titulo}
+            contacto={contacto}
+            destino={destino}
+            mensaje={mensaje}
+            variacionesPorProducto={variacionesPorProducto}
+            giro={giro}
+            onClose={cerrarCanasta}
+        />
     )
 }
 
@@ -815,7 +856,15 @@ export default function CatalogoView({
     const fondoColor = config.fondo_color || ""
 
     // ── Resolver template ──
-    const TemplateComponent = TEMPLATES[config.template] || TEMPLATES["grid-clasico"]
+    // `personalizado` resuelve su componente por `personalizado_id` (mig 118).
+    const esPersonalizado = config.template === "personalizado"
+    const disenoPersonalizado = esPersonalizado ? obtenerPersonalizado(config.personalizado_id) : null
+    const TemplateComponent = disenoPersonalizado?.Componente || TEMPLATES[config.template] || TEMPLATES["grid-clasico"]
+    // Capa visual Santa Fe: por personalizado_id o, mientras la migración 118 no
+    // corre en BD, por los templates legados de carta que solo Santa Fe usaba.
+    // Así Santa Fe conserva ladrillo, mármol y portada antes y después de migrar.
+    const capaSantaFe = disenoPersonalizado?.capa === "santa-fe" ||
+        (!esPersonalizado && (config.template === "menu" || config.template === "menu-fotos"))
 
     // ── Filtrar productos ──
     const categorias = config.mostrar_categorias
@@ -839,7 +888,8 @@ export default function CatalogoView({
     // Con agrupación activa se muestran TODOS los productos por secciones (sin paginar).
     // NULL = el tenant no ha tocado el toggle: preserva el comportamiento previo por template
     // (grid-card y menu agrupaban siempre; grid-clasico mostraba lista plana)
-    const agrupado = config.agrupar_por_categoria ?? (config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos")
+    const agrupado = config.agrupar_por_categoria ??
+        (config.template === "grid-card" || config.template === "menu" || config.template === "menu-fotos" || config.template === "carta" || config.template === "personalizado")
     const totalPaginas = Math.max(1, Math.ceil(productosFiltrados.length / ITEMS_POR_PAGINA))
     const paginaSegura = Math.min(paginaActual, totalPaginas)
     const inicio = (paginaSegura - 1) * ITEMS_POR_PAGINA
@@ -944,20 +994,21 @@ export default function CatalogoView({
         </Fragment>
     )
 
-    // La plantilla Editorial es full-page: pinta su propio nav, hero, secciones
-    // y footer; conserva loader, idioma, modal de producto y canasta.
-    if (config.template === "editorial") {
+    // Plantillas full-page (Editorial, Vitrina, Carta, Bazar): pintan su propio
+    // nav, hero, catálogo y footer; conservan loader, idioma, modal y canasta.
+    const PlantillaFullPage = PLANTILLAS_FULL_PAGE[config.template]
+    if (PlantillaFullPage) {
         return (
             <ProveedorIdiomaCatalogo value={valorIdioma}>
             <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
                 <div
                     ref={contenedorRef}
-                    className="cat-raiz cat-editorial"
+                    className={`cat-raiz cat-${config.template}`}
                     aria-hidden={loaderVisible || undefined}
                     style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, position: "relative", isolation: "isolate" }}
                 >
                     <BotonIdiomas />
-                    <CatalogoEditorial
+                    <PlantillaFullPage
                         slug={slug}
                         config={config}
                         giro={giro}
@@ -981,6 +1032,14 @@ export default function CatalogoView({
                             onNavegar={setProductoActivo}
                         />
                     )}
+                    <CajonCanasta
+                        titulo={tituloVisible}
+                        contacto={{ telefono: heroContacto.telefono, instagram: heroContacto.instagram }}
+                        destino={config.canasta_destino || "whatsapp"}
+                        mensaje={config.canasta_mensaje || ""}
+                        productos={datos.productos}
+                        giro={giro}
+                    />
                 </div>
                 {loaderVisible && (
                     <PantallaCargaCatalogo
@@ -994,12 +1053,14 @@ export default function CatalogoView({
         )
     }
 
+    const claseRoot = `cat-raiz${capaSantaFe ? " cp-santafe" : ""}${esPersonalizado ? ` cp-personalizado cp-${config.personalizado_id || "menu-pdf"}` : ""}`
+
     return (
         <ProveedorIdiomaCatalogo value={valorIdioma}>
         <CanastaCatalogoProvider slug={slug} habilitada={config.canasta_activada === true}>
         <div
             ref={contenedorRef}
-            className="cat-raiz"
+            className={claseRoot}
             aria-hidden={loaderVisible || undefined}
             style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}
         >

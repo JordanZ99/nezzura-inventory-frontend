@@ -64,8 +64,9 @@ const SCRIPT_TEMA = `
                                 return;
                             }
                             var tema = localStorage.getItem('tema') || 'default';
-                            /* Migración: 'midnightBlack' fue renombrado a 'midnightSlate' */
+                            /* Migraciones de clave: renombres/retiros de temas del gestor */
                             if (tema === 'midnightBlack') tema = 'midnightSlate';
+                            if (tema === 'dorado-ladrillo' || tema === 'blackGrill') tema = 'golden-grill';
                         } catch(e) { tema = 'default'; }
                         document.documentElement.setAttribute('data-theme', tema);
                         /* Persistencia aparte: si falla, no impide aplicar el tema */
