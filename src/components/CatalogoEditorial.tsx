@@ -547,12 +547,15 @@ export default function CatalogoEditorial({
     }
 
     // Tarjeta destacada: foto + panel oscuro con categoría, nombre, descripción, precio y plus.
-    const renderDestacada = (p: ProductoPublico, orden: number) => {
+    // `sola`: no hay tarjeta vecina en su fila (sección de 1 producto); en
+    // desktop la foto no puede estirarse al alto de la fila porque no hay fila
+    // que la fije y conserva la relación global.
+    const renderDestacada = (p: ProductoPublico, orden: number, sola = false) => {
         const cat = (p.categoria || [])[0] || ""
         return (
             <article
                 key={`destacada-${p.producto}`}
-                className="ed-card ed-card--destacada"
+                className={`ed-card ed-card--destacada${sola ? " ed-card--sola" : ""}`}
                 data-ed-revela
                 style={{ "--ed-i": 0 } as React.CSSProperties}
                 onClick={() => onAbrirProducto?.(p)}
@@ -626,7 +629,7 @@ export default function CatalogoEditorial({
         const [primero, ...resto] = lista
         return (
             <div className="ed-grid">
-                {primero && renderDestacada(primero, 0)}
+                {primero && renderDestacada(primero, 0, lista.length === 1)}
                 {resto.map((p, i) => renderCard(p, i + 1))}
             </div>
         )
@@ -670,7 +673,7 @@ export default function CatalogoEditorial({
                                 const i = contador++
                                 if (destacadaPendiente) {
                                     destacadaPendiente = false
-                                    return renderDestacada(p, i)
+                                    return renderDestacada(p, i, grupo.productos.length === 1)
                                 }
                                 return renderCard(p, i)
                             })}

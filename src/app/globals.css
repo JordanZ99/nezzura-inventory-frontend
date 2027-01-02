@@ -7813,6 +7813,23 @@ select.pos-input {
        el ancho respeta la relación universal sin desbordar la columna. */
     width: min(100%, calc(clamp(240px, 100dvh - var(--ed-hero-pad-top, 40px) - 250px, 760px) * var(--ed-relacion-num, 1)));
   }
+  /* Destacada en la rejilla de 3 columnas: la foto llena TODO el alto de la
+     tarjeta (que marca la vecina con su caption) y ensancha su columna al 56%
+     para que el recorte no quede demasiado vertical. El `object-fit: cover` de
+     la imagen hace el crop; así desaparece la banda vacía bajo la foto. */
+  .cat-editorial .ed-card--destacada .ed-card-foto {
+    flex: 0 0 56%;
+    align-self: stretch;
+    aspect-ratio: auto;
+    height: auto;
+  }
+  /* Sin vecina en su fila (sección de 1 producto) no hay alto que heredar:
+     conserva la relación global y vuelve al ancho de columna normal. */
+  .cat-editorial .ed-card--destacada.ed-card--sola .ed-card-foto {
+    flex: 0 0 calc(50% - 11px);
+    align-self: flex-start;
+    aspect-ratio: var(--ed-relacion, 1 / 1);
+  }
   /* Si la canasta está activa, la píldora flotante (abajo a la derecha) no
      debe tapar el índice de categorías del hero. */
   .cat-editorial .ed-root--canasta .ed-hero-cats {
