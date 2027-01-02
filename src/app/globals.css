@@ -5979,7 +5979,7 @@ select.pos-input {
   --ed-moss-soft: color-mix(in srgb, var(--primary-alter) 70%, #10140f);
   background: var(--ed-paper);
   color: var(--ed-ink-text);
-  font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, -apple-system, sans-serif);
 }
 [data-theme="coffe-brown"] .cat-editorial {
   --ed-ink: #170e0a;
@@ -6262,13 +6262,13 @@ select.pos-input {
   overflow-x: clip;
 }
 .cat-editorial .ed-mono {
-  font-family: "DM Mono", ui-monospace, "Cascadia Mono", monospace;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, "Cascadia Mono", monospace);
 }
 .cat-editorial .ed-root h1,
 .cat-editorial .ed-root h2,
 .cat-editorial .ed-root h3,
 .cat-editorial .ed-root h4 {
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   text-transform: uppercase;
   margin: 0;
 }
@@ -6319,7 +6319,7 @@ select.pos-input {
   min-width: 0;
   color: var(--ed-cream);
   text-decoration: none;
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: 27px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -6586,7 +6586,7 @@ select.pos-input {
   min-width: 0;
 }
 .cat-editorial .ed-hero-marca-nombre {
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: clamp(24px, 2.2vw, 32px);
   font-weight: 800;
   letter-spacing: 0.045em;
@@ -6674,7 +6674,7 @@ select.pos-input {
   border: none;
   background: var(--ed-accent);
   color: var(--ed-accent-ink);
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -6816,7 +6816,7 @@ select.pos-input {
   color: var(--ed-cream-soft);
 }
 .cat-editorial .ed-hero-placa-nombre {
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: clamp(24px, 2.2vw, 34px);
   font-weight: 800;
   text-transform: uppercase;
@@ -6989,7 +6989,7 @@ select.pos-input {
   align-items: center;
   gap: 14px;
   padding-right: 40px;
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: 30px;
   font-weight: 800;
   text-transform: uppercase;
@@ -6997,7 +6997,7 @@ select.pos-input {
   line-height: 1;
 }
 .cat-editorial .ed-marquee-item b {
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 13px;
 }
 
@@ -7036,7 +7036,7 @@ select.pos-input {
   border-radius: 0;
   background: transparent;
   color: var(--ed-ink-text);
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 19px;
   padding: 8px 0;
   width: 100%;
@@ -7062,7 +7062,7 @@ select.pos-input {
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--ed-ink-text);
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 15px;
   font-weight: 500;
   padding: 10px 0 8px;
@@ -7244,7 +7244,7 @@ select.pos-input {
   min-width: 0;
 }
 .cat-editorial .ed-card-cat {
-  font-family: "DM Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -7277,7 +7277,7 @@ select.pos-input {
   gap: 12px;
 }
 .cat-editorial .ed-price {
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: 27px;
   font-weight: 700;
   line-height: 1;
@@ -7285,7 +7285,7 @@ select.pos-input {
   color: var(--ed-ink-text);
 }
 .cat-editorial .ed-price small {
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 11px;
   font-weight: 500;
   color: var(--ed-muted);
@@ -7328,7 +7328,7 @@ select.pos-input {
   border-radius: 999px;
   background: var(--ed-accent);
   color: var(--ed-accent-ink);
-  font-family: "DM Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -7471,7 +7471,7 @@ select.pos-input {
 }
 .cat-editorial .ed-sobre-datos dd {
   margin: 0;
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: clamp(40px, 4vw, 60px);
   font-weight: 900;
   line-height: 0.9;
@@ -7518,7 +7518,7 @@ select.pos-input {
   border-bottom: 1px solid color-mix(in srgb, var(--ed-cream) 18%, transparent);
   background: transparent;
   color: var(--ed-cream-soft);
-  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "Instrument Sans", system-ui, sans-serif);
   font-size: 15px;
   font-weight: 500;
   text-align: left;
@@ -7552,7 +7552,7 @@ select.pos-input {
   display: flex;
   gap: 26px;
   flex-wrap: wrap;
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 0.03em;
@@ -7581,7 +7581,7 @@ select.pos-input {
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 24px;
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: clamp(64px, 13.5vw, 210px);
   font-weight: 900;
   line-height: 0.8;
@@ -7680,7 +7680,7 @@ select.pos-input {
   color: var(--ed-muted);
 }
 .cat-editorial .ed-footer-brand {
-  font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  font-family: var(--font-display, "Big Shoulders Display", "Arial Narrow", Impact, sans-serif);
   font-size: 22px;
   font-weight: 800;
   color: var(--ed-ink-text);
@@ -8165,7 +8165,7 @@ select.pos-input {
 .cat-vitrina .ed-mono,
 .cat-carta .ed-mono,
 .cat-bazar .ed-mono {
-  font-family: "DM Mono", ui-monospace, "Cascadia Mono", monospace;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, "Cascadia Mono", monospace);
 }
 
 @keyframes ctm-revela {
@@ -8223,7 +8223,7 @@ select.pos-input {
   --vt-accent: var(--primary-mid, #b5532f);
   background: var(--vt-bg);
   color: var(--vt-ink);
-  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body, "DM Sans", system-ui, -apple-system, sans-serif);
   overflow-x: clip;
 }
 .cat-vitrina .vt-nav {
@@ -8268,7 +8268,7 @@ select.pos-input {
   flex-shrink: 0;
 }
 .cat-vitrina .vt-brand-nombre {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans", system-ui, sans-serif);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -8354,7 +8354,7 @@ select.pos-input {
   outline: none;
   background: transparent;
   color: var(--vt-ink);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans", system-ui, sans-serif);
   font-size: 18px;
   padding: 6px 0;
 }
@@ -8394,7 +8394,7 @@ select.pos-input {
 }
 .cat-vitrina .vt-hero-titulo {
   margin: 0;
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, "Times New Roman", serif);
   font-weight: 400;
   font-size: clamp(56px, 8vw, 128px);
   line-height: 0.92;
@@ -8429,7 +8429,7 @@ select.pos-input {
   border: 1px solid var(--vt-ink);
   background: var(--vt-ink);
   color: var(--vt-bg);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans", system-ui, sans-serif);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -8484,7 +8484,7 @@ select.pos-input {
   border-top: 1px solid var(--vt-line);
 }
 .cat-vitrina .vt-hero-nombre {
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-size: clamp(20px, 1.8vw, 27px);
   line-height: 1.1;
 }
@@ -8598,7 +8598,7 @@ select.pos-input {
 }
 .cat-vitrina .vt-sec-titulo {
   margin: 0;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-weight: 400;
   font-size: clamp(34px, 4.6vw, 68px);
   line-height: 0.95;
@@ -8621,7 +8621,7 @@ select.pos-input {
 }
 .cat-vitrina .vt-subtitulo {
   margin: 0 0 18px;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(22px, 2vw, 30px);
@@ -8692,7 +8692,7 @@ select.pos-input {
 }
 .cat-vitrina .vt-card-nombre {
   margin: 0;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-weight: 400;
   font-size: clamp(21px, 1.8vw, 27px);
   line-height: 1.1;
@@ -8700,7 +8700,7 @@ select.pos-input {
   overflow-wrap: anywhere;
 }
 .cat-vitrina .vt-precio {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans", system-ui, sans-serif);
   font-size: 14px;
   font-weight: 500;
   color: var(--vt-ink);
@@ -8745,7 +8745,7 @@ select.pos-input {
   border-radius: 999px;
   background: var(--vt-bg);
   color: var(--vt-ink);
-  font-family: "DM Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
   font-size: 10px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -8764,7 +8764,7 @@ select.pos-input {
 .cat-vitrina .vt-vacio {
   padding: 56px 0;
   text-align: center;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-size: 24px;
   color: var(--vt-mut);
 }
@@ -8792,7 +8792,7 @@ select.pos-input {
 }
 .cat-vitrina .vt-footer-marca {
   margin: 0;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif);
   font-weight: 400;
   font-size: clamp(48px, 8vw, 120px);
   line-height: 0.9;
@@ -8897,7 +8897,7 @@ select.pos-input {
   --ct-accent: #8a2e1e;
   background: var(--ct-paper);
   color: var(--ct-ink);
-  font-family: "Jost", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body, "Jost", system-ui, -apple-system, sans-serif);
   overflow-x: clip;
 }
 .cat-carta .ct-barra {
@@ -8930,7 +8930,7 @@ select.pos-input {
   justify-content: center;
   overflow: hidden;
   text-decoration: none;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: 17px;
   font-weight: 700;
 }
@@ -9012,7 +9012,7 @@ select.pos-input {
   background: transparent;
   border: none;
   outline: none;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: 22px;
   color: var(--ct-ink);
   padding: 4px 0;
@@ -9075,7 +9075,7 @@ select.pos-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: 38px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -9088,7 +9088,7 @@ select.pos-input {
 }
 .cat-carta .ct-portada-titulo {
   margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-weight: 500;
   font-size: clamp(56px, 9vw, 132px);
   line-height: 0.92;
@@ -9098,7 +9098,7 @@ select.pos-input {
 .cat-carta .ct-portada-sub {
   margin: 16px 0 0;
   max-width: 46ch;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-style: italic;
   font-size: clamp(18px, 2vw, 24px);
   line-height: 1.4;
@@ -9151,7 +9151,7 @@ select.pos-input {
 }
 .cat-carta .ct-sec-titulo {
   margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-weight: 600;
   font-size: clamp(30px, 3.6vw, 44px);
   line-height: 1.1;
@@ -9170,7 +9170,7 @@ select.pos-input {
 .cat-carta .ct-sec-nota {
   margin: 12px auto 0;
   max-width: 58ch;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-style: italic;
   font-size: clamp(16px, 1.6vw, 19px);
   line-height: 1.45;
@@ -9181,7 +9181,7 @@ select.pos-input {
 .cat-carta .ct-sub { margin-top: 26px; }
 .cat-carta .ct-sub-titulo {
   margin: 0 0 2px;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-style: italic;
   font-weight: 600;
   font-size: 24px;
@@ -9208,7 +9208,7 @@ select.pos-input {
 .cat-carta .ct-fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cat-carta .ct-renglon { display: flex; align-items: baseline; gap: 8px; width: 100%; }
 .cat-carta .ct-nombre {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: clamp(20px, 2vw, 24px);
   font-weight: 600;
   line-height: 1.25;
@@ -9216,7 +9216,7 @@ select.pos-input {
 }
 .cat-carta .ct-agotado {
   margin-left: 8px;
-  font-family: "Jost", system-ui, sans-serif;
+  font-family: var(--font-body, "Jost", system-ui, sans-serif);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -9230,7 +9230,7 @@ select.pos-input {
   transform: translateY(-5px);
 }
 .cat-carta .ct-precio {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: clamp(20px, 2vw, 24px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -9238,7 +9238,7 @@ select.pos-input {
   white-space: nowrap;
 }
 .cat-carta .ct-desde {
-  font-family: "Jost", system-ui, sans-serif;
+  font-family: var(--font-body, "Jost", system-ui, sans-serif);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -9276,7 +9276,7 @@ select.pos-input {
 .cat-carta .ct-vacio {
   padding: 40px 0;
   text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-style: italic;
   font-size: 22px;
   color: var(--ct-mut);
@@ -9295,7 +9295,7 @@ select.pos-input {
 .cat-carta .ct-cierre p {
   margin: 0;
   max-width: 30ch;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-style: italic;
   font-size: clamp(24px, 3vw, 36px);
   line-height: 1.2;
@@ -9317,7 +9317,7 @@ select.pos-input {
 }
 .cat-carta .ct-pie-marca { display: flex; flex-direction: column; gap: 4px; }
 .cat-carta .ct-pie-nombre {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-weight: 600;
   font-size: 26px;
   line-height: 1;
@@ -9382,7 +9382,7 @@ select.pos-input {
   --bz-on-pop: var(--text-on-brand);
   background: var(--bz-bg);
   color: var(--bz-ink);
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body, "Space Grotesk", system-ui, -apple-system, sans-serif);
   overflow-x: clip;
 }
 @keyframes bz-marquee {
@@ -9413,7 +9413,7 @@ select.pos-input {
   align-items: center;
   gap: 12px;
   padding-right: 28px;
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -9435,7 +9435,7 @@ select.pos-input {
   min-width: 0;
   color: var(--bz-ink);
   text-decoration: none;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: 19px;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -9509,7 +9509,7 @@ select.pos-input {
   border: 2.5px solid var(--bz-ink);
   background: var(--bz-card);
   color: var(--bz-ink);
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
@@ -9569,7 +9569,7 @@ select.pos-input {
   border-radius: 999px;
   background: var(--bz-pop);
   color: var(--bz-on-pop);
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -9579,7 +9579,7 @@ select.pos-input {
 }
 .cat-bazar .bz-hero-titulo {
   margin: 0;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-weight: 400;
   font-size: clamp(46px, 7.2vw, 108px);
   line-height: 0.92;
@@ -9623,7 +9623,7 @@ select.pos-input {
   border-radius: 14px;
   background: var(--bz-card);
   color: var(--bz-ink);
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-body, "Space Grotesk", system-ui, sans-serif);
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
@@ -9670,7 +9670,7 @@ select.pos-input {
   display: block;
   margin-top: 10px;
   padding: 0 4px 2px;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(16px, 1.6vw, 20px);
   line-height: 1.05;
   text-transform: uppercase;
@@ -9684,7 +9684,7 @@ select.pos-input {
   border-radius: 999px;
   background: var(--bz-pop);
   color: var(--bz-on-pop);
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: 22px;
   line-height: 1;
   box-shadow: 4px 4px 0 var(--bz-ink);
@@ -9692,7 +9692,7 @@ select.pos-input {
   white-space: nowrap;
 }
 .cat-bazar .bz-sello-precio small {
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -9704,7 +9704,7 @@ select.pos-input {
   border-radius: 999px;
   background: var(--bz-pop);
   color: var(--bz-on-pop);
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -9722,7 +9722,7 @@ select.pos-input {
   justify-content: space-between;
   gap: 12px 24px;
   flex-wrap: wrap;
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -9769,7 +9769,7 @@ select.pos-input {
   border-radius: 12px;
   background: var(--bz-pop);
   color: var(--bz-on-pop);
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(26px, 3vw, 40px);
   line-height: 1;
   box-shadow: 4px 4px 0 var(--bz-ink);
@@ -9778,7 +9778,7 @@ select.pos-input {
 .cat-bazar .bz-sec-tit-wrap { min-width: 0; }
 .cat-bazar .bz-sec-titulo {
   margin: 0;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-weight: 400;
   font-size: clamp(32px, 4.6vw, 64px);
   line-height: 0.95;
@@ -9800,7 +9800,7 @@ select.pos-input {
   border: 2.5px solid var(--bz-ink);
   border-radius: 999px;
   background: var(--bz-card);
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 11px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -9814,7 +9814,7 @@ select.pos-input {
   border-radius: 10px;
   background: var(--bz-card);
   color: var(--bz-ink);
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(18px, 2vw, 24px);
   text-transform: uppercase;
   box-shadow: 3px 3px 0 var(--bz-ink);
@@ -9865,7 +9865,7 @@ select.pos-input {
   flex: 1;
 }
 .cat-bazar .bz-card-cat {
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -9874,7 +9874,7 @@ select.pos-input {
 .cat-bazar .bz-card--top .bz-card-cat { color: color-mix(in oklab, var(--bz-on-pop) 72%, transparent); }
 .cat-bazar .bz-card-nombre {
   margin: 0;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-weight: 400;
   font-size: clamp(19px, 1.7vw, 24px);
   line-height: 1.02;
@@ -9893,13 +9893,13 @@ select.pos-input {
   gap: 10px;
 }
 .cat-bazar .bz-precio {
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(22px, 2vw, 28px);
   line-height: 1;
   color: var(--bz-ink);
 }
 .cat-bazar .bz-precio small {
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -9916,7 +9916,7 @@ select.pos-input {
   border-radius: 12px;
   background: var(--bz-pop);
   color: var(--bz-on-pop);
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-body, "Space Grotesk", system-ui, sans-serif);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
@@ -9937,7 +9937,7 @@ select.pos-input {
 .cat-bazar .bz-vacio {
   padding: 48px 0;
   text-align: center;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(22px, 3vw, 32px);
   text-transform: uppercase;
   color: var(--bz-mut);
@@ -9953,7 +9953,7 @@ select.pos-input {
 .cat-bazar .bz-footer-marca {
   max-width: 1320px;
   margin: 0 auto;
-  font-family: "Archivo Black", Impact, sans-serif;
+  font-family: var(--font-display, "Archivo Black", Impact, sans-serif);
   font-size: clamp(56px, 13vw, 200px);
   line-height: 0.82;
   letter-spacing: -0.02em;
@@ -10004,7 +10004,7 @@ select.pos-input {
   border-radius: 999px;
   color: var(--bz-bg);
   text-decoration: none;
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 12px;
   transition: background 0.2s, color 0.2s;
 }
@@ -10019,7 +10019,7 @@ select.pos-input {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-mono, "Space Mono", ui-monospace, monospace);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;

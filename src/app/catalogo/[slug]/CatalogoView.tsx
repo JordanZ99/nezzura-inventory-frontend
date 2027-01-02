@@ -20,7 +20,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from "react"
 import { fetchCatalogoPublico, fetchTraduccionCatalogo } from "@/lib/api"
 import { optimizarImagenCloudinary } from "@/lib/image-utils"
-import { normalizarFuente, FUENTES_CATALOGO as FUENTES_HERO } from "@/lib/catalogo-fuentes"
+import { FUENTES_CATALOGO as FUENTES_HERO, resolverTipografia } from "@/lib/catalogo-fuentes"
 import { normalizarTema } from "@/lib/temas"
 import Icon from "@/components/ui/Icon"
 import SlidingPills from "@/components/ui/SlidingPills"
@@ -619,20 +619,17 @@ export default function CatalogoView({
         }
     }, [datosBase])
 
-    // ── Fuente display (migración 044) ──
-    // Publica la familia elegida en la variable --font-display (la consumen los
-    // templates y el hero); si la fuente es de Google Fonts, inyecta su CSS una
-    // sola vez. 'sistema' usa inherit (la sans neutra del catálogo).
-    // La portada editorial usa Cinzel (tipo Trajan) aunque la fuente del menú
-    // sea otra, así que su CSS se inyecta aparte cuando hero_estilo='portada'.
+    // ── Tipografía (migración 044 + direcciones 2026) ──
+    // `resolverTipografia` decide la pareja activa: preset `par-*`, pareja
+    // curada de la plantilla full-page o la fuente legada del shell/Santa Fe.
+    // Las variables CSS se aplican en el root del catálogo (inline style, sin
+    // parpadeo y sin filtrar al resto de la app) y aquí solo se inyecta el CSS
+    // de Google Fonts que corresponda. La portada usa Cinzel aparte.
     useEffect(() => {
         if (!datosBase) return
-        const f = normalizarFuente(datosBase.config.fuente)
-        document.documentElement.style.setProperty("--font-display", f.stack)
-        // Compensación óptica: mismas tallas en px, percepción uniforme entre fuentes
-        document.documentElement.style.setProperty("--fd-scale", String(f.escala ?? 1))
+        const tip = resolverTipografia(datosBase.config)
         const fuentes: { id: string; css?: string }[] = [
-            { id: "catalogo-fuente-css", css: f.googleCss },
+            { id: "catalogo-fuente-css", css: tip.googleCss || undefined },
             {
                 id: "catalogo-fuente-portada-css",
                 css: datosBase.config.hero_estilo === "portada" ? FUENTES_HERO.cinzel?.googleCss : undefined,
@@ -653,7 +650,7 @@ export default function CatalogoView({
             link.dataset.catalogoFont = "1"
             link.href = fuente.css
         }
-    }, [datosBase?.config.fuente, datosBase?.config.hero_estilo])
+    }, [datosBase?.config.fuente, datosBase?.config.template, datosBase?.config.hero_estilo])
 
     // ── Fuentes de los ELEMENTOS del hero (mini canva, migración 049) ──
     // Cada caja de texto puede elegir su propia tipografía display: se inyecta
@@ -855,6 +852,15 @@ export default function CatalogoView({
     const fondoOpacidad = Math.max(0, Math.min(100, config.fondo_opacidad ?? 100)) / 100
     const fondoColor = config.fondo_color || ""
 
+    // Tipografía activa → variables CSS heredadas por plantilla y modal.
+    const tipografia = resolverTipografia(config)
+    const estiloTipografia = {
+        "--font-display": tipografia.display.stack,
+        "--font-body": tipografia.body.stack,
+        "--font-mono": tipografia.mono.stack,
+        "--fd-scale": String(tipografia.escala),
+    } as React.CSSProperties
+
     // ── Resolver template ──
     // `personalizado` resuelve su componente por `personalizado_id` (mig 118).
     const esPersonalizado = config.template === "personalizado"
@@ -1005,7 +1011,7 @@ export default function CatalogoView({
                     ref={contenedorRef}
                     className={`cat-raiz cat-${config.template}`}
                     aria-hidden={loaderVisible || undefined}
-                    style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, position: "relative", isolation: "isolate" }}
+                    style={{ ...estiloTipografia, minHeight: "100vh", backgroundColor: fondoColor || undefined, position: "relative", isolation: "isolate" }}
                 >
                     <BotonIdiomas />
                     <PlantillaFullPage
@@ -1062,7 +1068,7 @@ export default function CatalogoView({
             ref={contenedorRef}
             className={claseRoot}
             aria-hidden={loaderVisible || undefined}
-            style={{ minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}
+            style={{ ...estiloTipografia, minHeight: "100vh", backgroundColor: fondoColor || undefined, color: tema.text, fontFamily: "system-ui, -apple-system, sans-serif", position: "relative", isolation: "isolate" }}
         >
             {/* Selector de idioma pegado al Hero (absolute: se va con el scroll) */}
             <BotonIdiomas />

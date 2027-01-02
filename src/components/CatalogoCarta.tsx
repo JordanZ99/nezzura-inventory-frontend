@@ -19,9 +19,6 @@ import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type { CategoriaMetaPublica, ContactoNegocio, ProductoPublico } from "@/types"
 
-const FUENTES_CARTA =
-    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap"
-
 interface Props {
     slug: string
     config: import("@/types").CatalogoConfigPublico
@@ -70,15 +67,6 @@ export default function CatalogoCarta({
     const [busqueda, setBusqueda] = useState("")
     const [buscadorAbierto, setBuscadorAbierto] = useState(false)
     const [seccionActiva, setSeccionActiva] = useState("")
-
-    useEffect(() => {
-        if (document.getElementById("css-carta-fonts")) return
-        const link = document.createElement("link")
-        link.id = "css-carta-fonts"
-        link.rel = "stylesheet"
-        link.href = FUENTES_CARTA
-        document.head.appendChild(link)
-    }, [])
 
     const esRestaurante = esGiroRestaurante(giro)
     const nombre = esRestaurante ? "menú" : "catálogo"

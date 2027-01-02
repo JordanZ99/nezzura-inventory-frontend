@@ -7,7 +7,7 @@
 // coleccionables, snacks y marcas jóvenes.
 // ==============================================================================
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import Icon from "@/components/ui/Icon"
 import { useCanasta } from "@/hooks/useCanastaCatalogo"
 import { useCatalogoI18n } from "@/contexts/IdiomaCatalogoContext"
@@ -18,9 +18,6 @@ import { fmtMoneda } from "@/lib/formato"
 import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type { CategoriaMetaPublica, ContactoNegocio, ProductoPublico } from "@/types"
-
-const FUENTES_BAZAR =
-    "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
 
 interface Props {
     slug: string
@@ -59,15 +56,6 @@ export default function CatalogoBazar({
     const [busqueda, setBusqueda] = useState("")
     const [buscadorAbierto, setBuscadorAbierto] = useState(false)
     const [agregado, setAgregado] = useState<string | null>(null)
-
-    useEffect(() => {
-        if (document.getElementById("css-bazar-fonts")) return
-        const link = document.createElement("link")
-        link.id = "css-bazar-fonts"
-        link.rel = "stylesheet"
-        link.href = FUENTES_BAZAR
-        document.head.appendChild(link)
-    }, [])
 
     const esRestaurante = esGiroRestaurante(giro)
     const nombre = esRestaurante ? "menú" : "catálogo"

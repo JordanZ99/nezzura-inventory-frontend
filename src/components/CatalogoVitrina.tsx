@@ -19,9 +19,6 @@ import { esGiroRestaurante, tituloCatalogo } from "@/lib/nombre-catalogo"
 import { relacionImagenCss } from "@/lib/relacion-imagen"
 import type { CategoriaMetaPublica, ContactoNegocio, ProductoPublico } from "@/types"
 
-const FUENTES_VITRINA =
-    "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap"
-
 interface Props {
     slug: string
     config: import("@/types").CatalogoConfigPublico
@@ -61,15 +58,6 @@ export default function CatalogoVitrina({
     const [buscadorAbierto, setBuscadorAbierto] = useState(false)
     const [fija, setFija] = useState(false)
     const [agregado, setAgregado] = useState<string | null>(null)
-
-    useEffect(() => {
-        if (document.getElementById("css-vitrina-fonts")) return
-        const link = document.createElement("link")
-        link.id = "css-vitrina-fonts"
-        link.rel = "stylesheet"
-        link.href = FUENTES_VITRINA
-        document.head.appendChild(link)
-    }, [])
 
     // Barra fija: transparente sobre el hero, papel translúcido al bajar.
     useEffect(() => {

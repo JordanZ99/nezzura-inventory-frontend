@@ -6,6 +6,7 @@
 
 import Icon from "@/components/ui/Icon"
 import SeccionHeader from "@/components/ui/SeccionHeader"
+import { SeccionTipografia } from "./SeccionTipografia"
 import { normalizarTema } from "@/lib/temas"
 import type { Categoria } from "@/lib/api"
 import type { PropsSeccionConfig } from "./tipos"
@@ -152,7 +153,7 @@ const tarjetaBase: React.CSSProperties = {
     width: "100%",
 }
 
-export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguardar, renderGuardado, categoriasCatalogo = [] }: Props) {
+export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguardar, autoguardarDebounce, campoGuardando, renderGuardado, categoriasCatalogo = [] }: Props) {
     const templateActual = catalogoConfig?.template || "grid-clasico"
     const esPersonalizado = templateActual === "personalizado"
     const personalizadoId = catalogoConfig?.personalizado_id || "menu-pdf"
@@ -323,6 +324,17 @@ export function SeccionPlantilla({ catalogoConfig, setCatalogoConfig, autoguarda
                     ))}
                 </div>
             </div>
+
+            {/* Tipografía: en Plantilla porque forma parte de la dirección visual
+                (pares por plantilla/presets en full-page; fuente display legada). */}
+            <SeccionTipografia
+                catalogoConfig={catalogoConfig}
+                setCatalogoConfig={setCatalogoConfig}
+                autoguardar={autoguardar}
+                autoguardarDebounce={autoguardarDebounce}
+                campoGuardando={campoGuardando}
+                renderGuardado={renderGuardado}
+            />
         </>
     )
 }

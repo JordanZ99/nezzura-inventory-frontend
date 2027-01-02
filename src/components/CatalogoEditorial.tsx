@@ -34,9 +34,6 @@ import type {
     ProductoPublico,
 } from "@/types"
 
-const FUENTES_EDITORIAL =
-    "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
-
 interface Props {
     slug: string
     config: import("@/types").CatalogoConfigPublico
@@ -117,16 +114,6 @@ export default function CatalogoEditorial({
     // | "contacto") y categoría raíz activa para el subrayado de los chips.
     const [seccionActiva, setSeccionActiva] = useState("catalogo")
     const [catActiva, setCatActiva] = useState<string | null>(null)
-
-    // Fuentes propias de la plantilla: solo se piden si Editorial está activa.
-    useEffect(() => {
-        if (document.getElementById("css-editorial-fonts")) return
-        const link = document.createElement("link")
-        link.id = "css-editorial-fonts"
-        link.rel = "stylesheet"
-        link.href = FUENTES_EDITORIAL
-        document.head.appendChild(link)
-    }, [])
 
     // La nav se muestra cuando el Hero deja de estar en pantalla y se oculta al
     // volver a él. IntersectionObserver en vez de listener de scroll: se adapta
